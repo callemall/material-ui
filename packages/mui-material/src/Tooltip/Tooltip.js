@@ -256,6 +256,9 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const [arrowRef, setArrowRef] = React.useState(null);
   const ignoreNonTouchEvents = React.useRef(false);
   const openedByDisabledTriggerRef = React.useRef(false);
+  // `onOpen` was called but `open` hasn't been updated by a render yet.
+  const openRequestedRef = React.useRef(false);
+  const [, checkOpenRequest] = React.useReducer((count) => count + 1, 0);
 
   const disableInteractive = disableInteractiveProp || followCursor;
 
@@ -287,6 +290,95 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
 
   React.useEffect(() => stopTouchInteraction, [stopTouchInteraction]);
 
+  // React derives `onMouseLeave` from `mouseout` events. When the element under the pointer is
+  // removed from the DOM (e.g. an icon inside the trigger swapped on hover or open), browsers
+  // don't dispatch `mouseout` for it, so React never fires `onMouseLeave` on the trigger and the
+  // tooltip would stay open. A native `mouseleave` listener on the trigger isn't enough either:
+  // Chromium and Firefox dispatch it, but WebKit sends no boundary events to the trigger when the
+  // hovered element itself was removed. While the pointer is over the trigger or the interactive
+  // popper, we remember the element it was last seen over and listen to `mouseover` on the
+  // document: a `mouseover` that wasn't handled by the trigger or the popper, after that element
+  // was removed, means the pointer is somewhere else.
+  // https://github.com/mui/material-ui/issues/47073
+  const hoverTrackingRef = React.useRef(null);
+
+  const handleDocumentMouseOver = useEventCallback((nativeEvent) => {
+    const tracking = hoverTrackingRef.current;
+    if (nativeEvent === tracking?.lastEvent) {
+      return;
+    }
+    // While the element the pointer was last seen over is still in the document `mouseout` wasn't
+    // lost and the regular leave handlers close the tooltip. Ignore unrelated `mouseover` events,
+    // e.g. a pointer resting elsewhere in the document.
+    if (!tracking || tracking.lastTarget.isConnected) {
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-use-before-define
+    handleMouseLeave(nativeEvent);
+  });
+
+  const stopHoverTracking = useEventCallback(() => {
+    const tracking = hoverTrackingRef.current;
+    if (tracking) {
+      tracking.doc.removeEventListener('mouseover', handleDocumentMouseOver);
+      hoverTrackingRef.current = null;
+    }
+  });
+
+  // Records a `mouseover` the trigger or the popper handled (or deliberately ignored), so that the
+  // document listener doesn't treat it as the pointer having left.
+  const markHoverHandled = (event) => {
+    const tracking = hoverTrackingRef.current;
+    if (tracking && event.type === 'mouseover') {
+      const nativeEvent = event.nativeEvent ?? event;
+      tracking.lastEvent = nativeEvent;
+      tracking.lastTarget = nativeEvent.target;
+    }
+  };
+
+  const startHoverTracking = (event) => {
+    if (!title && title !== 0) {
+      // There is no tooltip to close.
+      return;
+    }
+    if (hoverTrackingRef.current) {
+      markHoverHandled(event);
+      return;
+    }
+    const nativeEvent = event.nativeEvent ?? event;
+    const doc = event.currentTarget?.ownerDocument ?? document;
+    doc.addEventListener('mouseover', handleDocumentMouseOver);
+    hoverTrackingRef.current = {
+      doc,
+      lastEvent: nativeEvent,
+      lastTarget: nativeEvent.target,
+    };
+  };
+
+  // Runs after every render: once the parent rendered after `onOpen`, `open` is up to date, whether
+  // it accepted the request or not.
+  React.useEffect(() => {
+    openRequestedRef.current = open;
+  });
+
+  // Tracking starts on the first hover, before the tooltip is open, so that a pending open can
+  // be cancelled too. Once the tooltip is closed (by any route) or unmounted, stop listening.
+  React.useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+    return stopHoverTracking;
+  }, [open, stopHoverTracking]);
+
+  const hasTitle = Boolean(title) || title === 0;
+  React.useEffect(() => {
+    if (disableHoverListener || !hasTitle) {
+      stopHoverTracking();
+    }
+  }, [disableHoverListener, hasTitle, stopHoverTracking]);
+
+  React.useEffect(() => stopHoverTracking, [stopHoverTracking]);
+
   const handleOpen = (event) => {
     hystersisTimer.clear();
     hystersisOpen = true;
@@ -297,7 +389,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     setOpenState(true);
 
     if (onOpen && !open) {
+      openRequestedRef.current = true;
       onOpen(event);
+      // The parent may not re-render if it declines to open, so make sure the request is settled.
+      checkOpenRequest();
     }
   };
 
@@ -312,7 +407,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
       });
       setOpenState(false);
 
-      if (onClose && open) {
+      // A leave right after `onOpen` can happen before `open` is updated by a render.
+      // The parent still has to be told, otherwise a controlled tooltip stays open.
+      if (onClose && (open || openRequestedRef.current)) {
+        openRequestedRef.current = false;
         onClose(event);
       }
 
@@ -325,6 +423,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const handleMouseOver = (event) => {
     if (ignoreNonTouchEvents.current && event.type !== 'touchstart') {
       return;
+    }
+
+    if (event.type === 'mouseover') {
+      startHoverTracking(event);
     }
 
     // Remove the title ahead of time.
@@ -349,6 +451,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleTriggerMouseOver = (event) => {
+    markHoverHandled(event);
     if (childNode?.disabled && !isControlled) {
       // A disabled trigger can open the tooltip if it receives pointer events.
       // However, if the trigger became disabled while the tooltip was already open,
@@ -366,6 +469,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleInteractiveWrapperMouseOver = (event) => {
+    markHoverHandled(event);
     if (childNode?.disabled && !isControlled && !openedByDisabledTriggerRef.current) {
       return;
     }
@@ -374,6 +478,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleMouseLeave = (event) => {
+    stopHoverTracking();
     enterTimer.clear();
     leaveTimer.start(leaveDelay, () => {
       handleClose(event);
