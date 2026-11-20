@@ -44,6 +44,12 @@ export const idID: Localization = {
         openText: 'Buka',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getInputAriaLabel: (position, length) =>
+          `Karakter ${formatNumber(position)} dari ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Tutup',
