@@ -10,7 +10,9 @@ import {
 } from '@mui/internal-test-utils';
 import ToggleButton, { toggleButtonClasses as classes } from '@mui/material/ToggleButton';
 import ButtonBase, { buttonBaseClasses } from '@mui/material/ButtonBase';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
+import * as ripple from '../../test/ripple';
 
 describe('<ToggleButton />', () => {
   const { render, renderToString } = createRenderer();
@@ -137,6 +139,56 @@ describe('<ToggleButton />', () => {
       screen.getByRole('button').click();
 
       expect(handleChange.callCount).to.equal(0);
+    });
+  });
+
+  describe('prop: disableRipple', () => {
+    it('has no ripple by default', async () => {
+      render(
+        <ToggleButton value="x" TouchRippleProps={{ className: 'touch-ripple' }}>
+          x
+        </ToggleButton>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).to.equal(null);
+    });
+
+    it('has a ripple when set to false', async () => {
+      render(
+        <ToggleButton
+          value="x"
+          disableRipple={false}
+          TouchRippleProps={{ className: 'touch-ripple' }}
+        >
+          x
+        </ToggleButton>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).not.to.equal(null);
+    });
+
+    it('has a ripple when the MuiButtonBase default props turn it on', async () => {
+      const theme = createTheme({
+        components: { MuiButtonBase: { defaultProps: { disableRipple: false } } },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <ToggleButton value="x" TouchRippleProps={{ className: 'touch-ripple' }}>
+            x
+          </ToggleButton>
+        </ThemeProvider>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).not.to.equal(null);
     });
   });
 

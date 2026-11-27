@@ -7,6 +7,7 @@ import Switch, { switchClasses as classes } from '@mui/material/Switch';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import describeConformance from '../../test/describeConformance';
+import * as ripple from '../../test/ripple';
 
 describe('<Switch />', () => {
   const { render } = createRenderer();
@@ -135,6 +136,42 @@ describe('<Switch />', () => {
 
   it('should not show warnings when custom `type` is provided', () => {
     expect(() => render(<Switch type="submit" />)).not.toErrorDev();
+  });
+
+  describe('prop: disableRipple', () => {
+    it('has no ripple by default', async () => {
+      render(<Switch TouchRippleProps={{ className: 'touch-ripple' }} />);
+      const switchBase = screen.getByRole('switch').parentElement;
+
+      await ripple.startTouch(switchBase);
+
+      expect(switchBase.querySelector('.touch-ripple')).to.equal(null);
+    });
+
+    it('has a ripple when set to false', async () => {
+      render(<Switch disableRipple={false} TouchRippleProps={{ className: 'touch-ripple' }} />);
+      const switchBase = screen.getByRole('switch').parentElement;
+
+      await ripple.startTouch(switchBase);
+
+      expect(switchBase.querySelector('.touch-ripple')).not.to.equal(null);
+    });
+
+    it('has a ripple when the MuiButtonBase default props turn it on', async () => {
+      const theme = createTheme({
+        components: { MuiButtonBase: { defaultProps: { disableRipple: false } } },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <Switch TouchRippleProps={{ className: 'touch-ripple' }} />
+        </ThemeProvider>,
+      );
+      const switchBase = screen.getByRole('switch').parentElement;
+
+      await ripple.startTouch(switchBase);
+
+      expect(switchBase.querySelector('.touch-ripple')).not.to.equal(null);
+    });
   });
 
   describe('with FormControl', () => {
