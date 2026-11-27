@@ -655,6 +655,38 @@ describe('<TablePagination />', () => {
 
       expect(nextButton).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
     });
+
+    it.skipIf(isJsdom())('insets the ring of custom actions that drop the className', () => {
+      function CustomActions() {
+        return (
+          <div>
+            <IconButton aria-label="Custom action">x</IconButton>
+          </div>
+        );
+      }
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={30}
+                page={0}
+                onPageChange={noop}
+                onRowsPerPageChange={noop}
+                rowsPerPage={10}
+                ActionsComponent={CustomActions}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+      const customButton = screen.getByRole('button', { name: 'Custom action' });
+
+      simulatePointerDevice();
+      focusVisible(customButton);
+
+      expect(customButton).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
+    });
   });
 
   describe('prop: rowsPerPage', () => {

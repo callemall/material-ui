@@ -58,11 +58,12 @@ const TablePaginationToolbar = styled(Toolbar, {
     [`& .${tablePaginationClasses.actions}`]: {
       flexShrink: 0,
       marginLeft: 20,
-      ...(theme.focusVisible && {
-        [`& .${buttonBaseClasses.root}.${buttonBaseClasses.focusVisible}`]:
-          theme.applyFocusVisible('inset'),
-      }),
     },
+    // Inset the ring: the root clips an outset one. Custom actions get it too.
+    ...(theme.focusVisible && {
+      [`& .${buttonBaseClasses.root}.${buttonBaseClasses.focusVisible}`]:
+        theme.applyFocusVisible('inset'),
+    }),
   })),
 );
 
