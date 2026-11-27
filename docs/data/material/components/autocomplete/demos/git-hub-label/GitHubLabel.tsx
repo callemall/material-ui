@@ -154,7 +154,7 @@ export default function GitHubLabel() {
   return (
     <React.Fragment>
       <Box sx={{ width: 221, fontSize: 13 }}>
-        <Button disableRipple aria-describedby={id} onClick={handleClick}>
+        <Button aria-describedby={id} onClick={handleClick}>
           <span>Labels</span>
           <SettingsIcon />
         </Button>

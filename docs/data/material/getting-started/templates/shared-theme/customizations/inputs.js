@@ -11,10 +11,6 @@ import { gray, brand } from '../themePrimitives';
 /* eslint-disable import/prefer-default-export */
 export const inputsCustomizations = {
   MuiButtonBase: {
-    defaultProps: {
-      disableTouchRipple: true,
-      disableRipple: true,
-    },
     styleOverrides: {
       root: ({ theme }) => ({
         boxSizing: 'border-box',

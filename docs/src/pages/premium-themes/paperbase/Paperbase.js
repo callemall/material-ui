@@ -39,13 +39,6 @@ let theme = createTheme({
   shape: {
     borderRadius: 8,
   },
-  components: {
-    MuiTab: {
-      defaultProps: {
-        disableRipple: true,
-      },
-    },
-  },
   mixins: {
     toolbar: {
       minHeight: 48,

@@ -64,7 +64,7 @@ const StyledTrigger = styled(Button)(({ theme }) => ({
 export function MenuTrigger(props: React.ComponentProps<typeof Menu.Trigger>) {
   return (
     <Menu.Trigger
-      render={<StyledTrigger size="small" color="inherit" disableRipple />}
+      render={<StyledTrigger size="small" color="inherit" />}
       {...props}
     />
   );
