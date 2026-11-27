@@ -47,6 +47,7 @@ export interface ButtonBaseOwnProps {
   disableTouchRipple?: boolean | undefined;
   /**
    * If `true`, the base button will have a keyboard focus ripple.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   focusRipple?: boolean | undefined;

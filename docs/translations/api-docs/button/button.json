@@ -12,7 +12,7 @@
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
     "disableElevation": { "description": "If <code>true</code>, no elevation is used." },
     "disableFocusRipple": {
-      "description": "If <code>true</code>, the  keyboard focus ripple is disabled."
+      "description": "If <code>true</code>, the keyboard focus ripple is disabled. It has no effect while the ripple is disabled, which is the default."
     },
     "disableRipple": {
       "description": "If <code>true</code>, the ripple effect is disabled.<br>⚠️ If the theme turns <code>focusVisible</code> off, there is no styling for :focus-visible without a ripple. Be sure to highlight the element by applying separate styles with the <code>.Mui-focusVisible</code> class."

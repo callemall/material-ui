@@ -12,7 +12,7 @@
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
     "disableElevation": { "description": "If <code>true</code>, no elevation is used." },
     "disableFocusRipple": {
-      "description": "If <code>true</code>, the button keyboard focus ripple is disabled."
+      "description": "If <code>true</code>, the button keyboard focus ripple is disabled. It has no effect while the ripple is disabled, which is the default."
     },
     "disableRipple": {
       "description": "If <code>true</code>, the button ripple effect is disabled."

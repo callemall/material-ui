@@ -11,7 +11,7 @@
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
     "disableFocusRipple": {
-      "description": "If <code>true</code>, the  keyboard focus ripple is disabled."
+      "description": "If <code>true</code>, the keyboard focus ripple is disabled. It has no effect while the ripple is disabled, which is the default."
     },
     "disableRipple": { "description": "If <code>true</code>, the ripple effect is disabled." },
     "href": {

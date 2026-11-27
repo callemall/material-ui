@@ -39,7 +39,8 @@ export interface FabOwnProps {
    */
   disabled?: boolean | undefined;
   /**
-   * If `true`, the  keyboard focus ripple is disabled.
+   * If `true`, the keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple?: boolean | undefined;

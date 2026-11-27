@@ -388,6 +388,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   disableTouchRipple: PropTypes.bool,
   /**
    * If `true`, the base button will have a keyboard focus ripple.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   focusRipple: PropTypes.bool,
