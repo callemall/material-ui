@@ -40,11 +40,12 @@ const AccordionSummaryRoot = styled(ButtonBase, {
     ...getTransitionStyles(theme, ['min-height', 'background-color'], {
       duration: theme.transitions.duration.shortest,
     }),
-    ...(!theme.focusVisible && {
-      [`&.${accordionSummaryClasses.focusVisible}`]: {
-        backgroundColor: (theme.vars || theme).palette.action.focus,
-      },
-    }),
+    [`&.${accordionSummaryClasses.focusVisible}`]: theme.focusVisible
+      ? // Inset the ring: the next Accordion in a stack paints over an outset ring.
+        theme.applyFocusVisible('inset')
+      : {
+          backgroundColor: (theme.vars || theme).palette.action.focus,
+        },
     [`&.${accordionSummaryClasses.disabled}`]: {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
     },

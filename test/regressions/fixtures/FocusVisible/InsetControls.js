@@ -1,5 +1,8 @@
 import * as React from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import Accordion from '@mui/material/Accordion';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
@@ -21,8 +24,8 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 
 // Each control sits inside its real clipping container (Tabs scroller, scrolling Menu/List, Card,
-// bounded BottomNavigation), so a regression in the ring inset shows up as a clipped ring. One
-// control per family renders already focus-visible, so no driven test is needed.
+// bounded BottomNavigation, stacked Accordions), so a regression in the ring inset shows up as a
+// clipped ring. One control per family renders already focus-visible, so no driven test is needed.
 const theme = createTheme({
   focusVisible: true,
   components: { MuiButtonBase: { defaultProps: { disableRipple: true } } },
@@ -75,6 +78,17 @@ export default function InsetControls() {
             <BottomNavigationAction label="Nearby" icon={<LocationOnIcon />} />
           </BottomNavigation>
         </Box>
+
+        <div>
+          <Accordion>
+            <AccordionSummary className="Mui-focusVisible">Accordion one</AccordionSummary>
+            <AccordionDetails>Details</AccordionDetails>
+          </Accordion>
+          <Accordion>
+            <AccordionSummary>Accordion two</AccordionSummary>
+            <AccordionDetails>Details</AccordionDetails>
+          </Accordion>
+        </div>
       </Stack>
     </ThemeProvider>
   );

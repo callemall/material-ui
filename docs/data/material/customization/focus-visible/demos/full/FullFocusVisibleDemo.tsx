@@ -274,14 +274,6 @@ export default function FullFocusVisibleDemo() {
               ButtonBase
             </ButtonBase>
           </Row>
-          <Row label="AccordionSummary">
-            <Accordion disableGutters sx={{ width: 280 }}>
-              <AccordionSummary>Accordion header</AccordionSummary>
-              <AccordionDetails>
-                <Typography variant="body2">Details</Typography>
-              </AccordionDetails>
-            </Accordion>
-          </Row>
           <Row label="TableSortLabel">
             <TableContainer component={Paper} variant="outlined" sx={{ width: 280 }}>
               <Table size="small">
@@ -372,7 +364,7 @@ export default function FullFocusVisibleDemo() {
 
         <Bucket
           title="inner-ring"
-          hint="Inside a scrollable or overflow-clipped container — the ring is inset (outlineOffset -2) so it cannot be clipped."
+          hint="Inside a scrollable or overflow-clipped container, or stacked edge to edge — the ring is inset (outlineOffset -2) so it cannot be clipped or covered."
         >
           <Row label="Tab">
             <Tabs value={tab} onChange={handleTabChange} sx={{ minHeight: 0 }}>
@@ -391,6 +383,22 @@ export default function FullFocusVisibleDemo() {
               <ListItemButton>List item button 1</ListItemButton>
               <ListItemButton>List item button 2</ListItemButton>
             </List>
+          </Row>
+          <Row label="AccordionSummary">
+            <Box sx={{ width: 280 }}>
+              <Accordion disableGutters>
+                <AccordionSummary>Accordion one</AccordionSummary>
+                <AccordionDetails>
+                  <Typography variant="body2">Details</Typography>
+                </AccordionDetails>
+              </Accordion>
+              <Accordion disableGutters>
+                <AccordionSummary>Accordion two</AccordionSummary>
+                <AccordionDetails>
+                  <Typography variant="body2">Details</Typography>
+                </AccordionDetails>
+              </Accordion>
+            </Box>
           </Row>
           <Row label="BottomNavigation">
             <BottomNavigation showLabels value={0} sx={{ width: 320 }}>

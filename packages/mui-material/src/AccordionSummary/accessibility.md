@@ -230,7 +230,7 @@ Tested by: unit `AccordionSummary.test.js` · Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus adds the `.Mui-focusVisible` class, and the theme's `focusVisible` ring draws an outline (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)); mouse focus is suppressed. Covered by a Playwright test that compares the control focused and unfocused.
+- Keyboard focus adds the `.Mui-focusVisible` class, and the theme's `focusVisible` ring draws an outline inside the summary, so the next accordion in a stack does not cover it (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)); mouse focus is suppressed. Covered by a Playwright test that compares the control focused and unfocused, and by a unit test in a real browser that confirms the inset outline.
 - With `focusVisible: false` on the theme, the class applies an `action.focus` background instead, and `ButtonBase` removes the native outline, so this tint is the only indicator.
 - Covered by a unit test in [`AccordionSummary.test.js`](./AccordionSummary.test.js) that confirms the focus-visible state fires; whether the indicator is perceptible enough is the visual step (the tint's contrast is the 1.4.11 shortfall).
 

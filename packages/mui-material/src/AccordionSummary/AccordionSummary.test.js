@@ -1,7 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
+import {
+  act,
+  createRenderer,
+  fireEvent,
+  focusVisible,
+  screen,
+  isJsdom,
+} from '@mui/internal-test-utils';
 import AccordionSummary, {
   accordionSummaryClasses as classes,
 } from '@mui/material/AccordionSummary';
@@ -234,6 +241,20 @@ describe('<AccordionSummary />', () => {
         });
 
         expect(handleFocusVisible.callCount).to.equal(1);
+      },
+    );
+
+    // JSDOM doesn't support :focus-visible
+    it.skipIf(isJsdom())(
+      '2.4.7 Focus Visible: draws the theme ring inside the summary on keyboard focus',
+      () => {
+        render(<AccordionSummary />);
+        const button = screen.getByRole('button');
+
+        expect(button).toHaveComputedStyle({ outlineStyle: 'none' });
+        focusVisible(button);
+        // The next Accordion in a stack paints over anything outside the summary.
+        expect(button).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
       },
     );
 
