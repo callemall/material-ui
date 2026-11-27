@@ -21,7 +21,7 @@ RadioGroup coordinates a set of [Radio](../Radio/accessibility.md) children, so 
 
 ## Known gaps
 
-- Inherits ⚠️ **1.4.11 Non-text Contrast** from [Radio](../Radio/accessibility.md).
+None.
 
 ## Success criteria
 
@@ -212,7 +212,7 @@ These item-level criteria are rated once in the [Radio report](../Radio/accessib
 The following SC are applicable but out of scope:
 
 - **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, each option's ripple `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `🚩`
-- **2.4.13 Focus Appearance.** The option `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
+- **2.4.13 Focus Appearance.** Each option's `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Default option sizes (42px medium, 38px small) are below 44px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Option labels (`text.primary`, about 16:1) clear 7:1, but helper text (about 5:1) and the dot and circle fall short where the 7:1 bar applies. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

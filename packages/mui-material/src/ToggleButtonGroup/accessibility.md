@@ -122,7 +122,7 @@ Tested by: Playwright
 - **2.1.1 Keyboard (A).** <!-- 2.1.1:start -->Each toggle's <kbd>Enter</kbd> and <kbd>Space</kbd> activation.<!-- 2.1.1:end -->
 - **2.1.2 No Keyboard Trap (A).** <!-- 2.1.2:start -->Each toggle as a single focusable control.<!-- 2.1.2:end -->
 - **2.4.3 Focus Order (A).** <!-- 2.4.3:start -->Each toggle as one tab stop in DOM order.<!-- 2.4.3:end -->
-- **2.4.7 Focus Visible (AA).** <!-- 2.4.7:start -->Each toggle's focus ripple.<!-- 2.4.7:end -->
+- **2.4.7 Focus Visible (AA).** <!-- 2.4.7:start -->Each toggle's `focusVisible` ring.<!-- 2.4.7:end -->
 - **2.4.11 Focus Not Obscured (Minimum) (AA).** <!-- 2.4.11:start -->Each toggle's focus visibility.<!-- 2.4.11:end -->
 - **2.5.2 Pointer Cancellation (A).** <!-- 2.5.2:start -->Each toggle activating on pointer-up.<!-- 2.5.2:end -->
 - **2.5.3 Label in Name (A).** <!-- 2.5.3:start -->Each toggle's accessible name containing its label.<!-- 2.5.3:end -->
@@ -161,8 +161,8 @@ Tested by: Playwright
 
 The following SC are applicable but out of scope, and are item-level:
 
-- **2.3.3 Animation from Interactions.** Each toggle's ripple `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`; `disableRipple` also removes it. The default is `never`. `🚩`
-- **2.4.13 Focus Appearance.** Each toggle's focus ripple is unlikely to meet the area and 3:1 thresholds, and `disableRipple` removes it. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, each toggle's ripple `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `🚩`
+- **2.4.13 Focus Appearance.** Each toggle's `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Each toggle's `small` size (about 40 px) is below 44 px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Palettes target the AA 4.5:1, so several selected toggle colors fall short of 7:1. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

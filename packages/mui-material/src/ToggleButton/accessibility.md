@@ -16,7 +16,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - ⚠️ **1.4.1 Use of Color.** <!-- 1.4.1:gap:start -->For the color variants (`primary`, `error`, `info`, `success`), the selected and unselected labels are near-identical in grayscale lightness, so the pressed state is conveyed almost entirely by hue.<!-- 1.4.1:gap:end -->
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->When selected, the `primary`, `error`, `info`, and `warning` labels (their `color.main` text over the tinted selected background) fall short of 4.5:1.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The focus indicator's contrast is untested, and with the theme's `focusVisible` ring turned off, there is no focus indicator unless the ripple is turned on. The selected-state fill is untested for 3:1.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The selected-state fill is untested for 3:1. With the theme's `focusVisible` ring turned off, there is no focus indicator unless the ripple is turned on.<!-- 1.4.11:gap:end -->
 
 ## Success criteria
 
@@ -195,7 +195,7 @@ Tested by: axe-core `color-contrast` ❌
 <!-- 1.4.11:start -->
 
 - The label or icon identifies the control, so WCAG does not require the `divider` border to reach 3:1. The pieces that do need 3:1 are the focus indicator and the visual cue that marks the pressed state.
-- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. With the ring turned off, it is the focus ripple when the ripple is turned on, so it can be absent entirely. The selected-state fill (`action.selectedOpacity`, 0.08) is faint and untested against the unselected state. Disabled toggles are exempt.
+- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. It is `4.60:1` against white, and `10.71:1` against `#121212`. Next to a selected toggle in a group, it stays above `3:1`. With the ring turned off, it is the focus ripple when the ripple is turned on, so it can be absent entirely. The selected-state fill (`action.selectedOpacity`, 0.08) is faint and untested against the unselected state. Disabled toggles are exempt.
 
 **Manual testing steps**
 
@@ -449,7 +449,7 @@ Tested by: unit `ToggleButton.test.js`
 The following SC are applicable but out of scope:
 
 - **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, its `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** The `small` size (about 40 px) is below 44 px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Palettes target the AA 4.5:1, so several selected colors fall short of 7:1. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

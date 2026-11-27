@@ -6,15 +6,15 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 | Result                | Count |
 | :-------------------- | :---- |
-| ✅ Supports           | 24    |
-| ⚠️ Partially Supports | 1     |
+| ✅ Supports           | 25    |
+| ⚠️ Partially Supports | 0     |
 | ❌ Does Not Support   | 0     |
 | ➖ Not Applicable     | 30    |
 | 🚩 Flagged            | 2/25  |
 
 ## Known gaps
 
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default dot and circle clear 3:1 (`warning` is the tightest at 3.11:1), but the keyboard focus indicator is untested and custom icons can drop below 3:1 (the `CustomizedRadios` unchecked circle is about 1.1:1 against the page).<!-- 1.4.11:gap:end -->
+None.
 
 ## Success criteria
 
@@ -210,11 +210,13 @@ Tested by: axe-core `color-contrast` ✅
 
 #### 1.4.11 Non-text Contrast · AA
 
-`🚩` · `⚠️ Partially Supports` · `● Component`
+`🚩` · `✅ Supports` · `● Component`
 
 <!-- 1.4.11:start -->
 
 - This criterion, not 1.4.3, governs the dot and circle at 3:1, and every default state passes against the default page background (`#fff` light, `#121212` dark). In light mode `warning` is the tightest at `3.11:1`, `info` `3.86:1`, the default `primary` dot `4.60:1`, and the unchecked `text.secondary` circle `5.74:1`; dark mode clears `3:1` with room to spare (`error`, the lowest, is about `5:1`). `warning.main` is tuned in the palette as "closest to orange[800] that pass 3:1", so a colored container behind the radio eats its small headroom first. Disabled (`action.disabled`, about `1.9:1`) is exempt.
+- The keyboard focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline around the icon. It is `4.60:1` against white, and `10.71:1` against `#121212`. On the hover background, it stays above `4:1`.
+- Custom icons can fall below `3:1`: the `CustomizedRadios` unchecked circle is about `1.1:1` against the page.
 
 **Manual testing steps**
 
@@ -456,7 +458,7 @@ Tested by: unit `Radio.test.js`
 <!-- level-aaa:start -->
 
 - **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, its `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Default sizes (42px medium, 38px small) are below 44px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** The label (`text.primary`, about 16:1) clears 7:1, but helper text (about 5:1) and the dot and circle fall short where the 7:1 text bar applies. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

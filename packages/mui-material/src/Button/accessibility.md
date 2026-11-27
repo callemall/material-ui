@@ -15,7 +15,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 ## Known gaps
 
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` buttons fall short of 4.5:1 in every variant. In dark mode, the `contained` `error` label falls short on every surface, and the `text` and `outlined` `error` labels fall short on a Paper with elevation 2 or more.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Focus-indicator, border, and icon contrast are untested. With the theme's `focusVisible` ring turned off, `text` and `outlined` buttons have no focus indicator unless the ripple is turned on, and `disableElevation` removes the `contained` one.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Border and icon contrast are untested. With the theme's `focusVisible` ring turned off, `text` and `outlined` buttons have no focus indicator unless the ripple is turned on, and `disableElevation` removes the `contained` one.<!-- 1.4.11:gap:end -->
 - ⚠️ **2.2.2 Pause, Stop, Hide.** <!-- 2.2.2:gap:start -->The `loading` spinner turns until `loading` ends, and the user cannot pause it.<!-- 2.2.2:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body.<!-- 2.4.3:gap:end -->
 - ⚠️ **4.1.3 Status Messages.** <!-- 4.1.3:gap:start -->The `loading` state adds no live region, so the change may go unannounced.<!-- 4.1.3:gap:end -->
@@ -257,7 +257,7 @@ In the default dark palette, only `error` (`#f44336`) falls short:
 <!-- 1.4.11:start -->
 
 - The focus indicator, the `outlined` border, and any meaningful icon each need `3:1` against adjacent colors.
-- The indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline, and `contained` also gains a box-shadow. With the ring turned off, it is the focus ripple when the ripple is turned on, and the `contained` box-shadow, which `disableElevation` removes, so it can be absent entirely.
+- The indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline, and `contained` also gains a box-shadow. The ring sits `2px` outside the button, so the page is the color next to it. It is `4.60:1` against white, and `10.71:1` against `#121212`. With the ring turned off, it is the focus ripple when the ripple is turned on, and the `contained` box-shadow, which `disableElevation` removes, so it can be absent entirely.
 - Disabled buttons are exempt.
 
 **Manual testing steps**
@@ -550,7 +550,7 @@ Tested by: unit `Button.test.js`
 <!-- level-aaa:start -->
 
 - **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, its `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Default sizes (about 36 px) are below 44 px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Palettes target the AA 4.5:1, so several combinations fall short of 7:1. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.9 Link Purpose (Link Only), 2.4.12 Focus Not Obscured (Enhanced)**.

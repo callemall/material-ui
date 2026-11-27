@@ -4,6 +4,7 @@ import {
   alpha as systemAlpha,
   lighten as systemLighten,
   darken as systemDarken,
+  getContrastRatio,
 } from '@mui/system/colorManipulator';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
@@ -572,6 +573,15 @@ describe('createTheme', () => {
         expect(createTheme({ cssVariables }).focusVisible).to.deep.equal(
           createTheme({ cssVariables, focusVisible: true }).focusVisible,
         );
+      });
+    });
+
+    it('the default ring is at least 3:1 against the default backgrounds', () => {
+      ['light', 'dark'].forEach((mode) => {
+        const theme = createTheme({ cssVariables: false, palette: { mode } });
+        const { outlineColor } = theme.focusVisible;
+        expect(getContrastRatio(outlineColor, theme.palette.background.default)).to.be.at.least(3);
+        expect(getContrastRatio(outlineColor, theme.palette.background.paper)).to.be.at.least(3);
       });
     });
 

@@ -1,19 +1,5 @@
 [
   {
-    "gap": "The keyboard focus ring's contrast is not yet measured for each component, and with the ring turned off, the indicator can fall below 3:1",
-    "criteria": ["1.4.11"],
-    "affected": [
-      "AccordionSummary",
-      "Button",
-      "Checkbox",
-      "IconButton",
-      "Radio",
-      "Switch",
-      "ToggleButton"
-    ],
-    "workaround": "Keep the theme's `focusVisible` ring on, as it is by default — see below"
-  },
-  {
     "gap": "Some default palette colors fall short of contrast minimums",
     "criteria": ["1.4.3", "1.4.11"],
     "affected": [

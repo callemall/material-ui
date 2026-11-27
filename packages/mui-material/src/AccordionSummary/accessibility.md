@@ -12,15 +12,15 @@ This is the item-level report for the accordion header button. The root `<Accord
 
 | Result                | Count |
 | :-------------------- | :---- |
-| ✅ Supports           | 23    |
-| ⚠️ Partially Supports | 1     |
+| ✅ Supports           | 24    |
+| ⚠️ Partially Supports | 0     |
 | ❌ Does Not Support   | 0     |
 | ➖ Not Applicable     | 31    |
 | 🚩 Flagged            | 3/24  |
 
 ## Known gaps
 
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The `focusVisible` ring's contrast is untested here. With the ring turned off, the keyboard-focus indicator is only a background tint (`action.focus`), about 1.3:1 against the adjacent `paper` surface, below the 3:1 minimum.<!-- 1.4.11:gap:end -->
+None.
 
 ## Success criteria
 
@@ -97,12 +97,12 @@ This is the item-level report for the accordion header button. The root `<Accord
 
 #### 1.4.11 Non-text Contrast · AA
 
-`🚩` · `⚠️ Partially Supports` · `● Component`
+`🚩` · `✅ Supports` · `● Component`
 
 <!-- 1.4.11:start -->
 
-- The keyboard-focus indicator is the theme's `focusVisible` ring. Its contrast is untested.
-- With `focusVisible: false` on the theme, the indicator is a background change to `action.focus` (`rgba(0, 0, 0, 0.12)`), about 1.3:1 against the adjacent `paper` surface, below the 3:1 minimum; `ButtonBase` sets `outline: 0`, so no outline backs it up.
+- The keyboard-focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline drawn inside the summary. Against the `paper` surface, it is `4.60:1` in light mode and about `9.5:1` in dark mode.
+- With `focusVisible: false` on the theme, the indicator is a background change to `action.focus` (`rgba(0, 0, 0, 0.12)`), about 1.3:1 against the adjacent `paper` surface, below the 3:1 minimum; `ButtonBase` sets `outline: 0`, so no outline backs it up. Then the author must style the `.Mui-focusVisible` class.
 - The `expandIcon` uses `action.active` (`rgba(0, 0, 0, 0.54)`), about 4.6:1 on `paper`, which clears 3:1.
 
 **Manual testing steps**
@@ -112,7 +112,7 @@ This is the item-level report for the accordion header button. The root `<Accord
 
 <!-- 1.4.11:end -->
 
-**Pass:** <!-- 1.4.11:pass:start -->the focus indicator and the icon are each at least 3:1. The `action.focus` tint, used when the theme turns the ring off, is the known shortfall.<!-- 1.4.11:pass:end -->
+**Pass:** <!-- 1.4.11:pass:start -->the focus indicator and the icon are each at least 3:1. The `action.focus` tint, used when the theme turns the ring off, does not pass.<!-- 1.4.11:pass:end -->
 
 #### 2.4.11 Focus Not Obscured (Minimum) · AA
 
@@ -232,7 +232,7 @@ Tested by: unit `AccordionSummary.test.js` · Playwright
 
 - Keyboard focus adds the `.Mui-focusVisible` class, and the theme's `focusVisible` ring draws an outline inside the summary, so the next accordion in a stack does not cover it (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)); mouse focus is suppressed. Covered by a Playwright test that compares the control focused and unfocused, and by a unit test in a real browser that confirms the inset outline.
 - With `focusVisible: false` on the theme, the class applies an `action.focus` background instead, and `ButtonBase` removes the native outline, so this tint is the only indicator.
-- Covered by a unit test in [`AccordionSummary.test.js`](./AccordionSummary.test.js) that confirms the focus-visible state fires; whether the indicator is perceptible enough is the visual step (the tint's contrast is the 1.4.11 shortfall).
+- Covered by a unit test in [`AccordionSummary.test.js`](./AccordionSummary.test.js) that confirms the focus-visible state fires; whether the indicator is perceptible enough is the visual step.
 
 **Manual testing steps**
 
@@ -439,7 +439,7 @@ Tested by: unit `AccordionSummary.test.js`
 The following SC are applicable but out of scope:
 
 - **2.3.3 Animation from Interactions.** The `expandIcon` rotation honors `prefers-reduced-motion` only when the theme sets `motion.reducedMotion` to `system` or `always`; the default is `never`. `🚩`
-- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against the area and contrast thresholds. The `action.focus` tint, used when the ring is off, is unlikely to meet them. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against the `paper` surface in light mode, which matches the `2px` and `3:1` thresholds there. The criterion is not rated here. The `action.focus` tint, used when the ring is off, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44px.** The summary (48px tall) meets it; nested action buttons may not. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** `text.primary` clears 7:1, but `text.secondary` (about 5.7:1) does not. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

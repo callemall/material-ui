@@ -15,7 +15,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 ## Known gaps
 
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->Text inside the button takes the icon color. In `info` (`3.86:1`) and `warning` (`3.11:1`), it is less than `4.5:1` on the default background.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The focus ring's contrast is untested. When the ripple is turned on, the focus ripple is `1.40:1` to `1.65:1` against white, and on it, `info` and `warning` icons are less than `3:1`. A hovered `warning` icon is `2.98:1`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->When the ripple is turned on, the focus ripple is `1.40:1` to `1.65:1` against white, and on it, `info` and `warning` icons are less than `3:1`. A hovered `warning` icon is `2.98:1`.<!-- 1.4.11:gap:end -->
 - ⚠️ **2.2.2 Pause, Stop, Hide.** <!-- 2.2.2:gap:start -->The `loading` spinner turns until `loading` ends, and the user cannot pause it.<!-- 2.2.2:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body.<!-- 2.4.3:gap:end -->
 - ⚠️ **4.1.3 Status Messages.** <!-- 4.1.3:gap:start -->The `loading` state adds no live region, so a screen reader can miss the change.<!-- 4.1.3:gap:end -->
@@ -250,7 +250,7 @@ Tested by: unit `IconButton.test.js`
 
 - The icon is a graphical object, so it needs `3:1` against the background. A unit test confirms that the icon reaches `3:1` against `background.paper` in the light theme, for `default` and each palette color. `warning` is the lowest, at `3.11:1`.
 - On hover, the background gets a `4%` tint of the icon color. A hovered `warning` icon is `2.98:1`, which is less than `3:1`.
-- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. Its contrast is untested here.
+- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. It is `4.60:1` against white, and `10.71:1` against `#121212`.
 - When the ripple is turned on, keyboard focus also shows the focus ripple: the icon color at `30%` opacity. Against white, it is `1.40:1` (`warning`) to `1.65:1` (`secondary`), which is less than `3:1`. `disableRipple` and `disableFocusRipple` remove it.
 - The ripple also sits behind the icon. On it, `info` (`2.64:1`) and `warning` (`2.22:1`) icons are less than `3:1`.
 - The `loading` spinner uses `action.disabled`, about `1.88:1` against white. The button is disabled while it shows, so the exemption for inactive components can apply. This needs a review.
@@ -536,7 +536,7 @@ Tested by: unit `IconButton.test.js`
 <!-- level-aaa:start -->
 
 - **2.5.5 Target Size (Enhanced), 44 px.** `small` and `medium` are smaller than 44 px. Only `large` (52 px) is larger. `🚩`
-- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against it. The focus ripple, when turned on, does not meet it, because its contrast is `1.40:1` to `1.65:1`. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, does not meet it, because its contrast is `1.40:1` to `1.65:1`. `🚩`
 - **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, it honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `🚩`
 
 <!-- level-aaa:end -->

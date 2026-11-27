@@ -46,7 +46,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.3.1 Info and Relationships** — role and state match the visual presentation.
 - [ ] 🔍 **1.4.1 Use of Color** — the open and closed states stay distinguishable without color.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — at least 4.5:1 for the label text. Disabled summaries are exempt.
-- [ ] 🔍 **1.4.11 Non-text Contrast** — the focus indicator and the icon are each at least 3:1. The `action.focus` tint, used when the theme turns the ring off, is the known shortfall.
+- [ ] 🔍 **1.4.11 Non-text Contrast** — the focus indicator and the icon are each at least 3:1. The `action.focus` tint, used when the theme turns the ring off, does not pass.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every label describes its section, not a vague "Details".
 - [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused summary shows a visible indicator.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — name, role, and state are correct for the native and non-native summaries.

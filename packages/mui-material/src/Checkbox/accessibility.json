@@ -1,4 +1,8 @@
 {
   "axe": "docs/data/material/components/checkboxes/checkboxes.a11y.json",
-  "criteria": { "2.5.8": { "responsibility": "Shared" }, "3.3.2": { "flagged": true } }
+  "criteria": {
+    "1.4.11": { "conformance": "Supports" },
+    "2.5.8": { "responsibility": "Shared" },
+    "3.3.2": { "flagged": true }
+  }
 }
