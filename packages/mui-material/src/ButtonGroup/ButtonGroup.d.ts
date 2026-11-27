@@ -47,7 +47,7 @@ export interface ButtonGroupOwnProps {
   disableFocusRipple?: boolean | undefined;
   /**
    * If `true`, the button ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**

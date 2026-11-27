@@ -87,7 +87,7 @@ const RatingRoot = styled('span', {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
       pointerEvents: 'none',
     },
-    // Legacy default, superseded when the curated ring is opted in.
+    // Legacy default, used when the theme turns the curated ring off.
     [`&.${ratingClasses.focusVisible} .${ratingClasses.iconActive}`]: theme.focusVisible || {
       outline: '1px solid #999',
     },
@@ -138,7 +138,7 @@ const RatingLabel = styled('label', {
           bottom: 0,
           position: 'absolute',
           width: '100%',
-          // Legacy default, superseded when the curated ring is opted in.
+          // Legacy default, used when the theme turns the curated ring off.
           ...(theme.focusVisible || { outline: '1px solid #999' }),
         },
       },

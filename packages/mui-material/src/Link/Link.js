@@ -154,7 +154,7 @@ const LinkRoot = styled(Typography, {
             '&::-moz-focus-inner': {
               borderStyle: 'none', // Remove Firefox dotted outline.
             },
-            // Browser default focus ring, unless the curated ring is opted in (spread at the root).
+            // Browser default focus ring when the theme turns the curated ring off (it is spread at the root otherwise).
             ...(!theme.focusVisible && {
               [`&.${linkClasses.focusVisible}`]: {
                 outline: 'auto',

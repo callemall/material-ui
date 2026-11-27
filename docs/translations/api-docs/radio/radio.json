@@ -8,7 +8,9 @@
       "description": "The color of the component. It supports both default and custom theme colors, which can be added as shown in the <a href=\"https://mui.com/material-ui/customization/palette/#custom-colors\">palette customization guide</a>."
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
-    "disableRipple": { "description": "If <code>true</code>, the ripple effect is disabled." },
+    "disableRipple": {
+      "description": "If <code>true</code>, the ripple effect and the hover background are disabled. If <code>false</code>, the ripple effect is enabled. By default, the ripple effect is disabled and the hover background is kept."
+    },
     "icon": { "description": "The icon to display when the component is unchecked." },
     "id": { "description": "The id of the <code>input</code> element." },
     "name": { "description": "Name attribute of the <code>input</code> element." },

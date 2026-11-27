@@ -239,6 +239,7 @@ The theme's [focus ring](/material-ui/customization/focus-visible/) is now on by
 Before, it was off unless the theme set `focusVisible: true`.
 
 With the ring on, Chip, MenuItem, ListItemButton, AccordionSummary, PaginationItem, CardActionArea, Autocomplete options and the Slider thumb no longer change their background on keyboard focus, because the ring replaces it.
+The ring also replaces the browser outline on Link and the gray outline on Rating.
 
 If your app styles keyboard focus itself, it now shows both. To keep only your styles, turn the ring off:
 

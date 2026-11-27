@@ -228,22 +228,19 @@ describe('<ToggleButton />', () => {
 
     // `:focus-visible` is only reliable in a real browser, so this runs there (not jsdom).
     it.skipIf(isJsdom())(
-      '2.4.7 Focus Visible: disableRipple removes the only focus indicator',
+      '2.4.7 Focus Visible: shows the theme ring on keyboard focus, without a ripple',
       () => {
-        render(
-          <ToggleButton value="x" disableRipple>
-            Toggle
-          </ToggleButton>,
-        );
+        render(<ToggleButton value="x">Toggle</ToggleButton>);
         const button = screen.getByRole('button');
 
+        expect(button).toHaveComputedStyle({ outlineStyle: 'none' });
         simulatePointerDevice();
         focusVisible(button);
 
-        // Keyboard focus is detected, but `disableRipple` leaves no ripple — the only
-        // focus style the component provides.
+        // The ripple is off by default, so the ring is the focus indicator.
         expect(button).to.have.class(buttonBaseClasses.focusVisible);
         expect(button.querySelector('.MuiTouchRipple-root')).to.equal(null);
+        expect(button).toHaveComputedStyle({ outlineStyle: 'solid' });
       },
     );
 

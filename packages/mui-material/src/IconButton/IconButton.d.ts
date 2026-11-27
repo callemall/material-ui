@@ -42,6 +42,15 @@ export interface IconButtonOwnProps {
    */
   disableFocusRipple?: boolean | undefined;
   /**
+   * If `true`, the ripple effect and the hover background are disabled.
+   * If `false`, the ripple effect is enabled.
+   * By default, the ripple effect is disabled and the hover background is kept.
+   *
+   * ⚠️ If the theme turns `focusVisible` off, there is no styling for :focus-visible without a ripple.
+   * Be sure to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
+   */
+  disableRipple?: boolean | undefined;
+  /**
    * If given, uses a negative margin to counteract the padding on one
    * side (this is often helpful for aligning the left or right
    * side of the icon with content above or below, without ruining the border

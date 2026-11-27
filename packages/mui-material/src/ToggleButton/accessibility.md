@@ -16,7 +16,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - ⚠️ **1.4.1 Use of Color.** <!-- 1.4.1:gap:start -->For the color variants (`primary`, `error`, `info`, `success`), the selected and unselected labels are near-identical in grayscale lightness, so the pressed state is conveyed almost entirely by hue.<!-- 1.4.1:gap:end -->
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->When selected, the `primary`, `error`, `info`, and `warning` labels (their `color.main` text over the tinted selected background) fall short of 4.5:1.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The focus indicator is the ripple; `disableRipple`/`disableFocusRipple` remove it, leaving no focus indicator unless the theme enables `focusVisible`. The selected-state fill is untested for 3:1.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The focus indicator's contrast is untested, and with the theme's `focusVisible` ring turned off, there is no focus indicator unless the ripple is turned on. The selected-state fill is untested for 3:1.<!-- 1.4.11:gap:end -->
 
 ## Success criteria
 
@@ -195,13 +195,13 @@ Tested by: axe-core `color-contrast` ❌
 <!-- 1.4.11:start -->
 
 - The label or icon identifies the control, so WCAG does not require the `divider` border to reach 3:1. The pieces that do need 3:1 are the focus indicator and the visual cue that marks the pressed state.
-- The focus indicator is the ripple; `disableRipple`/`disableFocusRipple` remove it, so it can be absent entirely. The selected-state fill (`action.selectedOpacity`, 0.08) is faint and untested against the unselected state. Disabled toggles are exempt.
+- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. With the ring turned off, it is the focus ripple when the ripple is turned on, so it can be absent entirely. The selected-state fill (`action.selectedOpacity`, 0.08) is faint and untested against the unselected state. Disabled toggles are exempt.
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to a toggle so its focus indicator shows, and measure the indicator against the colors next to it.
 2. Measure a selected toggle's fill (and any meaningful icon) against the unselected state and the background.
-3. Set `disableRipple` or `disableFocusRipple` on a toggle (no demo ships these) and repeat: the focus indicator should be gone.
+3. Set `focusVisible: false` on the theme and repeat: the focus indicator should be gone.
 
 <!-- 1.4.11:end -->
 
@@ -233,21 +233,21 @@ Tested by: unit `ToggleButton.test.js` · Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus shows the `.Mui-focusVisible` ripple (suppressed for mouse). The component sets no other focus style.
-- `disableRipple` removes every ripple and `disableFocusRipple` removes the focus ripple, so either prop leaves the toggle with no visible focus indicator (the `disableRipple` prop documents this).
-- Confirmed by a unit test in [`./ToggleButton.test.js`](./ToggleButton.test.js) (no focus ripple under `disableRipple`).
-- With `focusVisible: true` on the theme, keyboard focus draws an outline ring that does not depend on the ripple (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). The indicator stays visible under `disableRipple` and `disableFocusRipple`. Removing the ripple without the ring is the author's choice. Covered by a Playwright test that compares the control focused and unfocused with the ring enabled and the ripple disabled.
+- Keyboard focus adds the `.Mui-focusVisible` class (suppressed for mouse), and the theme's `focusVisible` ring draws an outline (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). The component sets no other focus style.
+- The ring does not depend on the ripple, which is off by default, so it stays visible under `disableRipple` and `disableFocusRipple`. Covered by a Playwright test that compares the control focused and unfocused with the ripple disabled.
+- With `focusVisible: false` on the theme, the indicator is the focus ripple when the ripple is turned on. `disableRipple` removes every ripple and `disableFocusRipple` removes the focus ripple, so either prop then leaves the toggle with no visible focus indicator (the `disableRipple` prop documents this).
+- Confirmed by a unit test in [`./ToggleButton.test.js`](./ToggleButton.test.js) (keyboard focus shows the ring, without a ripple).
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to move focus across toggle buttons (standalone and within a `ToggleButtonGroup`).
 2. Confirm a clear focus indicator appears, and that it looks different from the selected style.
 3. Click a toggle with the mouse and confirm the indicator does not appear (it is keyboard-only).
-4. With `focusVisible: true` on the theme, set `disableRipple` or `disableFocusRipple` on a toggle (no demo ships these) and <kbd>Tab</kbd> to it.
+4. Set `disableRipple` or `disableFocusRipple` on a toggle (no demo ships these), <kbd>Tab</kbd> to it, and confirm the ring still shows.
 
 <!-- 2.4.7:end -->
 
-**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused toggle shows a visible indicator. Under `disableRipple` and `disableFocusRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.<!-- 2.4.7:pass:end -->
+**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused toggle shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.<!-- 2.4.7:pass:end -->
 
 #### 4.1.2 Name, Role, Value · A
 
@@ -359,7 +359,7 @@ Tested by: unit `ToggleButton.test.js`
 
 <!-- 2.5.2:start -->
 
-- Activation runs on `click`, fired on pointer-up over the target. `onMouseDown` only starts the ripple, and releasing off the target cancels, so nothing runs on the down event.
+- Activation runs on `click`, fired on pointer-up over the target. `onMouseDown` only starts the ripple, when it is turned on, and releasing off the target cancels, so nothing runs on the down event.
 - Confirmed by a unit test in [`./ToggleButton.test.js`](./ToggleButton.test.js) (a pointer released off the target does not activate; `click` does). Covered by unit tests.
 
 <!-- 2.5.2:end -->
@@ -399,7 +399,7 @@ Tested by: unit `ToggleButton.test.js`
 
 <!-- 3.2.1:start -->
 
-- Focus triggers only the focus-visible ripple and `onFocus` callbacks. There is no navigation, dialog, or focus move, so focus alone changes no context.
+- Focus triggers only the focus indicator and `onFocus` callbacks. There is no navigation, dialog, or focus move, so focus alone changes no context.
 - Confirmed by a unit test in [`./ToggleButton.test.js`](./ToggleButton.test.js) (focusing the toggle does not activate it).
 
 <!-- 3.2.1:end -->
@@ -448,8 +448,8 @@ Tested by: unit `ToggleButton.test.js`
 
 The following SC are applicable but out of scope:
 
-- **2.3.3 Animation from Interactions.** The ripple's `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`; `disableRipple` also removes it. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The focus indicator is unlikely to meet the area and 3:1 thresholds, especially with `disableRipple`. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, its `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** The `small` size (about 40 px) is below 44 px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Palettes target the AA 4.5:1, so several selected colors fall short of 7:1. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

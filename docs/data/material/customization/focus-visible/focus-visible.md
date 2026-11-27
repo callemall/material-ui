@@ -194,7 +194,9 @@ The indicator hugs whatever box the svg renders at, so smaller replacement icons
 
 ### Component focus-visible styles are replaced by the theme
 
-Some components indicate keyboard focus with a translucent background or overlay by default — the `Chip`, `MenuItem`, `ListItemButton`, `AccordionSummary`, `PaginationItem`, `CardActionArea`, `Autocomplete` options, and the `Slider` thumb. With the theme's indicator on, these component focus-visible styles are removed so that the theme's indicator is the only one, consistent across all components — hover, selected, and active styles are unchanged.
+Some components have a keyboard focus style of their own: a translucent background or overlay on the `Chip`, `MenuItem`, `ListItemButton`, `AccordionSummary`, `PaginationItem`, `CardActionArea`, `Autocomplete` options, and the `Slider` thumb, the browser outline on `Link`, and a gray outline on `Rating`.
+The theme's indicator replaces these styles, so it's the only focus indicator and it looks the same across all components. Hover, selected, and active styles are unchanged.
+With `focusVisible: false`, the components use their own focus styles again.
 
 ### Recomposing a theme with a palette change
 

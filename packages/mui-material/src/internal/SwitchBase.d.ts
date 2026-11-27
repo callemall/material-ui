@@ -60,7 +60,7 @@ export interface SwitchBaseProps
   disabled?: boolean | undefined;
   /**
    * If `true`, the ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**

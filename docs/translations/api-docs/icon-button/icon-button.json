@@ -11,7 +11,7 @@
       "description": "If <code>true</code>, the  keyboard focus ripple is disabled."
     },
     "disableRipple": {
-      "description": "If <code>true</code>, the ripple effect is disabled.<br>⚠️ If the theme turns <code>focusVisible</code> off, there is no styling for :focus-visible without a ripple. Be sure to highlight the element by applying separate styles with the <code>.Mui-focusVisible</code> class."
+      "description": "If <code>true</code>, the ripple effect and the hover background are disabled. If <code>false</code>, the ripple effect is enabled. By default, the ripple effect is disabled and the hover background is kept.<br>⚠️ If the theme turns <code>focusVisible</code> off, there is no styling for :focus-visible without a ripple. Be sure to highlight the element by applying separate styles with the <code>.Mui-focusVisible</code> class."
     },
     "edge": {
       "description": "If given, uses a negative margin to counteract the padding on one side (this is often helpful for aligning the left or right side of the icon with content above or below, without ruining the border size and shape)."

@@ -269,6 +269,7 @@ Fab.propTypes /* remove-proptypes */ = {
   disableFocusRipple: PropTypes.bool,
   /**
    * If `true`, the ripple effect is disabled.
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**

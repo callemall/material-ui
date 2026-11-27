@@ -46,7 +46,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.3.1 Info and Relationships** — role and state match the visual presentation.
 - [ ] 🔍 **1.4.1 Use of Color** — the open and closed states stay distinguishable without color.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — at least 4.5:1 for the label text. Disabled summaries are exempt.
-- [ ] 🔍 **1.4.11 Non-text Contrast** — the focus indicator and the icon are each at least 3:1. The focus indicator is the known shortfall.
+- [ ] 🔍 **1.4.11 Non-text Contrast** — the focus indicator and the icon are each at least 3:1. The `action.focus` tint, used when the theme turns the ring off, is the known shortfall.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every label describes its section, not a vague "Details".
 - [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused summary shows a visible indicator.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — name, role, and state are correct for the native and non-native summaries.
@@ -76,7 +76,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.3 Focus Order** — focus moves to the next element after the button.
 - [ ] 🔁 **2.4.4 Link Purpose (In Context)** — a user can tell where the link goes. Replace vague labels like "Learn more" or "click here".
 - [ ] 🔁 **2.4.6 Headings and Labels** — every label describes its action ("Submit order", not "OK").
-- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused button shows a visible indicator. Under `disableRipple`, `disableFocusRipple`, and `disableElevation`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused button shows a visible indicator. With `focusVisible: false` on the theme, the indicator comes from the focus ripple, the `contained` box-shadow, or author styles.
 - [ ] 🔁 **3.3.2 Labels or Instructions** — the label clearly tells the user what to upload, not just "Upload".
 - [ ] 🔁 **4.1.2 Name, Role, Value** — name, role, and state are correct for every variant, and state changes are announced.
 - [ ] 🔍 **4.1.3 Status Messages** — the change is announced without the user moving focus to it. It is not, because the component adds no live region; wrap the status in `role="status"` to fix it.
@@ -91,7 +91,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — label and helper/error text meet `4.5:1` (`3:1` for large text) against the actual background.
 - [ ] 🔁 **1.4.11 Non-text Contrast** — the indicator in every active state (unchecked outline, checked fill, indeterminate dash) and the focus indicator are `3:1` against adjacent colors; disabled is exempt.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every provided label and legend describes its purpose.
-- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused checkbox shows a visible indicator. Under `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused checkbox shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.
 - [ ] 🔁 **3.3.2 Labels or Instructions** — every checkbox has a label or instruction presented to all users, via `FormControlLabel`, adjacent text, or clear context.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the role, the checked/unchecked/mixed/disabled state with change notification, and an author-supplied accessible name are all programmatically determinable.
 
@@ -127,12 +127,12 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces "button", "link", the disabled state, and the pressed state where they apply.
 - [ ] 🔁 **1.4.1 Use of Color** — the purpose of each icon button stays clear without color.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — the text is at least `4.5:1`. `info` and `warning` are the known failures.
-- [ ] 🔁 **1.4.11 Non-text Contrast** — each icon and the focus indicator are at least `3:1`. Disabled buttons are exempt. The default focus ripple fails. To fix it, enable the `focusVisible` theme ring and set `disableFocusRipple`.
+- [ ] 🔁 **1.4.11 Non-text Contrast** — each icon and the focus indicator are at least `3:1`. Disabled buttons are exempt. The focus ripple fails, so with the ripple turned on, set `disableFocusRipple` and keep the `focusVisible` theme ring.
 - [ ] 🔍 **2.2.2 Pause, Stop, Hide** — the spinner shows for less than five seconds, or the user can pause or hide it. With the default styles, the user cannot pause it. Keep `loading` short, or show the progress elsewhere.
 - [ ] 🔁 **2.4.3 Focus Order** — focus moves to the next element after the button.
 - [ ] 🔁 **2.4.4 Link Purpose (In Context)** — a user can tell where each link goes, for example "Open settings" and not "Link".
 - [ ] 🔁 **2.4.6 Headings and Labels** — each label tells the action, for example "Delete file", not "delete icon".
-- [ ] 🔁 **2.4.7 Focus Visible** — each icon button shows a visible indicator on keyboard focus. With `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — each icon button shows a visible indicator on keyboard focus. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.
 - [ ] 🔁 **2.5.8 Target Size (Minimum)** — the width and height are at least 24 CSS px, or a 24 px circle on the target does not touch another target.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the name, role, and state are correct for each kind, and the disabled one announces "disabled" and the `href` one "link".
 - [ ] 🔍 **4.1.3 Status Messages** — the screen reader announces the change without a focus move.
@@ -174,7 +174,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — label and helper or error text meet `4.5:1` (`3:1` for large text) against the actual background.
 - [ ] 🔁 **1.4.11 Non-text Contrast** — the dot and circle in every active state and the focus indicator are `3:1` against adjacent colors; disabled is exempt.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every provided label describes its purpose.
-- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused radio shows a visible indicator. Under `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused radio shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the role, the checked or unchecked and disabled state with change notification, and an author-supplied accessible name are all programmatically determinable.
 
 ## RadioGroup
@@ -197,7 +197,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — label and helper text meet `4.5:1` (`3:1` for large text) against the actual background.
 - [ ] 🔁 **1.4.11 Non-text Contrast** — the thumb against the track, the track against the page, and the focus indicator are each at least `3:1`; disabled is exempt. Today the default thumb and track are the known failures.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every provided label and legend describes its purpose.
-- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused switch shows a visible indicator. Under `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused switch shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the role, the on/off state with change notification, and an author-supplied accessible name are all programmatically determinable.
 
 ## TextField
@@ -224,7 +224,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — at least 4.5:1, or 3:1 for large text, in the resting and hover states. Disabled is exempt; selected `primary`, `error`, `info`, and `warning` are the known failures.
 - [ ] 🔁 **1.4.11 Non-text Contrast** — the focus indicator and any meaningful icon are each at least 3:1, and the pressed state stays identifiable. Disabled parts are exempt.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every label describes its action ("Bold", not "B").
-- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused toggle shows a visible indicator. Under `disableRipple` and `disableFocusRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused toggle shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — name, role, and state are correct for every variant, and state changes are announced.
 
 ## ToggleButtonGroup

@@ -45,6 +45,7 @@ export interface FabOwnProps {
   disableFocusRipple?: boolean | undefined;
   /**
    * If `true`, the ripple effect is disabled.
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**

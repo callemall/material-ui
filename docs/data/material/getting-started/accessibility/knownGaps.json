@@ -1,17 +1,17 @@
 [
   {
-    "gap": "By default, the keyboard focus indicator is the ripple or a background tint, and its contrast can fall below 3:1",
+    "gap": "The keyboard focus ring's contrast is not yet measured for each component, and with the ring turned off, the indicator can fall below 3:1",
     "criteria": ["1.4.11"],
     "affected": [
       "AccordionSummary",
       "Button",
       "Checkbox",
-      { "component": "IconButton", "note": "the ring needs `disableFocusRipple` too" },
+      "IconButton",
       "Radio",
       "Switch",
       "ToggleButton"
     ],
-    "workaround": "Enable `focusVisible` in your theme — see below"
+    "workaround": "Keep the theme's `focusVisible` ring on, as it is by default — see below"
   },
   {
     "gap": "Some default palette colors fall short of contrast minimums",

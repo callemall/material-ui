@@ -11,7 +11,7 @@
       "default": "'primary'"
     },
     "disabled": { "type": { "name": "bool" } },
-    "disableRipple": { "type": { "name": "bool" }, "default": "false" },
+    "disableRipple": { "type": { "name": "bool" } },
     "icon": { "type": { "name": "node" }, "default": "<RadioButtonIcon />" },
     "id": { "type": { "name": "string" } },
     "name": { "type": { "name": "string" } },

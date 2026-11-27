@@ -11,7 +11,9 @@
       "description": "The default checked state. Use when the component is not controlled."
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
-    "disableRipple": { "description": "If <code>true</code>, the ripple effect is disabled." },
+    "disableRipple": {
+      "description": "If <code>true</code>, the ripple effect and the hover background are disabled. If <code>false</code>, the ripple effect is enabled. By default, the ripple effect is disabled and the hover background is kept."
+    },
     "icon": { "description": "The icon to display when the component is unchecked." },
     "id": { "description": "The id of the <code>input</code> element." },
     "indeterminate": {

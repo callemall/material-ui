@@ -15,7 +15,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 // The other FocusVisible fixtures pin the `Mui-focusVisible` class for the
 // static screenshots. This one keeps the natural tab order instead:
 // `registerFocusVisibleSuites` tabs to each control and diffs screenshots.
-// The ripple is disabled, so with `focusVisible: true` the outline ring is
+// The theme pins the defaults (ring on, ripple off), so the outline ring is
 // the only thing that can change pixels on focus.
 //
 // Every control here must appear in `FOCUS_RING_TARGETS`: the suite derives

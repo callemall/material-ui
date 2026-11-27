@@ -86,8 +86,9 @@ export interface CheckboxProps
    */
   disabled?: SwitchBaseProps['disabled'] | undefined;
   /**
-   * If `true`, the ripple effect is disabled.
-   * @default false
+   * If `true`, the ripple effect and the hover background are disabled.
+   * If `false`, the ripple effect is enabled.
+   * By default, the ripple effect is disabled and the hover background is kept.
    */
   disableRipple?: SwitchBaseProps['disableRipple'] | undefined;
   /**

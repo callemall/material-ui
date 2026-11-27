@@ -426,7 +426,7 @@ Switch.propTypes /* remove-proptypes */ = {
   disabled: PropTypes.bool,
   /**
    * If `true`, the ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**

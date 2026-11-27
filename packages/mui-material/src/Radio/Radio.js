@@ -131,7 +131,7 @@ const Radio = React.forwardRef(function Radio(inProps, ref) {
     size = 'medium',
     className,
     disabled: disabledProp,
-    disableRipple = false,
+    disableRipple: disableRippleProp,
     slots = {},
     slotProps = {},
     ...other
@@ -152,7 +152,8 @@ const Radio = React.forwardRef(function Radio(inProps, ref) {
   const ownerState = {
     ...props,
     disabled,
-    disableRipple,
+    // The hover background stays unless the ripple is disabled explicitly.
+    disableRipple: disableRippleProp ?? false,
     color,
     size,
   };
@@ -204,7 +205,7 @@ const Radio = React.forwardRef(function Radio(inProps, ref) {
       checked,
       // Forward the raw prop so an unset value stays `undefined` and ButtonBase resolves its
       // own default — letting a global `MuiButtonBase.defaultProps.disableRipple` apply here.
-      disableRipple: props.disableRipple,
+      disableRipple: disableRippleProp,
       slots,
       slotProps: {
         // Do not forward `slotProps.root` again because it's already handled by the `RootSlot` in this file.
@@ -257,8 +258,9 @@ Radio.propTypes /* remove-proptypes */ = {
    */
   disabled: PropTypes.bool,
   /**
-   * If `true`, the ripple effect is disabled.
-   * @default false
+   * If `true`, the ripple effect and the hover background are disabled.
+   * If `false`, the ripple effect is enabled.
+   * By default, the ripple effect is disabled and the hover background is kept.
    */
   disableRipple: PropTypes.bool,
   /**

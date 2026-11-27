@@ -173,7 +173,7 @@ These item-level criteria are rated once in the [Radio report](../Radio/accessib
 - **1.4.11 Non-text Contrast (AA).** <!-- 1.4.11:start -->Each option's dot and circle at 3:1.<!-- 1.4.11:end -->
 - **1.4.12 Text Spacing (AA).** <!-- 1.4.12:start -->Each option's label under spacing overrides.<!-- 1.4.12:end -->
 - **2.1.2 No Keyboard Trap (A).** <!-- 2.1.2:start -->Each option as a native input.<!-- 2.1.2:end -->
-- **2.4.7 Focus Visible (AA).** <!-- 2.4.7:start -->Each option's focus ripple.<!-- 2.4.7:end -->
+- **2.4.7 Focus Visible (AA).** <!-- 2.4.7:start -->Each option's `focusVisible` ring.<!-- 2.4.7:end -->
 - **2.4.11 Focus Not Obscured (Minimum) (AA).** <!-- 2.4.11:start -->Each option's focus visibility.<!-- 2.4.11:end -->
 - **2.5.2 Pointer Cancellation (A).** <!-- 2.5.2:start -->Each option activating on pointer-up.<!-- 2.5.2:end -->
 - **2.5.3 Label in Name (A).** <!-- 2.5.3:start -->Each option's accessible name containing its label.<!-- 2.5.3:end -->
@@ -211,8 +211,8 @@ These item-level criteria are rated once in the [Radio report](../Radio/accessib
 
 The following SC are applicable but out of scope:
 
-- **2.3.3 Animation from Interactions.** Each option's ripple `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`; `disableRipple` also removes it. The default is `never`. `🚩`
-- **2.4.13 Focus Appearance.** The option focus ripple is unlikely to meet the area and 3:1 thresholds, and `disableRipple` removes it. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, each option's ripple `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `🚩`
+- **2.4.13 Focus Appearance.** The option `focusVisible` ring has not been measured against the area and contrast thresholds. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Default option sizes (42px medium, 38px small) are below 44px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Option labels (`text.primary`, about 16:1) clear 7:1, but helper text (about 5:1) and the dot and circle fall short where the 7:1 bar applies. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

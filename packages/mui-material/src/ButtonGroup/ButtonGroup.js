@@ -256,7 +256,7 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
     disabled = false,
     disableElevation = false,
     disableFocusRipple = false,
-    disableRipple = false,
+    disableRipple,
     fullWidth = false,
     orientation = 'horizontal',
     size = 'medium',
@@ -399,7 +399,7 @@ ButtonGroup.propTypes /* remove-proptypes */ = {
   disableFocusRipple: PropTypes.bool,
   /**
    * If `true`, the button ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**
