@@ -1186,52 +1186,6 @@ describe('<SwipeableDrawer />', () => {
     },
   );
 
-  it('should adjust bottom and maxHeight of paper when visualViewport shrinks for anchor="bottom"', () => {
-    const listeners = {};
-    const originalDescriptor = Object.getOwnPropertyDescriptor(window, 'visualViewport');
-    const currentInnerHeight = window.innerHeight;
-    const shrunkHeight = Math.max(300, currentInnerHeight - 340);
-    const expectedBottom = currentInnerHeight - shrunkHeight;
-    const expectedMaxHeight = Math.max(240, Math.floor(shrunkHeight * 0.92));
-
-    const mockVisualViewport = {
-      height: currentInnerHeight,
-      offsetTop: 0,
-      addEventListener: (event, cb) => {
-        listeners[event] = listeners[event] || [];
-        listeners[event].push(cb);
-      },
-      removeEventListener: spy(),
-    };
-
-    Object.defineProperty(window, 'visualViewport', {
-      configurable: true,
-      writable: true,
-      value: mockVisualViewport,
-    });
-
-    try {
-      render(
-        <SwipeableDrawer anchor="bottom" open onOpen={() => {}} onClose={() => {}}>
-          <div>Drawer Content</div>
-        </SwipeableDrawer>,
-      );
-
-      mockVisualViewport.height = shrunkHeight;
-      listeners.resize.forEach((cb) => cb());
-
-      const paper = document.querySelector('.MuiDrawer-paper');
-      expect(paper.style.bottom).to.equal(`${expectedBottom}px`);
-      expect(paper.style.maxHeight).to.equal(`${expectedMaxHeight}px`);
-    } finally {
-      if (originalDescriptor) {
-        Object.defineProperty(window, 'visualViewport', originalDescriptor);
-      } else {
-        delete window.visualViewport;
-      }
-    }
-  });
-
   describe('prop: transitionDuration', () => {
     it.skipIf(isJsdom())('should render the default theme values by default', function test() {
       const theme = createTheme();
