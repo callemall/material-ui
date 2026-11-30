@@ -392,7 +392,7 @@ test.describe('Demo docs', () => {
 
     const editor = await getSelectedFileEditor(demo);
     await expect(editor).toHaveValue(/^<Button/);
-    const previewLines = await demo.locator('pre code .line').count();
+    const previewLines = (await editor.inputValue()).split('\n').length;
 
     await editor.pressSequentially('x', { delay: 50 });
     await editor.pressSequentially('y', { delay: 50 });
