@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["*.ts", "collectAshbyJobs.mts"],
+  "include": ["*.ts", "syncCareers.mts"],
   "compilerOptions": {
     "allowJs": true,
     "isolatedModules": true,

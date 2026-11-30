@@ -1,0 +1,74 @@
+name: Sync careers
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 07:17 UTC
+    - cron: '17 7 * * 1'
+
+permissions: {}
+
+concurrency:
+  group: sync-careers
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'mui/material-ui'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Use Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22.23.5'
+          cache: 'pnpm' # https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#caching-packages-dependencies
+      - run: pnpm install --frozen-lockfile
+      - name: Sync careers from Ashby
+        id: sync
+        run: |
+          {
+            echo 'summary<<SYNC_SUMMARY_EOF'
+            node docs/scripts/syncCareers.mts
+            echo 'SYNC_SUMMARY_EOF'
+          } >> "$GITHUB_OUTPUT"
+      - name: Create or update pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC_SUMMARY: ${{ steps.sync.outputs.summary }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- docs/data/careers docs/pages/careers)" ]; then
+            echo 'No careers changes. Skipping PR.'
+            exit 0
+          fi
+
+          # `cherry-pick-*` is exempt from branch creation restrictions and required
+          # status checks. `docs-*` is only exempt from the former.
+          BRANCH=cherry-pick-sync-careers
+          TITLE='[website] Sync careers from Ashby'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add docs/data/careers docs/pages/careers
+          git commit --message "$TITLE"
+          git push --force origin "$BRANCH"
+
+          BODY="$(printf 'Automated sync of the [careers page](https://mui.com/careers/) from the [Ashby job board](https://jobs.ashbyhq.com/MUI).\n\n%s' "$SYNC_SUMMARY")"
+
+          PR_NUMBER="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --body "$BODY"
+          else
+            gh pr create \
+              --base master \
+              --head "$BRANCH" \
+              --title "$TITLE" \
+              --body "$BODY" \
+              --label website
+          fi

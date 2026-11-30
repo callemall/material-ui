@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildRoleMarkdown,
-  collectCareersData,
-  extractActiveOpenRoles,
+  extractMetaDescription,
+  formatSyncSummary,
   htmlToMarkdown,
   isActiveAshbyJob,
   matchJobs,
   parseRoleMarkdown,
-  slugifyTitle,
-} from './collectAshbyJobs.mts';
+  syncCareers,
+} from './syncCareers.mts';
+import type { AshbyJob, ExistingRoleFile, OpenRolesData } from './syncCareers.mts';
 
-describe('collectAshbyJobs', () => {
+describe('syncCareers', () => {
   describe('htmlToMarkdown', () => {
     it('converts Ashby ProseMirror HTML to clean Markdown and inserts How to apply', () => {
       const html = [
@@ -44,7 +45,8 @@ describe('collectAshbyJobs', () => {
           '',
           `[Apply now for this position 📮](${applyUrl})`,
           '',
-          "Don't meet every requirement? Apply anyway!",
+          "Don't meet every requirement?",
+          'Apply anyway!',
         ].join('\n'),
       );
     });
@@ -187,46 +189,28 @@ describe('collectAshbyJobs', () => {
     });
   });
 
-  describe('extractActiveOpenRoles', () => {
-    it('extracts categories and active roles with slugs from openRoles.json data', () => {
-      const parsed = extractActiveOpenRoles([
-        { title: 'Engineering', roles: [] },
-        {
-          title: 'Operations',
-          roles: [
-            {
-              title: 'Operations Engineer',
-              description: 'Help us reach operational excellence using engineering skills.',
-              url: '/careers/operations-engineer/',
-            },
-          ],
-        },
-      ]);
-
-      expect(parsed.categories).to.deep.equal(['Engineering', 'Operations']);
-      expect(parsed.activeOpenRoles).to.deep.equal([
-        {
-          category: 'Operations',
-          title: 'Operations Engineer',
-          description: 'Help us reach operational excellence using engineering skills.',
-          url: '/careers/operations-engineer/',
-          slug: 'operations-engineer',
-        },
-      ]);
-    });
-  });
-
   describe('matchJobs', () => {
     it('reserves exact matches and existing page names before assigning new slugs', () => {
       const jobs = ['c', 'b', 'a'].map((id) => ({ id, title: 'Engineer' }));
       const role = { ashbyId: 'b', title: 'Engineer', slug: 'engineer' };
       const matches = matchJobs(jobs, [role], ['engineer.md', 'engineer-2.js']);
       expect(
-        matches.map(({ job, matchType, suggestedSlug }) => [job.id, matchType, suggestedSlug]),
+        matches.map(({ job, existing, suggestedSlug }) => [job.id, existing, suggestedSlug]),
       ).to.deep.equal([
         ['a', null, 'engineer-3'],
-        ['b', 'ashbyId', 'engineer'],
+        ['b', role, 'engineer'],
         ['c', null, 'engineer-4'],
+      ]);
+    });
+
+    it('uses the kebab-cased title for new roles', () => {
+      const jobs = [
+        { id: 'a', title: 'React Engineer — MUI X Charts' },
+        { id: 'b', title: 'Staff UI Engineer - Base UI' },
+      ];
+      expect(matchJobs(jobs, [], []).map((match) => match.suggestedSlug)).to.deep.equal([
+        'react-engineer-mui-x-charts',
+        'staff-ui-engineer-base-ui',
       ]);
     });
 
@@ -259,14 +243,7 @@ describe('collectAshbyJobs', () => {
     });
   });
 
-  describe('slugifyTitle & buildRoleMarkdown', () => {
-    it('slugifies job titles into clean kebab-case', () => {
-      expect(slugifyTitle('React Engineer — MUI X Grid')).to.equal('react-engineer-mui-x-grid');
-      expect(slugifyTitle('Director of Business Operations')).to.equal(
-        'director-of-business-operations',
-      );
-    });
-
+  describe('buildRoleMarkdown', () => {
     it('builds complete Markdown with title, description, body, and apply link', () => {
       const generated = buildRoleMarkdown({
         title: 'Operations Engineer',
@@ -294,50 +271,235 @@ describe('collectAshbyJobs', () => {
     });
   });
 
-  describe('collectCareersData', () => {
-    it('reconciles active jobs and roles to deactivate without filesystem or network I/O', () => {
-      const result = collectCareersData({
-        now: Date.parse('2026-11-26T00:00:00.000Z'),
-        jobs: [
-          {
-            id: '4bfd5851-6252-489d-a7b1-06a704c285a7',
-            title: 'Operations Engineer',
-            department: 'Operations',
-            isListed: true,
-            publishedAt: '2026-08-25T00:19:24.371+00:00',
-            descriptionHtml: '<h2>Overview</h2><p>Join us.</p>',
-          },
+  describe('sentence line breaks', () => {
+    it('puts each paragraph sentence on its own line but leaves headings and links intact', () => {
+      const html =
+        '<h2>Who we are. What we do</h2><p>First sentence. Second one! See <a href="https://example.com">our page. Really</a>. Third.</p><ul><li><p>One. Two.</p></li></ul>';
+
+      expect(htmlToMarkdown(html)).to.equal(
+        [
+          '## Who we are. What we do',
+          '',
+          'First sentence.',
+          'Second one!',
+          'See [our page. Really](https://example.com).',
+          'Third.',
+          '',
+          '- One.',
+          '  Two.',
+        ].join('\n'),
+      );
+    });
+  });
+
+  describe('extractMetaDescription', () => {
+    it('prefers the meta description and falls back to og:description', () => {
+      expect(
+        extractMetaDescription(
+          '<html><head><meta property="og:description" content="OG." /><meta name="description" content="  Help us &amp; them.  " /></head></html>',
+        ),
+      ).to.equal('Help us & them.');
+      expect(
+        extractMetaDescription('<head><meta property="og:description" content="OG." /></head>'),
+      ).to.equal('OG.');
+      expect(extractMetaDescription('<head><title>Jobs</title></head>')).to.equal(null);
+    });
+  });
+
+  describe('syncCareers', () => {
+    const now = Date.parse('2026-11-26T00:00:00.000Z');
+    const publishedAt = '2026-08-25T00:00:00.000Z';
+    const operationsId = '4bfd5851-6252-489d-a7b1-06a704c285a7';
+    const operationsPage: ExistingRoleFile = {
+      slug: 'operations-engineer',
+      content: [
+        '# Operations Engineer',
+        '',
+        '<p class="description">Old description.</p>',
+        '',
+        `[Apply](https://jobs.ashbyhq.com/MUI/${operationsId}/application)`,
+        '',
+      ].join('\n'),
+    };
+    const operationsJob: AshbyJob = {
+      id: operationsId,
+      title: 'Operations Engineer',
+      department: 'Operations',
+      isListed: true,
+      publishedAt,
+      descriptionHtml: '<p>Join us. It is fun.</p>',
+    };
+
+    function run(
+      jobs: AshbyJob[],
+      openRolesData: OpenRolesData,
+      nextRolesData: OpenRolesData = [],
+      descriptions: Record<string, string | null> = {},
+    ) {
+      return syncCareers({
+        now,
+        jobs,
+        descriptions,
+        openRolesData,
+        nextRolesData,
+        existingRoleFiles: [
+          operationsPage,
+          { slug: 'designer', content: '# Designer — Old\n\n<p class="description">Old.</p>\n' },
         ],
-        openRolesData: [
+        entries: ['operations-engineer.md', 'operations-engineer.js', 'designer.md', 'designer.js'],
+      });
+    }
+
+    it('regenerates matched role pages with the Ashby description', () => {
+      const result = run(
+        [operationsJob],
+        [
           {
             title: 'Operations',
             roles: [
               {
-                title: 'Closed Role',
-                description: 'No longer active.',
-                url: '/careers/closed-role/',
+                title: 'Operations Engineer',
+                description: 'Old description.',
+                url: '/careers/operations-engineer/',
               },
             ],
           },
         ],
-        entries: ['closed-role.md', 'closed-role.js'],
-        existingRoleFiles: [
+        [],
+        { [operationsId]: 'Help us reach operational excellence.' },
+      );
+
+      expect(result.pages).to.deep.equal([
+        {
+          file: 'operations-engineer.md',
+          content: [
+            '# Operations Engineer',
+            '',
+            '<p class="description">Help us reach operational excellence.</p>',
+            '',
+            'Join us.',
+            'It is fun.',
+            '',
+            '## How to apply',
+            '',
+            `[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/${operationsId}/application?utm_source=ZNRrPGBkqO)`,
+            '',
+          ].join('\n'),
+        },
+      ]);
+      expect(result.openRolesData[0].roles[0].description).to.equal(
+        'Help us reach operational excellence.',
+      );
+      expect(result.added).to.deep.equal([]);
+      expect(result.removed).to.deep.equal([]);
+    });
+
+    it('keeps the existing description when Ashby has none', () => {
+      const result = run([operationsJob], []);
+      expect(result.pages[0].content).to.contain('<p class="description">Old description.</p>');
+    });
+
+    it('adds new roles, creates categories, and unlists closed roles while keeping their pages', () => {
+      const designerId = '11111111-2222-4333-8444-555555555555';
+      const legalId = '66666666-7777-4888-8999-000000000000';
+      const result = run(
+        [
+          { ...operationsJob, isListed: false },
           {
-            slug: 'closed-role',
-            content: '# Closed Role\n\n<p class="description">No longer active.</p>\n',
+            id: designerId,
+            title: 'Designer',
+            department: 'design',
+            isListed: true,
+            publishedAt,
+            descriptionHtml: '<p>Draw.</p>',
+          },
+          {
+            id: legalId,
+            title: 'Legal Counsel',
+            department: 'Legal',
+            isListed: true,
+            publishedAt,
+            jobUrl: `https://jobs.ashbyhq.com/MUI/${legalId}`,
+            descriptionHtml: '<p>Read contracts.</p>',
           },
         ],
-      });
+        [
+          { title: 'Design', roles: [] },
+          {
+            title: 'Operations',
+            roles: [
+              {
+                title: 'Operations Engineer',
+                description: 'Old description.',
+                url: '/careers/operations-engineer/',
+              },
+            ],
+          },
+        ],
+        [
+          {
+            title: 'Legal',
+            roles: [
+              { title: 'Legal Counsel', description: 'Soon.', url: '/careers/legal-counsel/' },
+            ],
+          },
+        ],
+        { [designerId]: 'Design things.', [legalId]: 'Keep us compliant.' },
+      );
 
-      expect(result.summary).to.deep.equal({
-        activeJobsCount: 1,
-        matchedByIdCount: 0,
-        matchedByTitleCount: 0,
-        newJobsCount: 1,
-        rolesToDeactivateCount: 1,
-      });
-      expect(result.activeJobs[0].suggestedSlug).to.equal('operations-engineer');
-      expect(result.rolesToDeactivate.map((role) => role.slug)).to.deep.equal(['closed-role']);
+      expect(result.openRolesData).to.deep.equal([
+        {
+          title: 'Design',
+          roles: [
+            { title: 'Designer', description: 'Design things.', url: '/careers/designer-2/' },
+          ],
+        },
+        { title: 'Operations', roles: [] },
+        {
+          title: 'Legal',
+          roles: [
+            {
+              title: 'Legal Counsel',
+              description: 'Keep us compliant.',
+              url: '/careers/legal-counsel/',
+            },
+          ],
+        },
+      ]);
+      expect(result.nextRolesData).to.deep.equal([{ title: 'Legal', roles: [] }]);
+      expect(result.pages.map((page) => page.file)).to.deep.equal([
+        'designer-2.md',
+        'designer-2.js',
+        'legal-counsel.md',
+        'legal-counsel.js',
+      ]);
+      expect(result.pages[1].content).to.contain(
+        "import * as pageProps from 'docs/pages/careers/designer-2.md?muiMarkdown';",
+      );
+      expect(
+        formatSyncSummary(result, ['docs/data/careers/openRoles.json']).split('\n'),
+      ).to.deep.equal([
+        '### Added to open roles',
+        '',
+        `- [Designer](https://mui.com/careers/designer-2/) in Design ([Ashby](https://jobs.ashbyhq.com/MUI/${designerId}))`,
+        `- [Legal Counsel](https://mui.com/careers/legal-counsel/) in Legal ([Ashby](https://jobs.ashbyhq.com/MUI/${legalId}))`,
+        '',
+        '### Removed from open roles (pages kept)',
+        '',
+        '- Operations Engineer (/careers/operations-engineer/)',
+        '',
+        '### Changed files',
+        '',
+        '- `docs/data/careers/openRoles.json`',
+      ]);
+    });
+
+    it('fails when a new role has no description or department', () => {
+      const job: AshbyJob = { ...operationsJob, id: 'new', title: 'New Role' };
+      expect(() => run([job], [])).to.throw('has no description');
+      expect(() => run([{ ...job, department: null }], [], [], { new: 'Description.' })).to.throw(
+        'has no department',
+      );
     });
   });
 });

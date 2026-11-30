@@ -2,6 +2,8 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mapAsync } from 'es-toolkit/array';
+import { kebabCase } from 'es-toolkit/string';
+import * as prettier from 'prettier';
 import { unified } from 'unified';
 import rehypeParse from 'rehype-parse';
 import rehypeRemark from 'rehype-remark';
@@ -14,6 +16,7 @@ const ASHBY_API_URL = 'https://api.ashbyhq.com/posting-api/job-board/MUI';
 const ASHBY_UTM_SOURCE = 'ZNRrPGBkqO';
 // General application linked separately in the "Next roles" section of careers.tsx.
 const DREAM_JOB_ASHBY_ID = '4715d81f-d00f-42d4-a0d0-221f40f73e19';
+const SENTENCE_BOUNDARY = /([.!?])[ \t]+(?=[A-Z0-9"\u201C(])/g;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STRIP_IF_EMPTY_TAGS = new Set([
   'p',
@@ -41,19 +44,11 @@ export interface RoleCategory {
 
 export type OpenRolesData = RoleCategory[];
 
-export interface ActiveOpenRole extends Role {
-  category: string;
-  slug: string | null;
-}
-
 export interface AshbyJob {
   id: string;
   title: string;
   department?: string | null;
   team?: string | null;
-  location?: string | null;
-  isRemote?: boolean;
-  employmentType?: string | null;
   publishedAt?: string | null;
   isListed?: boolean;
   jobUrl?: string | null;
@@ -65,21 +60,11 @@ export interface ExistingRoleFile {
   content: string;
 }
 
-export interface CollectCareersDataInput {
-  jobs: AshbyJob[];
-  openRolesData: OpenRolesData;
-  entries: string[];
-  existingRoleFiles: ExistingRoleFile[];
-  now?: number;
-}
-
 export interface ExistingRole {
   slug: string;
   title: string | null;
   description: string | null;
   ashbyId: string | null;
-  hasJsPage: boolean;
-  activeInOpenRoles: boolean;
 }
 
 export interface JobMatch<
@@ -88,7 +73,6 @@ export interface JobMatch<
 > {
   job: TJob;
   existing: TRole | null;
-  matchType: 'ashbyId' | 'title' | null;
   suggestedSlug: string;
 }
 
@@ -96,7 +80,7 @@ interface HastNode {
   type: string;
   tagName?: string;
   value?: string;
-  properties?: { className?: string[] };
+  properties?: { className?: string[]; name?: string; property?: string; content?: string };
   children?: HastNode[];
 }
 
@@ -115,6 +99,7 @@ function getCareersPaths() {
   return {
     careersDirectory: path.resolve(currentDirectory, '../pages/careers'),
     openRolesPath: path.resolve(currentDirectory, '../data/careers/openRoles.json'),
+    nextRolesPath: path.resolve(currentDirectory, '../data/careers/nextRoles.json'),
   };
 }
 
@@ -189,19 +174,25 @@ function rehypeCleanAshbyHtml() {
 
 /**
  * Remark plugin that normalizes non-breaking spaces in text nodes (applying MUI brand NBSPs),
- * tightens list items (spread: false), and inserts the `## How to apply` section.
+ * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and
+ * inserts the `## How to apply` section.
  */
 function remarkNormalizeAshbyJob({ applyUrl }: { applyUrl?: string } = {}) {
-  function visitMdast(node: MdastNode) {
+  function visitMdast(node: MdastNode, inParagraph = false) {
     if (node.type === 'text' && typeof node.value === 'string') {
       node.value = applyMuiNonBreakingSpaces(node.value);
+      if (inParagraph) {
+        node.value = node.value.replace(SENTENCE_BOUNDARY, '$1\n');
+      }
     }
     if (node.type === 'list' || node.type === 'listItem') {
       node.spread = false;
     }
     if (Array.isArray(node.children)) {
+      // Only text directly in a paragraph: a line break inside a heading or link text changes how
+      // it renders.
       for (const child of node.children) {
-        visitMdast(child);
+        visitMdast(child, node.type === 'paragraph');
       }
     }
   }
@@ -315,15 +306,6 @@ export function normalizeTitle(title: string | null | undefined): string {
     .trim();
 }
 
-export function slugifyTitle(title: string | null | undefined): string {
-  return String(title ?? '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
 /**
  * Converts Ashby's job `descriptionHtml` into clean Markdown using unified/rehype/remark.
  */
@@ -372,36 +354,6 @@ export function buildRoleMarkdown({
     parts.push(body);
   }
   return `${parts.join('\n\n')}\n`;
-}
-
-/**
- * Flattens `docs/data/careers/openRoles.json` into category names and active role entries.
- */
-export function extractActiveOpenRoles(openRolesData: OpenRolesData): {
-  categories: string[];
-  activeOpenRoles: ActiveOpenRole[];
-} {
-  const categories: string[] = [];
-  const activeOpenRoles: ActiveOpenRole[] = [];
-
-  for (const category of openRolesData) {
-    categories.push(category.title);
-    for (const role of category.roles ?? []) {
-      const segments = String(role.url ?? '')
-        .split('/')
-        .filter(Boolean);
-      const slug = segments[0] === 'careers' && segments[1] ? segments[1] : null;
-      activeOpenRoles.push({
-        category: category.title,
-        title: role.title,
-        description: role.description ?? '',
-        url: role.url,
-        slug,
-      });
-    }
-  }
-
-  return { categories: Array.from(new Set(categories)), activeOpenRoles };
 }
 
 function extractAshbyIdFromUrl(rawUrl: string): string | null {
@@ -468,29 +420,6 @@ export function parseRoleMarkdown(markdown: string): {
   return { title, description, ashbyId };
 }
 
-function parseExistingRoles(
-  existingRoleFiles: ExistingRoleFile[],
-  activeOpenSlugs: Set<string>,
-  entries: string[],
-): ExistingRole[] {
-  const jsFiles = new Set(entries.filter((file) => file.endsWith('.js')));
-
-  return [...existingRoleFiles]
-    .sort((a, b) => a.slug.localeCompare(b.slug))
-    .map(({ slug, content }) => {
-      const { title, description, ashbyId } = parseRoleMarkdown(content);
-
-      return {
-        slug,
-        title,
-        description,
-        ashbyId,
-        hasJsPage: jsFiles.has(`${slug}.js`),
-        activeInOpenRoles: activeOpenSlugs.has(slug),
-      };
-    });
-}
-
 export function isActiveAshbyJob(
   job: Pick<AshbyJob, 'id' | 'isListed' | 'publishedAt'> | null | undefined,
   now = Date.now(),
@@ -509,6 +438,31 @@ export function isActiveAshbyJob(
     return false;
   }
   return true;
+}
+
+/**
+ * Reads the summary Ashby shows in a job page's `<meta name="description">`, falling back to
+ * `og:description`.
+ */
+export function extractMetaDescription(html: string): string | null {
+  const tree = unified().use(rehypeParse).parse(html) as HastNode;
+  const meta = new Map<string, string>();
+
+  function visit(node: HastNode) {
+    if (node.type === 'element' && node.tagName === 'meta') {
+      const key = node.properties?.name ?? node.properties?.property;
+      const content = node.properties?.content?.trim();
+      if (key && content && !meta.has(key)) {
+        meta.set(key, content);
+      }
+    }
+    for (const child of node.children ?? []) {
+      visit(child);
+    }
+  }
+
+  visit(tree);
+  return meta.get('description') ?? meta.get('og:description') ?? null;
 }
 
 export function matchJobs<
@@ -530,7 +484,7 @@ export function matchJobs<
     .map((job) => {
       const byId = rolesById.get(job.id.toLowerCase());
       if (byId) {
-        return { job, existing: byId, matchType: 'ashbyId', suggestedSlug: byId.slug };
+        return { job, existing: byId, suggestedSlug: byId.slug };
       }
 
       const title = normalizeTitle(job.title);
@@ -538,118 +492,213 @@ export function matchJobs<
       const candidates = unmatchedRoles.filter(sameTitle);
       if (title && candidates.length === 1 && unmatchedJobs.filter(sameTitle).length === 1) {
         const [existing] = candidates;
-        return { job, existing, matchType: 'title', suggestedSlug: existing.slug };
+        return { job, existing, suggestedSlug: existing.slug };
       }
 
-      const base = slugifyTitle(job.title) || 'role';
+      // A suffix instead of the bare slug: overwriting an unrelated closed role's page would
+      // lose it, and those pages are kept as templates for future roles.
+      const base = kebabCase(job.title) || 'role';
       let suggestedSlug = base;
       for (let suffix = 2; reserved.has(suggestedSlug); suffix += 1) {
         suggestedSlug = `${base}-${suffix}`;
       }
       reserved.add(suggestedSlug);
-      return { job, existing: null, matchType: null, suggestedSlug };
+      return { job, existing: null, suggestedSlug };
     });
 }
 
-export function collectCareersData({
+export function buildRolePage(slug: string): string {
+  return `import TopLayoutCareers from 'docs/src/modules/components/TopLayoutCareers';
+import * as pageProps from 'docs/pages/careers/${slug}.md?muiMarkdown';
+
+export default function Page() {
+  return <TopLayoutCareers {...pageProps} />;
+}
+`;
+}
+
+export interface SyncCareersInput {
+  jobs: AshbyJob[];
+  /** Ashby job page meta descriptions, by job ID. */
+  descriptions: Record<string, string | null | undefined>;
+  openRolesData: OpenRolesData;
+  nextRolesData: OpenRolesData;
+  existingRoleFiles: ExistingRoleFile[];
+  entries: string[];
+  now?: number;
+}
+
+export interface SyncedRole {
+  title: string;
+  url: string;
+  category?: string;
+  jobUrl?: string;
+}
+
+export interface SyncCareersResult {
+  openRolesData: OpenRolesData;
+  nextRolesData: OpenRolesData;
+  /** Role pages to write, relative to `docs/pages/careers/`. */
+  pages: { file: string; content: string }[];
+  added: SyncedRole[];
+  removed: SyncedRole[];
+}
+
+export function syncCareers({
   jobs,
-  openRolesData,
-  entries,
+  descriptions,
+  openRolesData: inputOpenRoles,
+  nextRolesData: inputNextRoles,
   existingRoleFiles,
+  entries,
   now = Date.now(),
-}: CollectCareersDataInput) {
-  const { categories, activeOpenRoles } = extractActiveOpenRoles(openRolesData);
-
-  const activeOpenSlugs = new Set(
-    activeOpenRoles.map((role) => role.slug).filter((slug): slug is string => Boolean(slug)),
+}: SyncCareersInput): SyncCareersResult {
+  const existingRoles: ExistingRole[] = [...existingRoleFiles]
+    .sort((a, b) => a.slug.localeCompare(b.slug))
+    .map(({ slug, content }) => ({ slug, ...parseRoleMarkdown(content) }));
+  const matches = matchJobs(
+    jobs.filter((job) => isActiveAshbyJob(job, now)),
+    existingRoles,
+    entries,
   );
-  const existingRoles = parseExistingRoles(existingRoleFiles, activeOpenSlugs, entries);
-  const listedJobs = jobs.filter((job) => isActiveAshbyJob(job, now));
-  const matches = matchJobs(listedJobs, existingRoles, entries);
-  const activeMatchedSlugs = new Set<string>();
+  const activeUrls = new Set(matches.map(({ suggestedSlug }) => `/careers/${suggestedSlug}/`));
 
-  const activeJobs = matches.map(({ job, existing, matchType, suggestedSlug }) => {
-    const applyUrl = `https://jobs.ashbyhq.com/MUI/${job.id}/application?utm_source=${ASHBY_UTM_SOURCE}`;
+  const removed: SyncedRole[] = [];
+  const openRolesData = inputOpenRoles.map((category) => ({
+    ...category,
+    roles: category.roles.filter((role) => {
+      if (activeUrls.has(role.url)) {
+        return true;
+      }
+      removed.push({ title: role.title, url: role.url, category: category.title });
+      return false;
+    }),
+  }));
+  const nextRolesData = inputNextRoles.map((category) => ({
+    ...category,
+    roles: category.roles.filter((role) => !activeUrls.has(role.url)),
+  }));
 
-    if (existing) {
-      activeMatchedSlugs.add(existing.slug);
+  const pages: SyncCareersResult['pages'] = [];
+  const added: SyncedRole[] = [];
+
+  for (const { job, existing, suggestedSlug: slug } of matches) {
+    const url = `/careers/${slug}/`;
+    const jobUrl = job.jobUrl ?? `https://jobs.ashbyhq.com/MUI/${job.id}`;
+    const description = descriptions[job.id] || existing?.description;
+    if (!description) {
+      throw new Error(
+        `"${job.title}" (${jobUrl}) has no description. Set the job's description in Ashby.`,
+      );
     }
 
-    const markdown = buildRoleMarkdown({
-      title: job.title,
-      description: existing?.description ?? null,
-      descriptionHtml: job.descriptionHtml,
-      applyUrl,
+    pages.push({
+      file: `${slug}.md`,
+      content: buildRoleMarkdown({
+        title: job.title,
+        description,
+        descriptionHtml: job.descriptionHtml,
+        applyUrl: `https://jobs.ashbyhq.com/MUI/${job.id}/application?utm_source=${ASHBY_UTM_SOURCE}`,
+      }),
     });
-    const existingHasJsPage = existing?.hasJsPage ?? false;
-    const isCurrentlyActiveInOpenRoles = existing ? activeOpenSlugs.has(existing.slug) : false;
+    if (!entries.includes(`${slug}.js`)) {
+      pages.push({ file: `${slug}.js`, content: buildRolePage(slug) });
+    }
 
-    return {
-      id: job.id,
-      title: job.title,
-      department: job.department ?? null,
-      team: job.team ?? null,
-      location: job.location ?? null,
-      isRemote: Boolean(job.isRemote),
-      employmentType: job.employmentType ?? null,
-      publishedAt: job.publishedAt ?? null,
-      jobUrl: job.jobUrl ?? `https://jobs.ashbyhq.com/MUI/${job.id}`,
-      applyUrl,
-      existingSlug: existing?.slug ?? null,
-      matchType,
-      suggestedSlug,
-      existingTitle: existing?.title ?? null,
-      existingDescription: existing?.description ?? null,
-      existingHasJsPage,
-      isCurrentlyActiveInOpenRoles,
-      markdown,
-    };
-  });
+    const listing: Role = { title: job.title, description, url };
+    const listedCategory = openRolesData.find((category) =>
+      category.roles.some((role) => role.url === url),
+    );
+    if (listedCategory) {
+      listedCategory.roles = listedCategory.roles.map((role) =>
+        role.url === url ? listing : role,
+      );
+      continue;
+    }
 
-  const rolesToDeactivate = activeOpenRoles.filter(
-    (role) => !role.slug || !activeMatchedSlugs.has(role.slug),
-  );
+    const categoryTitle = job.department || job.team;
+    if (!categoryTitle) {
+      throw new Error(`"${job.title}" (${jobUrl}) has no department in Ashby.`);
+    }
+    let category = openRolesData.find(
+      (item) => normalizeTitle(item.title) === normalizeTitle(categoryTitle),
+    );
+    if (!category) {
+      category = { title: categoryTitle, roles: [] };
+      openRolesData.push(category);
+    }
+    category.roles.push(listing);
+    added.push({ title: job.title, url, category: category.title, jobUrl });
+  }
 
-  return {
-    fetchedAt: new Date(now).toISOString(),
-    categories,
-    activeJobs,
-    rolesToDeactivate,
-    existingRoles,
-    summary: {
-      activeJobsCount: activeJobs.length,
-      matchedByIdCount: activeJobs.filter((job) => job.matchType === 'ashbyId').length,
-      matchedByTitleCount: activeJobs.filter((job) => job.matchType === 'title').length,
-      newJobsCount: activeJobs.filter((job) => job.existingSlug === null).length,
-      rolesToDeactivateCount: rolesToDeactivate.length,
-    },
-  };
+  return { openRolesData, nextRolesData, pages, added, removed };
 }
 
-async function main() {
-  const response = await fetch(ASHBY_API_URL, {
-    headers: { Accept: 'application/json' },
+export function formatSyncSummary(
+  { added, removed }: Pick<SyncCareersResult, 'added' | 'removed'>,
+  updatedFiles: string[],
+): string {
+  const sections: [string, string[]][] = [
+    [
+      'Added to open roles',
+      added.map(
+        (role) =>
+          `- [${role.title}](https://mui.com${role.url}) in ${role.category} ([Ashby](${role.jobUrl}))`,
+      ),
+    ],
+    [
+      'Removed from open roles (pages kept)',
+      removed.map((role) => `- ${role.title} (${role.url})`),
+    ],
+    ['Changed files', updatedFiles.map((file) => `- \`${file}\``)],
+  ];
+  return sections
+    .filter(([, lines]) => lines.length > 0)
+    .map(([title, lines]) => `### ${title}\n\n${lines.join('\n')}`)
+    .join('\n\n');
+}
+
+async function fetchOk(url: string, accept: string) {
+  const response = await fetch(url, {
+    headers: { Accept: accept },
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) {
-    throw new Error(`Ashby API request failed: HTTP ${response.status} ${await response.text()}`);
+    throw new Error(`Request to ${url} failed: HTTP ${response.status}`);
   }
-  const payload = (await response.json()) as { jobs?: AshbyJob[] };
+  return response;
+}
+
+async function main() {
+  const payload = (await (await fetchOk(ASHBY_API_URL, 'application/json')).json()) as {
+    jobs?: AshbyJob[];
+  };
   if (!Array.isArray(payload.jobs)) {
     throw new Error('Ashby API response is missing a jobs array');
   }
+  const jobs = payload.jobs;
+  const descriptions = Object.fromEntries(
+    await mapAsync(
+      jobs.filter((job) => isActiveAshbyJob(job)),
+      async (job) => {
+        const page = await fetchOk(
+          job.jobUrl ?? `https://jobs.ashbyhq.com/MUI/${job.id}`,
+          'text/html',
+        );
+        return [job.id, extractMetaDescription(await page.text())];
+      },
+      { concurrency: 5 },
+    ),
+  );
 
-  const { careersDirectory, openRolesPath } = getCareersPaths();
-  const [openRolesRaw, entries] = await Promise.all([
+  const { careersDirectory, openRolesPath, nextRolesPath } = getCareersPaths();
+  const [openRolesRaw, nextRolesRaw, entries] = await Promise.all([
     fs.readFile(openRolesPath, 'utf8'),
+    fs.readFile(nextRolesPath, 'utf8'),
     fs.readdir(careersDirectory),
   ]);
-  const openRolesData: OpenRolesData = JSON.parse(openRolesRaw);
-  const mdFiles = entries
-    .filter((file) => file.endsWith('.md') && file !== 'ROLE_TEMPLATE.md')
-    .sort();
   const existingRoleFiles: ExistingRoleFile[] = await mapAsync(
-    mdFiles,
+    entries.filter((file) => file.endsWith('.md') && file !== 'ROLE_TEMPLATE.md').sort(),
     async (file) => ({
       slug: file.slice(0, -3),
       content: await fs.readFile(path.join(careersDirectory, file), 'utf8'),
@@ -657,13 +706,41 @@ async function main() {
     { concurrency: 5 },
   );
 
-  const data = collectCareersData({
-    jobs: payload.jobs,
-    openRolesData,
-    entries,
+  const result = syncCareers({
+    jobs,
+    descriptions,
+    openRolesData: JSON.parse(openRolesRaw),
+    nextRolesData: JSON.parse(nextRolesRaw),
     existingRoleFiles,
+    entries,
   });
-  process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
+
+  const outputs = [
+    ...result.pages.map((page) => ({
+      file: path.join(careersDirectory, page.file),
+      content: page.content,
+    })),
+    { file: openRolesPath, content: JSON.stringify(result.openRolesData, null, 2) },
+    { file: nextRolesPath, content: JSON.stringify(result.nextRolesData, null, 2) },
+  ];
+  const docsDirectory = path.resolve(careersDirectory, '../..');
+  const updatedFiles = (
+    await mapAsync(outputs, async ({ file, content }) => {
+      const config = await prettier.resolveConfig(file);
+      const formatted = await prettier.format(content, { ...config, filepath: file });
+      const current = await fs.readFile(file, 'utf8').catch(() => null);
+      if (formatted === current) {
+        return null;
+      }
+      await fs.writeFile(file, formatted, 'utf8');
+      return path.relative(path.dirname(docsDirectory), file);
+    })
+  ).filter((file): file is string => file !== null);
+
+  const summary = formatSyncSummary(result, updatedFiles);
+  if (summary) {
+    process.stdout.write(`${summary}\n`);
+  }
 }
 
 if (
