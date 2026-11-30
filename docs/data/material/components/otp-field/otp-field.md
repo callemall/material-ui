@@ -173,6 +173,7 @@ The `group` slot hosts Base UI's `OTPField.Root`. Base UI also renders a visua
 
 The group and first input share the field label. Clicking the label focuses the first input. When there is no visible label, set `aria-label` or `aria-labelledby` on `OTPField`.
 Set `id` on `OTPField` to choose the first input's ID. The field generates one when omitted and links the label's `htmlFor` to it.
+For example, `id="pin"` gives the first two inputs the IDs `pin` and `pin-2`. Each `OTPFieldInput` ignores an `id` passed directly to it.
 The helper text describes the group and each character input. Use `aria-describedby` on the field to add another description.
 When customizing a label or helper, set its ID through `slotProps.label.id` or `slotProps.formHelperText.id` and forward the supplied attributes so these links stay intact.
 

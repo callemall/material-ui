@@ -6,6 +6,23 @@ import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
 describe('<OTPFieldInput />', () => {
   const { render } = createRenderer();
 
+  it('focuses the first input when the label is clicked even if children supply IDs', async () => {
+    const { user } = render(
+      <OTPField id="pin" label="PIN" length={2}>
+        {['first', 'second'].map((id) => (
+          // @ts-expect-error OTPField owns the character input IDs.
+          <OTPFieldInput key={id} id={id} />
+        ))}
+      </OTPField>,
+    );
+
+    const [first, second] = screen.getAllByRole('textbox');
+    await user.click(screen.getByText('PIN'));
+    expect(first).toHaveFocus();
+    expect(first).to.have.attribute('id', 'pin');
+    expect(second).to.have.attribute('id', 'pin-2');
+  });
+
   it('uses the field value for each character and submits the code once', () => {
     render(
       <form aria-label="Sign in">
