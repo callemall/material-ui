@@ -477,6 +477,32 @@ describe('<ButtonGroup />', () => {
       },
     );
 
+    // JSDOM doesn't support :focus-visible
+    it.skipIf(isJsdom())(
+      '2.4.7 Focus Visible: in a contained group, a page-colored gap separates the ring from the neighbors',
+      async () => {
+        // Without transitions, the box-shadow is at its end value right after the focus.
+        const theme = createTheme({ transitions: { create: () => 'none' } });
+        const { user } = render(
+          <ThemeProvider theme={theme}>
+            <ButtonGroup aria-label="Actions" variant="contained">
+              <Button>One</Button>
+              <Button>Two</Button>
+            </ButtonGroup>
+          </ThemeProvider>,
+        );
+
+        await user.tab();
+        const focused = screen.getByRole('button', { name: 'One' });
+        expect(focused).toHaveComputedStyle({
+          outlineStyle: 'solid',
+          outlineOffset: '2px',
+          // The gap is as wide as the outline offset, and replaces the focus elevation.
+          boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 2px',
+        });
+      },
+    );
+
     describe('4.1.2 Name, Role, Value', () => {
       it('has the group role and the name from aria-label', () => {
         render(
