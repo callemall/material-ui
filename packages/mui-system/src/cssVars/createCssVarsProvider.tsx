@@ -360,6 +360,19 @@ export default function createCssVarsProvider<
     );
   }
 
+  // The `vars` of a theme only depend on the theme too, so they're generated once per theme
+  // instead of once per provider.
+  const themeVarsCache: WeakMap<object, unknown> = new WeakMap();
+  function getThemeVars(theme: any) {
+    if (!theme.generateThemeVars) {
+      return theme.vars;
+    }
+    if (!themeVarsCache.has(theme)) {
+      themeVarsCache.set(theme, theme.generateThemeVars());
+    }
+    return themeVarsCache.get(theme) || theme.vars;
+  }
+
   // Stylesheets of the mounted providers that write to `:root`, to warn when they overwrite each other.
   const rootStyleSheets: Map<string, string[]> = new Map();
   let warnedMultipleRoots = false;
@@ -551,7 +564,7 @@ export default function createCssVarsProvider<
 
     const memoTheme = React.useMemo(() => {
       // 2. get the `vars` object that refers to the CSS custom properties
-      const themeVars = restThemeProp.generateThemeVars?.() || restThemeProp.vars;
+      const themeVars = getThemeVars(restThemeProp);
 
       // 3. Start composing the theme object
       const theme = {
