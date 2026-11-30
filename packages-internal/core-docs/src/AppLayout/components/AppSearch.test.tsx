@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createRenderer, screen, waitFor, within } from '@mui/internal-test-utils';
+import { createRenderer, screen, waitFor, within } from '@mui/internal-test-utils';
 import { ThemeProvider } from '@mui/material/styles';
 import type * as DocSearch from '@docsearch/react';
 import { brandingLightTheme } from '../../branding';
@@ -99,7 +99,11 @@ describe('AppSearch product filters', () => {
     await expectSearch('date picker', 'NOT productId:base-ui');
 
     const trigger = screen.getByRole('button', { name: 'All products' });
-    act(() => trigger.focus());
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+    await user.tab();
+    expect(trigger).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(trigger).to.have.attribute('aria-expanded', 'true');
     await waitFor(() =>
@@ -109,7 +113,13 @@ describe('AppSearch product filters', () => {
     await user.tab();
     expect(screen.getByRole('checkbox', { name: 'MUI X' })).toHaveFocus();
     await user.keyboard('[Space]');
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    await user.tab();
+    expect(screen.getByRole('checkbox', { name: 'MUI System' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Apply' })).toHaveFocus();
+    await user.keyboard('{Enter}');
 
     await expectSearch('date picker', 'productId:material-ui OR productCategoryId:x');
     expect(screen.getByRole('searchbox')).to.have.value('date picker');
@@ -143,18 +153,32 @@ describe('AppSearch product filters', () => {
     expect(screen.getByRole('button', { name: 'All products' })).toBeVisible();
   });
 
+  it('ignores stored selections for products outside the search index', async () => {
+    window.localStorage.setItem(storageKey, '["toolpad","joy-ui","base-ui"]');
+    const { user } = render(renderSearch());
+    await user.click(screen.getByRole('button', { name: 'Search…' }));
+    await user.type(screen.getByRole('searchbox'), 'grid');
+    await expectSearch('grid', 'NOT productId:base-ui');
+
+    await user.click(screen.getByRole('button', { name: 'All products' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+  });
+
   it('discards unapplied changes on Escape and falls back on invalid stored data', async () => {
     window.localStorage.setItem(storageKey, 'invalid json');
     const { user } = render(renderSearch());
     await user.click(screen.getByRole('button', { name: 'Search…' }));
     const trigger = screen.getByRole('button', { name: 'All products' });
     await user.click(trigger);
-    await user.click(screen.getByRole('checkbox', { name: 'MUI Base' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Material UI' }));
     await user.keyboard('{Escape}');
 
     await waitFor(() => expect(trigger).toHaveFocus());
     expect(trigger).to.have.attribute('aria-expanded', 'false');
     await user.click(trigger);
-    expect(screen.getByRole('checkbox', { name: 'MUI Base' })).to.have.property('checked', false);
+    expect(screen.getByRole('checkbox', { name: 'Material UI' })).to.have.property(
+      'checked',
+      false,
+    );
   });
 });

@@ -9,13 +9,11 @@ import { useTranslate } from '../../i18n';
 
 const STORAGE_KEY = 'mui-docs-search-products';
 
+// Keep this list limited to products with records in the shared docs search index.
 const products = [
   { id: 'material-ui', name: 'Material UI', filter: 'productId:material-ui' },
   { id: 'x', name: 'MUI X', filter: 'productCategoryId:x' },
   { id: 'system', name: 'MUI System', filter: 'productId:system' },
-  { id: 'toolpad', name: 'Toolpad', filter: 'productCategoryId:toolpad' },
-  { id: 'joy-ui', name: 'Joy UI', filter: 'productId:joy-ui' },
-  { id: 'base-ui', name: 'MUI Base', filter: 'productId:base-ui' },
 ];
 
 export function readSearchProducts(): string[] {
