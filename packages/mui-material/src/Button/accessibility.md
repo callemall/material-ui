@@ -14,7 +14,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 ## Known gaps
 
-- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` buttons fall short of 4.5:1 in every variant. In dark mode, the `contained` `error` label falls short on every surface, and the `text` and `outlined` `error` labels fall short on a Paper with elevation 2 or more.<!-- 1.4.3:gap:end -->
+- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` buttons fall short of 4.5:1 in every variant. For `contained`, the white label comes from the `contrastText` choice: dark text on the same `main` clears 4.5:1. In dark mode, the `contained` `error` label falls short on every surface, and the `text` and `outlined` `error` labels fall short on a Paper with elevation 2 or more.<!-- 1.4.3:gap:end -->
 - ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Border and icon contrast are untested. With the theme's `focusVisible` ring turned off, `text` and `outlined` buttons have no focus indicator unless the ripple is turned on, and `disableElevation` removes the `contained` one.<!-- 1.4.11:gap:end -->
 - ⚠️ **2.2.2 Pause, Stop, Hide.** <!-- 2.2.2:gap:start -->The `loading` spinner turns until `loading` ends, and the user cannot pause it.<!-- 2.2.2:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body.<!-- 2.4.3:gap:end -->
@@ -233,6 +233,8 @@ The shortfalls, measured from the default light palette (all pairs against `#fff
 
 Every other `variant` × `color` combination clears `4.5:1`; the closest pass is `primary` at `4.6:1`. The button label (14px, weight 500) does not qualify as WCAG large text, so the `3:1` threshold never applies here.
 
+The `text`/`outlined` shortfalls come from the `main` color itself. The `contained` ones do not: `getContrastText()` picks white because it reaches the default `contrastThreshold` of 3, without comparing it to dark text, which reaches `6.02:1` on `warning` and `4.95:1` on `info`. A `contrastThreshold` of `4.5` switches both to dark text, but `contrastText` is computed from `main` only: on the hover background (`info.dark`, `#01579b`) the dark `info` label drops to `2.68:1`.
+
 In the default dark palette, only `error` (`#f44336`) falls short:
 
 - `contained`: the `#fff` label is `3.68:1` on every surface.
@@ -279,19 +281,22 @@ Tested by: unit `Button.test.js`
 <!-- 2.4.3:start -->
 
 - The component sits in natural DOM order with no positive `tabIndex`, and disabled or loading buttons leave the order, so it is one correct focus stop.
-- A focused button that turns `loading` becomes disabled. Chromium then moves focus to the page body, so the next <kbd>Tab</kbd> starts again from the top of the page. The unit tests run in jsdom too, which keeps focus on the button, so they do not show this.
+- A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body. The browser keeps the position of the button, so the next <kbd>Tab</kbd> goes to the element after it. Chromium, Firefox, and WebKit all do this.
+- Until the next <kbd>Tab</kbd>, no element shows focus, key handlers on the button do not run, and a screen reader can lose its position on the page. No unit test covers this.
 - Order across controls is the surrounding layout's responsibility.
 - Confirmed by a unit test in [`./Button.test.js`](./Button.test.js) (default `tabIndex` is `0`; disabled and loading buttons leave the order).
 
 **Manual testing steps**
 
-1. Press <kbd>Tab</kbd> to a button that turns `loading` when you activate it.
-2. Press <kbd>Enter</kbd>.
-3. Press <kbd>Tab</kbd> again, and note which element gets focus.
+1. In Chrome DevTools, add a Console live expression for `document.activeElement`.
+2. Press <kbd>Tab</kbd> to a button that turns `loading` when you activate it.
+3. Press <kbd>Enter</kbd>, and note the element that the live expression shows while the button is `loading`.
+4. Press <kbd>Tab</kbd>, and note which element gets focus.
+5. With a screen reader on, do steps 2 and 3 again, and note what the screen reader announces.
 
 <!-- 2.4.3:end -->
 
-**Pass:** <!-- 2.4.3:pass:start -->focus moves to the next element after the button.<!-- 2.4.3:pass:end -->
+**Pass:** <!-- 2.4.3:pass:start -->focus stays on the button while it is `loading`, and the screen reader stays on the button. The next Tab press moves focus to the element after the button.<!-- 2.4.3:pass:end -->
 
 #### 2.4.4 Link Purpose (In Context) · A
 

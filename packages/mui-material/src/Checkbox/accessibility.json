@@ -1,5 +1,16 @@
 {
   "axe": "docs/data/material/components/checkboxes/checkboxes.a11y.json",
+  "axeDemos": [
+    "CheckboxLabels",
+    "Checkboxes",
+    "CheckboxesGroup",
+    "ColorCheckboxes",
+    "ControlledCheckbox",
+    "CustomizedCheckbox",
+    "IconCheckboxes",
+    "IndeterminateCheckbox",
+    "SizeCheckboxes"
+  ],
   "criteria": {
     "1.4.11": { "conformance": "Supports" },
     "2.5.8": { "responsibility": "Shared" },
