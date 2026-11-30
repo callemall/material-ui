@@ -135,5 +135,17 @@
       { "component": "IconButton", "note": "`loading`" }
     ],
     "workaround": "Move focus to a nearby element before you set `loading`, and back when it ends"
+  },
+  {
+    "gap": "Pulse and wave animate indefinitely without a built-in pause control.",
+    "criteria": ["2.2.2"],
+    "affected": ["Skeleton"],
+    "workaround": "Provide a pause control, remove placeholders when loading ends, or set `animation={false}`"
+  },
+  {
+    "gap": "No built-in completion announcement or live region.",
+    "criteria": ["4.1.3"],
+    "affected": ["Skeleton"],
+    "workaround": "Provide an application-level polite status message when loading completes"
   }
 ]

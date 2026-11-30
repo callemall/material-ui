@@ -22,38 +22,44 @@ describe('<Skeleton />', () => {
     expect(container.firstChild).to.have.class(classes.root);
   });
 
-  it.skipIf(isJsdom())('disables pulse animation when reduced motion is always', () => {
-    const theme = createTheme({
-      motion: {
-        reducedMotion: 'always',
-      },
-    });
-    const { container } = render(
-      <ThemeProvider theme={theme}>
-        <Skeleton animation="pulse" />
-      </ThemeProvider>,
-    );
+  it.skipIf(isJsdom())(
+    '2.2.2 Pause, Stop, Hide: disables pulse when reduced motion is always',
+    () => {
+      const theme = createTheme({
+        motion: {
+          reducedMotion: 'always',
+        },
+      });
+      const { container } = render(
+        <ThemeProvider theme={theme}>
+          <Skeleton animation="pulse" />
+        </ThemeProvider>,
+      );
 
-    expect(window.getComputedStyle(container.firstChild).animationName).to.equal('none');
-  });
+      expect(window.getComputedStyle(container.firstChild).animationName).to.equal('none');
+    },
+  );
 
-  it.skipIf(isJsdom())('disables wave animation when reduced motion is always', () => {
-    const theme = createTheme({
-      motion: {
-        reducedMotion: 'always',
-      },
-    });
-    const { container } = render(
-      <ThemeProvider theme={theme}>
-        <Skeleton animation="wave" />
-      </ThemeProvider>,
-    );
+  it.skipIf(isJsdom())(
+    '2.2.2 Pause, Stop, Hide: disables wave when reduced motion is always',
+    () => {
+      const theme = createTheme({
+        motion: {
+          reducedMotion: 'always',
+        },
+      });
+      const { container } = render(
+        <ThemeProvider theme={theme}>
+          <Skeleton animation="wave" />
+        </ThemeProvider>,
+      );
 
-    const wave = window.getComputedStyle(container.firstChild, '::after');
+      const wave = window.getComputedStyle(container.firstChild, '::after');
 
-    expect(wave.animationName).to.equal('none');
-    expect(wave.display).to.equal('none');
-  });
+      expect(wave.animationName).to.equal('none');
+      expect(wave.display).to.equal('none');
+    },
+  );
 
   it('should get withChildren class when passed children', () => {
     const { container } = render(
@@ -99,5 +105,20 @@ describe('<Skeleton />', () => {
     );
 
     expect(containerWithHeight.firstChild).not.to.have.class(classes.heightAuto);
+  });
+  it('4.1.2 Name, Role, Value: forwards author-provided loading semantics', () => {
+    const { container, setProps } = render(<Skeleton aria-busy="true" />);
+    const placeholder = container.firstChild;
+    expect(placeholder).not.to.have.attribute('role');
+    expect(placeholder).not.to.have.attribute('aria-live');
+    expect(placeholder).to.have.attribute('aria-busy', 'true');
+    setProps({ 'aria-busy': 'false' });
+    expect(placeholder).to.have.attribute('aria-busy', 'false');
+  });
+
+  it.skipIf(isJsdom())('2.2.2 Pause, Stop, Hide: animation false disables motion', () => {
+    const { container } = render(<Skeleton animation={false} />);
+    expect(window.getComputedStyle(container.firstChild).animationName).to.equal('none');
+    expect(window.getComputedStyle(container.firstChild, '::after').animationName).to.equal('none');
   });
 });
