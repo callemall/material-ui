@@ -94,7 +94,8 @@ For a [controlled field](#controlled-and-uncontrolled-values) that starts at `'0
 
 ### Individual inputs
 
-Pass native attributes, event handlers, or a ref directly to an `OTPFieldInput` child.
+**Set `value` and `name` on `OTPField`.** Each `OTPFieldInput` displays one character from the field's value and ignores `value` and `name` passed directly to it.
+Pass per-character attributes such as `aria-label`, event handlers, or a ref directly to an `OTPFieldInput` child.
 Use `slotProps.group` for the row that contains those inputs.
 
 ```jsx

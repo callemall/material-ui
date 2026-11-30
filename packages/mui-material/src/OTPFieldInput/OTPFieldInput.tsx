@@ -8,7 +8,7 @@ import type { SxProps, Theme } from '../styles';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
 import OTPFieldInputElement from './OTPFieldInputElement';
 
-export interface OTPFieldInputProps extends BaseOTPField.Input.Props {
+export interface OTPFieldInputProps extends Omit<BaseOTPField.Input.Props, 'name' | 'value'> {
   /** System styles for this character input. */
   sx?: SxProps<Theme> | undefined;
 }
@@ -28,7 +28,9 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
   props: OTPFieldInputProps,
   ref: React.Ref<HTMLInputElement>,
 ) {
-  const { render, sx, ...other } = props;
+  // The field owns the code and its form entry, including for JavaScript callers.
+  const { name, value, render, sx, ...other }: BaseOTPField.Input.Props & OTPFieldInputProps =
+    props;
   const field = useOTPFieldContext();
 
   return (

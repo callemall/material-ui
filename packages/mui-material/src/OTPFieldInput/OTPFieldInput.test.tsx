@@ -6,6 +6,24 @@ import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
 describe('<OTPFieldInput />', () => {
   const { render } = createRenderer();
 
+  it('uses the field value for each character and submits the code once', () => {
+    render(
+      <form aria-label="Sign in">
+        <OTPField label="Code" length={2} name="code" defaultValue="01">
+          {/* @ts-expect-error Only OTPField accepts a value. */}
+          <OTPFieldInput value="9" />
+          {/* @ts-expect-error Only OTPField accepts a form field name. */}
+          <OTPFieldInput name="code" />
+        </OTPField>
+      </form>,
+    );
+
+    expect(screen.getByRole('textbox', { name: 'Code' })).to.have.value('0');
+    expect(new FormData(screen.getByRole<HTMLFormElement>('form')).getAll('code')).to.deep.equal([
+      '01',
+    ]);
+  });
+
   it('keeps the first input ref attached while editing and releases it when replaced', async () => {
     const cleanup = vi.fn();
     const inputRef = vi.fn(() => cleanup);
