@@ -207,10 +207,12 @@ describe('syncCareers', () => {
       const jobs = [
         { id: 'a', title: 'React Engineer — MUI X Charts' },
         { id: 'b', title: 'Staff UI Engineer - Base UI' },
+        { id: 'c', title: 'React Engineer (X) {Grid} [Charts]' },
       ];
       expect(matchJobs(jobs, [], []).map((match) => match.suggestedSlug)).to.deep.equal([
         'react-engineer-mui-x-charts',
         'staff-ui-engineer-base-ui',
+        'react-engineer-x-grid-charts',
       ]);
     });
 
@@ -293,16 +295,16 @@ describe('syncCareers', () => {
   });
 
   describe('extractMetaDescription', () => {
-    it('prefers the meta description and falls back to og:description', () => {
+    it('reads and decodes the meta description', () => {
       expect(
         extractMetaDescription(
-          '<html><head><meta property="og:description" content="OG." /><meta name="description" content="  Help us &amp; them.  " /></head></html>',
+          `<head><meta property="og:description" content="OG." /><meta name="description" content="  Help us &amp; them &#39;now&#x27;.  " /></head>`,
         ),
-      ).to.equal('Help us & them.');
+      ).to.equal("Help us & them 'now'.");
       expect(
         extractMetaDescription('<head><meta property="og:description" content="OG." /></head>'),
-      ).to.equal('OG.');
-      expect(extractMetaDescription('<head><title>Jobs</title></head>')).to.equal(null);
+      ).to.equal(null);
+      expect(extractMetaDescription('<meta name="description" content="" />')).to.equal(null);
     });
   });
 
@@ -392,6 +394,19 @@ describe('syncCareers', () => {
       );
       expect(result.added).to.deep.equal([]);
       expect(result.removed).to.deep.equal([]);
+      expect(
+        formatSyncSummary(result, ['docs/pages/careers/operations-engineer.md']).split('\n'),
+      ).to.deep.equal([
+        '### Updated roles',
+        '',
+        `- [Operations Engineer](https://mui.com/careers/operations-engineer/) ([Ashby](https://jobs.ashbyhq.com/MUI/${operationsId}))`,
+        '  - description: "Old description." → "Help us reach operational excellence."',
+        '  - role page content',
+        '',
+        '### Changed files',
+        '',
+        '- `docs/pages/careers/operations-engineer.md`',
+      ]);
     });
 
     it('keeps the existing description when Ashby has none', () => {
@@ -479,14 +494,18 @@ describe('syncCareers', () => {
       expect(
         formatSyncSummary(result, ['docs/data/careers/openRoles.json']).split('\n'),
       ).to.deep.equal([
-        '### Added to open roles',
+        '### Added roles',
         '',
-        `- [Designer](https://mui.com/careers/designer-2/) in Design ([Ashby](https://jobs.ashbyhq.com/MUI/${designerId}))`,
-        `- [Legal Counsel](https://mui.com/careers/legal-counsel/) in Legal ([Ashby](https://jobs.ashbyhq.com/MUI/${legalId}))`,
+        `- [Designer](https://mui.com/careers/designer-2/) ([Ashby](https://jobs.ashbyhq.com/MUI/${designerId})) in Design (new page)`,
+        `- [Legal Counsel](https://mui.com/careers/legal-counsel/) ([Ashby](https://jobs.ashbyhq.com/MUI/${legalId})) in Legal (new page)`,
         '',
         '### Removed from open roles (pages kept)',
         '',
-        '- Operations Engineer (/careers/operations-engineer/)',
+        '- Operations Engineer in Operations (`/careers/operations-engineer/`)',
+        '',
+        '### Removed from next roles (now open)',
+        '',
+        '- Legal Counsel (`/careers/legal-counsel/`)',
         '',
         '### Changed files',
         '',

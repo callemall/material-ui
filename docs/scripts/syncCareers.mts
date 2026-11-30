@@ -80,7 +80,7 @@ interface HastNode {
   type: string;
   tagName?: string;
   value?: string;
-  properties?: { className?: string[]; name?: string; property?: string; content?: string };
+  properties?: { className?: string[] };
   children?: HastNode[];
 }
 
@@ -440,29 +440,34 @@ export function isActiveAshbyJob(
   return true;
 }
 
+const META_DESCRIPTION = /<meta\s[^>]*\bname=["']description["'][^>]*>/i;
+const META_CONTENT = /\bcontent=(["'])(.*?)\1/is;
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: '\u00A0',
+};
+
+function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
+    if (code[0] === '#') {
+      const value =
+        code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
+      return String.fromCodePoint(value);
+    }
+    return HTML_ENTITIES[code.toLowerCase()] ?? entity;
+  });
+}
+
 /**
- * Reads the summary Ashby shows in a job page's `<meta name="description">`, falling back to
- * `og:description`.
+ * Reads the summary Ashby shows in a job page's `<meta name="description">`.
  */
 export function extractMetaDescription(html: string): string | null {
-  const tree = unified().use(rehypeParse).parse(html) as HastNode;
-  const meta = new Map<string, string>();
-
-  function visit(node: HastNode) {
-    if (node.type === 'element' && node.tagName === 'meta') {
-      const key = node.properties?.name ?? node.properties?.property;
-      const content = node.properties?.content?.trim();
-      if (key && content && !meta.has(key)) {
-        meta.set(key, content);
-      }
-    }
-    for (const child of node.children ?? []) {
-      visit(child);
-    }
-  }
-
-  visit(tree);
-  return meta.get('description') ?? meta.get('og:description') ?? null;
+  const content = html.match(META_DESCRIPTION)?.[0].match(META_CONTENT)?.[2];
+  return content ? decodeHtmlEntities(content).trim() || null : null;
 }
 
 export function matchJobs<
@@ -533,6 +538,8 @@ export interface SyncedRole {
   url: string;
   category?: string;
   jobUrl?: string;
+  /** Listing changes, such as `title: "Old" → "New"`. */
+  changes?: string[];
 }
 
 export interface SyncCareersResult {
@@ -540,8 +547,12 @@ export interface SyncCareersResult {
   nextRolesData: OpenRolesData;
   /** Role pages to write, relative to `docs/pages/careers/`. */
   pages: { file: string; content: string }[];
+  /** Newly listed open roles, with `changes` empty for a new page and `['reopened']` otherwise. */
   added: SyncedRole[];
+  /** Roles that stay listed. */
+  kept: SyncedRole[];
   removed: SyncedRole[];
+  movedFromNext: SyncedRole[];
 }
 
 export function syncCareers({
@@ -574,13 +585,21 @@ export function syncCareers({
       return false;
     }),
   }));
+  const movedFromNext: SyncedRole[] = [];
   const nextRolesData = inputNextRoles.map((category) => ({
     ...category,
-    roles: category.roles.filter((role) => !activeUrls.has(role.url)),
+    roles: category.roles.filter((role) => {
+      if (!activeUrls.has(role.url)) {
+        return true;
+      }
+      movedFromNext.push({ title: role.title, url: role.url, category: category.title });
+      return false;
+    }),
   }));
 
   const pages: SyncCareersResult['pages'] = [];
   const added: SyncedRole[] = [];
+  const kept: SyncedRole[] = [];
 
   for (const { job, existing, suggestedSlug: slug } of matches) {
     const url = `/careers/${slug}/`;
@@ -610,9 +629,14 @@ export function syncCareers({
       category.roles.some((role) => role.url === url),
     );
     if (listedCategory) {
+      const previous = listedCategory.roles.find((role) => role.url === url)!;
+      const changes = (['title', 'description'] as const)
+        .filter((field) => previous[field] !== listing[field])
+        .map((field) => `${field}: "${previous[field]}" → "${listing[field]}"`);
       listedCategory.roles = listedCategory.roles.map((role) =>
         role.url === url ? listing : role,
       );
+      kept.push({ title: job.title, url, category: listedCategory.title, jobUrl, changes });
       continue;
     }
 
@@ -628,29 +652,62 @@ export function syncCareers({
       openRolesData.push(category);
     }
     category.roles.push(listing);
-    added.push({ title: job.title, url, category: category.title, jobUrl });
+    added.push({
+      title: job.title,
+      url,
+      category: category.title,
+      jobUrl,
+      changes: existing ? ['reopened'] : [],
+    });
   }
 
-  return { openRolesData, nextRolesData, pages, added, removed };
+  return { openRolesData, nextRolesData, pages, added, kept, removed, movedFromNext };
 }
 
 export function formatSyncSummary(
-  { added, removed }: Pick<SyncCareersResult, 'added' | 'removed'>,
-  updatedFiles: string[],
+  {
+    added,
+    kept,
+    removed,
+    movedFromNext,
+  }: Omit<SyncCareersResult, 'openRolesData' | 'nextRolesData' | 'pages'>,
+  changedFiles: string[],
 ): string {
+  const pageChanged = (role: SyncedRole) =>
+    changedFiles.includes(`docs/pages${role.url.replace(/\/$/, '')}.md`);
+  const link = (role: SyncedRole) =>
+    `[${role.title}](https://mui.com${role.url})${role.jobUrl ? ` ([Ashby](${role.jobUrl}))` : ''}`;
+  const updated = kept
+    .map((role) => ({
+      role,
+      changes: [...(role.changes ?? []), ...(pageChanged(role) ? ['role page content'] : [])],
+    }))
+    .filter(({ changes }) => changes.length > 0);
+
   const sections: [string, string[]][] = [
     [
-      'Added to open roles',
+      'Added roles',
       added.map(
         (role) =>
-          `- [${role.title}](https://mui.com${role.url}) in ${role.category} ([Ashby](${role.jobUrl}))`,
+          `- ${link(role)} in ${role.category}${role.changes?.length ? ' (reopened, existing page reused)' : ' (new page)'}`,
+      ),
+    ],
+    [
+      'Updated roles',
+      updated.map(
+        ({ role, changes }) =>
+          `- ${link(role)}\n${changes.map((change) => `  - ${change}`).join('\n')}`,
       ),
     ],
     [
       'Removed from open roles (pages kept)',
-      removed.map((role) => `- ${role.title} (${role.url})`),
+      removed.map((role) => `- ${role.title} in ${role.category} (\`${role.url}\`)`),
     ],
-    ['Changed files', updatedFiles.map((file) => `- \`${file}\``)],
+    [
+      'Removed from next roles (now open)',
+      movedFromNext.map((role) => `- ${role.title} (\`${role.url}\`)`),
+    ],
+    ['Changed files', changedFiles.map((file) => `- \`${file}\``)],
   ];
   return sections
     .filter(([, lines]) => lines.length > 0)
@@ -724,7 +781,7 @@ async function main() {
     { file: nextRolesPath, content: JSON.stringify(result.nextRolesData, null, 2) },
   ];
   const docsDirectory = path.resolve(careersDirectory, '../..');
-  const updatedFiles = (
+  const changedFiles = (
     await mapAsync(outputs, async ({ file, content }) => {
       const config = await prettier.resolveConfig(file);
       const formatted = await prettier.format(content, { ...config, filepath: file });
@@ -737,7 +794,7 @@ async function main() {
     })
   ).filter((file): file is string => file !== null);
 
-  const summary = formatSyncSummary(result, updatedFiles);
+  const summary = formatSyncSummary(result, changedFiles);
   if (summary) {
     process.stdout.write(`${summary}\n`);
   }
