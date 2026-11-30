@@ -2255,6 +2255,51 @@ describe('<NumberField />', () => {
   // Smoke-test delegated behavior through Material's native input and buttons.
   // Base UI owns the parsing, stepping, validation and commit-timing rules.
   describe('Base UI integration', () => {
+    it('reports change and commit reasons for button presses, keyboard steps, and text edits', async () => {
+      const onValueChange = vi.fn();
+      const onValueCommitted = vi.fn();
+      const { user } = render(
+        <NumberField
+          label="Amount"
+          defaultValue={5}
+          onValueChange={onValueChange}
+          onValueCommitted={onValueCommitted}
+        />,
+      );
+      const input = screen.getByRole('textbox', { name: 'Amount' });
+
+      await user.click(screen.getByRole('button', { name: 'Increase' }));
+      await user.click(screen.getByRole('button', { name: 'Decrease' }));
+      await user.click(input);
+      await user.keyboard('{ArrowUp}');
+      await user.clear(input);
+      await user.tab();
+      await user.click(input);
+      await user.paste('1');
+      await user.keyboard('7');
+      await user.tab();
+
+      expect(
+        onValueChange.mock.calls.map(([value, details]) => [value, details.reason]),
+      ).to.deep.equal([
+        [6, 'increment-press'],
+        [5, 'decrement-press'],
+        [6, 'keyboard'],
+        [null, 'input-clear'],
+        [1, 'input-paste'],
+        [17, 'input-change'],
+      ]);
+      expect(
+        onValueCommitted.mock.calls.map(([value, details]) => [value, details.reason]),
+      ).to.deep.equal([
+        [6, 'increment-press'],
+        [5, 'decrement-press'],
+        [6, 'keyboard'],
+        [null, 'input-clear'],
+        [17, 'input-blur'],
+      ]);
+    });
+
     it('forwards stepping and formatting options through the Material input', async () => {
       const onValueChange = vi.fn();
       const { user } = render(
@@ -2281,8 +2326,17 @@ describe('<NumberField />', () => {
 
     // Wheel handling attaches a native listener using Base UI's input ref.
     it('connects wheel scrubbing to the visible Material input', async () => {
+      const onValueChange = vi.fn();
+      const onValueCommitted = vi.fn();
       const { user } = render(
-        <NumberField label="Amount" defaultValue={5} step={2} allowWheelScrub />,
+        <NumberField
+          label="Amount"
+          defaultValue={5}
+          step={2}
+          allowWheelScrub
+          onValueChange={onValueChange}
+          onValueCommitted={onValueCommitted}
+        />,
       );
       const input = screen.getByRole('textbox', { name: 'Amount' });
 
@@ -2299,6 +2353,14 @@ describe('<NumberField />', () => {
       });
 
       expect(input).to.have.value('7');
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+        7,
+        expect.objectContaining({ reason: 'wheel' }),
+      );
+      expect(onValueCommitted).toHaveBeenCalledExactlyOnceWith(
+        7,
+        expect.objectContaining({ reason: 'wheel' }),
+      );
     });
   });
 
@@ -2828,11 +2890,15 @@ describe('<NumberField />', () => {
       });
 
       it('preserves scrubbing through a custom handle', async () => {
+        const onValueChange = vi.fn();
+        const onValueCommitted = vi.fn();
         const { container, user } = render(
           <NumberField
             label="Amount"
             defaultValue={5}
             scrubAreaPosition="start"
+            onValueChange={onValueChange}
+            onValueCommitted={onValueCommitted}
             slotProps={{
               scrubArea: {
                 direction: 'vertical',
@@ -2848,8 +2914,17 @@ describe('<NumberField />', () => {
         movePointer(0, -4);
         expect(input).to.have.value('9');
         expect(scrub).to.have.attribute('data-render-value', '9');
+        expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+          9,
+          expect.objectContaining({ reason: 'scrub' }),
+        );
+        expect(onValueCommitted).not.toHaveBeenCalled();
 
         await user.pointer({ keys: '[/MouseLeft]', target: scrub });
+        expect(onValueCommitted).toHaveBeenCalledExactlyOnceWith(
+          9,
+          expect.objectContaining({ reason: 'scrub' }),
+        );
       });
     });
   });
