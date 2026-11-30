@@ -35,7 +35,7 @@
     "cssjanus": "^2.3.1"
   },
   "devDependencies": {
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.7",
     "@types/stylis": "4.2.7",
     "stylis": "4.4.0"
   },
