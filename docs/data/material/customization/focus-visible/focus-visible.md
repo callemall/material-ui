@@ -30,6 +30,8 @@ To see the full list of components that show inner focus indicator, check out th
 
 Components that support keyboard focus visible will show another layer of box-shadow indicator when they render within `AppBar`, `Alert`, and `SnackbarContent`. This comes by default, unless a custom box-shadow is provided.
 
+A contained `ButtonGroup` uses the same layer to fill the gap between a button and its ring with the page's background color, so the ring stays visible next to the neighboring buttons.
+
 {{"component": "file://./demos/colored-surface/index.ts"}}
 
 ## Customization

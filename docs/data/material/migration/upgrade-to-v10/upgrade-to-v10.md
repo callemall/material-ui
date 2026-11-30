@@ -248,6 +248,8 @@ If your app styles keyboard focus itself, it now shows both. To keep only your s
 +const theme = createTheme({ focusVisible: false });
 ```
 
+If your theme already sets `focusVisible: true`, you can remove it.
+
 To keep the ring visible on the Switch track, the track is now translucent through its `backgroundColor` instead of `opacity`.
 A style override that sets the track's `backgroundColor` now shows that color at full strength, so a checked track colored like the thumb hides the thumb.
 Add the transparency to the color:
@@ -257,6 +259,16 @@ Add the transparency to the color:
 -  backgroundColor: pink[600],
 +  backgroundColor: alpha(pink[600], 0.5),
  },
+```
+
+The Switch root clips what overflows it, and the ring sits 4px outside the track.
+If you restyle the Switch with less padding than that, let the ring overflow the root:
+
+```diff
+ const IOSSwitch = styled(Switch)({
+   padding: 0,
++  overflow: 'visible',
+ });
 ```
 
 ### Ripple off by default
