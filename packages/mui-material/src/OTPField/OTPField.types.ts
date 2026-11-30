@@ -82,7 +82,7 @@ export interface OTPFieldSlots {
    */
   label: React.ElementType;
   /**
-   * The host for Base UI OTPField.Root.
+   * The row that groups the character inputs and optional separators.
    * @default 'div'
    */
   group: React.ElementType;
@@ -133,7 +133,7 @@ export type OTPFieldSlotsAndSlotProps = CreateSlotsAndSlotProps<
       FormLabelProps,
       OTPFieldLabelSlotPropsOverrides & Pick<RootProps, 'render'>
     >;
-    /** Base UI Root element props, including state-aware render, className and style. */
+    /** Props for the input group. Its render, className, and style callbacks receive the current field state. */
     group: LayoutSlotProps<
       GroupProps,
       OTPFieldGroupSlotPropsOverrides & Pick<FormControlProps, 'sx'>
@@ -198,7 +198,7 @@ export interface OTPFieldProps
   label?: React.ReactNode;
   /**
    * Replaces the outer field element while preserving its styles and behavior.
-   * Accepts an element or a function that receives the root props and Base UI field state.
+   * Accepts an element or a function that receives the root props and the current field state.
    */
   render?: RootProps['render'] | undefined;
   /**
@@ -206,7 +206,7 @@ export interface OTPFieldProps
    * @default 'medium'
    */
   size?: OverridableStringUnion<'small' | 'medium', OTPFieldPropsSizeOverrides> | undefined;
-  /** Props for the Material slots and their corresponding Base UI parts. */
+  /** Props for the root, label, group, and formHelperText slots. */
   slotProps?: OTPFieldSlotsAndSlotProps['slotProps'] | undefined;
   /** Components used to render the field's slots. */
   slots?: OTPFieldSlotsAndSlotProps['slots'] | undefined;

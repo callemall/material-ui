@@ -322,7 +322,7 @@ OTPField.propTypes /* remove-proptypes */ = {
   readOnly: PropTypes.bool,
   /**
    * Replaces the outer field element while preserving its styles and behavior.
-   * Accepts an element or a function that receives the root props and Base UI field state.
+   * Accepts an element or a function that receives the root props and the current field state.
    */
   render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
   /**
@@ -336,7 +336,7 @@ OTPField.propTypes /* remove-proptypes */ = {
   size: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
   /**
-   * Props for the Material slots and their corresponding Base UI parts.
+   * Props for the root, label, group, and formHelperText slots.
    */
   slotProps: PropTypes.shape({
     formHelperText: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),

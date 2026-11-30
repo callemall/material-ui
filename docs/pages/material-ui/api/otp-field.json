@@ -101,7 +101,7 @@
     },
     {
       "name": "group",
-      "description": "The host for Base UI OTPField.Root.",
+      "description": "The row that groups the character inputs and optional separators.",
       "default": "'div'",
       "class": "MuiOTPField-group"
     },
