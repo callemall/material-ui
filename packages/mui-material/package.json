@@ -26,7 +26,7 @@
   },
   "scripts": {
     "prebuild": "node ./scripts/stagePublishedDocs.mjs",
-    "build": "code-infra build --tsgo --flat --copy \"published-docs/**:docs\"",
+    "build": "code-infra build-new --copy \"published-docs/**:docs\"",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/material\"",
     "typescript": "tsc -p tsconfig.json",
@@ -112,6 +112,7 @@
     "./Portal": "./src/Portal/index.ts",
     "./TextareaAutosize": "./src/TextareaAutosize/index.ts",
     "./themeCssVarsAugmentation": "./src/themeCssVarsAugmentation/index.ts",
+    "./themeDensityAugmentation": "./src/themeDensityAugmentation/index.ts",
     "./transitions": "./src/transitions/index.ts",
     "./Unstable_TrapFocus": "./src/Unstable_TrapFocus/index.ts",
     "./useLazyRipple": "./src/useLazyRipple/index.ts",

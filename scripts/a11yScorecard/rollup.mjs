@@ -22,17 +22,23 @@ const ratingOf = (fields) => Object.fromEntries(RATING_KEYS.map((key) => [key, f
  * criterion unless its own `notApplicable` lists it or it is not applicable by
  * default. Keying a default not-applicable criterion in `criteria` rates it. A
  * component with `inherits` rates only the criteria it keys, and inherits the
- * rest that its parent rates.
+ * rest that its parent rates, including default not-applicable ones. Its own
+ * `notApplicable` takes precedence over both, so it can opt out of a criterion
+ * that the parent rates.
  */
 function resolveReport(source, defaults, resolveParent) {
   const { component, data, regions, axe, ownTests, extraTests } = source;
   const overrides = data.criteria;
   const ownNotApplicable = new Set(data.notApplicable ?? []);
+  const parent = data.inherits ? resolveParent(data.inherits) : null;
+  // A criterion the parent rates stays applicable, even when it is not applicable by default.
+  const parentRates = new Set((parent?.criteria ?? []).map(({ number }) => number));
   const isNotApplicable = (number) =>
     ownNotApplicable.has(number) ||
-    (Boolean(defaults.data.criteria[number]?.notApplicable) && !(number in overrides));
+    (Boolean(defaults.data.criteria[number]?.notApplicable) &&
+      !(number in overrides) &&
+      !parentRates.has(number));
 
-  const parent = data.inherits ? resolveParent(data.inherits) : null;
   const rates = (number) => !isNotApplicable(number) && (parent ? number in overrides : true);
 
   const unitRefs = new Map();
@@ -108,6 +114,8 @@ function resolveReport(source, defaults, resolveParent) {
         .map(({ number }) => parentRated.get(number))
         .filter((criterion) => criterion.conformance !== 'Supports'),
     },
+    // The criteria that the parent rates. `validateReport` reads it, so the two cannot drift.
+    parentRates,
     playwright: [...playwright],
     unaccounted: WCAG_CRITERIA.filter(
       ({ number }) =>
@@ -197,6 +205,7 @@ export function rollUpCriteria(reports) {
 
   for (const report of reports) {
     for (const criterion of report.criteria) {
+      const affected = ['Partially Supports', 'Does Not Support'].includes(criterion.conformance);
       const existing = byNumber.get(criterion.number);
       if (!existing) {
         byNumber.set(criterion.number, {
@@ -205,12 +214,12 @@ export function rollUpCriteria(reports) {
           level: criterion.level,
           conformance: criterion.conformance,
           flagged: criterion.flagged,
-          affected: criterion.conformance === 'Partially Supports' ? [report.component] : [],
+          affected: affected ? [report.component] : [],
         });
         continue;
       }
 
-      if (criterion.conformance === 'Partially Supports') {
+      if (affected) {
         existing.affected.push(report.component);
       }
       existing.flagged = existing.flagged || criterion.flagged;
