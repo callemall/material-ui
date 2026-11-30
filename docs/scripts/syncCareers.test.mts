@@ -409,6 +409,52 @@ describe('syncCareers', () => {
       ]);
     });
 
+    it('keeps the slug when the role is renamed on Ashby', () => {
+      const listing = {
+        title: 'Operations Engineer',
+        description: 'Old description.',
+        url: '/careers/operations-engineer/',
+      };
+      const result = run(
+        [{ ...operationsJob, title: 'Senior Operations Engineer' }],
+        [{ title: 'Operations', roles: [listing] }],
+      );
+
+      expect(result.pages.map((page) => page.file)).to.deep.equal(['operations-engineer.md']);
+      expect(result.pages[0].content).to.match(/^# Senior Operations Engineer\n/);
+      expect(result.openRolesData).to.deep.equal([
+        { title: 'Operations', roles: [{ ...listing, title: 'Senior Operations Engineer' }] },
+      ]);
+      expect(result.added).to.deep.equal([]);
+      expect(result.removed).to.deep.equal([]);
+      expect(result.kept[0].changes).to.deep.equal([
+        'title: "Operations Engineer" → "Senior Operations Engineer"',
+      ]);
+    });
+
+    it('keeps the listed slug when several pages link to the same Ashby job', () => {
+      const result = syncCareers({
+        now,
+        jobs: [operationsJob],
+        descriptions: {},
+        openRolesData: [
+          {
+            title: 'Operations',
+            roles: [{ title: 'Operations Engineer', description: 'Old.', url: '/careers/ops/' }],
+          },
+        ],
+        nextRolesData: [],
+        existingRoleFiles: [
+          { ...operationsPage, slug: 'ops' },
+          { ...operationsPage, slug: 'zz-operations' },
+        ],
+        entries: ['ops.md', 'ops.js', 'zz-operations.md'],
+      });
+
+      expect(result.pages.map((page) => page.file)).to.deep.equal(['ops.md']);
+      expect(result.removed).to.deep.equal([]);
+    });
+
     it('keeps the existing description when Ashby has none', () => {
       const result = run([operationsJob], []);
       expect(result.pages[0].content).to.contain('<p class="description">Old description.</p>');

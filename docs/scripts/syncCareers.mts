@@ -475,11 +475,14 @@ export function matchJobs<
   TRole extends Pick<ExistingRole, 'ashbyId' | 'title' | 'slug'>,
 >(jobs: TJob[], roles: TRole[], entries: string[]): JobMatch<TJob, TRole>[] {
   const activeIds = new Set(jobs.map((job) => job.id.toLowerCase()));
-  const rolesById = new Map(
-    roles
-      .filter((role): role is TRole & { ashbyId: string } => Boolean(role.ashbyId))
-      .map((role) => [role.ashbyId, role]),
-  );
+  const rolesById = new Map<string, TRole>();
+  for (const role of roles) {
+    // The first page wins when several link to the same job, so callers control which slug a
+    // role keeps by ordering `roles`.
+    if (role.ashbyId && !rolesById.has(role.ashbyId)) {
+      rolesById.set(role.ashbyId, role);
+    }
+  }
   const unmatchedJobs = jobs.filter((job) => !rolesById.has(job.id.toLowerCase()));
   const unmatchedRoles = roles.filter((role) => !role.ashbyId || !activeIds.has(role.ashbyId));
   const reserved = new Set(entries.map((entry) => path.parse(entry).name.toLowerCase()));
@@ -564,8 +567,14 @@ export function syncCareers({
   entries,
   now = Date.now(),
 }: SyncCareersInput): SyncCareersResult {
+  const listedUrls = new Set(
+    inputOpenRoles.flatMap((category) => category.roles.map((role) => role.url)),
+  );
+  const isListed = (slug: string) => listedUrls.has(`/careers/${slug}/`);
   const existingRoles: ExistingRole[] = [...existingRoleFiles]
-    .sort((a, b) => a.slug.localeCompare(b.slug))
+    .sort(
+      (a, b) => Number(isListed(b.slug)) - Number(isListed(a.slug)) || a.slug.localeCompare(b.slug),
+    )
     .map(({ slug, content }) => ({ slug, ...parseRoleMarkdown(content) }));
   const matches = matchJobs(
     jobs.filter((job) => isActiveAshbyJob(job, now)),
