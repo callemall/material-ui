@@ -35,4 +35,16 @@ const RenderElement = React.forwardRef(function RenderElement(
   });
 });
 
+export function getRenderElementProps<State extends BaseNumberField.Root.State>(
+  elementProp: 'component' | 'as',
+  render: useRender.RenderProp<State> | undefined,
+  renderState: State,
+  replacementSlot?: React.ElementType,
+) {
+  if (!render || replacementSlot) {
+    return undefined;
+  }
+  return { [elementProp]: RenderElement, render, renderState };
+}
+
 export default RenderElement;

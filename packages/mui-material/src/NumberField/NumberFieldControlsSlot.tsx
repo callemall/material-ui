@@ -6,7 +6,7 @@ import { styled } from '../zero-styled';
 import useSlot from '../utils/useSlot';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset';
-import RenderElement from './RenderElement';
+import { getRenderElementProps } from './RenderElement';
 
 interface NumberFieldControlsSlotProps {
   position: InputAdornmentProps['position'];
@@ -61,12 +61,12 @@ export default function NumberFieldControlsSlot(props: NumberFieldControlsSlotPr
     <ControlsSlot
       {...controlsProps}
       position={position}
-      {...(render &&
-        !externalForwardedProps.slots?.controls && {
-          component: RenderElement,
-          render,
-          renderState: baseState,
-        })}
+      {...getRenderElementProps(
+        'component',
+        render,
+        baseState,
+        externalForwardedProps.slots?.controls,
+      )}
     >
       {children}
     </ControlsSlot>

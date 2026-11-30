@@ -13,7 +13,7 @@ import { styled } from '../zero-styled';
 import InputLabel from '../InputLabel';
 import type { InputLabelProps } from '../InputLabel';
 import FormHelperText from '../FormHelperText';
-import RenderElement from './RenderElement';
+import { getRenderElementProps } from './RenderElement';
 import { isRenderableNode } from './utils';
 
 interface NumberFieldRootProps {
@@ -65,6 +65,7 @@ const NumberFieldRootSlot = React.forwardRef(
     } = props;
     const ownerState = materialProps;
     const { id, label, helperText } = materialProps;
+    const { slots } = externalForwardedProps;
 
     const hasLabel = label != null && label !== '' && label !== false;
     const labelId = hasLabel && id ? `${id}-label` : undefined;
@@ -85,9 +86,7 @@ const NumberFieldRootSlot = React.forwardRef(
       },
       // FormControl's internal component prop preserves its styles and context.
       // A replacement slots.root bypasses this render bridge.
-      internalForwardedProps: ownerState.render
-        ? { component: RenderElement, render: ownerState.render, renderState: baseState }
-        : undefined,
+      internalForwardedProps: getRenderElementProps('component', ownerState.render, baseState),
     });
 
     const [InputLabelSlot, inputLabelSlotProps] = useSlot('inputLabel', {
@@ -120,12 +119,7 @@ const NumberFieldRootSlot = React.forwardRef(
           <InputLabelSlot
             id={labelId}
             {...(inputLabelProps as InputLabelProps)}
-            {...(!externalForwardedProps.slots?.inputLabel &&
-              inputLabelRender && {
-                component: RenderElement,
-                render: inputLabelRender,
-                renderState: baseState,
-              })}
+            {...getRenderElementProps('component', inputLabelRender, baseState, slots?.inputLabel)}
           >
             {label}
           </InputLabelSlot>
@@ -135,12 +129,12 @@ const NumberFieldRootSlot = React.forwardRef(
           <FormHelperTextSlot
             {...formHelperTextProps}
             id={helperTextId}
-            {...(!externalForwardedProps.slots?.formHelperText &&
-              formHelperTextRender && {
-                component: RenderElement,
-                render: formHelperTextRender,
-                renderState: baseState,
-              })}
+            {...getRenderElementProps(
+              'component',
+              formHelperTextRender,
+              baseState,
+              slots?.formHelperText,
+            )}
           >
             {helperText}
           </FormHelperTextSlot>

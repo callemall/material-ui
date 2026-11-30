@@ -10,7 +10,7 @@ import useSlot from '../utils/useSlot';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import type { NumberFieldClasses } from './numberFieldClasses';
 import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset';
-import RenderElement from './RenderElement';
+import { getRenderElementProps } from './RenderElement';
 import { omitNullishEventHandlers } from './utils';
 
 interface NumberFieldScrubAreaSlotProps {
@@ -110,9 +110,7 @@ function NumberFieldScrubAreaSlot(props: NumberFieldScrubAreaSlotProps) {
     },
     ownerState,
     className: classes.scrubArea,
-    internalForwardedProps: scrubAreaRender
-      ? { as: RenderElement, render: scrubAreaRender, renderState: baseState }
-      : undefined,
+    internalForwardedProps: getRenderElementProps('as', scrubAreaRender, baseState),
     additionalProps: {
       'data-direction': scrubDirection,
       children: (
@@ -165,12 +163,12 @@ function NumberFieldScrubAreaSlot(props: NumberFieldScrubAreaSlotProps) {
           render={
             <ScrubAreaCursorSlot
               {...scrubAreaCursorProps}
-              {...(!externalForwardedProps.slots?.scrubAreaCursor &&
-                scrubAreaCursorRender && {
-                  as: RenderElement,
-                  render: scrubAreaCursorRender,
-                  renderState: baseState,
-                })}
+              {...getRenderElementProps(
+                'as',
+                scrubAreaCursorRender,
+                baseState,
+                externalForwardedProps.slots?.scrubAreaCursor,
+              )}
             />
           }
         />

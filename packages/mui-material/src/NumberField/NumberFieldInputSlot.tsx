@@ -294,7 +294,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
           baseProps={buttonBaseProps}
           baseState={buttonBaseState}
           materialProps={ownerState}
-          render={externalForwardedProps.slots.incrementButton ? undefined : incrementButtonRender}
+          render={incrementButtonRender}
+          replacementSlot={externalForwardedProps.slots.incrementButton}
         />
       )}
     />
@@ -311,7 +312,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
           baseProps={buttonBaseProps}
           baseState={buttonBaseState}
           materialProps={ownerState}
-          render={externalForwardedProps.slots.decrementButton ? undefined : decrementButtonRender}
+          render={decrementButtonRender}
+          replacementSlot={externalForwardedProps.slots.decrementButton}
         />
       )}
     />
