@@ -1148,6 +1148,44 @@ describe('<SwipeableDrawer />', () => {
     },
   );
 
+  // Need layouting
+  it.skipIf(isJsdom())(
+    'should not ignore vertical scroll container with overflow-x hidden when anchor="bottom"',
+    function test() {
+      const handleTouchMove = spy();
+
+      function Test() {
+        React.useEffect(() => {
+          document.addEventListener('touchmove', handleTouchMove);
+          return () => {
+            document.removeEventListener('touchmove', handleTouchMove);
+          };
+        }, []);
+
+        return (
+          <SwipeableDrawer anchor="bottom" open onOpen={() => {}} onClose={() => {}}>
+            <div style={{ overflowX: 'hidden', overflowY: 'auto', height: 100 }}>
+              <div style={{ height: 1000, width: 100 }} data-testid="target" />
+            </div>
+          </SwipeableDrawer>
+        );
+      }
+
+      render(<Test />);
+      const target = screen.getByTestId('target');
+      // Perform a vertical swipe up to scroll down inside the container
+      fireEvent.touchStart(target, {
+        touches: [new Touch({ identifier: 0, target, pageX: 0, clientY: 100 })],
+      });
+      fireEvent.touchMove(target, {
+        touches: [new Touch({ identifier: 0, target, pageX: 0, clientY: 50 })],
+      });
+
+      expect(handleTouchMove.callCount).to.equal(1);
+      expect(handleTouchMove.firstCall.args[0]).to.have.property('defaultPrevented', false);
+    },
+  );
+
   describe('prop: transitionDuration', () => {
     it.skipIf(isJsdom())('should render the default theme values by default', function test() {
       const theme = createTheme();

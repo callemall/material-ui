@@ -62,10 +62,12 @@ function getTranslate(currentTranslate, startLocation, open, maxTranslate) {
 /**
  * @param {Element | null} element
  * @param {Element} rootNode
+ * @param {boolean} horizontalSwipe
  */
-function getDomTreeShapes(element, rootNode) {
+function getDomTreeShapes(element, rootNode, horizontalSwipe) {
   // Adapted from https://github.com/oliviertassinari/react-swipeable-views/blob/7666de1dba253b896911adf2790ce51467670856/packages/react-swipeable-views/src/SwipeableViews.js#L129
   const domTreeShapes = [];
+  const overflowHiddenProperty = horizontalSwipe ? 'overflow-x' : 'overflow-y';
 
   while (element) {
     const style = ownerWindow(rootNode).getComputedStyle(element);
@@ -73,8 +75,8 @@ function getDomTreeShapes(element, rootNode) {
     if (
       // Ignore the scroll children if the element is absolute positioned.
       style.getPropertyValue('position') === 'absolute' ||
-      // Ignore the scroll children if the element has an overflowX hidden
-      style.getPropertyValue('overflow-x') === 'hidden'
+      // Ignore the scroll children if the element has overflow hidden on the swipe axis
+      style.getPropertyValue(overflowHiddenProperty) === 'hidden'
     ) {
       // noop
     } else if (
@@ -381,7 +383,7 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
     const target = getEventTarget(nativeEvent);
 
     if (open && contains(paperRef.current, target) && claimedSwipeInstance === null) {
-      const domTreeShapes = getDomTreeShapes(target, paperRef.current);
+      const domTreeShapes = getDomTreeShapes(target, paperRef.current, horizontalSwipe);
       const hasNativeHandler = computeHasNativeHandler({
         domTreeShapes,
         start: horizontalSwipe ? swipeInstance.current.startX : swipeInstance.current.startY,
