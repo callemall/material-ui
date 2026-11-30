@@ -256,26 +256,41 @@ For example, `NumberFieldRootDataAttributes.scrubbing` is the attribute name `da
 
 ## Anatomy
 
-NumberField combines Material UI components with Base UI's numeric input behavior.
-The following shows its slots with a scrub handle at the start and controls at the end:
+The Number Field component renders a root `<div>` that contains an optional label, the input group, and optional helper text.
+The input group wraps the text input and the stepper buttons.
+This example includes a drag handle before the input (`scrubAreaPosition="start"`).
 
-```text
-root (FormControl)
-├── inputLabel (InputLabel, optional)
-├── input (OutlinedInput, FilledInput, or Input)
-│   ├── scrubArea (span, optional)
-│   ├── startAdornment content (InputAdornment, optional)
-│   ├── htmlInput (input)
-│   ├── endAdornment content (InputAdornment, optional)
-│   └── controls (InputAdornment, optional)
-│       ├── decrementButton (IconButton)
-│       └── incrementButton (IconButton)
-└── formHelperText (FormHelperText, optional)
+```html
+<div class="MuiNumberField-root">
+  <label class="MuiNumberField-inputLabel" for="quantity">Quantity</label>
+  <div class="MuiNumberField-input" role="group">
+    <div class="MuiInputAdornment-root">
+      <span class="MuiNumberField-scrubArea"><!-- Drag handle icon --></span>
+    </div>
+    <input
+      class="MuiNumberField-htmlInput"
+      id="quantity"
+      aria-describedby="quantity-helper-text"
+    />
+    <div class="MuiNumberField-controls">
+      <button class="MuiNumberField-decrementButton" aria-label="Decrease">
+        <!-- Minus icon -->
+      </button>
+      <button class="MuiNumberField-incrementButton" aria-label="Increase">
+        <!-- Plus icon -->
+      </button>
+    </div>
+  </div>
+  <p class="MuiNumberField-formHelperText" id="quantity-helper-text">
+    Enter the number of items.
+  </p>
+</div>
+
+<!-- During a mouse drag, the cursor appears in a portal when pointer lock is available. -->
+<span class="MuiNumberField-scrubAreaCursor"><!-- Cursor icon --></span>
 ```
 
-The Material input root also serves as Base UI's Group, without an extra wrapper.
 With split controls, the `controls` slot renders once on each side of the input.
-The `scrubAreaCursor` slot renders in a portal while scrubbing.
 
 A visually hidden native input follows the `root` slot as a sibling in the DOM.
 To space adjacent fields, use `gap` on their flex or grid container.
