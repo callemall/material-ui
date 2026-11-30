@@ -42,7 +42,7 @@
         "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
-        "status": "incomplete",
+        "status": "pass",
         "tags": ["wcag2a"]
       },
       "button-name": {
