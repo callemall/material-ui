@@ -114,7 +114,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.1 Use of Color** — the meaning and the state of each chip stay clear without color.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — each label is at least `4.5:1` at rest, on hover, and on focus. `info` and `warning` fail at rest. On an `outlined` chip, `primary`, `error`, `info`, `success`, and `warning` fail on focus. `primary`, `info`, and `warning` fail on hover.
 - [ ] 🔁 **1.4.10 Reflow** — the full label stays visible. A long label fails with the default styles.
-- [ ] 🔁 **1.4.11 Non-text Contrast** — the delete icon and the focus indicator are at least `3:1`. The `outlined` border does not need `3:1`, because the label identifies the chip. It is `1.88:1` (default) and `2.23:1` to `3.57:1` (palette). The default delete icon and focus indicator fail.
+- [ ] 🔁 **1.4.11 Non-text Contrast** — the delete icon and the focus indicator are at least `3:1`. The `outlined` border does not need `3:1`, because the label identifies the chip. It is `1.88:1` (default) and `2.23:1` to `3.57:1` (palette). The default delete icon fails.
 - [ ] 🔁 **1.4.12 Text Spacing** — the full label stays visible. A long label fails with the default styles.
 - [ ] 🔁 **2.1.1 Keyboard** — the delete keys remove a deletable chip, and every pointer action has a keyboard equivalent. A chip with `clickable={false}` and only an `onClick` handler fails on its default root.
 - [ ] 🔁 **2.4.3 Focus Order** — focus moves to a nearby chip or control after deletion, and Tab continues from there. In ChipsArray focus moves to the body.
@@ -144,13 +144,13 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.1.1 Non-text Content** — the icon-only Fab announces its `aria-label`, the extended Fab announces its visible text, and the icon is silent.
 - [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces "button", "link", the disabled state, and the pressed state where they apply.
 - [ ] 🔁 **1.4.1 Use of Color** — the purpose of each Fab stays clear without color.
-- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the label is at least `4.5:1` in the resting, hover, focused, and pressed states. `info` and `warning` fail at rest, and each palette color fails on the ripple.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the label is at least `4.5:1` in the resting, hover, focused, and pressed states. `info` and `warning` fail at rest. With the ripple turned on, each palette color fails on the ripple.
 - [ ] 🔁 **1.4.10 Reflow** — the full label stays inside the Fab. A label that wraps onto three lines fails with the default styles.
-- [ ] 🔁 **1.4.11 Non-text Contrast** — the icon and the focus indicator are at least `3:1`. Disabled Fabs are exempt. The default focus ripple fails. The `focusVisible` theme ring with `disableFocusRipple` fixes it on a light page. On a colored or dark page, measure the ring.
+- [ ] 🔁 **1.4.11 Non-text Contrast** — the icon and the focus indicator are at least `3:1`. Disabled Fabs are exempt. On a colored or dark page, measure the ring. The focus ripple fails, so with the ripple turned on, set `disableFocusRipple`.
 - [ ] 🔁 **1.4.12 Text Spacing** — the full label stays inside the Fab. A label that wraps onto three lines fails in every size with the default styles.
 - [ ] 🔁 **2.4.4 Link Purpose (In Context)** — a user can tell where each link goes.
 - [ ] 🔁 **2.4.6 Headings and Labels** — each name tells the action, for example "Compose message", not "Add icon".
-- [ ] 🔁 **2.4.7 Focus Visible** — each Fab shows a visible indicator on keyboard focus. With `disableRipple` and the default theme, no indicator shows, and the author must add one. The `focusVisible` theme ring fixes it.
+- [ ] 🔁 **2.4.7 Focus Visible** — each Fab shows a visible indicator on keyboard focus. With `focusVisible: false` on the theme and the ripple off, no indicator shows, and the author must add one.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the name, role, and state are correct for each kind. The disabled one announces "disabled", and the `href` one "link".
 
 ## FormGroup

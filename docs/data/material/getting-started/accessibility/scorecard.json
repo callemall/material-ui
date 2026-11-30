@@ -108,8 +108,6 @@
       "affected": [
         "Avatar",
         "Button",
-        "ButtonGroup",
-        "Checkbox",
         "Chip",
         "CircularProgress",
         "Fab",
@@ -1165,8 +1163,8 @@
     {
       "component": "ButtonGroup",
       "counts": {
-        "supports": 7,
-        "partiallySupports": 2,
+        "supports": 8,
+        "partiallySupports": 1,
         "doesNotSupport": 0,
         "notApplicable": 27,
         "inherited": 19,
@@ -1177,11 +1175,6 @@
         {
           "number": "1.4.10",
           "name": "Reflow",
-          "conformance": "Partially Supports"
-        },
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
           "conformance": "Partially Supports"
         },
         {
@@ -1250,7 +1243,7 @@
           "number": "1.4.11",
           "name": "Non-text Contrast",
           "level": "AA",
-          "conformance": "Partially Supports",
+          "conformance": "Supports",
           "responsibility": "Component",
           "group": "Manual",
           "flagged": true
@@ -1296,8 +1289,8 @@
         "rated": 9,
         "levelA": 3,
         "levelAA": 6,
-        "supports": 7,
-        "partiallySupports": 2,
+        "supports": 8,
+        "partiallySupports": 1,
         "doesNotSupport": 0,
         "verified": 6,
         "automated": 3

@@ -12,8 +12,8 @@ A ButtonGroup puts several Buttons in one set. This report rates only what the g
 
 | Result                   | Count |
 | :----------------------- | :---- |
-| ✅ Supports              | 7     |
-| ⚠️ Partially Supports    | 2     |
+| ✅ Supports              | 8     |
+| ⚠️ Partially Supports    | 1     |
 | ❌ Does Not Support      | 0     |
 | ➖ Not Applicable        | 27    |
 | ↗ Inherited (see Button) | 19    |
@@ -22,7 +22,6 @@ A ButtonGroup puts several Buttons in one set. This report rates only what the g
 ## Known gaps
 
 - ⚠️ **1.4.10 Reflow.** <!-- 1.4.10:gap:start -->A horizontal group does not wrap. A wide group makes the page scroll horizontally at 320 px. Set `orientation="vertical"` on small screens.<!-- 1.4.10:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The buttons keep the Button focus ripple as their default focus indicator. Its contrast can fall below `3:1`. Enable `focusVisible` in the theme to get a ring. Avoid `disableRipple` and `disableFocusRipple` on the group, because they remove the indicator from every button.<!-- 1.4.11:gap:end -->
 - Inherits ⚠️ **1.4.3 Contrast (Minimum)** from [Button](../Button/accessibility.md).
 - Inherits ⚠️ **2.2.2 Pause, Stop, Hide** from [Button](../Button/accessibility.md).
 - Inherits ⚠️ **2.4.3 Focus Order** from [Button](../Button/accessibility.md).
@@ -54,7 +53,7 @@ A ButtonGroup puts several Buttons in one set. This report rates only what the g
 
 #### 1.4.11 Non-text Contrast · AA
 
-`🚩` · `⚠️ Partially Supports` · `● Component`
+`🚩` · `✅ Supports` · `● Component`
 
 <!-- 1.4.11:start -->
 
@@ -63,7 +62,9 @@ A ButtonGroup puts several Buttons in one set. This report rates only what the g
   - `contained`: the `dark` color between two `main` fills, `1.13:1` (`error`) to `1.92:1` (`info`). With `color="inherit"`, `grey[400]` on `grey[300]` is `1.42:1`.
 - In an `outlined` group, the divider is the border of the next button. So the `outlined` border has the same contrast.
 - WCAG does not require a boundary when text or an icon identifies the control (Understanding 1.4.11). Each button has its own label, so the dividers do not need `3:1`.
-- The focus indicator is the Button focus ripple. `disableRipple` and `disableFocusRipple` on the group pass to each button, so one group prop can remove the indicator from all buttons. `disableElevation` removes the focus shadow of a `contained` button.
+- The focus indicator is the theme's `focusVisible` ring, as on a Button. It is `4.60:1` against white, and `10.71:1` against `#121212`.
+- In a `contained` group, a neighbor can have the color of the ring. A `2px` gap in the page color separates the focused button and its ring from the neighbors, so the ring's inner edge keeps the same contrast over them.
+- With `focusVisible: false` on the theme, the buttons have no focus indicator unless the ripple is turned on. Then `disableRipple` and `disableFocusRipple` on the group pass to each button, so one group prop can remove the indicator from all buttons.
 
 **Manual testing steps**
 
@@ -126,16 +127,15 @@ Tested by: unit `ButtonGroup.test.js` · Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus shows the Button focus ripple, inside the button, so the neighbors cannot cover it. A Playwright test confirms that keyboard focus changes how the button looks.
-- In a `contained` group without the theme ring, the focused button also gets a shadow. The next button can cover the edge of this shadow.
-- With `focusVisible: true` on the theme, the focused button gets the outline ring and `z-index: 1`. The neighbors touch the focused button. In an `outlined` group, they overlap it by 1 px. The ring paints above them. A unit test in a real browser confirms the `z-index`. In a `contained` group, the ring replaces the shadow.
-- `disableRipple` or `disableFocusRipple` on the group removes the ripple from each button.
+- Keyboard focus shows the theme's `focusVisible` ring on the focused button, with `z-index: 1`. The neighbors touch the focused button. In an `outlined` group, they overlap it by 1 px. The ring paints above them. A unit test in a real browser confirms the `z-index`. A Playwright test confirms that keyboard focus changes how the button looks.
+- In a `contained` group, the ring replaces the focus shadow. A neighbor can have the color of the ring, so a `2px` gap in the page color separates the focused button from its ring and from the neighbors. A unit test in a real browser confirms the gap.
+- With `focusVisible: false` on the theme, the buttons have no focus indicator unless the ripple is turned on. The focus ripple shows inside the button, and `disableRipple` or `disableFocusRipple` on the group removes it from each button. A focused button in a `contained` group also gets a shadow, and the next button can cover the edge of this shadow.
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> through the buttons of a horizontal and a vertical group.
 2. Make sure that the focus indicator of each button is fully visible.
-3. Set `focusVisible: true` on the theme and do the test again.
+3. Do the test again with a `contained` group, and look at the edges of the ring next to the other buttons.
 
 <!-- 2.4.7:end -->
 
@@ -252,7 +252,7 @@ Tested by: Playwright
 
 <!-- level-aaa:start -->
 
-- **2.4.13 Focus Appearance.** The buttons keep the Button focus ripple, which does not meet it. `🚩`
+- **2.4.13 Focus Appearance.** The buttons keep the Button `focusVisible` ring. In a `contained` group, the part of the ring over a neighbor of the same color does not contrast with it. The criterion is not rated here. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** The buttons keep the Button sizes, which are less than 44 px high. `🚩`
 
 <!-- level-aaa:end -->

@@ -184,11 +184,11 @@ Edit the JSON files, not this table.
 | Component                                                 | ✅ Supports | ⚠️ Partially Supports | ❌ Does Not Support | ➖ Not Applicable | ↗ Inherited | 🚩 Flagged |
 | :-------------------------------------------------------- | :---------- | :-------------------- | :------------------ | :---------------- | :---------- | :--------- |
 | [Accordion](./Accordion/accessibility.md)                 | 19          | 0                     | 0                   | 31                | 5           | 3/19       |
-| [AccordionSummary](./AccordionSummary/accessibility.md)   | 23          | 1                     | 0                   | 31                | —           | 3/24       |
+| [AccordionSummary](./AccordionSummary/accessibility.md)   | 24          | 0                     | 0                   | 31                | —           | 3/24       |
 | [Avatar](./Avatar/accessibility.md)                       | 9           | 2                     | 0                   | 44                | —           | 4/11       |
 | [Button](./Button/accessibility.md)                       | 23          | 5                     | 0                   | 27                | —           | 9/28       |
-| [ButtonGroup](./ButtonGroup/accessibility.md)             | 7           | 2                     | 0                   | 27                | 19          | 3/9        |
-| [Checkbox](./Checkbox/accessibility.md)                   | 24          | 1                     | 0                   | 30                | —           | 3/25       |
+| [ButtonGroup](./ButtonGroup/accessibility.md)             | 8           | 1                     | 0                   | 27                | 19          | 3/9        |
+| [Checkbox](./Checkbox/accessibility.md)                   | 25          | 0                     | 0                   | 30                | —           | 3/25       |
 | [Chip](./Chip/accessibility.md)                           | 14          | 9                     | 1                   | 31                | —           | 9/24       |
 | [CircularProgress](./CircularProgress/accessibility.md)   | 8           | 3                     | 0                   | 44                | —           | 5/11       |
 | [Fab](./Fab/accessibility.md)                             | 20          | 5                     | 0                   | 30                | —           | 6/25       |

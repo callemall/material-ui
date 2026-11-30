@@ -7,12 +7,12 @@
       { "component": "Button", "note": "`info`, `warning`; `error` in dark mode" },
       {
         "component": "Chip",
-        "note": "`info`, `warning`, focused or hovered `outlined`"
+        "note": "`info`, `warning`, hovered `outlined`"
       },
       { "component": "CircularProgress", "note": "`warning` with `enableTrackSlot`" },
       {
         "component": "Fab",
-        "note": "`info`, `warning`; label on the focus ripple: use `disableFocusRipple` with the ring"
+        "note": "`info`, `warning`; focus ring next to the shadow"
       },
       {
         "component": "FormLabel",
