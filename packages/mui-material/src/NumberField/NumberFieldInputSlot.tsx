@@ -24,6 +24,7 @@ import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset
 import type { ResolvedInputSlotProps } from './utils/resolveInputProps';
 import IconButton from '../IconButton';
 import type { IconButtonProps } from '../IconButton';
+import type { Interpolation } from '../styles';
 import NumberFieldButtonSlot from './NumberFieldButtonSlot';
 import RenderElement from './RenderElement';
 import NumberFieldInputRootSlot from './NumberFieldInputRootSlot';
@@ -59,11 +60,10 @@ const NumberFieldEndAdornment = styled(InputAdornment, {
   slot: 'endAdornment',
 })<{ ownerState: NumberFieldOwnerState }>({ variants: [filledSplitEndAdornmentOffset] });
 
-const inputStyles = {
+const inputStyles: Interpolation<{ ownerState: NumberFieldOwnerState }> = {
   variants: [
     {
-      props: ({ ownerState }: { ownerState: NumberFieldOwnerState }) =>
-        ownerState.controlsPosition === 'split',
+      props: { controlsPosition: 'split' },
       style: {
         [`& > .${inputBaseClasses.input}`]: { textAlign: 'center' },
       },
@@ -83,61 +83,72 @@ const variantName = {
   outlined: 'MuiOutlinedInput',
 };
 
-const buttonStyles = memoTheme(({ theme }) => ({
-  '--NumberField-buttonPadding': '8px',
-  paddingInline: 'var(--NumberField-buttonPadding)',
-  borderRadius: (theme.vars || theme).shape.borderRadius,
-  variants: [
-    { props: { size: 'small' }, style: { '--NumberField-buttonPadding': '5px' } },
-    { props: { size: 'large' }, style: { '--NumberField-buttonPadding': '12px' } },
-    {
-      props: { size: 'medium' },
-      style: {
-        '--NumberField-buttonPadding': '6px',
-        padding: 'var(--NumberField-buttonPadding)',
-        fontSize: theme.typography.pxToRem(20),
+interface NumberFieldButtonStyleProps {
+  ownerState: Omit<NumberFieldOwnerState, 'size'> & {
+    size: NumberFieldOwnerState['size'] | NonNullable<IconButtonProps['size']>;
+  };
+}
+
+const buttonStyles = memoTheme(({ theme }) => {
+  return {
+    '--NumberField-buttonPadding': '8px',
+    paddingInline: 'var(--NumberField-buttonPadding)',
+    borderRadius: (theme.vars || theme).shape.borderRadius,
+    variants: [
+      { props: { size: 'small' }, style: { '--NumberField-buttonPadding': '5px' } },
+      { props: { size: 'large' }, style: { '--NumberField-buttonPadding': '12px' } },
+      {
+        props: { size: 'medium' },
+        style: {
+          '--NumberField-buttonPadding': '6px',
+          padding: 'var(--NumberField-buttonPadding)',
+          fontSize: theme.typography.pxToRem(20),
+        },
       },
-    },
-    {
-      props: { variant: 'standard' },
-      // The standard input has no vertical padding to accommodate taller controls.
-      style: { '--NumberField-buttonPadding': '4px', padding: 'var(--NumberField-buttonPadding)' },
-    },
-    {
-      props: { controlsPosition: 'stacked' },
-      style: {
-        '--NumberField-buttonPadding': '4px',
-        flex: '1 1 0',
-        padding: '0 var(--NumberField-buttonPadding)',
-        fontSize: theme.typography.pxToRem(28),
+      {
+        props: { variant: 'standard' },
+        // The standard input has no vertical padding to accommodate taller controls.
+        style: {
+          '--NumberField-buttonPadding': '4px',
+          padding: 'var(--NumberField-buttonPadding)',
+        },
       },
-    },
-    {
-      props: { controlsPosition: 'stacked', size: 'small' },
-      style: { fontSize: theme.typography.pxToRem(20) },
-    },
-    {
-      props: { controlsPosition: 'stacked', variant: 'standard' },
-      // Fit both chevrons within the standard input's existing height.
-      style: { '--NumberField-buttonPadding': '6px', fontSize: theme.typography.pxToRem(16) },
-    },
-    {
-      props: { controlsPosition: 'stacked', variant: 'standard', size: 'small' },
-      style: { fontSize: theme.typography.pxToRem(14) },
-    },
-  ],
-}));
+      {
+        props: { controlsPosition: 'stacked' },
+        style: {
+          '--NumberField-buttonPadding': '4px',
+          flex: '1 1 0',
+          padding: '0 var(--NumberField-buttonPadding)',
+          fontSize: theme.typography.pxToRem(28),
+        },
+      },
+      {
+        props: { controlsPosition: 'stacked', size: 'small' },
+        style: { fontSize: theme.typography.pxToRem(20) },
+      },
+      {
+        props: { controlsPosition: 'stacked', variant: 'standard' },
+        // Fit both chevrons within the standard input's existing height.
+        style: { '--NumberField-buttonPadding': '6px', fontSize: theme.typography.pxToRem(16) },
+      },
+      {
+        props: { controlsPosition: 'stacked', variant: 'standard', size: 'small' },
+        style: { fontSize: theme.typography.pxToRem(14) },
+      },
+    ],
+  } satisfies Interpolation<NumberFieldButtonStyleProps>;
+});
 const NumberFieldIncrementButton = styled(IconButton, {
   name: 'MuiNumberField',
   slot: 'incrementButton',
-})(buttonStyles, {
+})<NumberFieldButtonStyleProps>(buttonStyles, {
   // Keep the icon aligned with the plain input's text inset, without double padding.
   marginInlineEnd: 'calc(-1 * var(--NumberField-buttonPadding))',
 });
 const NumberFieldDecrementButton = styled(IconButton, {
   name: 'MuiNumberField',
   slot: 'decrementButton',
-})(buttonStyles, {
+})<NumberFieldButtonStyleProps>(buttonStyles, {
   variants: [
     {
       props: { controlsPosition: 'split' },

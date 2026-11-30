@@ -20,12 +20,11 @@ interface NumberFieldControlsSlotProps {
 const NumberFieldControls = styled(InputAdornment, {
   name: 'MuiNumberField',
   slot: 'controls',
-})<{ ownerState: NumberFieldOwnerState }>({
+})<{ ownerState: NumberFieldOwnerState & Pick<InputAdornmentProps, 'position'> }>({
   variants: [
     filledSplitEndAdornmentOffset,
     {
-      props: ({ ownerState }: { ownerState: NumberFieldOwnerState }) =>
-        ownerState.controlsPosition === 'stacked',
+      props: { controlsPosition: 'stacked' },
       style: {
         flexDirection: 'column',
         alignItems: 'stretch',

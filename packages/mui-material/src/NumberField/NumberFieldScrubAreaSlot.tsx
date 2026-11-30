@@ -5,6 +5,7 @@ import ImportExportIcon from '../internal/svg-icons/ImportExport';
 import OpenInFullIcon from '../internal/svg-icons/OpenInFull';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
+import type { Interpolation } from '../styles';
 import useSlot from '../utils/useSlot';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import type { NumberFieldClasses } from './numberFieldClasses';
@@ -24,44 +25,50 @@ const ScrubAreaContainer = styled(InputAdornment)<{ ownerState: NumberFieldOwner
   variants: [filledSplitEndAdornmentOffset],
 });
 
+interface NumberFieldScrubAreaStyleProps {
+  ownerState: NumberFieldOwnerState;
+  'data-direction'?: BaseNumberField.ScrubArea.Props['direction'] | undefined;
+}
+
 const NumberFieldScrubArea = styled('span', {
   name: 'MuiNumberField',
   slot: 'scrubArea',
-})<{ ownerState: NumberFieldOwnerState }>(
-  memoTheme(({ theme }) => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    '--NumberField-scrubAreaPadding': '4px',
-    padding: 'var(--NumberField-scrubAreaPadding)',
-    borderRadius: (theme.vars || theme).shape.borderRadius,
-    fontSize: theme.typography.pxToRem(24),
-    lineHeight: 0,
-    color: (theme.vars || theme).palette.action.active,
-    cursor: 'ew-resize',
-    variants: [
-      {
-        props: ({ ownerState }: { ownerState: NumberFieldOwnerState }) =>
-          ownerState.scrubAreaPosition === 'start' && ownerState.controlsPosition !== 'split',
-        style: { marginInlineStart: 'calc(-1 * var(--NumberField-scrubAreaPadding))' },
-      },
-      {
-        props: { scrubAreaPosition: 'end', controlsPosition: false },
-        style: { marginInlineEnd: 'calc(-1 * var(--NumberField-scrubAreaPadding))' },
-      },
-      { props: { 'data-direction': 'vertical' }, style: { cursor: 'ns-resize' } },
-      { props: { size: 'small' }, style: { fontSize: theme.typography.pxToRem(18) } },
-      {
-        props: ({ ownerState }: { ownerState: NumberFieldOwnerState }) =>
-          ownerState.disabled || ownerState.readOnly,
-        style: {
-          color: (theme.vars || theme).palette.action.disabled,
-          cursor: 'default',
+})<NumberFieldScrubAreaStyleProps>(
+  memoTheme(({ theme }) => {
+    return {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+      '--NumberField-scrubAreaPadding': '4px',
+      padding: 'var(--NumberField-scrubAreaPadding)',
+      borderRadius: (theme.vars || theme).shape.borderRadius,
+      fontSize: theme.typography.pxToRem(24),
+      lineHeight: 0,
+      color: (theme.vars || theme).palette.action.active,
+      cursor: 'ew-resize',
+      variants: [
+        {
+          props: ({ ownerState }) =>
+            ownerState.scrubAreaPosition === 'start' && ownerState.controlsPosition !== 'split',
+          style: { marginInlineStart: 'calc(-1 * var(--NumberField-scrubAreaPadding))' },
         },
-      },
-    ],
-  })),
+        {
+          props: { scrubAreaPosition: 'end', controlsPosition: false },
+          style: { marginInlineEnd: 'calc(-1 * var(--NumberField-scrubAreaPadding))' },
+        },
+        { props: { 'data-direction': 'vertical' }, style: { cursor: 'ns-resize' } },
+        { props: { size: 'small' }, style: { fontSize: theme.typography.pxToRem(18) } },
+        {
+          props: ({ ownerState }) => ownerState.disabled || ownerState.readOnly,
+          style: {
+            color: (theme.vars || theme).palette.action.disabled,
+            cursor: 'default',
+          },
+        },
+      ],
+    } satisfies Interpolation<NumberFieldScrubAreaStyleProps>;
+  }),
 );
 const NumberFieldScrubAreaCursor = styled('span', {
   name: 'MuiNumberField',
