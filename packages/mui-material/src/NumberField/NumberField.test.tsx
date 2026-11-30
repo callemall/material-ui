@@ -2921,10 +2921,12 @@ describe('<NumberField />', () => {
         expect(onValueCommitted).not.toHaveBeenCalled();
 
         await user.pointer({ keys: '[/MouseLeft]', target: scrub });
-        expect(onValueCommitted).toHaveBeenCalledExactlyOnceWith(
-          9,
-          expect.objectContaining({ reason: 'scrub' }),
-        );
+        await waitFor(() => {
+          expect(onValueCommitted).toHaveBeenCalledExactlyOnceWith(
+            9,
+            expect.objectContaining({ reason: 'scrub' }),
+          );
+        });
       });
     });
   });
