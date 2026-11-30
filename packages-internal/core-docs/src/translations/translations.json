@@ -70,6 +70,12 @@
   "marketingPageTitle": "Marketing page",
   "searchButton": "Search…",
   "algoliaSearch": "What are you looking for?",
+  "algoliaSearchProducts": {
+    "all": "All products",
+    "apply": "Apply",
+    "clear": "Clear filters",
+    "label": "Filter by product"
+  },
   "appFrame": {
     "changeLanguage": "Change language",
     "github": "GitHub repository",
