@@ -100,6 +100,7 @@ function getCareersPaths() {
     careersDirectory: path.resolve(currentDirectory, '../pages/careers'),
     openRolesPath: path.resolve(currentDirectory, '../data/careers/openRoles.json'),
     nextRolesPath: path.resolve(currentDirectory, '../data/careers/nextRoles.json'),
+    ashbyJobsPath: path.resolve(currentDirectory, '../data/careers/ashbyJobs.json'),
   };
 }
 
@@ -569,6 +570,8 @@ export interface SyncCareersResult {
   kept: SyncedRole[];
   removed: SyncedRole[];
   movedFromNext: SyncedRole[];
+  /** Published role page URL by Ashby job ID. */
+  ashbyJobs: Record<string, string>;
 }
 
 export function syncCareers({
@@ -683,7 +686,27 @@ export function syncCareers({
     });
   }
 
-  return { openRolesData, nextRolesData, pages, added, kept, removed, movedFromNext };
+  const jobUrls = new Map<string, string>();
+  for (const { job, suggestedSlug } of matches) {
+    jobUrls.set(job.id.toLowerCase(), `/careers/${suggestedSlug}/`);
+  }
+  for (const role of existingRoles) {
+    if (role.ashbyId && !jobUrls.has(role.ashbyId) && entries.includes(`${role.slug}.js`)) {
+      jobUrls.set(role.ashbyId, `/careers/${role.slug}/`);
+    }
+  }
+  const ashbyJobs = Object.fromEntries([...jobUrls].sort(([a], [b]) => a.localeCompare(b)));
+
+  return {
+    openRolesData,
+    nextRolesData,
+    pages,
+    added,
+    kept,
+    removed,
+    movedFromNext,
+    ashbyJobs,
+  };
 }
 
 export function formatSyncSummary(
@@ -692,7 +715,7 @@ export function formatSyncSummary(
     kept,
     removed,
     movedFromNext,
-  }: Omit<SyncCareersResult, 'openRolesData' | 'nextRolesData' | 'pages'>,
+  }: Omit<SyncCareersResult, 'openRolesData' | 'nextRolesData' | 'pages' | 'ashbyJobs'>,
   changedFiles: string[],
 ): string {
   const pageChanged = (role: SyncedRole) =>
@@ -770,7 +793,7 @@ async function main() {
     ),
   );
 
-  const { careersDirectory, openRolesPath, nextRolesPath } = getCareersPaths();
+  const { careersDirectory, openRolesPath, nextRolesPath, ashbyJobsPath } = getCareersPaths();
   const [openRolesRaw, nextRolesRaw, entries] = await Promise.all([
     fs.readFile(openRolesPath, 'utf8'),
     fs.readFile(nextRolesPath, 'utf8'),
@@ -801,6 +824,7 @@ async function main() {
     })),
     { file: openRolesPath, content: JSON.stringify(result.openRolesData, null, 2) },
     { file: nextRolesPath, content: JSON.stringify(result.nextRolesData, null, 2) },
+    { file: ashbyJobsPath, content: JSON.stringify(result.ashbyJobs, null, 2) },
   ];
   const docsDirectory = path.resolve(careersDirectory, '../..');
   const changedFiles = (

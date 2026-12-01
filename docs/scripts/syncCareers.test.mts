@@ -464,6 +464,7 @@ describe('syncCareers', () => {
       });
 
       expect(result.pages.map((page) => page.file)).to.deep.equal(['ops.md']);
+      expect(result.ashbyJobs).to.deep.equal({ [operationsId]: '/careers/ops/' });
       expect(result.removed).to.deep.equal([]);
     });
 
@@ -540,6 +541,11 @@ describe('syncCareers', () => {
         },
       ]);
       expect(result.nextRolesData).to.deep.equal([{ title: 'Legal', roles: [] }]);
+      expect(result.ashbyJobs).to.deep.equal({
+        [designerId]: '/careers/designer-2/',
+        [operationsId]: '/careers/operations-engineer/',
+        [legalId]: '/careers/legal-counsel/',
+      });
       expect(result.pages.map((page) => page.file)).to.deep.equal([
         'designer-2.md',
         'designer-2.js',
