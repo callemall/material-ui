@@ -395,6 +395,12 @@ export const shape = {
   borderRadius: 8,
 };
 
+// The keyboard focus ring of every component.
+export const focusVisible = {
+  outlineWidth: 3,
+  outlineColor: alpha(brand[500], 0.5),
+};
+
 // @ts-expect-error: Spreading the sliced default shadows loses the fixed 25-entry tuple length.
 const defaultShadows: Shadows = [
   'none',

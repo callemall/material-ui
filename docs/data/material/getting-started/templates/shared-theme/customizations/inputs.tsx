@@ -13,14 +13,10 @@ import { gray, brand } from '../themePrimitives';
 export const inputsCustomizations: Components<Theme> = {
   MuiButtonBase: {
     styleOverrides: {
-      root: ({ theme }) => ({
+      root: {
         boxSizing: 'border-box',
         transition: 'all 100ms ease-in',
-        '&:focus-visible': {
-          outline: `3px solid ${alpha(theme.palette.primary.main, 0.5)}`,
-          outlineOffset: '2px',
-        },
-      }),
+      },
     },
   },
   MuiButton: {
@@ -329,10 +325,13 @@ export const inputsCustomizations: Components<Theme> = {
         '&:hover': {
           borderColor: brand[300],
         },
+        // The root is the box here, so the focus ring goes on it instead of on the icon.
         '&.Mui-focusVisible': {
-          outline: `3px solid ${alpha(brand[500], 0.5)}`,
-          outlineOffset: '2px',
+          ...theme.applyFocusVisible('outset'),
           borderColor: brand[400],
+        },
+        '&.Mui-focusVisible svg:first-of-type': {
+          outline: 'none',
         },
         '&.Mui-checked': {
           color: 'white',
@@ -352,8 +351,6 @@ export const inputsCustomizations: Components<Theme> = {
           },
           '&.Mui-focusVisible': {
             borderColor: brand[400],
-            outline: `3px solid ${alpha(brand[500], 0.5)}`,
-            outlineOffset: '2px',
           },
         }),
       }),
