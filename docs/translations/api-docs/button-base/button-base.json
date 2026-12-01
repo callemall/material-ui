@@ -5,7 +5,7 @@
       "description": "A ref for imperative actions. It currently only supports <code>focusVisible()</code> action."
     },
     "centerRipple": {
-      "description": "If <code>true</code>, the ripples are centered. They won&#39;t start at the cursor interaction position."
+      "description": "If <code>true</code>, the ripples are centered. They won&#39;t start at the cursor interaction position. It has no effect while the ripple is disabled, which is the default."
     },
     "children": { "description": "The content of the component." },
     "classes": { "description": "Override or extend the styles applied to the component." },
@@ -18,7 +18,7 @@
       "description": "If <code>true</code>, the ripple effect is disabled.<br>⚠️ If the theme turns <code>focusVisible</code> off, there is no styling for :focus-visible without a ripple. Be sure to highlight the element by applying separate styles with the <code>.Mui-focusVisible</code> class."
     },
     "disableTouchRipple": {
-      "description": "If <code>true</code>, the touch ripple effect is disabled."
+      "description": "If <code>true</code>, the touch ripple effect is disabled. It has no effect while the ripple is disabled, which is the default."
     },
     "focusRipple": {
       "description": "If <code>true</code>, the base button will have a keyboard focus ripple. It has no effect while the ripple is disabled, which is the default."
@@ -42,9 +42,11 @@
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
     },
     "tabIndex": { "description": "The <code>tabIndex</code> of the root element." },
-    "TouchRippleProps": { "description": "Props applied to the <code>TouchRipple</code> element." },
+    "TouchRippleProps": {
+      "description": "Props applied to the <code>TouchRipple</code> element. It has no effect while the ripple is disabled, which is the default."
+    },
     "touchRippleRef": {
-      "description": "A ref that points to the <code>TouchRipple</code> element."
+      "description": "A ref that points to the <code>TouchRipple</code> element. It has no effect while the ripple is disabled, which is the default."
     },
     "type": {
       "description": "The HTML <a href=\"https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#type\"><code>type</code></a> attribute applied to <code>button</code> and <code>a</code> elements. Ignored when rendering non-native buttons."

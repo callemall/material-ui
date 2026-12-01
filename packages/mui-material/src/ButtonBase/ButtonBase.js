@@ -348,6 +348,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   /**
    * If `true`, the ripples are centered.
    * They won't start at the cursor interaction position.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   centerRipple: PropTypes.bool,
@@ -383,6 +384,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   disableRipple: PropTypes.bool,
   /**
    * If `true`, the touch ripple effect is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableTouchRipple: PropTypes.bool,
@@ -450,10 +452,12 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   tabIndex: PropTypes.number,
   /**
    * Props applied to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   TouchRippleProps: PropTypes.object,
   /**
    * A ref that points to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   touchRippleRef: PropTypes.oneOfType([
     PropTypes.func,

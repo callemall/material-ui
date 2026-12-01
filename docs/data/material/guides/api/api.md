@@ -34,7 +34,7 @@ You can take advantage of the spread behavior:
 <MenuItem disableRipple={false} />
 ```
 
-The `disableRipple` prop will flow this way: [`MenuItem`](/material-ui/api/menu-item/) > [`ListItem`](/material-ui/api/list-item/) > [`ButtonBase`](/material-ui/api/button-base/).
+The `disableRipple` prop will flow this way: [`MenuItem`](/material-ui/api/menu-item/) > [`ButtonBase`](/material-ui/api/button-base/).
 
 ### Native properties
 

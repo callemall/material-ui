@@ -16,6 +16,7 @@ export interface ButtonBaseOwnProps {
   /**
    * If `true`, the ripples are centered.
    * They won't start at the cursor interaction position.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   centerRipple?: boolean | undefined;
@@ -42,6 +43,7 @@ export interface ButtonBaseOwnProps {
   disableRipple?: boolean | undefined;
   /**
    * If `true`, the touch ripple effect is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableTouchRipple?: boolean | undefined;
@@ -86,10 +88,12 @@ export interface ButtonBaseOwnProps {
   tabIndex?: NonNullable<React.HTMLAttributes<any>['tabIndex']> | undefined;
   /**
    * Props applied to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   TouchRippleProps?: Partial<TouchRippleProps> | undefined;
   /**
    * A ref that points to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   touchRippleRef?: React.Ref<TouchRippleActions> | undefined;
   /**

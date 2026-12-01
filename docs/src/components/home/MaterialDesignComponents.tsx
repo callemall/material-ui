@@ -208,11 +208,6 @@ const themedComponents = getThemedComponents();
 export function buildTheme(): ThemeOptions {
   return {
     components: {
-      MuiButtonBase: {
-        defaultProps: {
-          disableTouchRipple: true,
-        },
-      },
       MuiButton: {
         defaultProps: {
           disableElevation: true,
