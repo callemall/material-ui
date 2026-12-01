@@ -103,13 +103,26 @@ function getCareersPaths() {
   };
 }
 
+// Mirrors the `MuiBrandName` Vale rule (.github/styles/MUI/MuiBrandName.yml), plus Joy UI.
+const BRAND_NAMES = [
+  'Material UI',
+  'MUI X',
+  'Base UI',
+  'Joy UI',
+  'MUI Base',
+  'MUI System',
+  'MUI Store',
+  'MUI Core',
+  'MUI Connect',
+  'Pigment CSS',
+];
+const BRAND_NAME_PATTERN = new RegExp(`\\b(?:${BRAND_NAMES.join('|')})\\b`, 'gi');
+
 function applyMuiNonBreakingSpaces(text: string): string {
   return text
     .replace(/\u00A0/g, ' ')
-    .replace(/\bMaterial UI\b/g, 'Material\u00A0UI')
-    .replace(/\bMUI X\b/g, 'MUI\u00A0X')
-    .replace(/\bBase UI\b/g, 'Base\u00A0UI')
-    .replace(/\bJoy UI\b/g, 'Joy\u00A0UI');
+    .replace(/\bMUI Toolpad\b/gi, 'Toolpad')
+    .replace(BRAND_NAME_PATTERN, (match) => match.replace(' ', '\u00A0'));
 }
 
 /**

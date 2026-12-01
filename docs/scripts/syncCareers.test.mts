@@ -273,6 +273,18 @@ describe('syncCareers', () => {
     });
   });
 
+  describe('brand names', () => {
+    it('applies non-breaking spaces from the MuiBrandName Vale rule, ignoring case', () => {
+      expect(
+        htmlToMarkdown(
+          '<p>We build Material UI, MUI X, base ui, Joy UI, MUI System, MUI Store, MUI Core, MUI Base, MUI Connect, Pigment CSS, and MUI Toolpad, not Material UIs.</p>',
+        ),
+      ).to.equal(
+        'We build Material\u00A0UI, MUI\u00A0X, base\u00A0ui, Joy\u00A0UI, MUI\u00A0System, MUI\u00A0Store, MUI\u00A0Core, MUI\u00A0Base, MUI\u00A0Connect, Pigment\u00A0CSS, and Toolpad, not Material UIs.',
+      );
+    });
+  });
+
   describe('sentence line breaks', () => {
     it('puts each paragraph sentence on its own line but leaves headings and links intact', () => {
       const html =
