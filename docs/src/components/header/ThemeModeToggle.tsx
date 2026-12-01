@@ -14,7 +14,6 @@ function CssVarsModeToggle(props: { onChange: (newMode: string) => void }) {
       <IconButton
         color="primary"
         size="small"
-        disableTouchRipple
         disabled={!calculatedMode}
         onClick={() => {
           const newMode = calculatedMode === 'dark' ? 'light' : 'dark';
@@ -42,7 +41,7 @@ export default function ThemeModeToggle() {
 
   // Server-side hydration
   if (mode === null) {
-    return <IconButton color="primary" size="small" disableTouchRipple />;
+    return <IconButton color="primary" size="small" />;
   }
 
   // TODO remove this code branch, all pages should be migrated to use CSS theme variables
@@ -52,7 +51,6 @@ export default function ThemeModeToggle() {
         <IconButton
           color="primary"
           size="small"
-          disableTouchRipple
           onClick={() => {
             setMode(calculatedMode === 'dark' ? 'light' : 'dark');
           }}

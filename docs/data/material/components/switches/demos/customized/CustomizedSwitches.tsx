@@ -96,11 +96,13 @@ const Android12Switch = styled(Switch)(({ theme }) => ({
 }));
 
 const IOSSwitch = styled((props: SwitchProps) => (
-  <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
+  <Switch focusVisibleClassName=".Mui-focusVisible" {...props} />
 ))(({ theme }) => ({
   width: 42,
   height: 26,
   padding: 0,
+  // Without padding, the root would clip the focus ring around the track.
+  overflow: 'visible',
   '& .MuiSwitch-switchBase': {
     padding: 0,
     margin: 2,
@@ -160,6 +162,8 @@ const AntSwitch = styled(Switch)(({ theme }) => ({
   height: 16,
   padding: 0,
   display: 'flex',
+  // Without padding, the root would clip the focus ring around the track.
+  overflow: 'visible',
   '&:active': {
     '& .MuiSwitch-thumb': {
       width: 15,

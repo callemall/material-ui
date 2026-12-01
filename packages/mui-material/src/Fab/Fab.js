@@ -263,12 +263,14 @@ Fab.propTypes /* remove-proptypes */ = {
    */
   disabled: PropTypes.bool,
   /**
-   * If `true`, the  keyboard focus ripple is disabled.
+   * If `true`, the keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple: PropTypes.bool,
   /**
    * If `true`, the ripple effect is disabled.
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**

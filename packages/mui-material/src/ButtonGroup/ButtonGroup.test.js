@@ -134,7 +134,7 @@ describe('<ButtonGroup />', () => {
 
   it('should have a ripple', async () => {
     const { container } = render(
-      <ButtonGroup>
+      <ButtonGroup disableRipple={false}>
         <Button TouchRippleProps={{ classes: { root: 'touchRipple' } }}>Hello World</Button>
       </ButtonGroup>,
     );
@@ -202,7 +202,10 @@ describe('<ButtonGroup />', () => {
       const { container } = render(
         <ThemeProvider
           theme={createTheme({
-            components: { MuiButton: { defaultProps: { disableFocusRipple: true } } },
+            components: {
+              MuiButtonBase: { defaultProps: { disableRipple: false } },
+              MuiButton: { defaultProps: { disableFocusRipple: true } },
+            },
           })}
         >
           <ButtonGroup>
@@ -228,7 +231,10 @@ describe('<ButtonGroup />', () => {
       const { container } = render(
         <ThemeProvider
           theme={createTheme({
-            components: { MuiButton: { defaultProps: { disableFocusRipple: true } } },
+            components: {
+              MuiButtonBase: { defaultProps: { disableRipple: false } },
+              MuiButton: { defaultProps: { disableFocusRipple: true } },
+            },
           })}
         >
           <ButtonGroup disableFocusRipple={false}>
@@ -468,6 +474,56 @@ describe('<ButtonGroup />', () => {
         expect(
           window.getComputedStyle(screen.getByRole('button', { name: 'Two' })).zIndex,
         ).to.equal('auto');
+      },
+    );
+
+    // JSDOM doesn't support :focus-visible
+    it.skipIf(isJsdom())(
+      '2.4.7 Focus Visible: in a contained group, a ring in the text color outlines the focused button',
+      async () => {
+        // Without transitions, the box-shadow is at its end value right after the focus.
+        const theme = createTheme({ transitions: { create: () => 'none' } });
+        const { user } = render(
+          <ThemeProvider theme={theme}>
+            <ButtonGroup aria-label="Actions" variant="contained">
+              <Button>One</Button>
+              <Button>Two</Button>
+            </ButtonGroup>
+          </ThemeProvider>,
+        );
+
+        await user.tab();
+        const focused = screen.getByRole('button', { name: 'One' });
+        expect(focused).toHaveComputedStyle({
+          outlineStyle: 'solid',
+          outlineOffset: '2px',
+          // The inner ring is as wide as the outline, and replaces the focus elevation.
+          boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 2px inset, rgb(255, 255, 255) 0px 0px 0px 0px',
+        });
+      },
+    );
+
+    // JSDOM doesn't support :focus-visible
+    it.skipIf(isJsdom())(
+      '2.4.7 Focus Visible: in a contained group, the inner ring follows a custom ring',
+      async () => {
+        const theme = createTheme({
+          transitions: { create: () => 'none' },
+          focusVisible: { outlineWidth: 3, boxShadow: 'none' },
+        });
+        const { user } = render(
+          <ThemeProvider theme={theme}>
+            <ButtonGroup aria-label="Actions" variant="contained">
+              <Button>One</Button>
+              <Button>Two</Button>
+            </ButtonGroup>
+          </ThemeProvider>,
+        );
+
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'One' })).toHaveComputedStyle({
+          boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 3px inset',
+        });
       },
     );
 

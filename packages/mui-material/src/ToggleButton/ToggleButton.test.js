@@ -10,7 +10,9 @@ import {
 } from '@mui/internal-test-utils';
 import ToggleButton, { toggleButtonClasses as classes } from '@mui/material/ToggleButton';
 import ButtonBase, { buttonBaseClasses } from '@mui/material/ButtonBase';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
+import * as ripple from '../../test/ripple';
 
 describe('<ToggleButton />', () => {
   const { render, renderToString } = createRenderer();
@@ -140,6 +142,56 @@ describe('<ToggleButton />', () => {
     });
   });
 
+  describe('prop: disableRipple', () => {
+    it('has no ripple by default', async () => {
+      render(
+        <ToggleButton value="x" TouchRippleProps={{ className: 'touch-ripple' }}>
+          x
+        </ToggleButton>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).to.equal(null);
+    });
+
+    it('has a ripple when set to false', async () => {
+      render(
+        <ToggleButton
+          value="x"
+          disableRipple={false}
+          TouchRippleProps={{ className: 'touch-ripple' }}
+        >
+          x
+        </ToggleButton>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).not.to.equal(null);
+    });
+
+    it('has a ripple when the MuiButtonBase default props turn it on', async () => {
+      const theme = createTheme({
+        components: { MuiButtonBase: { defaultProps: { disableRipple: false } } },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <ToggleButton value="x" TouchRippleProps={{ className: 'touch-ripple' }}>
+            x
+          </ToggleButton>
+        </ThemeProvider>,
+      );
+      const button = screen.getByRole('button');
+
+      await ripple.startTouch(button);
+
+      expect(button.querySelector('.touch-ripple')).not.to.equal(null);
+    });
+  });
+
   describe('prop: nativeButton', () => {
     it('forwards nativeButton={false} to ButtonBase with a custom component', () => {
       const CustomSpan = React.forwardRef((props, ref) => <span ref={ref} {...props} />);
@@ -228,22 +280,19 @@ describe('<ToggleButton />', () => {
 
     // `:focus-visible` is only reliable in a real browser, so this runs there (not jsdom).
     it.skipIf(isJsdom())(
-      '2.4.7 Focus Visible: disableRipple removes the only focus indicator',
+      '2.4.7 Focus Visible: shows the theme ring on keyboard focus, without a ripple',
       () => {
-        render(
-          <ToggleButton value="x" disableRipple>
-            Toggle
-          </ToggleButton>,
-        );
+        render(<ToggleButton value="x">Toggle</ToggleButton>);
         const button = screen.getByRole('button');
 
+        expect(button).toHaveComputedStyle({ outlineStyle: 'none' });
         simulatePointerDevice();
         focusVisible(button);
 
-        // Keyboard focus is detected, but `disableRipple` leaves no ripple — the only
-        // focus style the component provides.
+        // The ripple is off by default, so the ring is the focus indicator.
         expect(button).to.have.class(buttonBaseClasses.focusVisible);
         expect(button.querySelector('.MuiTouchRipple-root')).to.equal(null);
+        expect(button).toHaveComputedStyle({ outlineStyle: 'solid' });
       },
     );
 

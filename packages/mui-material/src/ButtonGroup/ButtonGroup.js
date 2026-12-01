@@ -13,6 +13,7 @@ import buttonGroupClasses, { getButtonGroupUtilityClass } from './buttonGroupCla
 import ButtonGroupContext from './ButtonGroupContext';
 import ButtonGroupButtonContext from './ButtonGroupButtonContext';
 import buttonClasses from '../Button/buttonClasses';
+import { getInnerFocusRing } from '../styles/focusVisible';
 
 const overridesResolver = (props, styles) => {
   const { ownerState } = props;
@@ -84,8 +85,10 @@ const ButtonGroupRoot = styled('div', {
             },
           },
           ...(theme.focusVisible && {
+            // The neighbors can share the ring's color, so the ring's edge disappears over them.
+            // A ring inside the focused button, in its text color, keeps the button outlined.
             [`& .${buttonGroupClasses.grouped}.${buttonClasses.focusVisible}`]: {
-              boxShadow: theme.focusVisible.boxShadow,
+              boxShadow: getInnerFocusRing(theme.focusVisible),
             },
           }),
         },
@@ -256,7 +259,7 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
     disabled = false,
     disableElevation = false,
     disableFocusRipple = false,
-    disableRipple = false,
+    disableRipple,
     fullWidth = false,
     orientation = 'horizontal',
     size = 'medium',
@@ -394,12 +397,13 @@ ButtonGroup.propTypes /* remove-proptypes */ = {
   disableElevation: PropTypes.bool,
   /**
    * If `true`, the button keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple: PropTypes.bool,
   /**
    * If `true`, the button ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**

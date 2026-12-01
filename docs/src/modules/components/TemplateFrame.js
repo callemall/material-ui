@@ -100,7 +100,6 @@ function ColorSchemeControls() {
         onClick={handleClick}
         color="primary"
         size="small"
-        disableTouchRipple
         aria-controls={open ? 'color-scheme-menu' : undefined}
         aria-haspopup="true"
         aria-expanded={open ? 'true' : undefined}
@@ -275,7 +274,6 @@ export default function TemplateFrame({ children }) {
                     <IconButton
                       color="primary"
                       size="small"
-                      disableTouchRipple
                       aria-label="StackBlitz playground"
                       data-ga-event-category="material-ui-template"
                       data-ga-event-label={templateId}
@@ -313,7 +311,6 @@ export default function TemplateFrame({ children }) {
                     <IconButton
                       color="primary"
                       size="small"
-                      disableTouchRipple
                       aria-label="CodeSandbox playground"
                       data-ga-event-category="material-ui-template"
                       data-ga-event-label={templateId}

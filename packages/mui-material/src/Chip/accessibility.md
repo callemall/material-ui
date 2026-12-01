@@ -15,10 +15,10 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 ## Known gaps
 
 - ⚠️ **1.1.1 Non-text Content.** <!-- 1.1.1:gap:start -->The delete icon tells sighted users that the chip can be deleted. No text gives this information to a screen-reader user.<!-- 1.1.1:gap:end -->
-- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` labels are less than `4.5:1` in the `filled` and `outlined` variants. On a focused `outlined` chip, `primary`, `error`, `info`, `success`, and `warning` fall below `4.5:1`. On a hovered clickable `outlined` chip, `primary` is also less than `4.5:1`.<!-- 1.4.3:gap:end -->
+- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` labels are less than `4.5:1` in the `filled` and `outlined` variants. On a hovered clickable `outlined` chip, `primary` is also less than `4.5:1`. With the theme's `focusVisible` ring turned off, a focused `outlined` chip gets a tint, and `primary`, `error`, `info`, `success`, and `warning` fall below `4.5:1`.<!-- 1.4.3:gap:end -->
 - ⚠️ **1.4.4 Resize Text.** <!-- 1.4.4:gap:start -->A long label that fits at 100% can end with an ellipsis at 200% page zoom or 200% text size.<!-- 1.4.4:gap:end -->
 - ⚠️ **1.4.10 Reflow.** <!-- 1.4.10:gap:start -->The label does not wrap. At 320 CSS px, a label that fits a wide layout ends with an ellipsis.<!-- 1.4.10:gap:end -->
-- ❌ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default delete icon is `1.86:1` on a `filled` chip and `1.88:1` on an `outlined` chip. The focused background is `1.61:1` against the page.<!-- 1.4.11:gap:end -->
+- ❌ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default delete icon is `1.86:1` on a `filled` chip and `1.88:1` on an `outlined` chip. With the theme's `focusVisible` ring turned off, the focused background is `1.61:1` against the page.<!-- 1.4.11:gap:end -->
 - ⚠️ **1.4.12 Text Spacing.** <!-- 1.4.12:gap:start -->The label does not wrap. With the WCAG text-spacing values, a label that fits at default spacing can end with an ellipsis.<!-- 1.4.12:gap:end -->
 - ⚠️ **2.1.1 Keyboard.** <!-- 2.1.1:gap:start -->With `clickable={false}` and only an `onClick` handler, the default root responds to a pointer click but has no keyboard equivalent.<!-- 2.1.1:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->The component does not move focus after a deletion. In the ChipsArray demo, a keyboard deletion moves focus to the page body.<!-- 2.4.3:gap:end -->
@@ -191,7 +191,8 @@ Tested by: unit `Chip.test.js` · axe-core `color-contrast` ❌
 - A `filled` chip renders `contrastText` on `main`. An `outlined` chip renders `main` on the page. In both variants, `info` (`3.86:1`) and `warning` (`3.11:1`) are less than `4.5:1`.
 - Unit tests compare the results with the [palette contrast contract](../../test/contrastContract.ts). Only these colors fail. axe-core `color-contrast` fails on the color fixture.
 - The `default` color is `text.primary` on `action.selected`, about `13.9:1`.
-- On a focused `outlined` chip, the `default` label uses `text.primary` on `action.focus` and measures about `12.8:1` on white. For the six palette colors, the label stays `main` and the background uses `main` at `focusOpacity` (`0.12`). The ratios are `4.5:1` or higher for `secondary` (`5.21:1`) and lower for `primary` (`3.93:1`), `error` (`4.15:1`), `info` (`3.33:1`), `success` (`4.37:1`), and `warning` (`2.73:1`). A unit test covers all seven colors.
+- Keyboard focus draws the theme's `focusVisible` ring and does not change the chip's colors, so a focused chip keeps the resting ratios. A unit test covers all seven colors on a focused `outlined` chip.
+- With `focusVisible: false` on the theme, a focused `outlined` chip gets a tint instead. The `default` label uses `text.primary` on `action.focus` and measures about `12.8:1` on white. For the six palette colors, the label stays `main` and the background uses `main` at `focusOpacity` (`0.12`). The ratios are `4.5:1` or higher for `secondary` (`5.21:1`) and lower for `primary` (`3.93:1`), `error` (`4.15:1`), `info` (`3.33:1`), `success` (`4.37:1`), and `warning` (`2.73:1`). A unit test covers all seven colors.
 - On a hovered clickable `outlined` chip, the background is `main` at `hoverOpacity` (`0.04`). `primary` (`4.37:1`), `info` (`3.67:1`), and `warning` (`2.98:1`) are less than `4.5:1`. `secondary` is `5.92:1`, `error` is `4.69:1`, and `success` is `4.87:1`.
 - A disabled chip is an inactive component, so it is exempt. This includes a disabled delete-only chip, because <kbd>Backspace</kbd> and <kbd>Delete</kbd> do nothing on it. axe-core still fails its faded label (`2.14:1`), because the chip has no `aria-disabled`. See 4.1.2.
 - All values are for the light palette.
@@ -199,7 +200,7 @@ Tested by: unit `Chip.test.js` · axe-core `color-contrast` ❌
 **Manual testing steps**
 
 1. With a contrast checker, measure the label against the chip background, for each color and variant in use.
-2. Press <kbd>Tab</kbd> to an `outlined` deletable chip, and measure the label against the focused background.
+2. Press <kbd>Tab</kbd> to an `outlined` deletable chip, and measure the label against the chip background.
 3. Move the pointer over an `outlined` clickable chip, and measure the label against the hovered background.
 
 <!-- 1.4.3:end -->
@@ -241,21 +242,21 @@ Tested by: unit `Chip.test.js`
   - Palette `filled`: `contrastText` at `70%` on `main`, `2.22:1` (`warning`) to `3.83:1` (`secondary`).
   - Palette `outlined`: `main` at `70%`, `2.23:1` to `3.57:1`.
 - A unit test confirms that the default delete icon is less than `3:1`.
-- On keyboard focus, the chip background gets darker. The focused `default` fill is `1.61:1` against the page. On an `outlined` chip, the focus tint against the page is `1.32:1` for `default`, and about `1.14:1` to `1.21:1` for the palette colors.
-- The rating is Does Not Support, because most of the functionality fails: the delete icon fails in 8 of the 14 combinations, including both `default` ones, and the default focus indicator fails.
+- On keyboard focus, the chip gets the theme's `focusVisible` ring, a `2px` `primary.main` outline. The ring sits `2px` outside the chip, so the page is the color next to it. It is `4.60:1` against white, and `10.71:1` against `#121212`. A Playwright test confirms the ring.
+- The rating is Does Not Support, because the delete icon fails in 8 of the 14 combinations, including both `default` ones.
 - The `outlined` border is `grey[400]` (`1.88:1` against white), or `main` at `70%` (`2.23:1` to `3.57:1`). The label identifies the chip, so the border does not need `3:1`.
-- With `focusVisible: true` on the theme, keyboard focus draws the theme outline ring instead. A Playwright test confirms the ring.
+- With `focusVisible: false` on the theme, the chip background gets darker instead. The focused `default` fill is `1.61:1` against the page. On an `outlined` chip, the focus tint against the page is `1.32:1` for `default`, and about `1.14:1` to `1.21:1` for the palette colors.
 
 **Manual testing steps**
 
 1. With a contrast checker, measure the delete icon against the chip background.
 2. Press <kbd>Tab</kbd> to a clickable chip.
-3. Measure the focused background against the page.
+3. Measure the focus ring against the page.
 4. Measure the `outlined` border against the page.
 
 <!-- 1.4.11:end -->
 
-**Pass:** <!-- 1.4.11:pass:start -->the delete icon and the focus indicator are at least `3:1`. The `outlined` border does not need `3:1`, because the label identifies the chip. It is `1.88:1` (default) and `2.23:1` to `3.57:1` (palette). The default delete icon and focus indicator fail.<!-- 1.4.11:pass:end -->
+**Pass:** <!-- 1.4.11:pass:start -->the delete icon and the focus indicator are at least `3:1`. The `outlined` border does not need `3:1`, because the label identifies the chip. It is `1.88:1` (default) and `2.23:1` to `3.57:1` (palette). The default delete icon fails.<!-- 1.4.11:pass:end -->
 
 #### 1.4.12 Text Spacing · AA
 
@@ -366,9 +367,8 @@ Tested by: Playwright
 
 <!-- 2.4.7:start -->
 
-- On keyboard focus, a clickable or deletable chip gets a darker background. A Playwright test confirms that keyboard focus changes how a clickable chip looks.
-- The change can be hard to see. For a `filled` `error` chip, the background changes from `#d32f2f` to `#c62828`. See 1.4.11.
-- With `focusVisible: true` on the theme, keyboard focus draws the theme outline ring.
+- On keyboard focus, a clickable or deletable chip gets the theme's `focusVisible` ring. A Playwright test confirms that keyboard focus changes how a clickable chip looks.
+- With `focusVisible: false` on the theme, the chip gets a darker background instead. The change can be hard to see. For a `filled` `error` chip, the background changes from `#d32f2f` to `#c62828`. See 1.4.11.
 
 **Manual testing steps**
 
@@ -523,7 +523,7 @@ Tested by: unit `Chip.test.js`
 <!-- level-aaa:start -->
 
 - **2.5.5 Target Size (Enhanced), 44 px.** Chips are 24 or 32 px high, and the delete icon is 16 or 22 px. `🚩`
-- **2.4.13 Focus Appearance.** The focused background differs from the resting background by `1.13:1` to `1.92:1`, which does not meet it. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. With the ring turned off, the focused background differs from the resting background by `1.13:1` to `1.92:1`, which does not meet it. `🚩`
 
 <!-- level-aaa:end -->
 

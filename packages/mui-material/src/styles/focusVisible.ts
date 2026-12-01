@@ -6,6 +6,8 @@ const focusVisibleShadowVar = '--_focusVisible-shadow';
 
 const defaultOutlineOffset = 2;
 
+const defaultOutlineWidth = 2;
+
 // Used by the colored-background surfaces (AppBar, Alert, SnackbarContent) to make the focus visible appear through box-shadow
 export function applyChildrenFocusVisible(color: string) {
   return {
@@ -61,7 +63,7 @@ export function isOutlineColorFromResolvedRing(
 }
 
 /**
- * Resolve the opt-in outer ring. `outlineColor` is the caller's default — a hex, the palette var,
+ * Resolve the outer ring. `outlineColor` is the caller's default — a hex, the palette var,
  * or a scheme's primary — overridden by a user-provided `outlineColor`.
  */
 export function resolveFocusVisible(
@@ -71,7 +73,7 @@ export function resolveFocusVisible(
   const ring: Record<string, unknown> = {
     outlineStyle: 'solid',
     outlineColor,
-    outlineWidth: 2,
+    outlineWidth: defaultOutlineWidth,
     outlineOffset: defaultOutlineOffset,
     // invisible shadow for parent component with solid background (AppBar, Snackbar, Alert) can control the ring color.
     boxShadow: `var(${focusVisibleShadowVar}, 0 0)`,
@@ -82,17 +84,22 @@ export function resolveFocusVisible(
   return ring as React.CSSProperties;
 }
 
+/**
+ * Resolve the `focusVisible` input onto the theme. The ring is on unless the input is `false`.
+ */
 export function attachFocusVisible(
   theme: FocusVisibleTheme,
   input: FocusVisibleInput,
   outlineColor: string,
 ) {
-  if (input == null || input === false) {
+  if (input === false) {
+    theme.focusVisible = false;
     delete theme.unstable_focusVisibleInsetOverrides;
     return;
   }
-  const { insetOverrides } = input === true ? ({} as FocusVisibleOptions) : input;
-  theme.focusVisible = resolveFocusVisible(input, outlineColor);
+  const ringInput = input ?? true;
+  const { insetOverrides } = ringInput === true ? ({} as FocusVisibleOptions) : ringInput;
+  theme.focusVisible = resolveFocusVisible(ringInput, outlineColor);
   if (insetOverrides) {
     theme.unstable_focusVisibleInsetOverrides = deepmerge(
       theme.unstable_focusVisibleInsetOverrides ?? {},
@@ -125,6 +132,26 @@ function toInsetBoxShadow(boxShadow: string) {
   return standaloneBoxShadows.has(boxShadow.trim().toLowerCase()) || /\binset\b/.test(boxShadow)
     ? boxShadow
     : `inset ${boxShadow}`;
+}
+
+/**
+ * A ring inside the element's edge, in its text color, followed by the ring's own box-shadow.
+ * For elements whose neighbors can have the ring's color, where the outer ring blends into them.
+ */
+export function getInnerFocusRing({ outlineWidth, boxShadow }: React.CSSProperties): string {
+  let width = `${defaultOutlineWidth}px`;
+  if (typeof outlineWidth === 'number') {
+    width = `${outlineWidth}px`;
+  } else if (
+    typeof outlineWidth === 'string' &&
+    !outlineWidthKeywords.has(outlineWidth.trim().toLowerCase())
+  ) {
+    width = outlineWidth;
+  }
+  const innerRing = `inset 0 0 0 ${width} currentColor`;
+  return typeof boxShadow === 'string' && !standaloneBoxShadows.has(boxShadow.trim().toLowerCase())
+    ? `${innerRing}, ${boxShadow}`
+    : innerRing;
 }
 
 function getInsetOutlineOffset(

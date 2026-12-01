@@ -910,10 +910,10 @@ describe('<Chip />', () => {
         ]);
       });
 
-      it('focused outlined labels meet 4.5:1 in default and secondary', () => {
+      function failingFocusedOutlinedColors(focusTheme) {
         const colors = ['default', ...PALETTE_CONTRAST_COLORS];
         render(
-          <React.Fragment>
+          <ThemeProvider theme={focusTheme}>
             {colors.map((color) => (
               <Chip
                 key={color}
@@ -924,17 +924,30 @@ describe('<Chip />', () => {
                 className={classes.focusVisible}
               />
             ))}
-          </React.Fragment>,
+          </ThemeProvider>,
         );
-        const failing = colors.filter((color) => {
+        return colors.filter((color) => {
           const chip = screen.getByRole('button', { name: color });
           const { color: textColor, backgroundColor } = window.getComputedStyle(chip);
           // Composite the translucent focus background over the paper.
-          const fill = blend(backgroundColor, 1, theme.palette.background.paper);
+          const fill = blend(backgroundColor, 1, focusTheme.palette.background.paper);
           return contrastRatio(textColor, fill) < WCAG_MINIMUM_RATIO.normalText;
         });
-        // When this changes, update Chip/accessibility.md and knownGaps.json.
-        expect(failing).to.deep.equal(['primary', 'error', 'info', 'success', 'warning']);
+      }
+
+      // When these change, update Chip/accessibility.md and knownGaps.json.
+      it('focused outlined labels keep the resting ratios under the theme ring', () => {
+        expect(failingFocusedOutlinedColors(theme)).to.deep.equal([...FAILING_PALETTE_COLORS]);
+      });
+
+      it('focused outlined labels meet 4.5:1 only in default and secondary with the ring turned off', () => {
+        expect(failingFocusedOutlinedColors(createTheme({ focusVisible: false }))).to.deep.equal([
+          'primary',
+          'error',
+          'info',
+          'success',
+          'warning',
+        ]);
       });
     });
 

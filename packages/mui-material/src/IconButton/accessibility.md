@@ -15,7 +15,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 ## Known gaps
 
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->Text inside the button takes the icon color. In `info` (`3.86:1`) and `warning` (`3.11:1`), it is less than `4.5:1` on the default background.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default focus indicator is the focus ripple, at `1.40:1` to `1.65:1` against white. On the ripple, `info` and `warning` icons are less than `3:1`. A hovered `warning` icon is `2.98:1`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->When the ripple is turned on, the focus ripple is `1.40:1` to `1.65:1` against white, and on it, `info` and `warning` icons are less than `3:1`. A hovered `warning` icon is `2.98:1`.<!-- 1.4.11:gap:end -->
 - ⚠️ **2.2.2 Pause, Stop, Hide.** <!-- 2.2.2:gap:start -->The `loading` spinner turns until `loading` ends, and the user cannot pause it.<!-- 2.2.2:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body.<!-- 2.4.3:gap:end -->
 - ⚠️ **4.1.3 Status Messages.** <!-- 4.1.3:gap:start -->The `loading` state adds no live region, so a screen reader can miss the change.<!-- 4.1.3:gap:end -->
@@ -87,7 +87,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - While `loading`, the button shows a spinning `CircularProgress`. It turns until the application sets `loading` to `false`, and the user cannot pause it. The application can set `loading` without user input.
 - If the spinner shows for more than five seconds next to other content, this criterion applies. The essential exception does not apply, because the rest of the page stays interactive.
-- On keyboard focus, the focus ripple pulses until focus moves. The user starts it by moving focus.
+- When the ripple is turned on, the focus ripple pulses on keyboard focus until focus moves. The user starts it by moving focus.
 
 **Manual testing steps**
 
@@ -250,22 +250,23 @@ Tested by: unit `IconButton.test.js`
 
 - The icon is a graphical object, so it needs `3:1` against the background. A unit test confirms that the icon reaches `3:1` against `background.paper` in the light theme, for `default` and each palette color. `warning` is the lowest, at `3.11:1`.
 - On hover, the background gets a `4%` tint of the icon color. A hovered `warning` icon is `2.98:1`, which is less than `3:1`.
-- The focus indicator is the focus ripple: the icon color at `30%` opacity. Against white, it is `1.40:1` (`warning`) to `1.65:1` (`secondary`), which is less than `3:1`. `disableRipple` and `disableFocusRipple` remove it.
+- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline. It is `4.60:1` against white, and `10.71:1` against `#121212`.
+- When the ripple is turned on, keyboard focus also shows the focus ripple: the icon color at `30%` opacity. Against white, it is `1.40:1` (`warning`) to `1.65:1` (`secondary`), which is less than `3:1`. `disableRipple` and `disableFocusRipple` remove it.
 - The ripple also sits behind the icon. On it, `info` (`2.64:1`) and `warning` (`2.22:1`) icons are less than `3:1`.
 - The `loading` spinner uses `action.disabled`, about `1.88:1` against white. The button is disabled while it shows, so the exemption for inactive components can apply. This needs a review.
-- The `focusVisible` theme ring does not remove the focus ripple. To replace the ripple with the ring, also set `disableFocusRipple`.
+- The ring does not remove the focus ripple. With the ripple turned on, set `disableFocusRipple` to keep only the ring.
 - The dark theme passes for the icons. Each icon reaches `3:1` on `#121212`, also on hover and on the ripple. `error` is the lowest, at `5.09:1`. The focus ripple itself stays less than `3:1`.
 
 **Manual testing steps**
 
 1. With a contrast checker, measure each icon against the background behind the button. Do this for each `color` in use.
 2. Hover over a `warning` icon button and measure the icon against the hover background.
-3. Press <kbd>Tab</kbd> to an icon button so that the focus ripple shows.
-4. Measure the focus ripple against the adjacent colors, and the icon against the ripple.
+3. Press <kbd>Tab</kbd> to an icon button so that the focus ring shows, and measure it against the adjacent colors.
+4. If your theme turns the ripple on, measure the focus ripple against the adjacent colors, and the icon against the ripple.
 
 <!-- 1.4.11:end -->
 
-**Pass:** <!-- 1.4.11:pass:start -->each icon and the focus indicator are at least `3:1`. Disabled buttons are exempt. The default focus ripple fails. To fix it, enable the `focusVisible` theme ring and set `disableFocusRipple`.<!-- 1.4.11:pass:end -->
+**Pass:** <!-- 1.4.11:pass:start -->each icon and the focus indicator are at least `3:1`. Disabled buttons are exempt. The focus ripple fails, so with the ripple turned on, set `disableFocusRipple` and keep the `focusVisible` theme ring.<!-- 1.4.11:pass:end -->
 
 #### 2.4.3 Focus Order · A
 
@@ -339,20 +340,19 @@ Tested by: Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus shows the focus ripple. A mouse click does not show it. A Playwright test confirms that keyboard focus changes how the button looks.
-- `disableRipple` and `disableFocusRipple` remove the ripple. Then the button has no focus indicator.
-- With `focusVisible: true` on the theme, keyboard focus draws an outline ring that does not use the ripple (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). A Playwright test confirms the ring with the ripple disabled.
+- Keyboard focus shows the theme's `focusVisible` ring (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). A mouse click does not show it. A Playwright test confirms that keyboard focus changes how the button looks.
+- The ring does not use the ripple, which is off by default. A Playwright test confirms the ring with the ripple disabled.
+- With `focusVisible: false` on the theme, the button has no focus indicator unless the ripple is turned on, and `disableRipple` or `disableFocusRipple` removes the focus ripple.
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to an icon button. Make sure that a focus indicator shows, and that it looks different from the hover style.
 2. Click an icon button with the mouse. Make sure that the focus indicator does not show.
-3. Press <kbd>Tab</kbd> to an icon button with `disableRipple` and the default theme. Make sure that no indicator shows, which the author must fix.
-4. Set `focusVisible: true` on the theme. Press <kbd>Tab</kbd> to the same button. Make sure that the outline ring shows.
+3. Set `focusVisible: false` on the theme. Press <kbd>Tab</kbd> to an icon button. Make sure that no indicator shows, which the author must fix.
 
 <!-- 2.4.7:end -->
 
-**Pass:** <!-- 2.4.7:pass:start -->each icon button shows a visible indicator on keyboard focus. With `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.<!-- 2.4.7:pass:end -->
+**Pass:** <!-- 2.4.7:pass:start -->each icon button shows a visible indicator on keyboard focus. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.<!-- 2.4.7:pass:end -->
 
 #### 2.5.8 Target Size (Minimum) · AA
 
@@ -496,7 +496,7 @@ Tested by: unit `IconButton.test.js`
 
 <!-- 3.2.1:start -->
 
-- Focus shows only the focus ripple. A unit test confirms that focus does not activate the button.
+- Focus shows only the focus indicator. A unit test confirms that focus does not activate the button.
 
 <!-- 3.2.1:end -->
 
@@ -540,8 +540,8 @@ Tested by: unit `IconButton.test.js`
 <!-- level-aaa:start -->
 
 - **2.5.5 Target Size (Enhanced), 44 px.** `small` and `medium` are smaller than 44 px. Only `large` (52 px) is larger. `🚩`
-- **2.4.13 Focus Appearance.** The focus ripple does not meet it, because its contrast is `1.40:1` to `1.65:1`. `🚩`
-- **2.3.3 Animation from Interactions.** The ripple honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `disableRipple` also removes the ripple. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, does not meet it, because its contrast is `1.40:1` to `1.65:1`. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, it honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` or `always`. The default is `never`. `🚩`
 
 <!-- level-aaa:end -->
 

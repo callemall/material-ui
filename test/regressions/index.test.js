@@ -939,12 +939,13 @@ async function startTabNavigationAt(elm) {
  * therefore never runs.
  *
  * The check is a pixel comparison rather than a computed-style diff because
- * MUI's focus indicator is usually the ripple — a child element that appears in
- * the DOM. Diffing styles on the control itself would miss it entirely.
+ * the focus indicator is not always on the control itself: Checkbox and Radio
+ * draw the ring on their icon, Switch draws it on its track, and a focus
+ * ripple is a child element. Diffing styles on the control would miss those.
  *
- * The `KeyboardRing` fixture repeats the check with `focusVisible: true` and
- * the ripple disabled. There the outline ring is the only possible pixel
- * change, so the themed variant asserts the ring itself.
+ * The `KeyboardRing` fixture repeats the check with the ring and the ripple
+ * pinned to their defaults (ring on, ripple off). There the outline ring is
+ * the only possible pixel change, so that variant asserts the ring itself.
  */
 function registerFocusVisibleSuites({ test, renderFixture, routes }) {
   // TextField is absent: it has no ring, and the demo suite above already

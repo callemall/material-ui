@@ -656,16 +656,17 @@ Button.propTypes /* remove-proptypes */ = {
    */
   disableElevation: PropTypes.bool,
   /**
-   * If `true`, the  keyboard focus ripple is disabled.
+   * If `true`, the keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple: PropTypes.bool,
   /**
    * If `true`, the ripple effect is disabled.
    *
-   * ⚠️ Without a ripple there is no styling for :focus-visible by default. Be sure
-   * to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
-   * @default false
+   * ⚠️ If the theme turns `focusVisible` off, there is no styling for :focus-visible without a ripple.
+   * Be sure to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**

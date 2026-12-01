@@ -14,10 +14,10 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 ## Known gaps
 
-- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->Extended labels in `info` (`3.86:1`) and `warning` (`3.11:1`) are less than `4.5:1`. On keyboard focus, the focus ripple behind the label lowers each palette color to `2.23:1` (`warning`) to `3.57:1` (`secondary`), and `primary` to `2.80:1`. A press lowers them to `4.16:1` or less. Use `disableFocusRipple` with the `focusVisible` theme ring.<!-- 1.4.3:gap:end -->
+- ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->Extended labels in `info` (`3.86:1`) and `warning` (`3.11:1`) are less than `4.5:1`. When the ripple is turned on, the focus ripple behind the label lowers each palette color to `2.23:1` (`warning`) to `3.57:1` (`secondary`), and `primary` to `2.80:1`, and a press lowers them to `4.16:1` or less.<!-- 1.4.3:gap:end -->
 - ⚠️ **1.4.4 Resize Text.** <!-- 1.4.4:gap:start -->The extended Fab has a fixed height. A long label that fits on one line at 100% can wrap and spill out at 200% page zoom or 200% text size.<!-- 1.4.4:gap:end -->
 - ⚠️ **1.4.10 Reflow.** <!-- 1.4.10:gap:start -->The extended Fab has a fixed height. At 320 CSS px, a label that wraps onto three lines spills out of every size. Two lines reach the edges of the `small` Fab.<!-- 1.4.10:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default focus indicator is the focus ripple, at `1.39:1` to `1.85:1` against the fill. On the ripple, `primary`, `info`, `success`, and `warning` icons are less than `3:1`. The `focusVisible` theme ring does not remove the ripple, so also set `disableFocusRipple`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Below the Fab, its shadow darkens the page, and the focus ring is about `2.4:1` against the gap between the ring and the Fab. When the ripple is turned on, the focus ripple is `1.39:1` to `1.85:1` against the fill, and on it, `primary`, `info`, `success`, and `warning` icons are less than `3:1`.<!-- 1.4.11:gap:end -->
 - ⚠️ **1.4.12 Text Spacing.** <!-- 1.4.12:gap:start -->The extended Fab has a fixed height. The WCAG letter and word spacing can make a label wrap onto one more line. Two lines stay inside the Fab. Three lines spill out of every size.<!-- 1.4.12:gap:end -->
 
 ## Success criteria
@@ -192,8 +192,8 @@ Tested by: unit `Fab.test.js` · axe-core `color-contrast` ❌
 
 - An extended Fab renders `contrastText` on `main`, like a contained Button. `info` (`3.86:1`) and `warning` (`3.11:1`) are less than `4.5:1`. A unit test picks the threshold from the rendered font size and weight. It confirms that only these colors fail, from the [palette contrast contract](../../test/contrastContract.ts). axe-core `color-contrast` records the failure.
 - On hover, the fill changes to `dark`. Each color then reaches `4.5:1`, except `warning` at `3.79:1`.
-- On keyboard focus and on press, the ripple paints `contrastText` at `30%` over the label. Each palette color is then less than `4.5:1`: `2.23:1` (`warning`) to `3.57:1` (`secondary`) on focus, and up to `4.16:1` on a mouse press. This also applies to a contained Button.
-- The `focusVisible` theme ring does not remove the focus ripple. To keep the label on the plain fill, set `disableFocusRipple` with the ring.
+- Keyboard focus draws the theme's `focusVisible` ring outside the Fab, and a press paints nothing over the label, because the ripple is off by default. So both keep the resting ratios.
+- When the ripple is turned on, keyboard focus and a press paint `contrastText` at `30%` over the label. Each palette color is then less than `4.5:1`: `2.23:1` (`warning`) to `3.57:1` (`secondary`) on focus, and up to `4.16:1` on a mouse press. This also applies to a contained Button. To keep the label on the plain fill on focus, set `disableFocusRipple`.
 - The `default` color is `rgba(0, 0, 0, 0.87)` on `grey[300]`, at `12.77:1` (`grey[900]`, `12.20:1`, with CSS theme variables). It stays at `7.43:1` or more on the ripple.
 - With `color="inherit"`, the label takes the parent text color on a `grey[300]` fill. The author must check this pair. Disabled Fabs are exempt.
 
@@ -201,12 +201,12 @@ Tested by: unit `Fab.test.js` · axe-core `color-contrast` ❌
 
 1. With a contrast checker, measure the label against the fill, for each color in use.
 2. Hover over each Fab and measure again.
-3. Press <kbd>Tab</kbd> to each Fab and measure the label on the focus ripple.
+3. If your theme turns the ripple on, press <kbd>Tab</kbd> to each Fab and measure the label on the focus ripple.
 4. Measure the icon against `3:1`, see 1.4.11.
 
 <!-- 1.4.3:end -->
 
-**Pass:** <!-- 1.4.3:pass:start -->the label is at least `4.5:1` in the resting, hover, focused, and pressed states. `info` and `warning` fail at rest, and each palette color fails on the ripple.<!-- 1.4.3:pass:end -->
+**Pass:** <!-- 1.4.3:pass:start -->the label is at least `4.5:1` in the resting, hover, focused, and pressed states. `info` and `warning` fail at rest. With the ripple turned on, each palette color fails on the ripple.<!-- 1.4.3:pass:end -->
 
 #### 1.4.10 Reflow · AA
 
@@ -240,23 +240,24 @@ Tested by: unit `Fab.test.js`
 <!-- 1.4.11:start -->
 
 - The icon is `contrastText` on `main`. A browser unit test reads the computed `fill` of the svg. It confirms that the icon reaches `3:1` against the fill at rest, in each of the six palette colors (`primary` to `warning`). `warning` is the lowest, at `3.11:1`.
-- The focus indicator is the focus ripple: `contrastText` at `30%` opacity over the fill. It is `1.39:1` (`warning`) to `1.85:1` (`default`) against the fill, which is less than `3:1`. The box-shadow does not change on focus.
+- The focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline, `2px` outside the Fab. It is `4.60:1` against white, and `10.71:1` against `#121212`. The box-shadow does not change on focus.
+- The shadow darkens a white page below the Fab. There the ring is about `3.3:1` against the page outside it, and about `2.4:1` against the gap between the ring and the Fab.
+- When the ripple is turned on, keyboard focus also shows the focus ripple: `contrastText` at `30%` opacity over the fill. It is `1.39:1` (`warning`) to `1.85:1` (`default`) against the fill, which is less than `3:1`.
 - On the ripple, the icon is less than `3:1` in `warning` (`2.23:1`), `info` (`2.54:1`), `primary` (`2.80:1`), and `success` (`2.92:1`).
-- The `focusVisible` theme ring does not remove the focus ripple. Set `disableFocusRipple` with the ring, so that the icon stays on the plain fill.
+- The ring does not remove the focus ripple. With the ripple turned on, set `disableFocusRipple`, so that the icon stays on the plain fill.
 - The `default` fill (`grey[300]`) is `1.32:1` against a white page. The icon or label identifies the Fab, so the fill boundary does not need `3:1`.
 
 **Manual testing steps**
 
 1. With a contrast checker, measure the icon against the fill, for each color in use.
 2. Press <kbd>Tab</kbd> to the Fab so that the focus indicator shows.
-3. Sample the rendered ripple color with the DevTools color picker.
-4. Measure the ripple against the fill, and the icon against the ripple.
-5. Set the `focusVisible` theme ring and `disableFocusRipple`.
-6. Measure the ring against the page behind the Fab.
+3. Measure the ring against the page behind the Fab, above and below it.
+4. If your theme turns the ripple on, sample the rendered ripple color with the DevTools color picker.
+5. Measure the ripple against the fill, and the icon against the ripple.
 
 <!-- 1.4.11:end -->
 
-**Pass:** <!-- 1.4.11:pass:start -->the icon and the focus indicator are at least `3:1`. Disabled Fabs are exempt. The default focus ripple fails. The `focusVisible` theme ring with `disableFocusRipple` fixes it on a light page. On a colored or dark page, measure the ring.<!-- 1.4.11:pass:end -->
+**Pass:** <!-- 1.4.11:pass:start -->the icon and the focus indicator are at least `3:1`. Disabled Fabs are exempt. On a colored or dark page, measure the ring. The focus ripple fails, so with the ripple turned on, set `disableFocusRipple`.<!-- 1.4.11:pass:end -->
 
 #### 1.4.12 Text Spacing · AA
 
@@ -330,9 +331,9 @@ Tested by: Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus shows the focus ripple. A mouse click does not show it. A Playwright test confirms that keyboard focus changes how the Fab looks.
-- On focus, the box-shadow stays at `shadows[6]`, the same as at rest. `disableRipple` and `disableFocusRipple` remove the ripple, and then the Fab has no focus indicator.
-- With `focusVisible: true` on the theme, keyboard focus adds an outline ring next to the shadow. See [Focus visible](https://mui.com/material-ui/customization/focus-visible/). A Playwright test confirms the ring with the ripple disabled.
+- Keyboard focus shows the theme's `focusVisible` ring, an outline next to the shadow. See [Focus visible](https://mui.com/material-ui/customization/focus-visible/). A mouse click does not show it. A Playwright test confirms that keyboard focus changes how the Fab looks.
+- The ring does not use the ripple, which is off by default. A Playwright test confirms the ring with the ripple disabled.
+- On focus, the box-shadow stays at `shadows[6]`, the same as at rest. So with `focusVisible: false` on the theme, the Fab has no focus indicator unless the ripple is turned on.
 
 **Manual testing steps**
 
@@ -340,12 +341,11 @@ Tested by: Playwright
 2. Make sure that a focus indicator shows.
 3. Click a Fab with the mouse.
 4. Make sure that the focus indicator does not show.
-5. Press <kbd>Tab</kbd> to a Fab with `disableRipple` and the default theme.
-6. Set `focusVisible: true` on the theme, and press <kbd>Tab</kbd> to the same Fab.
+5. If your theme sets `focusVisible: false`, press <kbd>Tab</kbd> to a Fab and make sure that your own indicator shows.
 
 <!-- 2.4.7:end -->
 
-**Pass:** <!-- 2.4.7:pass:start -->each Fab shows a visible indicator on keyboard focus. With `disableRipple` and the default theme, no indicator shows, and the author must add one. The `focusVisible` theme ring fixes it.<!-- 2.4.7:pass:end -->
+**Pass:** <!-- 2.4.7:pass:start -->each Fab shows a visible indicator on keyboard focus. With `focusVisible: false` on the theme and the ripple off, no indicator shows, and the author must add one.<!-- 2.4.7:pass:end -->
 
 #### 4.1.2 Name, Role, Value · A
 
@@ -473,7 +473,7 @@ Tested by: unit `Fab.test.js`
 
 <!-- 3.2.1:start -->
 
-- Focus shows only the focus ripple. A unit test confirms that focus does not activate the Fab.
+- Focus shows only the focus indicator. A unit test confirms that focus does not activate the Fab.
 
 <!-- 3.2.1:end -->
 
@@ -498,7 +498,7 @@ Tested by: unit `Fab.test.js`
 - **1.4.13 Content on Hover or Focus (AA).** Shows no additional content on hover or focus; a `Tooltip` wrapper would own this.
 - **2.1.4 Character Key Shortcuts (A).** Binds no single-character keyboard shortcut.
 - **2.2.1 Timing Adjustable (A).** Sets no time limit.
-- **2.2.2 Pause, Stop, Hide (A).** <!-- 2.2.2:start -->The focus ripple pulses while the Fab has keyboard focus. The user starts it by moving focus, so it does not start automatically.<!-- 2.2.2:end -->
+- **2.2.2 Pause, Stop, Hide (A).** <!-- 2.2.2:start -->The ripple is off by default, so nothing moves. When it is turned on, the focus ripple pulses while the Fab has keyboard focus. The user starts it by moving focus, so it does not start automatically.<!-- 2.2.2:end -->
 - **2.3.1 Three Flashes or Below Threshold (A).** Nothing flashes.
 - **2.4.1 Bypass Blocks (A), 2.4.2 Page Titled (A), 2.4.5 Multiple Ways (AA).** Page or site structure, not a single component.
 - **2.5.1 Pointer Gestures (A), 2.5.4 Motion Actuation (A).** Activates on a simple click; reads no device motion.
@@ -517,9 +517,9 @@ Tested by: unit `Fab.test.js`
 <!-- level-aaa:start -->
 
 - **2.5.5 Target Size (Enhanced), 44 px.** `large` (56 px) and `medium` (48 px) circular Fabs are larger than 44 px. A `small` Fab (40 px) and the `small` and `medium` extended Fabs (34 and 40 px high) are smaller. `🚩`
-- **2.4.13 Focus Appearance.** The focus ripple does not meet it, because its contrast against the fill is `1.39:1` to `1.85:1`, less than `3:1`. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, does not meet it, because its contrast against the fill is `1.39:1` to `1.85:1`. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Each palette color is less than 7:1 with `contrastText`. Only `default` passes. `🚩`
-- **2.3.3 Animation from Interactions.** The ripple honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion`. The default is `never`. `disableRipple` also removes it. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it is turned on, it honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion`. The default is `never`. `🚩`
 
 <!-- level-aaa:end -->
 

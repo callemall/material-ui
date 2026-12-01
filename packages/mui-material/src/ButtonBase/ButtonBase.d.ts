@@ -16,6 +16,7 @@ export interface ButtonBaseOwnProps {
   /**
    * If `true`, the ripples are centered.
    * They won't start at the cursor interaction position.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   centerRipple?: boolean | undefined;
@@ -35,18 +36,20 @@ export interface ButtonBaseOwnProps {
   /**
    * If `true`, the ripple effect is disabled.
    *
-   * ⚠️ Without a ripple there is no styling for :focus-visible by default. Be sure
-   * to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
-   * @default false
+   * ⚠️ If the theme turns `focusVisible` off, there is no styling for :focus-visible without a ripple.
+   * Be sure to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**
    * If `true`, the touch ripple effect is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableTouchRipple?: boolean | undefined;
   /**
    * If `true`, the base button will have a keyboard focus ripple.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   focusRipple?: boolean | undefined;
@@ -85,10 +88,12 @@ export interface ButtonBaseOwnProps {
   tabIndex?: NonNullable<React.HTMLAttributes<any>['tabIndex']> | undefined;
   /**
    * Props applied to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   TouchRippleProps?: Partial<TouchRippleProps> | undefined;
   /**
    * A ref that points to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   touchRippleRef?: React.Ref<TouchRippleActions> | undefined;
   /**

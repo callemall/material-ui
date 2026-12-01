@@ -21,7 +21,7 @@ This doc covers the root `<Accordion>` together with `AccordionDetails` and `Acc
 
 ## Known gaps
 
-- Inherits ⚠️ **1.4.11 Non-text Contrast** from [AccordionSummary](../AccordionSummary/accessibility.md).
+None.
 
 ## Success criteria
 
@@ -299,7 +299,7 @@ Tested by: unit `AccordionSummary.test.js`
 
 <!-- 3.2.1:start -->
 
-- Focusing a header applies the focus-visible tint only; it triggers no expand, navigation, or focus move, so focus alone changes no context.
+- Focusing a header shows the focus indicator only; it triggers no expand, navigation, or focus move, so focus alone changes no context.
 - Confirmed by a unit test in [`../AccordionSummary/AccordionSummary.test.js`](../AccordionSummary/AccordionSummary.test.js) (focusing the header does not toggle it).
 
 <!-- 3.2.1:end -->
@@ -359,7 +359,7 @@ These item-level criteria are rated on the header button. See [AccordionSummary]
 <!-- level-aaa:start -->
 
 - **2.3.3 Animation from Interactions.** The `Collapse` transition and chevron rotation honor `prefers-reduced-motion` only when the theme sets `motion.reducedMotion` to `system` or `always`; the default is `never`. `🚩`
-- **2.4.13 Focus Appearance.** The header focus tint is unlikely to meet the area and contrast thresholds. `🚩`
+- **2.4.13 Focus Appearance.** The header's `focusVisible` ring is described in the [AccordionSummary report](../AccordionSummary/accessibility.md). `🚩`
 - **2.5.5 Target Size (Enhanced), 44px.** The header (48px tall) meets it; nested action buttons may not. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** `text.primary` clears 7:1, but `text.secondary` (about 5.7:1) does not. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

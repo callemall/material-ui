@@ -94,7 +94,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     className,
     component = 'button',
     disabled = false,
-    disableRipple = false,
+    disableRipple = true,
     disableTouchRipple = false,
     focusRipple = false,
     focusVisibleClassName,
@@ -348,6 +348,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   /**
    * If `true`, the ripples are centered.
    * They won't start at the cursor interaction position.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   centerRipple: PropTypes.bool,
@@ -376,18 +377,20 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   /**
    * If `true`, the ripple effect is disabled.
    *
-   * ⚠️ Without a ripple there is no styling for :focus-visible by default. Be sure
-   * to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
-   * @default false
+   * ⚠️ If the theme turns `focusVisible` off, there is no styling for :focus-visible without a ripple.
+   * Be sure to highlight the element by applying separate styles with the `.Mui-focusVisible` class.
+   * @default true
    */
   disableRipple: PropTypes.bool,
   /**
    * If `true`, the touch ripple effect is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableTouchRipple: PropTypes.bool,
   /**
    * If `true`, the base button will have a keyboard focus ripple.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   focusRipple: PropTypes.bool,
@@ -449,10 +452,12 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   tabIndex: PropTypes.number,
   /**
    * Props applied to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   TouchRippleProps: PropTypes.object,
   /**
    * A ref that points to the `TouchRipple` element.
+   * It has no effect while the ripple is disabled, which is the default.
    */
   touchRippleRef: PropTypes.oneOfType([
     PropTypes.func,

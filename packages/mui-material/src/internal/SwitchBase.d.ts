@@ -60,11 +60,12 @@ export interface SwitchBaseProps
   disabled?: boolean | undefined;
   /**
    * If `true`, the ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**
-   * If `true`, the  keyboard focus ripple is disabled.
+   * If `true`, the keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple?: boolean | undefined;

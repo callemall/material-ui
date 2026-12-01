@@ -106,17 +106,13 @@
       "conformance": "Does Not Support",
       "flagged": true,
       "affected": [
-        "AccordionSummary",
         "Avatar",
         "Button",
-        "ButtonGroup",
-        "Checkbox",
         "Chip",
         "CircularProgress",
         "Fab",
         "IconButton",
         "LinearProgress",
-        "Radio",
         "Switch",
         "TextField",
         "ToggleButton"
@@ -303,14 +299,7 @@
         "flagged": 3,
         "rated": 19
       },
-      "gaps": [
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
-          "conformance": "Partially Supports",
-          "from": "AccordionSummary"
-        }
-      ],
+      "gaps": [],
       "criteria": [
         {
           "number": "1.3.1",
@@ -498,20 +487,14 @@
     {
       "component": "AccordionSummary",
       "counts": {
-        "supports": 23,
-        "partiallySupports": 1,
+        "supports": 24,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "notApplicable": 31,
         "flagged": 3,
         "rated": 24
       },
-      "gaps": [
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
-          "conformance": "Partially Supports"
-        }
-      ],
+      "gaps": [],
       "criteria": [
         {
           "number": "1.1.1",
@@ -598,7 +581,7 @@
           "number": "1.4.11",
           "name": "Non-text Contrast",
           "level": "AA",
-          "conformance": "Partially Supports",
+          "conformance": "Supports",
           "responsibility": "Component",
           "group": "Manual",
           "flagged": true
@@ -734,8 +717,8 @@
         "rated": 24,
         "levelA": 13,
         "levelAA": 11,
-        "supports": 23,
-        "partiallySupports": 1,
+        "supports": 24,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "verified": 21,
         "automated": 11
@@ -1180,8 +1163,8 @@
     {
       "component": "ButtonGroup",
       "counts": {
-        "supports": 7,
-        "partiallySupports": 2,
+        "supports": 8,
+        "partiallySupports": 1,
         "doesNotSupport": 0,
         "notApplicable": 27,
         "inherited": 19,
@@ -1192,11 +1175,6 @@
         {
           "number": "1.4.10",
           "name": "Reflow",
-          "conformance": "Partially Supports"
-        },
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
           "conformance": "Partially Supports"
         },
         {
@@ -1265,7 +1243,7 @@
           "number": "1.4.11",
           "name": "Non-text Contrast",
           "level": "AA",
-          "conformance": "Partially Supports",
+          "conformance": "Supports",
           "responsibility": "Component",
           "group": "Manual",
           "flagged": true
@@ -1311,8 +1289,8 @@
         "rated": 9,
         "levelA": 3,
         "levelAA": 6,
-        "supports": 7,
-        "partiallySupports": 2,
+        "supports": 8,
+        "partiallySupports": 1,
         "doesNotSupport": 0,
         "verified": 6,
         "automated": 3
@@ -1321,20 +1299,14 @@
     {
       "component": "Checkbox",
       "counts": {
-        "supports": 24,
-        "partiallySupports": 1,
+        "supports": 25,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "notApplicable": 30,
         "flagged": 3,
         "rated": 25
       },
-      "gaps": [
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
-          "conformance": "Partially Supports"
-        }
-      ],
+      "gaps": [],
       "criteria": [
         {
           "number": "1.1.1",
@@ -1421,7 +1393,7 @@
           "number": "1.4.11",
           "name": "Non-text Contrast",
           "level": "AA",
-          "conformance": "Partially Supports",
+          "conformance": "Supports",
           "responsibility": "Component",
           "group": "Hybrid",
           "flagged": true
@@ -1566,8 +1538,8 @@
         "rated": 25,
         "levelA": 14,
         "levelAA": 11,
-        "supports": 24,
-        "partiallySupports": 1,
+        "supports": 25,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "verified": 22,
         "automated": 11
@@ -3203,20 +3175,14 @@
     {
       "component": "Radio",
       "counts": {
-        "supports": 24,
-        "partiallySupports": 1,
+        "supports": 25,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "notApplicable": 30,
         "flagged": 2,
         "rated": 25
       },
-      "gaps": [
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
-          "conformance": "Partially Supports"
-        }
-      ],
+      "gaps": [],
       "criteria": [
         {
           "number": "1.1.1",
@@ -3303,7 +3269,7 @@
           "number": "1.4.11",
           "name": "Non-text Contrast",
           "level": "AA",
-          "conformance": "Partially Supports",
+          "conformance": "Supports",
           "responsibility": "Component",
           "group": "Hybrid",
           "flagged": true
@@ -3448,8 +3414,8 @@
         "rated": 25,
         "levelA": 14,
         "levelAA": 11,
-        "supports": 24,
-        "partiallySupports": 1,
+        "supports": 25,
+        "partiallySupports": 0,
         "doesNotSupport": 0,
         "verified": 23,
         "automated": 11
@@ -3466,14 +3432,7 @@
         "flagged": 3,
         "rated": 7
       },
-      "gaps": [
-        {
-          "number": "1.4.11",
-          "name": "Non-text Contrast",
-          "conformance": "Partially Supports",
-          "from": "Radio"
-        }
-      ],
+      "gaps": [],
       "criteria": [
         {
           "number": "1.3.1",

@@ -42,12 +42,13 @@ export interface ButtonGroupOwnProps {
   disableElevation?: boolean | undefined;
   /**
    * If `true`, the button keyboard focus ripple is disabled.
+   * It has no effect while the ripple is disabled, which is the default.
    * @default false
    */
   disableFocusRipple?: boolean | undefined;
   /**
    * If `true`, the button ripple effect is disabled.
-   * @default false
+   * @default true
    */
   disableRipple?: boolean | undefined;
   /**

@@ -47,13 +47,6 @@ export default function CustomizedList() {
     <Box sx={{ display: 'flex' }}>
       <ThemeProvider
         theme={createTheme({
-          components: {
-            MuiListItemButton: {
-              defaultProps: {
-                disableTouchRipple: true,
-              },
-            },
-          },
           palette: {
             mode: 'dark',
             primary: { main: 'rgb(102, 157, 246)' },

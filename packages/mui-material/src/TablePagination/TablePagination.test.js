@@ -621,7 +621,7 @@ describe('<TablePagination />', () => {
     }
 
     it.skipIf(isJsdom())('keeps the focus tint on the select without the theme ring', () => {
-      const combobox = setup(createTheme());
+      const combobox = setup(createTheme({ focusVisible: false }));
 
       act(() => combobox.focus());
 
@@ -676,6 +676,38 @@ describe('<TablePagination />', () => {
       focusVisible(nextButton);
 
       expect(nextButton).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
+    });
+
+    it.skipIf(isJsdom())('insets the ring of custom actions that drop the className', () => {
+      function CustomActions() {
+        return (
+          <div>
+            <IconButton aria-label="Custom action">x</IconButton>
+          </div>
+        );
+      }
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={30}
+                page={0}
+                onPageChange={noop}
+                onRowsPerPageChange={noop}
+                rowsPerPage={10}
+                ActionsComponent={CustomActions}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+      const customButton = screen.getByRole('button', { name: 'Custom action' });
+
+      simulatePointerDevice();
+      focusVisible(customButton);
+
+      expect(customButton).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
     });
   });
 
@@ -828,6 +860,7 @@ describe('<TablePagination />', () => {
         'should apply a focus background only to the default InputBase-backed select',
         async () => {
           const theme = createTheme({
+            focusVisible: false,
             palette: {
               action: {
                 focus: 'rgb(1, 2, 3)',

@@ -130,7 +130,7 @@ const Checkbox = React.forwardRef(function Checkbox(inProps, ref) {
     indeterminate = false,
     indeterminateIcon: indeterminateIconProp = defaultIndeterminateIcon,
     size = 'medium',
-    disableRipple = false,
+    disableRipple: disableRippleProp,
     className,
     slots = {},
     slotProps = {},
@@ -142,7 +142,8 @@ const Checkbox = React.forwardRef(function Checkbox(inProps, ref) {
 
   const ownerState = {
     ...props,
-    disableRipple,
+    // The hover background stays unless the ripple is disabled explicitly.
+    disableRipple: disableRippleProp ?? false,
     color,
     indeterminate,
     size,
@@ -183,7 +184,7 @@ const Checkbox = React.forwardRef(function Checkbox(inProps, ref) {
       }),
       // Forward the raw prop so an unset value stays `undefined` and ButtonBase resolves its
       // own default — letting a global `MuiButtonBase.defaultProps.disableRipple` apply here.
-      disableRipple: props.disableRipple,
+      disableRipple: disableRippleProp,
       slots,
       slotProps: {
         input: {
@@ -246,8 +247,9 @@ Checkbox.propTypes /* remove-proptypes */ = {
    */
   disabled: PropTypes.bool,
   /**
-   * If `true`, the ripple effect is disabled.
-   * @default false
+   * If `true`, the ripple effect and the hover background are disabled.
+   * If `false`, the ripple effect is enabled.
+   * By default, the ripple effect is disabled and the hover background is kept.
    */
   disableRipple: PropTypes.bool,
   /**

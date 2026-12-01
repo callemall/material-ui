@@ -15,7 +15,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 ## Known gaps
 
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->`info` and `warning` buttons fall short of 4.5:1 in every variant. For `contained`, the white label comes from the `contrastText` choice: dark text on the same `main` clears 4.5:1. In dark mode, the `contained` `error` label falls short on every surface, and the `text` and `outlined` `error` labels fall short on a Paper with elevation 2 or more.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Focus-indicator, border, and icon contrast are untested; `disableRipple`/`disableFocusRipple` remove the `text`/`outlined` focus indicator, and `disableElevation` removes the `contained` one, unless the theme enables `focusVisible`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->Border and icon contrast are untested. With the theme's `focusVisible` ring turned off, `text` and `outlined` buttons have no focus indicator unless the ripple is turned on, and `disableElevation` removes the `contained` one.<!-- 1.4.11:gap:end -->
 - ⚠️ **2.2.2 Pause, Stop, Hide.** <!-- 2.2.2:gap:start -->The `loading` spinner turns until `loading` ends, and the user cannot pause it.<!-- 2.2.2:gap:end -->
 - ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->A focused button that turns `loading` becomes disabled, and the browser moves focus to the page body.<!-- 2.4.3:gap:end -->
 - ⚠️ **4.1.3 Status Messages.** <!-- 4.1.3:gap:start -->The `loading` state adds no live region, so the change may go unannounced.<!-- 4.1.3:gap:end -->
@@ -259,7 +259,7 @@ In the default dark palette, only `error` (`#f44336`) falls short:
 <!-- 1.4.11:start -->
 
 - The focus indicator, the `outlined` border, and any meaningful icon each need `3:1` against adjacent colors.
-- The indicator is the ripple for `text`/`outlined` and a box-shadow for `contained`; `disableRipple`/`disableFocusRipple` remove the ripple and `disableElevation` the box-shadow, so it can be absent entirely.
+- The indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline, and `contained` also gains a box-shadow. The ring sits `2px` outside the button, so the page is the color next to it. It is `4.60:1` against white, and `10.71:1` against `#121212`. With the ring turned off, it is the focus ripple when the ripple is turned on, and the `contained` box-shadow, which `disableElevation` removes, so it can be absent entirely.
 - Disabled buttons are exempt.
 
 **Manual testing steps**
@@ -344,20 +344,20 @@ Tested by: Playwright
 
 <!-- 2.4.7:start -->
 
-- Keyboard focus shows the `.Mui-focusVisible` indicator (suppressed for mouse); `contained` adds a box-shadow on focus.
-- `disableRipple`/`disableFocusRipple` remove the ripple and `disableElevation` the `contained` box-shadow, so `text`/`outlined` lose the indicator with either ripple prop, and `contained` only when a ripple prop and `disableElevation` are both set. Covered by a Playwright test that compares the control focused and unfocused.
-- With `focusVisible: true` on the theme, keyboard focus draws an outline ring that does not depend on the ripple (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). The indicator stays visible under `disableRipple` and `disableFocusRipple`. Removing the ripple without the ring is the author's choice. Covered by a Playwright test that compares the control focused and unfocused with the ring enabled and the ripple disabled.
+- Keyboard focus adds the `.Mui-focusVisible` class (suppressed for mouse), and the theme's `focusVisible` ring draws an outline (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)); `contained` also adds a box-shadow on focus. Covered by a Playwright test that compares the control focused and unfocused.
+- The ring does not depend on the ripple, which is off by default, so it stays visible under `disableRipple` and `disableFocusRipple`, and `disableElevation`. Covered by a Playwright test that compares the control focused and unfocused with the ripple disabled.
+- With `focusVisible: false` on the theme, `text` and `outlined` buttons have no indicator unless the ripple is turned on, and `contained` keeps only its box-shadow, which `disableElevation` removes. Turning the ring off without another indicator is the author's choice.
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to move focus across `contained`, `outlined`, and `text` buttons.
 2. Confirm a clear focus indicator appears, and that it looks different from the hover style.
 3. Click a button with the mouse and confirm the indicator does not appear (it is keyboard-only).
-4. With `focusVisible: true` on the theme, <kbd>Tab</kbd> to `text` and `outlined` buttons that set `disableRipple` or `disableFocusRipple`; for `contained`, test a button that combines one of those props with `disableElevation`.
+4. <kbd>Tab</kbd> to a `contained` button that sets `disableElevation`, and confirm the ring still shows.
 
 <!-- 2.4.7:end -->
 
-**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused button shows a visible indicator. Under `disableRipple`, `disableFocusRipple`, and `disableElevation`, the indicator comes from the `focusVisible` theme ring or from author styles.<!-- 2.4.7:pass:end -->
+**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused button shows a visible indicator. With `focusVisible: false` on the theme, the indicator comes from the focus ripple, the `contained` box-shadow, or author styles.<!-- 2.4.7:pass:end -->
 
 #### 3.3.2 Labels or Instructions · A
 
@@ -472,7 +472,7 @@ Tested by: unit `Button.test.js`
 
 <!-- 2.5.2:start -->
 
-- Activation runs on `click`, fired on pointer-up over the target. `onMouseDown` only starts the ripple, and releasing off the target cancels, so nothing runs on the down event.
+- Activation runs on `click`, fired on pointer-up over the target. `onMouseDown` only starts the ripple, when it is turned on, and releasing off the target cancels, so nothing runs on the down event.
 - Confirmed by a unit test in [`./Button.test.js`](./Button.test.js) (`mousedown` does not activate; `click` does).
 
 <!-- 2.5.2:end -->
@@ -511,7 +511,7 @@ Tested by: unit `Button.test.js`
 
 <!-- 3.2.1:start -->
 
-- Focus triggers only the focus-visible ripple and `onFocus` callbacks. There is no navigation, dialog, or focus move, so focus alone changes no context.
+- Focus triggers only the focus indicator and `onFocus` callbacks. There is no navigation, dialog, or focus move, so focus alone changes no context.
 - Confirmed by a unit test in [`./Button.test.js`](./Button.test.js) (focusing the button does not activate it).
 
 <!-- 3.2.1:end -->
@@ -554,8 +554,8 @@ Tested by: unit `Button.test.js`
 
 <!-- level-aaa:start -->
 
-- **2.3.3 Animation from Interactions.** The ripple's `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`; `disableRipple` also removes it. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The focus indicator is unlikely to meet the area and 3:1 thresholds, especially with `disableRipple`. `🚩`
+- **2.3.3 Animation from Interactions.** The ripple is off by default. When it's turned on, its `scale()` animation honors `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** Default sizes (about 36 px) are below 44 px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** Palettes target the AA 4.5:1, so several combinations fall short of 7:1. `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.9 Link Purpose (Link Only), 2.4.12 Focus Not Obscured (Enhanced)**.

@@ -14,7 +14,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 ## Known gaps
 
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->In light mode the thumb and track stay under 3:1. The off-state white thumb is about 2.7:1 on the gray track, and the track is about 2.7:1 on the page. Each checked color measures 1.8:1 to 2.6:1 thumb-on-track. The focus indicator is untested, and `disableRipple` removes it unless the theme enables `focusVisible`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->In light mode the thumb and track stay under 3:1. The off-state white thumb is about 2.7:1 on the gray track, and the track is about 2.7:1 on the page. Each checked color measures 1.8:1 to 2.6:1 thumb-on-track.<!-- 1.4.11:gap:end -->
 
 ## Success criteria
 
@@ -219,6 +219,7 @@ Tested by: axe-core `color-contrast` ✅
 - This criterion, not 1.4.3, governs the thumb and track at 3:1, measuring the thumb against the track (the state indicator) and the track against the page (the control's edge).
 - Both miss 3:1 in light mode: the off-state white thumb is `2.68:1` on the `#9e9e9e` track and that track `2.68:1` on the page, and each checked color is `1.8:1` (`warning`) to `2.6:1` (`secondary`) thumb-on-track.
 - The thumb's drop shadow is discounted (WCAG subsumes it into the nearest color) and the thumb position satisfies 1.4.1 but not this contrast; dark mode clears 3:1 only for the off-state thumb (`5.31:1`) and checked `primary` (`3.06:1`), with `warning` right at the `3:1` boundary. Disabled is exempt.
+- The keyboard focus indicator is the theme's `focusVisible` ring, a `2px` `primary.main` outline around the track. The ring sits `2px` outside the track, so the page is the color next to it. It is `4.60:1` against white, and `10.71:1` against `#121212`.
 
 **Manual testing steps**
 
@@ -256,19 +257,19 @@ Tested by: Playwright
 
 <!-- 2.4.7:start -->
 
-- `ButtonBase` removes the user-agent outline (`outline: 0`). In the default configuration keyboard focus adds the `.Mui-focusVisible` class plus a centered focus ripple, so an indicator is shown. Covered by a Playwright test that compares the control focused and unfocused.
-- `disableRipple` or `disableFocusRipple` removes the default focus indicator (the focus ripple), leaving none unless the author adds `.Mui-focusVisible` styles. The `CustomizedSwitches` iOS demo does this, re-styling the thumb on focus.
-- With `focusVisible: true` on the theme, keyboard focus draws an outline ring that does not depend on the ripple (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)). The indicator stays visible under `disableRipple` and `disableFocusRipple`. Removing the ripple without the ring is the author's choice. Covered by a Playwright test that compares the control focused and unfocused with the ring enabled and the ripple disabled.
+- `ButtonBase` removes the user-agent outline (`outline: 0`). In the default configuration keyboard focus adds the `.Mui-focusVisible` class, and the theme's `focusVisible` ring draws an outline around the track (see [Focus visible](https://mui.com/material-ui/customization/focus-visible/)), so an indicator is shown. Covered by a Playwright test that compares the control focused and unfocused.
+- The ring does not depend on the ripple, which is off by default, so it stays visible under `disableRipple` and `disableFocusRipple`. Covered by a Playwright test that compares the control focused and unfocused with the ripple disabled.
+- With `focusVisible: false` on the theme, the indicator is the centered focus ripple when the ripple is turned on, and none otherwise, unless the author adds `.Mui-focusVisible` styles. The `CustomizedSwitches` iOS demo adds them, re-styling the thumb on focus.
 
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to a default `<Switch />` and confirm a visible focus indicator appears.
-2. With `focusVisible: true` on the theme, press <kbd>Tab</kbd> to a `<Switch disableRipple />` (or `disableFocusRipple`) and confirm the ring appears.
+2. Confirm the ring appears around the track.
 3. Click with the mouse and confirm the indicator is keyboard-only.
 
 <!-- 2.4.7:end -->
 
-**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused switch shows a visible indicator. Under `disableRipple`, the indicator comes from the `focusVisible` theme ring or from author styles.<!-- 2.4.7:pass:end -->
+**Pass:** <!-- 2.4.7:pass:start -->every keyboard-focused switch shows a visible indicator. With `focusVisible: false`, the indicator comes from the focus ripple or from author styles.<!-- 2.4.7:pass:end -->
 
 #### 4.1.2 Name, Role, Value · A
 
@@ -379,7 +380,7 @@ Tested by: unit `Switch.test.js`
 
 <!-- 2.5.2:start -->
 
-- Toggling runs on the native input's `click`, fired on pointer-up over the target. Nothing toggles on the down event (the ripple starts there but is decorative), and releasing off the control cancels. Covered by unit tests.
+- Toggling runs on the native input's `click`, fired on pointer-up over the target. Nothing toggles on the down event (the ripple, when turned on, starts there but is decorative), and releasing off the control cancels. Covered by unit tests.
 
 <!-- 2.5.2:end -->
 
@@ -463,8 +464,8 @@ Tested by: unit `Switch.test.js`
 
 The following SC are applicable but out of scope:
 
-- **2.3.3 Animation from Interactions.** The thumb's slide transition and the ripple's `scale()` animation honor `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`; `disableRipple` also removes the ripple. The default is `never`, so OS reduced-motion is not honored by default. `🚩`
-- **2.4.13 Focus Appearance.** The focus ripple is unlikely to meet the area and 3:1 thresholds, and `disableRipple` removes it. `🚩`
+- **2.3.3 Animation from Interactions.** The thumb's slide transition and, when the ripple is turned on, its `scale()` animation honor `prefers-reduced-motion` when the theme sets `motion.reducedMotion` to `system` (follows the OS) or `always`. The ripple is off by default. The default `motion.reducedMotion` is `never`, so OS reduced-motion is not honored by default. `🚩`
+- **2.4.13 Focus Appearance.** The `focusVisible` ring is a `2px` solid outline, `4.60:1` against white and `10.71:1` against `#121212`, which matches the `2px` and `3:1` thresholds on the default backgrounds. The criterion is not rated here. The focus ripple, when turned on, is unlikely to meet them. `🚩`
 - **2.5.5 Target Size (Enhanced), 44 px.** The default control (about 38px tall) is below 44px. `🚩`
 - **1.4.6 Contrast (Enhanced), 7:1.** The label (`text.primary`, about 16:1) clears 7:1, but the thumb and track fall short where the 7:1 bar applies (they miss even 3:1). `🚩`
 - Also touched, in the same shape as their A and AA siblings: **1.3.6 Identify Purpose, 1.4.9 Images of Text (No Exception), 2.1.3 Keyboard (No Exception), 2.4.12 Focus Not Obscured (Enhanced)**.

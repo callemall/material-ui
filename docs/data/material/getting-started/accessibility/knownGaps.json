@@ -1,22 +1,5 @@
 [
   {
-    "gap": "By default, the keyboard focus indicator is the ripple or a background tint, and its contrast can fall below 3:1",
-    "criteria": ["1.4.11"],
-    "affected": [
-      "AccordionSummary",
-      "Button",
-      "ButtonGroup",
-      "Checkbox",
-      "Chip",
-      { "component": "Fab", "note": "the ring needs `disableFocusRipple`" },
-      { "component": "IconButton", "note": "the ring needs `disableFocusRipple` too" },
-      "Radio",
-      "Switch",
-      "ToggleButton"
-    ],
-    "workaround": "Enable `focusVisible` in your theme — see below"
-  },
-  {
     "gap": "Some default palette colors fall short of contrast minimums",
     "criteria": ["1.4.3", "1.4.11"],
     "affected": [
@@ -24,12 +7,12 @@
       { "component": "Button", "note": "`info`, `warning`; `error` in dark mode" },
       {
         "component": "Chip",
-        "note": "`info`, `warning`, focused or hovered `outlined`"
+        "note": "`info`, `warning`, hovered `outlined`"
       },
       { "component": "CircularProgress", "note": "`warning` with `enableTrackSlot`" },
       {
         "component": "Fab",
-        "note": "`info`, `warning`; label on the focus ripple: use `disableFocusRipple` with the ring"
+        "note": "`info`, `warning`; focus ring next to the shadow"
       },
       {
         "component": "FormLabel",

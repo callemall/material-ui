@@ -157,7 +157,7 @@ Tested by: unit `Link.test.js` · axe-core `link-in-text-block` ❌
 
 - With the default `underline="always"`, the underline marks the link, so it does not rely on color. A unit test in a real browser confirms the default underline. The underline uses 40% of the link color, about `1.7:1` against white for `primary`. It is still a non-color cue. On hover, it changes to the full link color.
 - With `underline="hover"`, the underline shows only on hover. With `underline="none"`, no underline shows at all. Inside body text, the link must then be at least `3:1` against the body text, and show a non-color cue on hover and focus. `underline="none"` has no hover cue, so it fails unless the author adds another non-color cue.
-- With `underline="hover"`, the hover underline and the browser focus outline are the cues. In light mode, `primary`, `error`, `info`, `success`, `warning`, and `textDisabled` pass. In dark mode, only `error` and `textDisabled` pass.
+- With `underline="hover"`, the hover underline and the focus indicator are the cues. In light mode, `primary`, `error`, `info`, `success`, `warning`, and `textDisabled` pass. In dark mode, only `error` and `textDisabled` pass.
 - `textPrimary` and `inherit` have the same color as the body text, so without an underline they always fail the `3:1` check. A custom `color` value needs its own check.
 - Unit tests compute each link color against `text.primary`, in light and dark mode, and confirm the failing set.
 - Link colors against `text.primary` body text:
@@ -233,9 +233,8 @@ Tested by: unit `Link.test.js` · axe-core `color-contrast` ❌
 <!-- 1.4.11:start -->
 
 - The link text identifies the link, so the underline does not need `3:1`. The underline is the 1.4.1 cue.
-- An `href` link keeps the browser focus outline, and the component does not change it.
-- A `component="button"` link sets `outline: 0`, and sets `outline: auto` again when it has the `focusVisible` class. The 2.4.7 unit test confirms this in a real browser.
-- With `focusVisible: true` on the theme, keyboard focus draws the theme outline ring. It is `primary.main`: `4.60:1` against white, and `10.71:1` against `#121212`.
+- Keyboard focus draws the theme's `focusVisible` ring on both kinds of link. It is `primary.main`: `4.60:1` against white, and `10.71:1` against `#121212`.
+- With `focusVisible: false` on the theme, an `href` link keeps the browser focus outline, and the component does not change it. A `component="button"` link sets `outline: 0`, and sets `outline: auto` again when it has the `focusVisible` class. The 2.4.7 unit test confirms this in a real browser.
 
 **Manual testing steps**
 
@@ -290,8 +289,8 @@ Tested by: unit `Link.test.js` · Playwright
 
 <!-- 2.4.7:start -->
 
-- An `href` link shows the browser focus outline. A `component="button"` link shows `outline: auto` on keyboard focus. A Playwright test confirms that keyboard focus changes how an `href` link looks. A unit test in a real browser confirms the `outline: auto` of a button link.
-- With `focusVisible: true` on the theme, the theme outline ring replaces both. Unit tests confirm the ring for both kinds of link.
+- Keyboard focus draws the theme's `focusVisible` ring on both kinds of link. A Playwright test confirms that keyboard focus changes how an `href` link looks. Unit tests confirm the ring for both kinds of link.
+- With `focusVisible: false` on the theme, an `href` link shows the browser focus outline, and a `component="button"` link shows `outline: auto` on keyboard focus. A unit test in a real browser confirms the `outline: auto` of a button link.
 
 **Manual testing steps**
 
@@ -299,7 +298,7 @@ Tested by: unit `Link.test.js` · Playwright
 2. Make sure that a focus indicator shows.
 3. Press <kbd>Tab</kbd> to a `component="button"` link.
 4. Make sure that a focus indicator shows.
-5. Set `focusVisible: true` on the theme and do the test again.
+5. Set `focusVisible: false` on the theme and do the test again.
 
 <!-- 2.4.7:end -->
 

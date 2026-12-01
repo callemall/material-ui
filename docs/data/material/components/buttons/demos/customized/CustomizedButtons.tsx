@@ -53,9 +53,7 @@ export default function CustomizedButtons() {
     <Stack spacing={2} direction="row">
       {/* @focus-start */}
       <ColorButton variant="contained">Custom CSS</ColorButton>
-      <BootstrapButton variant="contained" disableRipple>
-        Bootstrap
-      </BootstrapButton>
+      <BootstrapButton variant="contained">Bootstrap</BootstrapButton>
       {/* @focus-end */}
     </Stack>
   );
