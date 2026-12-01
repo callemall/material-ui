@@ -43,7 +43,7 @@ jobs:
           SYNC_SUMMARY: ${{ steps.sync.outputs.summary }}
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- docs/data/careers docs/pages/careers)" ]; then
+          if [ -z "$(git status --porcelain -- docs/data/careers docs/pages/careers docs/public/_redirects)" ]; then
             echo 'No careers changes. Skipping PR.'
             exit 0
           fi
@@ -55,7 +55,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "$BRANCH"
-          git add docs/data/careers docs/pages/careers
+          git add docs/data/careers docs/pages/careers docs/public/_redirects
           git commit --message "$TITLE"
           git push --force origin "$BRANCH"
 
