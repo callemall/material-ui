@@ -94,6 +94,31 @@ interface MdastNode {
   children?: MdastNode[];
 }
 
+export interface HtmlToMarkdownOptions {
+  applyUrl?: string;
+  /** Replacement link targets, such as the final URL after redirects, by original URL. */
+  links?: Record<string, string>;
+}
+
+const HREF = /\bhref=(["'])(.*?)\1/gi;
+
+/**
+ * Lists the external links in Ashby job descriptions whose redirects should be followed. Skips
+ * Ashby's own links, which the apply link handling takes care of.
+ */
+export function extractLinks(htmls: (string | null | undefined)[]): string[] {
+  const links = new Set<string>();
+  for (const html of htmls) {
+    for (const [, , href] of (html ?? '').matchAll(HREF)) {
+      const url = decodeHtmlEntities(href);
+      if (/^https?:\/\//i.test(url) && !/^https?:\/\/jobs\.ashbyhq\.com\//i.test(url)) {
+        links.add(url);
+      }
+    }
+  }
+  return [...links].sort();
+}
+
 function getCareersPaths() {
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
   return {
@@ -193,8 +218,11 @@ function rehypeCleanAshbyHtml() {
  * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and
  * inserts the `## How to apply` section.
  */
-function remarkNormalizeAshbyJob({ applyUrl }: { applyUrl?: string } = {}) {
+function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions = {}) {
   function visitMdast(node: MdastNode, inParagraph = false) {
+    if (node.type === 'link' && node.url && links[node.url]) {
+      node.url = links[node.url];
+    }
     if (node.type === 'text' && typeof node.value === 'string') {
       node.value = applyMuiNonBreakingSpaces(node.value);
       if (inParagraph) {
@@ -327,13 +355,13 @@ export function normalizeTitle(title: string | null | undefined): string {
  */
 export function htmlToMarkdown(
   html: string | null | undefined,
-  { applyUrl }: { applyUrl?: string } = {},
+  { applyUrl, links }: HtmlToMarkdownOptions = {},
 ): string {
   const file = unified()
     .use(rehypeParse, { fragment: true })
     .use(rehypeCleanAshbyHtml as never)
     .use(rehypeRemark)
-    .use(remarkNormalizeAshbyJob as never, { applyUrl })
+    .use(remarkNormalizeAshbyJob as never, { applyUrl, links })
     .use(remarkStringify, {
       bullet: '-',
       emphasis: '*',
@@ -355,17 +383,17 @@ export function buildRoleMarkdown({
   description,
   descriptionHtml,
   applyUrl,
+  links,
 }: {
   title: string;
   description?: string | null;
   descriptionHtml?: string | null;
-  applyUrl?: string;
-}): string {
+} & HtmlToMarkdownOptions): string {
   const parts = [`# ${title}`];
   if (description) {
     parts.push(`<p class="description">${description}</p>`);
   }
-  const body = htmlToMarkdown(descriptionHtml, { applyUrl });
+  const body = htmlToMarkdown(descriptionHtml, { applyUrl, links });
   if (body) {
     parts.push(body);
   }
@@ -545,6 +573,8 @@ export interface SyncCareersInput {
   jobs: AshbyJob[];
   /** Ashby job page meta descriptions, by job ID. */
   descriptions: Record<string, string | null | undefined>;
+  /** Final URLs after following redirects, by link URL in the Ashby descriptions. */
+  links?: Record<string, string>;
   openRolesData: OpenRolesData;
   nextRolesData: OpenRolesData;
   existingRoleFiles: ExistingRoleFile[];
@@ -579,6 +609,7 @@ export interface SyncCareersResult {
 export function syncCareers({
   jobs,
   descriptions,
+  links,
   openRolesData: inputOpenRoles,
   nextRolesData: inputNextRoles,
   existingRoleFiles,
@@ -644,6 +675,7 @@ export function syncCareers({
         title: job.title,
         description,
         descriptionHtml: job.descriptionHtml,
+        links,
         applyUrl: `https://jobs.ashbyhq.com/MUI/${job.id}/application?utm_source=${ASHBY_UTM_SOURCE}`,
       }),
     });
@@ -794,6 +826,40 @@ async function fetchOk(url: string, accept: string) {
   return response;
 }
 
+/**
+ * Follows the redirects of each link. A link that fails to load keeps its original URL, so a
+ * flaky site can't break the sync.
+ */
+async function resolveLinks(urls: string[]): Promise<Record<string, string>> {
+  const resolved = await mapAsync(
+    urls,
+    async (url) => {
+      try {
+        const response = await fetch(url, {
+          redirect: 'follow',
+          signal: AbortSignal.timeout(30_000),
+        });
+        await response.body?.cancel();
+        if (!response.ok) {
+          console.error(`Keeping ${url}: HTTP ${response.status}`);
+          return [url, url];
+        }
+        const final = new URL(response.url);
+        // fetch drops the fragment, which points to a section of the final page.
+        if (!final.hash) {
+          final.hash = new URL(url).hash;
+        }
+        return [url, final.href];
+      } catch (error) {
+        console.error(`Keeping ${url}: ${(error as Error).message}`);
+        return [url, url];
+      }
+    },
+    { concurrency: 5 },
+  );
+  return Object.fromEntries(resolved.filter(([url, final]) => url !== final));
+}
+
 async function main() {
   const payload = (await (await fetchOk(ASHBY_API_URL, 'application/json')).json()) as {
     jobs?: AshbyJob[];
@@ -844,9 +910,14 @@ async function main() {
     { concurrency: 5 },
   );
 
+  const links = await resolveLinks(
+    extractLinks(jobs.filter((job) => isActiveAshbyJob(job)).map((job) => job.descriptionHtml)),
+  );
+
   const result = syncCareers({
     jobs,
     descriptions,
+    links,
     openRolesData: JSON.parse(openRolesRaw),
     nextRolesData: JSON.parse(nextRolesRaw),
     existingRoleFiles,

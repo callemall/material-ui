@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildRoleMarkdown,
+  extractLinks,
   extractMetaDescription,
   formatSyncSummary,
   htmlToMarkdown,
@@ -271,6 +272,27 @@ describe('syncCareers', () => {
           '',
         ].join('\n'),
       );
+    });
+  });
+
+  describe('links', () => {
+    it('lists external links once, skipping Ashby and non-HTTP links', () => {
+      expect(
+        extractLinks([
+          '<a href="https://b.example/x?a=1&amp;b=2">B</a><a href="mailto:jobs@mui.com">Mail</a>',
+          '<a href="https://jobs.ashbyhq.com/MUI/1/application">Apply</a><a href=\'https://a.example/\'>A</a>',
+          null,
+          '<a href="https://a.example/">A again</a>',
+        ]),
+      ).to.deep.equal(['https://a.example/', 'https://b.example/x?a=1&b=2']);
+    });
+
+    it('replaces link targets with their resolved URLs', () => {
+      expect(
+        htmlToMarkdown('<p>See <a href="https://old.example/page">the page</a>.</p>', {
+          links: { 'https://old.example/page': 'https://new.example/page#section' },
+        }),
+      ).to.equal('See [the page](https://new.example/page#section).');
     });
   });
 
