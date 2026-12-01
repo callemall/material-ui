@@ -3,8 +3,8 @@ name: Sync careers
 on:
   workflow_dispatch:
   schedule:
-    # Every Monday at 07:17 UTC
-    - cron: '17 7 * * 1'
+    # Mondays and Thursdays at 04:17 UTC: 05:17 in Paris in winter, 06:17 in summer
+    - cron: '17 4 * * 1,4'
 
 permissions: {}
 
