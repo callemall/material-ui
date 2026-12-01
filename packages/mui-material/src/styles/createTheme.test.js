@@ -799,6 +799,19 @@ describe('createTheme', () => {
         }),
       ).not.toWarnDev();
     });
+
+    it('should make the TableCell border opaque with nativeColor', () => {
+      const theme = createTheme({
+        cssVariables: { nativeColor: true },
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.light.palette.TableCell.border).to.equal(
+        'color-mix(in oklch, oklch(from var(--mui-palette-divider) l c h / 1), #fff 88%)',
+      );
+      expect(theme.colorSchemes.dark.palette.TableCell.border).to.equal(
+        'color-mix(in oklch, oklch(from var(--mui-palette-divider) l c h / 1), #000 68%)',
+      );
+    });
   });
 
   // Skip WebKit and firefox because they have a slightly different value
