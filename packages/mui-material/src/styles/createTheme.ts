@@ -1,10 +1,6 @@
 import createPalette from './createPalette';
 import type { PaletteOptions } from './createPalette';
-import {
-  resolveFocusVisible,
-  mergeFocusVisibleInput,
-  isOutlineColorFromResolvedRing,
-} from './focusVisible';
+import { resolveFocusVisible } from './focusVisible';
 import type { ColorSystemOptions } from './createThemeFoundation';
 import type { CssVarsThemeOptions, ColorSystem, DefaultColorScheme } from './createThemeWithVars';
 import createThemeWithVars from './createThemeWithVars';
@@ -91,6 +87,15 @@ export default function createTheme(
         }
       : undefined),
   };
+  // A color scheme's `focusVisible` is the copy of the ring that a theme without CSS variables gets
+  // (see below). It's dropped so that a created theme passed back gets it resolved again.
+  Object.keys(colorSchemesInput).forEach((scheme) => {
+    const colorScheme = (colorSchemesInput as Record<string, any>)[scheme];
+    if (colorScheme && typeof colorScheme === 'object' && 'focusVisible' in colorScheme) {
+      const { focusVisible, ...rest } = colorScheme;
+      (colorSchemesInput as Record<string, any>)[scheme] = rest;
+    }
+  });
 
   if (cssVariables === false) {
     if (!('colorSchemes' in options)) {
@@ -135,30 +140,17 @@ export default function createTheme(
       attachColorScheme(theme, 'light', colorSchemesInput.light);
     }
 
-    if (theme.focusVisible != null && theme.focusVisible !== false) {
-      let focusVisibleInput = theme.focusVisible;
-      const rawFocusVisible = mergeFocusVisibleInput(options.focusVisible, args);
-      const authoredColor =
-        rawFocusVisible && typeof rawFocusVisible === 'object'
-          ? rawFocusVisible.outlineColor
-          : undefined;
-      // A re-composed theme carries a baked default that looks authored, so it falls back to value
-      // equality — the one case where a pinned `primary.main` is indistinguishable and gets reset.
-      if (
-        !authoredColor ||
-        (isOutlineColorFromResolvedRing(options.focusVisible, args) &&
-          authoredColor === theme.palette.primary.main)
-      ) {
-        const { outlineColor, ...rest } = focusVisibleInput;
-        focusVisibleInput = rest;
-      }
+    if (theme.focusVisible) {
+      // Each color scheme gets a copy of the ring with its own primary, so dark mode stays reactive.
+      // A color set by the theme author stays the same in every scheme.
+      const ring = theme.focusVisible;
       Object.keys(theme.colorSchemes).forEach((scheme) => {
-        const schemePalette = theme.colorSchemes?.[scheme]?.palette;
-        if (schemePalette?.primary) {
-          theme.colorSchemes![scheme].focusVisible = resolveFocusVisible(
-            focusVisibleInput,
-            schemePalette.primary.main,
-          );
+        const colorScheme = theme.colorSchemes![scheme];
+        if (colorScheme?.palette?.primary) {
+          theme.colorSchemes![scheme] = {
+            ...colorScheme,
+            focusVisible: resolveFocusVisible(ring, colorScheme.palette.primary.main),
+          };
         }
       });
     }

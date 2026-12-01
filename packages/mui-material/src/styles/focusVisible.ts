@@ -20,44 +20,48 @@ interface FocusVisibleTheme {
   unstable_focusVisibleInsetOverrides?: React.CSSProperties | undefined;
 }
 
+/**
+ * Holds, on a ring resolved with the default `outlineColor`, that color. When the ring is passed
+ * back to `createTheme()`, as in `createTheme({ ...theme, palette })`, a color that's still the
+ * default one is resolved again, so it follows the new palette. A symbol, so that copies of the
+ * ring keep it, like the one `ThemeProvider` makes to merge a color scheme, and styles skip it.
+ * `Symbol.for()` keeps the key the same across copies of the package.
+ */
+const defaultOutlineColorKey = Symbol.for('mui.material.focusVisibleDefaultOutlineColor');
+
+/**
+ * Returns `input` without the default `outlineColor` of a ring resolved before, so that the color is
+ * resolved again. A color set by the theme author is kept.
+ */
+function getFocusVisibleInput(input: FocusVisibleInput): FocusVisibleInput {
+  if (input === null || typeof input !== 'object' || !(defaultOutlineColorKey in input)) {
+    return input;
+  }
+  const { [defaultOutlineColorKey]: defaultOutlineColor, ...rest } = input as Record<
+    string | symbol,
+    unknown
+  >;
+  if (rest.outlineColor === defaultOutlineColor) {
+    delete rest.outlineColor;
+  }
+  return rest as FocusVisibleOptions;
+}
+
 // Merge the raw `focusVisible` input across `createTheme(options, ...args)` with the theme's own
 // deep-merge semantics. The single-key wrapper is load-bearing — a raw value hits deepmerge's
 // top-level plain-object guard (`deepmerge(true, obj)` drops the object).
+// The default color of a ring resolved before is dropped ahead of the merge, which loses the symbol.
 export function mergeFocusVisibleInput(
   optionsFocusVisible: FocusVisibleInput,
   args: readonly any[],
 ): FocusVisibleInput {
   return args.reduce(
     (acc, arg) =>
-      arg && 'focusVisible' in arg ? deepmerge(acc, { focusVisible: arg.focusVisible }) : acc,
-    { focusVisible: optionsFocusVisible },
+      arg && 'focusVisible' in arg
+        ? deepmerge(acc, { focusVisible: getFocusVisibleInput(arg.focusVisible) })
+        : acc,
+    { focusVisible: getFocusVisibleInput(optionsFocusVisible) },
   ).focusVisible;
-}
-
-const resolvedRings = new WeakSet<object>();
-
-/**
- * Whether the `outlineColor` that wins the merge comes from this module's own output, which
- * identifies a ring fed back in by `createTheme(existingTheme, …)`.
- */
-export function isOutlineColorFromResolvedRing(
-  optionsFocusVisible: FocusVisibleInput,
-  args: readonly any[],
-): boolean {
-  const inputs = [
-    optionsFocusVisible,
-    ...args.filter((arg) => arg && 'focusVisible' in arg).map((arg) => arg.focusVisible),
-  ];
-  for (let index = inputs.length - 1; index >= 0; index -= 1) {
-    const input = inputs[index];
-    if (input == null || typeof input !== 'object') {
-      return false;
-    }
-    if (input.outlineColor !== undefined) {
-      return resolvedRings.has(input);
-    }
-  }
-  return false;
 }
 
 /**
@@ -68,17 +72,23 @@ export function resolveFocusVisible(
   input: true | FocusVisibleOptions,
   outlineColor: string,
 ): React.CSSProperties {
-  const ring: Record<string, unknown> = {
+  const { insetOverrides, ...options } =
+    input === true
+      ? ({} as FocusVisibleOptions)
+      : (getFocusVisibleInput(input) as FocusVisibleOptions);
+  const ring: Record<string | symbol, unknown> = {
     outlineStyle: 'solid',
     outlineColor,
     outlineWidth: 2,
     outlineOffset: defaultOutlineOffset,
     // invisible shadow for parent component with solid background (AppBar, Snackbar, Alert) can control the ring color.
     boxShadow: `var(${focusVisibleShadowVar}, 0 0)`,
-    ...(input === true ? null : input),
+    ...options,
   };
-  delete ring.insetOverrides;
-  resolvedRings.add(ring);
+  if (options.outlineColor === undefined) {
+    ring.outlineColor = outlineColor;
+    ring[defaultOutlineColorKey] = outlineColor;
+  }
   return ring as React.CSSProperties;
 }
 

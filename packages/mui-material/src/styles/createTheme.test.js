@@ -527,6 +527,8 @@ describe('createTheme', () => {
   });
 
   describe('focusVisible', () => {
+    const defaultOutlineColorKey = Symbol.for('mui.material.focusVisibleDefaultOutlineColor');
+
     it('`true` resolves to the curated ring using the palette primary color', () => {
       const theme = createTheme({ cssVariables: false, focusVisible: true });
       expect(theme.focusVisible).to.deep.equal({
@@ -537,6 +539,8 @@ describe('createTheme', () => {
         // Invisible by default (`0 0` is clipped away); a solid-background parent (AppBar, Alert,
         // SnackbarContent) sets `--_focusVisible-shadow` to draw a contrasting ring behind the outline.
         boxShadow: 'var(--_focusVisible-shadow, 0 0)',
+        // Marks the color as the default one, so that it follows the palette of a recomposed theme.
+        [defaultOutlineColorKey]: theme.palette.primary.main,
       });
       expect(theme.unstable_focusVisibleInsetOverrides).to.equal(undefined);
     });
@@ -930,46 +934,118 @@ describe('createTheme', () => {
       expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
     });
 
-    it('recompose + palette change: re-passing focusVisible re-derives the ring color (the documented workaround)', () => {
-      // Without re-passing, the baked color from the old palette is kept (accepted limitation).
-      const base = createTheme({ cssVariables: false, focusVisible: true });
-      const recomposed = createTheme({
-        ...base,
-        palette: { primary: { main: '#2e7d32' } },
-        focusVisible: true,
-      });
-      expect(recomposed.palette.primary.main).to.equal('#2e7d32');
-      expect(recomposed.focusVisible.outlineColor).to.equal('#2e7d32');
-    });
+    describe('recomposing a created theme', () => {
+      const green = '#2e7d32';
 
-    it('recompose + palette change on a colorSchemes theme: re-passing focusVisible keeps every scheme reactive', () => {
-      const base = createTheme({
-        cssVariables: false,
-        colorSchemes: { light: true, dark: true },
-        focusVisible: true,
+      it('spreading it with a new palette gives the ring the new primary color', () => {
+        const base = createTheme({ cssVariables: false, focusVisible: true });
+        expect(
+          createTheme({ ...base, palette: { mode: 'dark' } }).focusVisible.outlineColor,
+        ).to.equal(createTheme({ palette: { mode: 'dark' } }).palette.primary.main);
+        expect(
+          createTheme({ ...base, palette: { ...base.palette, primary: { main: green } } })
+            .focusVisible.outlineColor,
+        ).to.equal(green);
       });
-      // The root `palette` key feeds the default (light) scheme — overriding via
-      // `colorSchemes.light.palette` is a no-op here because the spread root palette wins.
-      const recomposed = createTheme({
-        ...base,
-        palette: { primary: { main: '#2e7d32' } },
-        focusVisible: true,
-      });
-      expect(recomposed.colorSchemes.light.focusVisible.outlineColor).to.equal('#2e7d32');
-      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal(
-        recomposed.colorSchemes.dark.palette.primary.main,
-      );
-      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).not.to.equal('#2e7d32');
-    });
 
-    it('recompose + palette change via the merge-argument path: re-passing focusVisible re-derives', () => {
-      const base = createTheme({ cssVariables: false, focusVisible: true });
-      const recomposed = createTheme(base, {
-        palette: { primary: { main: '#2e7d32' } },
-        focusVisible: true,
+      it('a palette merge argument gives the ring the new primary color', () => {
+        const base = createTheme({ cssVariables: false, focusVisible: true });
+        expect(
+          createTheme(base, { palette: { primary: { main: green } } }).focusVisible.outlineColor,
+        ).to.equal(green);
       });
-      expect(recomposed.palette.primary.main).to.equal('#2e7d32');
-      expect(recomposed.focusVisible.outlineColor).to.equal('#2e7d32');
+
+      it('a ring changed in a copy or a merge argument still follows the palette', () => {
+        const base = createTheme({ cssVariables: false, focusVisible: true });
+        const copied = createTheme({
+          ...base,
+          palette: { primary: { main: green } },
+          focusVisible: { ...base.focusVisible, outlineWidth: 4 },
+        });
+        expect(copied.focusVisible.outlineColor).to.equal(green);
+        expect(copied.focusVisible.outlineWidth).to.equal(4);
+        const merged = createTheme(base, {
+          palette: { primary: { main: green } },
+          focusVisible: { outlineWidth: 4 },
+        });
+        expect(merged.focusVisible.outlineColor).to.equal(green);
+        expect(merged.focusVisible.outlineWidth).to.equal(4);
+      });
+
+      it('keeps a color set by the theme author, also one equal to the primary color', () => {
+        const pinned = createTheme().palette.primary.main;
+        const base = createTheme({ cssVariables: false, focusVisible: { outlineColor: pinned } });
+        expect(
+          createTheme({ ...base, palette: { mode: 'dark' } }).focusVisible.outlineColor,
+        ).to.equal(pinned);
+        const recolored = createTheme({
+          ...base,
+          palette: { mode: 'dark' },
+          focusVisible: { ...base.focusVisible, outlineColor: 'rgb(255, 0, 0)' },
+        });
+        expect(recolored.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
+      });
+
+      it('with color schemes, a new palette gives each scheme its own primary color', () => {
+        const base = createTheme({
+          cssVariables: false,
+          colorSchemes: { light: true, dark: true },
+          focusVisible: true,
+        });
+        const theme = createTheme({ ...base, palette: { primary: { main: green } } });
+        expect(theme.focusVisible.outlineColor).to.equal(green);
+        expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal(green);
+        expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+          theme.colorSchemes.dark.palette.primary.main,
+        );
+      });
+
+      it('with color schemes, keeps a color set by the theme author equal to the primary color', () => {
+        const pinned = createTheme().palette.primary.main;
+        const base = createTheme({
+          cssVariables: false,
+          colorSchemes: { light: true, dark: true },
+          focusVisible: { outlineColor: pinned },
+        });
+        const theme = createTheme(base, {});
+        expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal(pinned);
+        expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(pinned);
+      });
+
+      it('with color schemes, `false` removes the ring from every scheme', () => {
+        const base = createTheme({
+          cssVariables: false,
+          colorSchemes: { light: true, dark: true },
+          focusVisible: true,
+        });
+        [
+          createTheme({ ...base, focusVisible: false }),
+          createTheme(base, { focusVisible: false }),
+        ].forEach((theme) => {
+          expect(theme.focusVisible).to.equal(false);
+          expect(theme.colorSchemes.light).not.to.have.property('focusVisible');
+          expect(theme.colorSchemes.dark).not.to.have.property('focusVisible');
+        });
+      });
+
+      it('with CSS variables, the ring color uses the new prefix', () => {
+        const base = createTheme({ cssVariables: true, focusVisible: true });
+        const theme = createTheme({ ...base, cssVariables: { cssVarPrefix: 'app' } });
+        expect(theme.focusVisible.outlineColor).to.equal('var(--app-palette-primary-main)');
+      });
+
+      it('turning CSS variables on gives the ring the palette var', () => {
+        const base = createTheme({
+          cssVariables: false,
+          colorSchemes: { light: true, dark: true },
+          focusVisible: true,
+        });
+        const theme = createTheme({ ...base, cssVariables: true });
+        expect(theme.focusVisible.outlineColor).to.equal('var(--mui-palette-primary-main)');
+        // `ThemeProvider` merges the default scheme over the theme, so a ring left there would win.
+        expect(theme.colorSchemes.light).not.to.have.property('focusVisible');
+        expect(theme.colorSchemes.dark).not.to.have.property('focusVisible');
+      });
     });
   });
 

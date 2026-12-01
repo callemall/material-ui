@@ -20,7 +20,7 @@ import createTransitions from './createTransitions';
 import createMotion from './createMotion';
 import zIndex from './zIndex';
 import { stringifyTheme } from './stringifyTheme';
-import { attachFocusVisible, applyFocusVisible } from './focusVisible';
+import { attachFocusVisible, applyFocusVisible, mergeFocusVisibleInput } from './focusVisible';
 
 function coefficientToPercentage(coefficient) {
   if (typeof coefficient === 'number') {
@@ -166,7 +166,13 @@ function createThemeNoVars(options = {}, ...args) {
   // Normalize once so components read a resolved object, never the boolean. The color is a hex off
   // this (default) scheme; `createTheme` attaches a per-scheme copy so dark mode stays reactive.
   // Read the palette off `muiTheme` — a merge argument may have recolored it after `palette` was built.
-  attachFocusVisible(muiTheme, muiTheme.focusVisible, muiTheme.palette.primary.main);
+  // The input is merged from `options` and `args`, not read off `muiTheme`: the copies `deepmerge()`
+  // made lose the default color mark of a ring passed back in.
+  attachFocusVisible(
+    muiTheme,
+    mergeFocusVisibleInput(options.focusVisible, args),
+    muiTheme.palette.primary.main,
+  );
 
   if (process.env.NODE_ENV !== 'production') {
     // TODO v6: Refactor to use globalStateClassesMapping from @mui/utils once `readOnly` state class is used in Rating component.
