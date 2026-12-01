@@ -1,6 +1,8 @@
 import * as React from 'react';
 import styled from 'styled-components';
+import { expectType } from '@mui/types';
 import { breakpoints, display, compose, spacing, style, styled as muiStyled } from '@mui/system';
+import type { ComposedStyleFunction, ThemedProps, ThemeWithProps } from '@mui/system';
 
 import createTheme from '@mui/system/createTheme';
 
@@ -71,4 +73,15 @@ function styleTypeTest() {
     React.ComponentProps<typeof display> & React.ComponentProps<typeof gap>
   >(compose(display, gap));
   <CustomComponentWithNoTheme display="flex" gap={3} />;
+}
+
+function rootTypesTest() {
+  const styler = compose(display, spacing);
+  expectType<ComposedStyleFunction<[typeof display, typeof spacing]>, typeof styler>(styler);
+
+  interface Theme extends ThemeWithProps {
+    components: { MuiFoo: { defaultProps: { foo: string } } };
+  }
+  const props = {} as ThemedProps<Theme, 'MuiFoo'>;
+  expectType<{ foo: string }, typeof props>(props);
 }
