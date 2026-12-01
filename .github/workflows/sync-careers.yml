@@ -3,8 +3,9 @@ name: Sync careers
 on:
   workflow_dispatch:
   schedule:
-    # Mondays and Thursdays at 04:17 UTC: 05:17 in Paris in winter, 06:17 in summer
-    - cron: '17 4 * * 1,4'
+    # Mondays at 04:17 UTC (05:17 in Paris in winter, 06:17 in summer). The `schedule` job
+    # skips odd ISO weeks, so the sync runs every two weeks.
+    - cron: '17 4 * * 1'
 
 permissions: {}
 
@@ -13,8 +14,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  schedule:
     if: github.repository == 'mui/material-ui'
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.week.outputs.run }}
+    steps:
+      - id: week
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          week=$((10#$(date -u +%V)))
+          if [ "$EVENT_NAME" != schedule ] || [ $((week % 2)) -eq 0 ]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping ISO week $week: the sync runs on even weeks."
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+  sync:
+    needs: schedule
+    if: needs.schedule.outputs.run == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
