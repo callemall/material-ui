@@ -417,18 +417,19 @@ They keep their List styles: `ListItemText` adds vertical margins, and `ListItem
 
 ### 7. Update the theme keys
 
-Move menu styles from `MuiMenu` to `MuiMenu2Popup`, and item styles from `MuiMenuItem` to `MuiMenu2Item`.
+Copy menu styles from `MuiMenu` to `MuiMenu2Popup`, and item styles from `MuiMenuItem` to `MuiMenu2Item`.
+Keep the `MuiMenu` and `MuiMenuItem` keys while the app uses `Select`, `TablePagination`, or a classic `Menu`.
 The `paper` slot is now the `root` slot:
 
 ```diff
  const theme = createTheme({
    components: {
--    MuiMenu: {
--      styleOverrides: { paper: { borderRadius: 12 } },
--    },
--    MuiMenuItem: {
--      styleOverrides: { root: { fontWeight: 500 } },
--    },
+     MuiMenu: {
+       styleOverrides: { paper: { borderRadius: 12 } },
+     },
+     MuiMenuItem: {
+       styleOverrides: { root: { fontWeight: 500 } },
+     },
 +    MuiMenu2Popup: {
 +      styleOverrides: { root: { borderRadius: 12 } },
 +    },
@@ -447,7 +448,7 @@ The CSS classes use the same component names as the theme keys:
 | `.MuiMenu-paper` | `.MuiMenu2Popup-root`   | `.MuiMenu2SubmenuPopup-root`   |
 | `.MuiMenu-list`  | `.MuiMenu2Popup-list`   | `.MuiMenu2SubmenuPopup-list`   |
 
-For example, change an `& .MuiMenu-list` selector to `& .MuiMenu2Popup-list`.
+For example, use `& .MuiMenu2Popup-list` for Menu v2 where you use `& .MuiMenu-list` for the classic Menu.
 The `menu2PopupClasses` and `menu2SubmenuPopupClasses` exports provide these class names from `@mui/material/Unstable_Menu2Popup` and `@mui/material/Unstable_Menu2SubmenuPopup`.
 
 Menu v2 has separate theme keys for behavior and presentation:
@@ -467,7 +468,7 @@ For example, `MuiMenu2CheckboxItem` overrides apply after `MuiMenu2Item` overrid
 `defaultProps` are not shared.
 Utility classes remain specific to each part.
 
-Move item `variants` from `MuiMenuItem` to `MuiMenu2Item` with the `styleOverrides`.
+Copy item `variants` from `MuiMenuItem` to `MuiMenu2Item` with the `styleOverrides`.
 Variants that match `selected` no longer apply, because Menu v2 items don't have that prop.
 Match on `checked` under `MuiMenu2CheckboxItem` or `MuiMenu2RadioItem` instead.
 
