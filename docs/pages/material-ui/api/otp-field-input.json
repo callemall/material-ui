@@ -1,5 +1,6 @@
 {
   "props": {
+    "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "className": { "type": { "name": "union", "description": "func<br>&#124;&nbsp;string" } },
     "render": { "type": { "name": "union", "description": "element<br>&#124;&nbsp;func" } },
     "style": { "type": { "name": "union", "description": "func<br>&#124;&nbsp;object" } },
@@ -16,10 +17,18 @@
     "import OTPFieldInput from '@mui/material/OTPFieldInput';",
     "import { OTPFieldInput } from '@mui/material';"
   ],
-  "classes": [],
+  "classes": [
+    {
+      "key": "root",
+      "className": "MuiOTPFieldInput-root",
+      "description": "Styles applied to the root element.",
+      "isGlobal": false
+    }
+  ],
   "spread": true,
-  "themeDefaultProps": null,
+  "themeDefaultProps": true,
   "muiName": "MuiOTPFieldInput",
+  "forwardsRefTo": "HTMLInputElement",
   "filename": "/packages/mui-material/src/OTPFieldInput/OTPFieldInput.tsx",
   "inheritance": null,
   "demos": "<ul><li><a href=\"/material-ui/react-otp-field/\">OTP Field</a></li></ul>"

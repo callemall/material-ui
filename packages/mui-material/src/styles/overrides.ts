@@ -71,6 +71,8 @@ import type { MobileStepperClassKey } from '../MobileStepper';
 import type { ModalClassKey } from '../Modal';
 import type { NativeSelectClassKey } from '../NativeSelect';
 import type { OTPFieldClassKey } from '../OTPField';
+import type { OTPFieldInputClassKey } from '../OTPFieldInput';
+import type { OTPFieldSeparatorClassKey } from '../OTPFieldSeparator';
 import type { OutlinedInputClassKey } from '../OutlinedInput';
 import type { PaginationClassKey } from '../Pagination';
 import type { PaginationItemClassKey } from '../PaginationItem';
@@ -217,6 +219,8 @@ export interface ComponentNameToClassKey {
   MuiModal: ModalClassKey;
   MuiNativeSelect: NativeSelectClassKey;
   MuiOTPField: OTPFieldClassKey;
+  MuiOTPFieldInput: OTPFieldInputClassKey;
+  MuiOTPFieldSeparator: OTPFieldSeparatorClassKey;
   MuiOutlinedInput: OutlinedInputClassKey;
   MuiPagination: PaginationClassKey;
   MuiPaginationItem: PaginationItemClassKey;

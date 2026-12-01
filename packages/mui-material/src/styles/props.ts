@@ -70,6 +70,8 @@ import type { ModalProps } from '../Modal';
 import type { NativeSelectProps } from '../NativeSelect';
 import type { UseMediaQueryOptions } from '../useMediaQuery';
 import type { OTPFieldProps } from '../OTPField';
+import type { OTPFieldInputProps } from '../OTPFieldInput';
+import type { OTPFieldSeparatorProps } from '../OTPFieldSeparator';
 import type { OutlinedInputProps } from '../OutlinedInput';
 import type { PaginationProps } from '../Pagination';
 import type { PaginationItemProps } from '../PaginationItem';
@@ -196,6 +198,8 @@ export interface ComponentsPropsList {
   MuiModal: ModalProps;
   MuiNativeSelect: NativeSelectProps;
   MuiOTPField: OTPFieldProps;
+  MuiOTPFieldInput: OTPFieldInputProps;
+  MuiOTPFieldSeparator: OTPFieldSeparatorProps;
   MuiOutlinedInput: OutlinedInputProps;
   MuiPagination: PaginationProps;
   MuiPaginationItem: PaginationItemProps;

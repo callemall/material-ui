@@ -129,17 +129,19 @@ Use `slots` to replace an entire component. A replacement takes precedence over 
 
 ### Theme overrides
 
-Use `components.MuiOTPField` to customize all OTP fields in a theme.
-The example sets `size="small"` and `color="secondary"` through `defaultProps`, then rounds the corners of every character box with `styleOverrides.input`.
+Set whole-field defaults such as `size` and `color` under `components.MuiOTPField`. Its `styleOverrides` keys are `root`, `label`, `group`, and `formHelperText`.
+
+Use `MuiOTPFieldInput` to customize every character input, including the ones the field creates for you. Use `MuiOTPFieldSeparator` to customize separators. Both components support `defaultProps`, `styleOverrides.root`, and theme variants.
+The example rounds each character input with `MuiOTPFieldInput.styleOverrides.root` and displays a slash with `MuiOTPFieldSeparator.defaultProps.children`.
 
 {{"component": "file://./demos/theme/index.ts"}}
 
-Use `styleOverrides.separator` for a separator, or target a layout slot with `root`, `label`, `group`, or `formHelperText`.
-For CSS selectors, import `otpFieldClasses` from `@mui/material/OTPField`. For example, `otpFieldClasses.input` is the class `MuiOTPField-input`. Learn more about [themed components](/material-ui/customization/theme-components/).
+To style the inputs or separators in a single field, use `& .MuiOTPFieldInput-root` or `& .MuiOTPFieldSeparator-root` in the field's `sx` prop.
+The same selectors work in a `MuiOTPField` theme variant, for example to change the input width when `size="small"`. You can import the class names as `otpFieldInputClasses.root` and `otpFieldSeparatorClasses.root` from `@mui/material/OTPField`. Learn more about [themed components](/material-ui/customization/theme-components/).
 
 ### Data attributes
 
-Use data attributes to style the field as the user types. For example, `&[data-filled]` in `styleOverrides.input` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
+Use data attributes to style the field as the user types. For example, `&[data-filled]` in `MuiOTPFieldInput.styleOverrides.root` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
 You can also import the attribute names from `@mui/material/OTPField` for use in JavaScript.
 
 | Element             | Example attribute             | Export                            |
@@ -162,11 +164,11 @@ This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between 
     aria-labelledby="pin-label"
     aria-describedby="pin-helper-text"
   >
-    <input class="MuiOTPField-input" id="pin" aria-labelledby="pin-label" />
-    <input class="MuiOTPField-input" id="pin-2" aria-label="Character 2 of 4" />
-    <div class="MuiOTPField-separator" aria-hidden="true">-</div>
-    <input class="MuiOTPField-input" id="pin-3" aria-label="Character 3 of 4" />
-    <input class="MuiOTPField-input" id="pin-4" aria-label="Character 4 of 4" />
+    <input class="MuiOTPFieldInput-root" id="pin" aria-labelledby="pin-label" />
+    <input class="MuiOTPFieldInput-root" id="pin-2" aria-label="Character 2 of 4" />
+    <div class="MuiOTPFieldSeparator-root" aria-hidden="true">-</div>
+    <input class="MuiOTPFieldInput-root" id="pin-3" aria-label="Character 3 of 4" />
+    <input class="MuiOTPFieldInput-root" id="pin-4" aria-label="Character 4 of 4" />
   </div>
   <p class="MuiOTPField-formHelperText" id="pin-helper-text">
     Enter all four digits.

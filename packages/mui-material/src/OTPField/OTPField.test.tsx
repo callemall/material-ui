@@ -32,25 +32,42 @@ describe('<OTPField />', () => {
       expect(within(group).getAllByRole('textbox')).to.have.lengthOf(count);
     });
 
-    it('applies the OTPField group and input classes to the Base UI render elements', () => {
-      render(
-        <OTPField
-          label="Verification code"
-          classes={{ group: 'custom-group', input: 'custom-input' }}
-        />,
-      );
+    it('applies the group class to the input group', () => {
+      render(<OTPField label="Verification code" classes={{ group: 'custom-group' }} />);
 
       const group = screen.getByRole('group', { name: 'Verification code' });
       expect(group).to.have.class(classes.group).and.have.class('custom-group');
-      within(group)
-        .getAllByRole('textbox')
-        .forEach((input) => {
-          expect(input).to.have.class(classes.input).and.have.class('custom-input');
-        });
     });
   });
 
   describe('composition', () => {
+    it('passes input theme defaults to generated inputs and their root style override', () => {
+      let overridePlaceholder: string | undefined;
+      const theme = createTheme({
+        components: {
+          MuiOTPFieldInput: {
+            defaultProps: { placeholder: '·' },
+            styleOverrides: {
+              root: ({ placeholder }) => {
+                overridePlaceholder = placeholder;
+                return {};
+              },
+            },
+          },
+        },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <OTPField label="Code" length={2} />
+        </ThemeProvider>,
+      );
+
+      for (const input of screen.getAllByRole('textbox')) {
+        expect(input).to.have.attribute('placeholder', '·');
+      }
+      expect(overridePlaceholder).to.equal('·');
+    });
+
     it('preserves the Material root and label when JavaScript passes component', () => {
       const componentProp = { component: 'aside' };
       render(

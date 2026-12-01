@@ -3,6 +3,7 @@
   "propDescriptions": {
     "aria-hidden": { "description": "Hide the separator from assistive technology." },
     "children": { "description": "The content displayed between character inputs." },
+    "classes": { "description": "Override or extend the styles applied to the component." },
     "className": {
       "description": "CSS class applied to the element, or a function that returns a class based on the component&#39;s state."
     },
@@ -15,5 +16,5 @@
     },
     "sx": { "description": "System styles for this decorative separator." }
   },
-  "classDescriptions": {}
+  "classDescriptions": { "root": { "description": "Styles applied to the root element." } }
 }

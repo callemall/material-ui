@@ -112,20 +112,7 @@
       "class": "MuiOTPField-formHelperText"
     }
   ],
-  "classes": [
-    {
-      "key": "input",
-      "className": "MuiOTPField-input",
-      "description": "Styles applied to each character input.",
-      "isGlobal": false
-    },
-    {
-      "key": "separator",
-      "className": "MuiOTPField-separator",
-      "description": "Styles applied to each decorative separator.",
-      "isGlobal": false
-    }
-  ],
+  "classes": [],
   "spread": true,
   "themeDefaultProps": true,
   "muiName": "MuiOTPField",

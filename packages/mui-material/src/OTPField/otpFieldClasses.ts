@@ -8,10 +8,6 @@ export interface OTPFieldClasses {
   label: string;
   /** Styles applied to the group of character inputs. */
   group: string;
-  /** Styles applied to each character input. */
-  input: string;
-  /** Styles applied to each decorative separator. */
-  separator: string;
   /** Styles applied to the supporting or error text. */
   formHelperText: string;
 }
@@ -26,8 +22,6 @@ const otpFieldClasses: OTPFieldClasses = generateUtilityClasses('MuiOTPField', [
   'root',
   'label',
   'group',
-  'input',
-  'separator',
   'formHelperText',
 ]);
 

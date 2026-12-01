@@ -4,14 +4,19 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
+import { useDefaultProps } from '../DefaultPropsProvider';
 import type { SxProps, Theme } from '../styles';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
 import OTPFieldInputElement from './OTPFieldInputElement';
+import { getOTPFieldInputUtilityClass } from './otpFieldInputClasses';
+import type { OTPFieldInputClasses } from './otpFieldInputClasses';
 
 export interface OTPFieldInputProps extends Omit<
   BaseOTPField.Input.Props,
   'id' | 'name' | 'value'
 > {
+  /** Override or extend the styles applied to the component. */
+  classes?: Partial<OTPFieldInputClasses> | undefined;
   /** System styles for this character input. */
   sx?: SxProps<Theme> | undefined;
 }
@@ -28,12 +33,20 @@ export interface OTPFieldInputProps extends Omit<
  * - [OTPFieldInput API](https://next.mui.com/material-ui/api/otp-field-input/)
  */
 const OTPFieldInput = React.forwardRef(function OTPFieldInput(
-  props: OTPFieldInputProps,
+  inProps: OTPFieldInputProps,
   ref: React.Ref<HTMLInputElement>,
 ) {
+  const props = useDefaultProps({ props: inProps, name: 'MuiOTPFieldInput' });
   // The field supplies the character IDs, the code, and its form entry.
-  const { id, name, value, render, sx, ...other }: BaseOTPField.Input.Props & OTPFieldInputProps =
-    props;
+  const {
+    classes,
+    id,
+    name,
+    value,
+    render,
+    sx,
+    ...other
+  }: BaseOTPField.Input.Props & OTPFieldInputProps = props;
   const field = useOTPFieldContext();
 
   return (
@@ -54,20 +67,23 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
 
         return (
           <OTPFieldInputElement
-            className={clsx(field.classes.input, inputProps.className)}
-            inputProps={{
-              ...inputProps,
-              autoFocus: inputProps.autoFocus ?? (first && ownerState.autoFocus),
-              'aria-label': label,
-              'aria-labelledby': labelledBy,
-              'aria-describedby':
-                [field.describedBy, inputProps['aria-describedby']].filter(Boolean).join(' ') ||
-                undefined,
-              'aria-invalid':
-                ownerState.error && !state.disabled ? true : inputProps['aria-invalid'],
-            }}
+            {...inputProps}
+            className={clsx(
+              getOTPFieldInputUtilityClass('root'),
+              classes?.root,
+              inputProps.className,
+            )}
+            autoFocus={inputProps.autoFocus ?? (first && ownerState.autoFocus)}
+            aria-label={label}
+            aria-labelledby={labelledBy}
+            aria-describedby={
+              [field.describedBy, inputProps['aria-describedby']].filter(Boolean).join(' ') ||
+              undefined
+            }
+            aria-invalid={ownerState.error && !state.disabled ? true : inputProps['aria-invalid']}
             inputRef={first ? ownerState.inputRef : undefined}
-            ownerState={ownerState}
+            fieldState={ownerState}
+            ownerState={props}
             render={render}
             state={state}
             sx={sx}
@@ -84,6 +100,10 @@ OTPFieldInput.propTypes /* remove-proptypes */ = {
   // │ To update them, edit the TypeScript types and run `pnpm proptypes`. │
   // └─────────────────────────────────────────────────────────────────────┘
   children: PropTypes.node,
+  /**
+   * Override or extend the styles applied to the component.
+   */
+  classes: PropTypes.object,
   /**
    * CSS class applied to the element, or a function that
    * returns a class based on the component's state.

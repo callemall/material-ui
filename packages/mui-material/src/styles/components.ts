@@ -505,6 +505,20 @@ export interface Components<Theme = unknown> {
         variants?: ComponentsVariants<Theme>['MuiOTPField'] | undefined;
       }
     | undefined;
+  MuiOTPFieldInput?:
+    | {
+        defaultProps?: ComponentsProps['MuiOTPFieldInput'] | undefined;
+        styleOverrides?: ComponentsOverrides<Theme>['MuiOTPFieldInput'] | undefined;
+        variants?: ComponentsVariants<Theme>['MuiOTPFieldInput'] | undefined;
+      }
+    | undefined;
+  MuiOTPFieldSeparator?:
+    | {
+        defaultProps?: ComponentsProps['MuiOTPFieldSeparator'] | undefined;
+        styleOverrides?: ComponentsOverrides<Theme>['MuiOTPFieldSeparator'] | undefined;
+        variants?: ComponentsVariants<Theme>['MuiOTPFieldSeparator'] | undefined;
+      }
+    | undefined;
   MuiOutlinedInput?:
     | {
         defaultProps?: ComponentsProps['MuiOutlinedInput'] | undefined;

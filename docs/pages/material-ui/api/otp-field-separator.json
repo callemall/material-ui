@@ -8,6 +8,7 @@
       "default": "true"
     },
     "children": { "type": { "name": "node" }, "default": "'-'" },
+    "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "className": { "type": { "name": "union", "description": "func<br>&#124;&nbsp;string" } },
     "orientation": {
       "type": { "name": "enum", "description": "'horizontal'<br>&#124;&nbsp;'vertical'" },
@@ -28,10 +29,18 @@
     "import OTPFieldSeparator from '@mui/material/OTPFieldSeparator';",
     "import { OTPFieldSeparator } from '@mui/material';"
   ],
-  "classes": [],
+  "classes": [
+    {
+      "key": "root",
+      "className": "MuiOTPFieldSeparator-root",
+      "description": "Styles applied to the root element.",
+      "isGlobal": false
+    }
+  ],
   "spread": true,
-  "themeDefaultProps": null,
+  "themeDefaultProps": true,
   "muiName": "MuiOTPFieldSeparator",
+  "forwardsRefTo": "HTMLDivElement",
   "filename": "/packages/mui-material/src/OTPFieldSeparator/OTPFieldSeparator.tsx",
   "inheritance": null,
   "demos": "<ul><li><a href=\"/material-ui/react-otp-field/\">OTP Field</a></li></ul>"

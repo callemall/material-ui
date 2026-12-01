@@ -175,8 +175,8 @@ function OTPFieldLayout({
   const themeDirection = isRtl ? 'rtl' : inheritedDirection;
   const direction = dir === 'ltr' || dir === 'rtl' ? dir : themeDirection;
   const contextValue = React.useMemo(
-    () => ({ ownerState, classes, ariaLabel, labelledBy, describedBy }),
-    [ownerState, classes, ariaLabel, labelledBy, describedBy],
+    () => ({ ownerState, ariaLabel, labelledBy, describedBy }),
+    [ownerState, ariaLabel, labelledBy, describedBy],
   );
 
   return (

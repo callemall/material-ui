@@ -1,6 +1,8 @@
 import * as React from 'react';
-import OTPField from '@mui/material/OTPField';
+import { expectType } from '@mui/types';
+import OTPField, { otpFieldInputClasses } from '@mui/material/OTPField';
 import { createTheme } from '@mui/material/styles';
+import type { ComponentsOverrides } from '@mui/material/styles';
 
 declare module '@mui/material/OTPField' {
   interface OTPFieldPropsColorOverrides {
@@ -21,14 +23,26 @@ declare module '@mui/material/styles' {
 }
 
 <OTPField color="brand" size="compact" />;
+declare const fieldRule: keyof NonNullable<ComponentsOverrides['MuiOTPField']>;
+expectType<'root' | 'label' | 'group' | 'formHelperText', typeof fieldRule>(fieldRule);
+
 createTheme({
   palette: { brand: { main: '#2456ad' } },
   components: {
     MuiOTPField: {
       defaultProps: { color: 'brand', size: 'compact' },
-      styleOverrides: {
-        input: ({ ownerState }) => ({ width: ownerState.size === 'compact' ? 32 : 48 }),
-      },
+      variants: [
+        {
+          props: { size: 'compact' },
+          style: { [`& .${otpFieldInputClasses.root}`]: { width: 32 } },
+        },
+      ],
+    },
+    MuiOTPFieldInput: {
+      defaultProps: { size: 1 },
+    },
+    MuiOTPFieldSeparator: {
+      variants: [{ props: { orientation: 'horizontal' }, style: { fontWeight: 'bold' } }],
     },
   },
 });

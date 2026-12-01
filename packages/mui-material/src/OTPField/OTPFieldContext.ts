@@ -1,14 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import type { OTPFieldClasses } from './otpFieldClasses';
 import type { OTPFieldOwnerState } from './OTPField.types';
 
 interface OTPFieldContextValue {
   ariaLabel: string | undefined;
   labelledBy: string | undefined;
   describedBy: string | undefined;
-  classes: Pick<OTPFieldClasses, 'input' | 'separator'>;
   ownerState: OTPFieldOwnerState;
 }
 

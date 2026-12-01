@@ -74,16 +74,7 @@
       "description": "The code when controlling the field. Use an empty string for an empty field."
     }
   },
-  "classDescriptions": {
-    "input": {
-      "description": "Styles applied to {{nodeName}}.",
-      "nodeName": "each character input"
-    },
-    "separator": {
-      "description": "Styles applied to {{nodeName}}.",
-      "nodeName": "each decorative separator"
-    }
-  },
+  "classDescriptions": {},
   "slotDescriptions": {
     "formHelperText": "The supporting or error text.",
     "group": "The row that groups the character inputs and optional separators.",

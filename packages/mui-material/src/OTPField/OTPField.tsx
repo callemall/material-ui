@@ -17,8 +17,6 @@ function useUtilityClasses(classes: OTPFieldProps['classes']) {
     root: ['root'],
     label: ['label'],
     group: ['group'],
-    input: ['input'],
-    separator: ['separator'],
     formHelperText: ['formHelperText'],
   };
 

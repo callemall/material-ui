@@ -2,9 +2,32 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
+import { otpFieldInputClasses } from '@mui/material/OTPFieldInput';
+import type { OTPFieldInputProps } from '@mui/material/OTPFieldInput';
+import describeConformance from '../../test/describeConformance';
+
+const InputInField = React.forwardRef<HTMLInputElement, OTPFieldInputProps>(
+  function InputInField(props, ref) {
+    return (
+      <OTPField length={1} label="Code">
+        <OTPFieldInput {...props} ref={ref} />
+      </OTPField>
+    );
+  },
+);
 
 describe('<OTPFieldInput />', () => {
   const { render } = createRenderer();
+
+  describeConformance(<InputInField />, () => ({
+    classes: otpFieldInputClasses,
+    render,
+    getRootElement: ({ container }) => container.querySelector('input'),
+    refInstanceof: window.HTMLInputElement,
+    muiName: 'MuiOTPFieldInput',
+    testVariantProps: { type: 'password' },
+    skip: ['componentProp'],
+  }));
 
   it('focuses the first input when the label is clicked even if children supply IDs', async () => {
     const { user } = render(

@@ -4,10 +4,11 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
+import { useDefaultProps } from '../DefaultPropsProvider';
 import { styled } from '../zero-styled';
-import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
-import type { OTPFieldProps } from '../OTPField/OTPField.types';
 import type { SxProps, Theme } from '../styles';
+import { getOTPFieldSeparatorUtilityClass } from './otpFieldSeparatorClasses';
+import type { OTPFieldSeparatorClasses } from './otpFieldSeparatorClasses';
 
 export interface OTPFieldSeparatorProps extends BaseOTPField.Separator.Props {
   /**
@@ -20,6 +21,8 @@ export interface OTPFieldSeparatorProps extends BaseOTPField.Separator.Props {
    * @default '-'
    */
   children?: React.ReactNode;
+  /** Override or extend the styles applied to the component. */
+  classes?: Partial<OTPFieldSeparatorClasses> | undefined;
   /**
    * The orientation of the separator.
    * @default 'vertical'
@@ -29,8 +32,11 @@ export interface OTPFieldSeparatorProps extends BaseOTPField.Separator.Props {
   sx?: SxProps<Theme> | undefined;
 }
 
-const SeparatorRoot = styled(BaseOTPField.Separator, { name: 'MuiOTPField', slot: 'Separator' })<{
-  ownerState: OTPFieldProps;
+const SeparatorRoot = styled(BaseOTPField.Separator, {
+  name: 'MuiOTPFieldSeparator',
+  slot: 'Root',
+})<{
+  ownerState: OTPFieldSeparatorProps;
 }>({
   alignSelf: 'center',
 });
@@ -47,25 +53,27 @@ const SeparatorRoot = styled(BaseOTPField.Separator, { name: 'MuiOTPField', slot
  * - [OTPFieldSeparator API](https://next.mui.com/material-ui/api/otp-field-separator/)
  */
 const OTPFieldSeparator = React.forwardRef(function OTPFieldSeparator(
-  props: OTPFieldSeparatorProps,
+  inProps: OTPFieldSeparatorProps,
   ref: React.Ref<HTMLDivElement>,
 ) {
+  const props = useDefaultProps({ props: inProps, name: 'MuiOTPFieldSeparator' });
   const {
     'aria-hidden': ariaHidden = true,
     children = '-',
+    classes,
     className,
     orientation = 'vertical',
     ...other
   } = props;
-  const field = useOTPFieldContext();
   return (
     <SeparatorRoot
       {...other}
-      ownerState={field?.ownerState ?? {}}
+      ownerState={{ ...props, 'aria-hidden': ariaHidden, children, orientation }}
       ref={ref}
       aria-hidden={ariaHidden}
       className={clsx(
-        field?.classes.separator,
+        getOTPFieldSeparatorUtilityClass('root'),
+        classes?.root,
         typeof className === 'function' ? className({ orientation }) : className,
       )}
       orientation={orientation}
@@ -90,6 +98,10 @@ OTPFieldSeparator.propTypes /* remove-proptypes */ = {
    * @default '-'
    */
   children: PropTypes.node,
+  /**
+   * Override or extend the styles applied to the component.
+   */
+  classes: PropTypes.object,
   /**
    * CSS class applied to the element, or a function that
    * returns a class based on the component's state.
