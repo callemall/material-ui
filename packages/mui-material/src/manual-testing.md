@@ -241,6 +241,17 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **3.3.2 Labels or Instructions** — every group has a visible label or instruction. A group with no visible label fails.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the group exposes its `radiogroup` role, an author-supplied name, and the current selected value with change notification.
 
+## Skeleton
+
+6 checks · full procedures in [`Skeleton/accessibility.md`](./Skeleton/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships**
+- [ ] 🔁 **1.4.1 Use of Color**
+- [ ] 🔁 **2.2.2 Pause, Stop, Hide**
+- [ ] 🔍 **2.3.1 Three Flashes or Below Threshold**
+- [ ] 🔁 **4.1.2 Name, Role, Value**
+- [ ] 🔍 **4.1.3 Status Messages**
+
 ## Switch
 
 8 checks · full procedures in [`Switch/accessibility.md`](./Switch/accessibility.md)

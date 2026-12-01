@@ -6,6 +6,7 @@ import { StyledEngineProvider } from '@mui/material/styles';
 
 function TestViewer(props) {
   const { children, path } = props;
+  const manualMotion = new URLSearchParams(window.location.search).has('manual-motion');
 
   // We're simulating `act(() => ReactDOM.render(children))`
   // In the end children passive effects should've been flushed.
@@ -57,8 +58,8 @@ function TestViewer(props) {
           '*, *::before, *::after': {
             boxSizing: 'inherit',
             // Disable transitions to avoid flaky screenshots
-            transition: 'none !important',
-            animation: 'none !important',
+            transition: manualMotion ? undefined : 'none !important',
+            animation: manualMotion ? undefined : 'none !important',
           },
           body: {
             margin: 0,
