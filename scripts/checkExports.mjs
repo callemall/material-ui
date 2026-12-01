@@ -24,11 +24,38 @@ const PACKAGES = {
       'PigmentStack',
       'ButtonBase/TouchRipple',
       'locale',
+      // has to load before any component (the root one is the deprecated utils shim)
+      'className',
+      'useLazyRipple',
     ],
   },
-  '@mui/system': { dir: 'packages/mui-system', pathOnly: [] },
-  '@mui/utils': { dir: 'packages/mui-utils', pathOnly: [] },
-  '@mui/lab': { dir: 'packages/mui-lab', pathOnly: [] },
+  '@mui/system': {
+    dir: 'packages/mui-system',
+    pathOnly: [
+      'DefaultPropsProvider',
+      'InitColorSchemeScript',
+      'cssContainerQueries',
+      'memoize',
+      'merge',
+      'propsToClassKey',
+    ],
+  },
+  '@mui/utils': {
+    dir: 'packages/mui-utils',
+    // useRovingTabIndex was removed from the root on purpose in #48122
+    pathOnly: ['useRovingTabIndex', 'integerPropType'],
+  },
+  '@mui/lab': {
+    dir: 'packages/mui-lab',
+    pathOnly: [
+      'AdapterDateFns',
+      'AdapterDayjs',
+      'AdapterLuxon',
+      'AdapterMoment',
+      'themeAugmentation',
+      'zero-styled',
+    ],
+  },
   '@mui/private-theming': { dir: 'packages/mui-private-theming', pathOnly: [] },
   '@mui/styled-engine': { dir: 'packages/mui-styled-engine', pathOnly: [] },
   '@mui/styled-engine-sc': { dir: 'packages/mui-styled-engine-sc', pathOnly: [] },
