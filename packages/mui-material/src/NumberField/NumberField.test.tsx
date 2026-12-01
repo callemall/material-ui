@@ -627,6 +627,27 @@ describe('<NumberField />', () => {
   // Keep Base UI's resolved interaction flags aligned with Material's visual state.
   // Slot customization must preserve editing restrictions and native validation.
   describe('behavioral state', () => {
+    it.each([true, false])(
+      'keeps required=%s consistent with a conflicting input theme default',
+      (required) => {
+        const theme = createTheme({
+          components: { MuiOutlinedInput: { defaultProps: { required: !required } } },
+        });
+        const { container } = render(
+          <ThemeProvider theme={theme}>
+            <NumberField label="Amount" required={required} />
+          </ThemeProvider>,
+        );
+
+        expect(screen.getByRole('textbox', { name: /Amount/ })).to.have.property(
+          'required',
+          required,
+        );
+        expect(screen.getByRole('group')).not.to.have.attribute('required');
+        expect(container.querySelector('legend')?.textContent?.includes('*')).to.equal(required);
+      },
+    );
+
     describe('slot prop precedence', () => {
       (['root', 'input', 'htmlInput'] as const).forEach((slot) => {
         it.each([
@@ -652,11 +673,15 @@ describe('<NumberField />', () => {
             );
 
             const input = screen.getByRole<HTMLInputElement>('textbox', { name: /Amount/ });
+            const formInput = screen.getByRole<HTMLInputElement>('spinbutton', { hidden: true });
             const wrapper = screen.getByRole('group');
             const label = screen.getByText('Amount', { selector: 'label' });
             expect(input.disabled).to.equal(disabled);
             expect(input.required).to.equal(required);
+            expect(formInput.required).to.equal(required);
             expect(input.readOnly).to.equal(readOnly);
+            expect(wrapper).not.to.have.attribute('required');
+            expect(wrapper.hasAttribute('data-required')).to.equal(required);
             expect(wrapper.classList.contains('Mui-disabled')).to.equal(disabled);
             expect(wrapper.classList.contains('Mui-readOnly')).to.equal(readOnly);
             expect(label.classList.contains('Mui-disabled')).to.equal(disabled);
@@ -1876,6 +1901,7 @@ describe('<NumberField />', () => {
           <ThemeProvider theme={theme}>
             <NumberField
               slots={{ input: FilledInput, htmlInput: TestHtmlInput }}
+              required
               slotProps={{
                 input: { render: renderInput },
                 htmlInput: { render: renderHtmlInput },
@@ -1888,6 +1914,8 @@ describe('<NumberField />', () => {
         const input = screen.getByRole('textbox');
         expect(group.tagName).to.equal('SECTION');
         expect(group).to.have.attribute('data-adorned-end', 'true');
+        expect(group).not.to.have.attribute('required');
+        expect(input).to.have.property('required', true);
         expect(input).to.equal(screen.getByTestId('custom'));
         expect(group).to.contain(input);
         expect(renderInput).toHaveBeenCalledTimes(0);

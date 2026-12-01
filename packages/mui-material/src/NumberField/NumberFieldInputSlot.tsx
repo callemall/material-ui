@@ -368,10 +368,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       </React.Fragment>
     ) : null;
 
-  // Keep Material styling and native behavior aligned with Base UI's resolved state.
   const inputStateProps = {
     disabled: ownerState.disabled,
-    required: ownerState.required,
     readOnly: ownerState.readOnly,
   };
 
@@ -379,6 +377,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const finalHtmlInputProps = {
     ...htmlInputProps,
     ...inputStateProps,
+    required: ownerState.required,
     ...(useHtmlInputRender && { render: htmlInputRender, renderState: baseState }),
   };
 
@@ -406,6 +405,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       startAdornment={startAdornment}
       endAdornment={endAdornment}
       {...inputStateProps}
+      // Replacement inputs inherit required from FormControl and supply their own group host.
+      required={customInput ? undefined : ownerState.required}
       inputProps={finalHtmlInputProps}
     />
   );

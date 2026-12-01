@@ -3,6 +3,7 @@ import { NumberField as BaseNumberField } from '@base-ui/react/number-field';
 
 interface NumberFieldInputRootSlotProps extends React.HTMLAttributes<HTMLDivElement> {
   ownerState?: Record<string, unknown> | undefined;
+  required?: boolean | undefined;
   numberFieldInputRoot: {
     render?: BaseNumberField.Group.Props['render'] | undefined;
     rootComponent?: React.ElementType | undefined;
@@ -17,7 +18,8 @@ const NumberFieldInputRootSlot = React.forwardRef(function NumberFieldInputRootS
   props: NumberFieldInputRootSlotProps,
   ref: React.Ref<HTMLDivElement>,
 ) {
-  const { numberFieldInputRoot, ownerState, ...other } = props;
+  // The Material input uses required for its notch. Base UI marks the group with data-required.
+  const { numberFieldInputRoot, ownerState, required, ...other } = props;
   const { render, rootComponent: Root } = numberFieldInputRoot;
 
   return (
