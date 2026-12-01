@@ -13,7 +13,7 @@ import buttonGroupClasses, { getButtonGroupUtilityClass } from './buttonGroupCla
 import ButtonGroupContext from './ButtonGroupContext';
 import ButtonGroupButtonContext from './ButtonGroupButtonContext';
 import buttonClasses from '../Button/buttonClasses';
-import { applyChildrenFocusVisible } from '../styles/focusVisible';
+import { getInnerFocusRing } from '../styles/focusVisible';
 
 const overridesResolver = (props, styles) => {
   const { ownerState } = props;
@@ -59,10 +59,6 @@ const useUtilityClasses = (ownerState) => {
   return composeClasses(slots, getButtonGroupUtilityClass, classes);
 };
 
-function getGapWidth(outlineOffset = 0) {
-  return typeof outlineOffset === 'number' ? `${outlineOffset}px` : outlineOffset;
-}
-
 const ButtonGroupRoot = styled('div', {
   name: 'MuiButtonGroup',
   slot: 'Root',
@@ -89,13 +85,10 @@ const ButtonGroupRoot = styled('div', {
             },
           },
           ...(theme.focusVisible && {
-            // The neighbors can share the ring's color. Fill the gap between the button and
-            // its ring with the page color, so that the ring's edge stays visible over them.
-            ...applyChildrenFocusVisible(
-              `0 0 0 ${getGapWidth(theme.focusVisible.outlineOffset)} ${(theme.vars || theme).palette.background.default}`,
-            ),
+            // The neighbors can share the ring's color, so the ring's edge disappears over them.
+            // A ring inside the focused button, in its text color, keeps the button outlined.
             [`& .${buttonGroupClasses.grouped}.${buttonClasses.focusVisible}`]: {
-              boxShadow: theme.focusVisible.boxShadow,
+              boxShadow: getInnerFocusRing(theme.focusVisible),
             },
           }),
         },
