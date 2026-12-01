@@ -135,22 +135,28 @@ Adornments sit outside the editable value. To format the value itself according 
 
 ## Sizes
 
-Use `size="small"` for a more compact field.
-The size applies to the input and both stepper buttons.
+Use `size="small"` for a smaller input and stepper buttons.
 
 {{"component": "file://./demos/sizes/index.ts"}}
 
-## Color
+## Margin
 
-The `color` prop changes the highlight color when the field is focused.
+The `margin` prop adjusts the vertical spacing of the number field.
+The default is `none`. Use `dense` or `normal` to add space above and below the field.
 
-{{"component": "file://./demos/color/index.ts"}}
+{{"component": "file://./demos/margin/index.ts"}}
 
 ## Full width
 
 Use `fullWidth` to fill the width of the field's container.
 
 {{"component": "file://./demos/full-width/index.ts"}}
+
+## Color
+
+The `color` prop changes the highlight color when the field is focused.
+
+{{"component": "file://./demos/color/index.ts"}}
 
 ## Form submission
 
@@ -209,7 +215,9 @@ The example uses `defaultProps` to set the field size to `small`, stack the butt
 {{"component": "file://./demos/theme/index.ts"}}
 
 In `styleOverrides.root`, use `& .MuiNumberField-htmlInput` to style the native input and `&.MuiNumberField-scrubbing` to style the field during a drag.
-Learn more about [themed components](/material-ui/customization/theme-components/).
+
+To add a custom size such as `large`, define a [theme variant](/material-ui/customization/theme-components/#variants).
+In TypeScript, add the size to both `NumberFieldPropsSizeOverrides` and `FormControlPropsSizeOverrides`.
 
 ### Data attributes
 

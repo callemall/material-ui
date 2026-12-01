@@ -409,12 +409,15 @@ describe('<NumberField />', () => {
         },
       );
 
-      it('forwards nondefault size, color and fullWidth to Material components', () => {
-        render(<NumberField label="Amount" size="small" color="secondary" fullWidth />);
+      it('forwards size, color, margin, and fullWidth to Material components', () => {
+        render(
+          <NumberField label="Amount" size="small" color="secondary" margin="normal" fullWidth />,
+        );
         const input = screen.getByRole('textbox', { name: 'Amount' });
         const wrapper = input.closest('.MuiInputBase-root')!;
         const root = input.closest(`.${classes.root}`)!;
         expect(root).to.have.class('MuiFormControl-fullWidth');
+        expect(root).to.have.class('MuiFormControl-marginNormal');
         expect(wrapper).to.have.class('MuiInputBase-fullWidth');
         expect(wrapper).to.have.class('MuiInputBase-sizeSmall');
         expect(wrapper).to.have.class('MuiInputBase-colorSecondary');

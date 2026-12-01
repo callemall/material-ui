@@ -46,6 +46,9 @@
     "locale": {
       "description": "The locale or locales used to format and parse the value. Defaults to the runtime&#39;s locale.<br>See <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat\">Intl.NumberFormat</a>."
     },
+    "margin": {
+      "description": "If <code>dense</code> or <code>normal</code>, will adjust vertical spacing of this and contained components."
+    },
     "max": {
       "description": "The upper bound for the numeric value. The increment button is disabled at or above this value."
     },

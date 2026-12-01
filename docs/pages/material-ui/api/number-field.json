@@ -38,6 +38,13 @@
         "description": "Array&lt;object<br>&#124;&nbsp;string&gt;<br>&#124;&nbsp;object<br>&#124;&nbsp;string"
       }
     },
+    "margin": {
+      "type": {
+        "name": "enum",
+        "description": "'dense'<br>&#124;&nbsp;'none'<br>&#124;&nbsp;'normal'"
+      },
+      "default": "'none'"
+    },
     "max": { "type": { "name": "number" } },
     "min": { "type": { "name": "number" } },
     "name": { "type": { "name": "string" } },

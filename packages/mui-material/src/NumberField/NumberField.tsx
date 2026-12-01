@@ -337,6 +337,11 @@ NumberField.propTypes /* remove-proptypes */ = {
       PropTypes.string,
     ]),
   /**
+   * If `dense` or `normal`, will adjust vertical spacing of this and contained components.
+   * @default 'none'
+   */
+  margin: PropTypes.oneOf(['dense', 'none', 'normal']),
+  /**
    * The upper bound for the numeric value.
    * The increment button is disabled at or above this value.
    */

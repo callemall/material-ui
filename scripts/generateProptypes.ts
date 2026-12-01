@@ -68,6 +68,7 @@ const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
   IconButton: ['disableRipple'],
   Input: useExternalPropsFromInputBase,
   MenuItem: ['dense'],
+  NumberField: ['margin'],
   OutlinedInput: useExternalPropsFromInputBase,
   Radio: ['disableRipple', 'id', 'inputProps', 'inputRef', 'required'],
   Checkbox: ['defaultChecked'],
