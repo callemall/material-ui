@@ -97,7 +97,9 @@ interface MdastNode {
 function getCareersPaths() {
   const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
   return {
-    careersDirectory: path.resolve(currentDirectory, '../pages/careers'),
+    docsDirectory: path.resolve(currentDirectory, '..'),
+    pagesDirectory: path.resolve(currentDirectory, '../pages/careers'),
+    rolesDirectory: path.resolve(currentDirectory, '../data/careers'),
     openRolesPath: path.resolve(currentDirectory, '../data/careers/openRoles.json'),
     nextRolesPath: path.resolve(currentDirectory, '../data/careers/nextRoles.json'),
     redirectsPath: path.resolve(currentDirectory, '../public/_redirects'),
@@ -387,7 +389,7 @@ function extractAshbyIdFromUrl(rawUrl: string): string | null {
 }
 
 /**
- * Parses an existing `docs/pages/careers/<slug>.md` file with remark + rehype to extract its
+ * Parses an existing `docs/data/careers/<slug>.md` file with remark + rehype to extract its
  * title, `<p class="description">` text, and Ashby job UUID.
  */
 export function parseRoleMarkdown(markdown: string): {
@@ -531,7 +533,7 @@ export function matchJobs<
 
 export function buildRolePage(slug: string): string {
   return `import TopLayoutCareers from 'docs/src/modules/components/TopLayoutCareers';
-import * as pageProps from 'docs/pages/careers/${slug}.md?muiMarkdown';
+import * as pageProps from 'docs/data/careers/${slug}.md?muiMarkdown';
 
 export default function Page() {
   return <TopLayoutCareers {...pageProps} />;
@@ -562,7 +564,7 @@ export interface SyncedRole {
 export interface SyncCareersResult {
   openRolesData: OpenRolesData;
   nextRolesData: OpenRolesData;
-  /** Role pages to write, relative to `docs/pages/careers/`. */
+  /** Files to write: `<slug>.md` in `docs/data/careers/`, `<slug>.js` in `docs/pages/careers/`. */
   pages: { file: string; content: string }[];
   /** Newly listed open roles, with `changes` empty for a new page and `['reopened']` otherwise. */
   added: SyncedRole[];
@@ -740,7 +742,7 @@ export function formatSyncSummary(
   changedFiles: string[],
 ): string {
   const pageChanged = (role: SyncedRole) =>
-    changedFiles.includes(`docs/pages${role.url.replace(/\/$/, '')}.md`);
+    changedFiles.includes(`docs/data${role.url.replace(/\/$/, '')}.md`);
   const link = (role: SyncedRole) =>
     `[${role.title}](https://mui.com${role.url})${role.jobUrl ? ` ([Ashby](${role.jobUrl}))` : ''}`;
   const updated = kept
@@ -814,18 +816,30 @@ async function main() {
     ),
   );
 
-  const { careersDirectory, openRolesPath, nextRolesPath, redirectsPath } = getCareersPaths();
-  const [openRolesRaw, nextRolesRaw, redirectsRaw, entries] = await Promise.all([
+  const {
+    docsDirectory,
+    pagesDirectory,
+    rolesDirectory,
+    openRolesPath,
+    nextRolesPath,
+    redirectsPath,
+  } = getCareersPaths();
+  const [openRolesRaw, nextRolesRaw, redirectsRaw, pageEntries, roleEntries] = await Promise.all([
     fs.readFile(openRolesPath, 'utf8'),
     fs.readFile(nextRolesPath, 'utf8'),
     fs.readFile(redirectsPath, 'utf8'),
-    fs.readdir(careersDirectory),
+    fs.readdir(pagesDirectory),
+    fs.readdir(rolesDirectory),
   ]);
+  const roleFiles = roleEntries.filter(
+    (file) => file.endsWith('.md') && file !== 'ROLE_TEMPLATE.md',
+  );
+  const entries = [...roleFiles, ...pageEntries.filter((file) => file.endsWith('.js'))];
   const existingRoleFiles: ExistingRoleFile[] = await mapAsync(
-    entries.filter((file) => file.endsWith('.md') && file !== 'ROLE_TEMPLATE.md').sort(),
+    roleFiles.sort(),
     async (file) => ({
       slug: file.slice(0, -3),
-      content: await fs.readFile(path.join(careersDirectory, file), 'utf8'),
+      content: await fs.readFile(path.join(rolesDirectory, file), 'utf8'),
     }),
     { concurrency: 5 },
   );
@@ -841,13 +855,12 @@ async function main() {
 
   const outputs = [
     ...result.pages.map((page) => ({
-      file: path.join(careersDirectory, page.file),
+      file: path.join(page.file.endsWith('.md') ? rolesDirectory : pagesDirectory, page.file),
       content: page.content,
     })),
     { file: openRolesPath, content: JSON.stringify(result.openRolesData, null, 2) },
     { file: nextRolesPath, content: JSON.stringify(result.nextRolesData, null, 2) },
   ];
-  const docsDirectory = path.resolve(careersDirectory, '../..');
   const changedFiles = (
     await mapAsync(outputs, async ({ file, content }) => {
       const config = await prettier.resolveConfig(file);

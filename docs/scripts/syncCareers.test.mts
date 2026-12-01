@@ -441,7 +441,7 @@ describe('syncCareers', () => {
       expect(result.added).to.deep.equal([]);
       expect(result.removed).to.deep.equal([]);
       expect(
-        formatSyncSummary(result, ['docs/pages/careers/operations-engineer.md']).split('\n'),
+        formatSyncSummary(result, ['docs/data/careers/operations-engineer.md']).split('\n'),
       ).to.deep.equal([
         '### Updated roles',
         '',
@@ -451,7 +451,7 @@ describe('syncCareers', () => {
         '',
         '### Changed files',
         '',
-        '- `docs/pages/careers/operations-engineer.md`',
+        '- `docs/data/careers/operations-engineer.md`',
       ]);
     });
 
@@ -587,7 +587,7 @@ describe('syncCareers', () => {
         'legal-counsel.js',
       ]);
       expect(result.pages[1].content).to.contain(
-        "import * as pageProps from 'docs/pages/careers/designer-2.md?muiMarkdown';",
+        "import * as pageProps from 'docs/data/careers/designer-2.md?muiMarkdown';",
       );
       expect(
         formatSyncSummary(result, ['docs/data/careers/openRoles.json']).split('\n'),
