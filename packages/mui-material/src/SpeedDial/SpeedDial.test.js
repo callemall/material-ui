@@ -310,7 +310,7 @@ describe('<SpeedDial />', () => {
 
     // JSDOM doesn't support :focus-visible
     it.skipIf(isJsdom())(
-      'should reset the state of the tooltip when the speed dial is closed while it is open',
+      '2.1.1 Keyboard, 4.1.2 Name, Role, Value: closes tooltips and returns focus on Escape',
       async function test() {
         const handleOpen = spy();
 
@@ -354,7 +354,7 @@ describe('<SpeedDial />', () => {
     );
   });
 
-  describe('dial focus', () => {
+  describe('2.1.1 Keyboard: dial focus', () => {
     let actionButtons;
     let fabButton;
 
@@ -945,4 +945,41 @@ describe('<SpeedDial />', () => {
       },
     );
   });
+  it('4.1.2 Name, Role, Value: exposes the trigger state and named actions', () => {
+    const { setProps } = render(
+      <SpeedDial ariaLabel="Document actions" open={false}>
+        <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'Print document' } }} />
+      </SpeedDial>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Document actions' });
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+    expect(trigger).to.have.attribute('aria-haspopup', 'true');
+    setProps({ open: true });
+    clock.runAll();
+    expect(trigger).to.have.attribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Print document' })).not.to.equal(null);
+    expect(document.getElementById(trigger.getAttribute('aria-controls'))).to.have.attribute(
+      'role',
+      'menu',
+    );
+  });
+
+  it.skipIf(isJsdom())(
+    '2.5.8 Target Size (Minimum): default actions are at least 24 CSS pixels',
+    () => {
+      render(
+        <ThemeProvider theme={createTheme({ motion: { reducedMotion: 'always' } })}>
+          <SpeedDial ariaLabel="Document actions" open icon={icon}>
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'Print document' } }} />
+          </SpeedDial>
+        </ThemeProvider>,
+      );
+      clock.runAll();
+      for (const target of [screen.getByRole('button'), ...screen.getAllByRole('menuitem')]) {
+        const { width, height } = target.getBoundingClientRect();
+        expect(width).to.be.at.least(24);
+        expect(height).to.be.at.least(24);
+      }
+    },
+  );
 });

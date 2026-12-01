@@ -7,6 +7,7 @@
 export const LAYOUT_CRITERIA = ['1.4.10', '1.4.4', '1.4.12'];
 
 export const CSS_LAYOUT_SUITES = [
+  { component: 'SpeedDial', route: '/a11y-speed-dial/SpeedDialA11yActions' },
   { component: 'Accordion', route: '/docs-components-accordion/AccordionUsage' },
   // The same demo renders the summary header, which is rated separately.
   { component: 'AccordionSummary', route: '/docs-components-accordion/AccordionUsage' },

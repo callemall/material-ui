@@ -10,6 +10,7 @@
       "Chip",
       { "component": "Fab", "note": "the ring needs `disableFocusRipple`" },
       { "component": "IconButton", "note": "the ring needs `disableFocusRipple` too" },
+      "SpeedDial",
       "Radio",
       "Switch",
       "ToggleButton"
