@@ -91,7 +91,7 @@
       "description": "If <code>true</code>, the value cannot be changed through user interaction. The input can still receive focus."
     },
     "render": {
-      "description": "Replaces the root element while preserving its styles and behavior. Accepts an element or a function that receives the root props and Base UI state."
+      "description": "Replaces the root element while preserving its styles and behavior. Pass an element or a <code>(props, state) =&gt; element</code> callback. Forward the supplied props and ref to the root element. <code>state.value</code> is the current numeric value or <code>null</code>. <code>state.inputValue</code> is the text displayed in the input."
     },
     "required": {
       "description": "If <code>true</code>, a value is required for form submission and the label is marked as required."

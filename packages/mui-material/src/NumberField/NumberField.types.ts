@@ -408,7 +408,8 @@ export interface BaseNumberFieldProps extends StandardProps<
   readOnly?: boolean | undefined;
   /**
    * Replaces the root element while preserving its styles and behavior.
-   * Accepts an element or a function that receives the root props and Base UI state.
+   * Pass an element or a `(props, state) => element` callback. Forward the supplied props and ref to the root element.
+   * `state.value` is the current numeric value or `null`. `state.inputValue` is the text displayed in the input.
    */
   render?: BaseNumberField.Root.Props['render'] | undefined;
   /**
