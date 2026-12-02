@@ -153,6 +153,18 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.7 Focus Visible** — each Fab shows a visible indicator on keyboard focus. With `disableRipple` and the default theme, no indicator shows, and the author must add one. The `focusVisible` theme ring fixes it.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the name, role, and state are correct for each kind. The disabled one announces "disabled", and the `href` one "link".
 
+## FormControlLabel
+
+7 checks · full procedures in [`FormControlLabel/accessibility.md`](./FormControlLabel/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships** — the control's accessible name comes from the associated label text, verifiable in the accessibility tree.
+- [ ] 🔁 **1.3.2 Meaningful Sequence** — reading order matches visual order for each control and its label.
+- [ ] 🔁 **1.4.1 Use of Color** — no information in the label is carried by color alone.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — label text meets `4.5:1` against its actual background; disabled label text is exempt.
+- [ ] 🔁 **2.4.6 Headings and Labels** — each control has a label, and the label text describes its purpose.
+- [ ] 🔁 **3.3.2 Labels or Instructions** — every control has a label or instruction presented to all users, via `FormControlLabel`, adjacent text, or clear context.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — the control exposes the label text as its accessible name.
+
 ## FormGroup
 
 4 checks · full procedures in [`FormGroup/accessibility.md`](./FormGroup/accessibility.md)
