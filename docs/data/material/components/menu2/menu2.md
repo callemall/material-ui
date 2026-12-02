@@ -213,6 +213,19 @@ Press Escape or use the trigger to close it.
 
 The menu flips when it collides with the edge of its container, and it follows its anchor on scroll and resize.
 
+### Match the trigger width
+
+Set `minWidth: 'var(--anchor-width)'` on `MenuPopup` to make the menu at least as wide as its trigger.
+Longer items can still make the menu wider. To match the trigger width exactly, set `width` instead.
+
+{{"component": "file://./demos/anchor-width/index.ts"}}
+
+The popup inherits these CSS variables from the positioner:
+
+- `--anchor-width` and `--anchor-height`: the dimensions of the anchor (the trigger by default).
+- `--available-width` and `--available-height`: the space available for the popup.
+- `--transform-origin`: the origin for popup animations relative to the anchor.
+
 ## Open on hover
 
 Set `openOnHover` on `MenuTrigger` to open the menu when the pointer rests on the trigger.
@@ -606,7 +619,7 @@ It handles the trigger, the roles, the keyboard behavior, focus management, and 
 - The trigger gets `aria-haspopup`, `aria-expanded`, and `aria-controls`.
 - Opening with a pointer highlights no item. Enter, Space, and ArrowDown highlight the first enabled item; ArrowUp highlights the last enabled item.
 - Arrow keys move between items and respect right-to-left text. Home and End move to the first and the last item.
-- Typeahead matches items by their text content, or by the `label` prop when the content isn't plain text.
+- Typeahead moves the highlight to a matching item without filtering the list. It matches the item text, or the `label` prop if the content isn't plain text.
 - Disabled items stay focusable, and screen readers announce them as disabled.
 - Escape closes one level at a time and returns focus to the trigger of that level.
 
