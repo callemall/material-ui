@@ -76,8 +76,9 @@ Use `size="small"` for more compact character inputs. The default size is `mediu
 
 ## Color
 
-The `color` prop changes the focused input's outline or underline. The default is `primary`, and the `error` state takes precedence.
-Focus an input in each field to see its color.
+The `color` prop sets the color of the label and the active character's outline or underline when the field is focused.
+The default is `primary`, and the `error` state takes precedence.
+Use `focused` to show the highlight without moving keyboard focus. For a partially entered code, the first empty character is highlighted until you focus a character.
 
 {{"component": "file://./demos/color/index.ts"}}
 

@@ -164,7 +164,7 @@ export interface OTPFieldProps
   /** A CSS class name applied to the outer root element. */
   className?: string | undefined;
   /**
-   * The theme palette color of the focused character input.
+   * The theme palette color of the label and active character when the field is focused.
    * To use a [custom palette color](https://mui.com/material-ui/customization/palette/#custom-colors)
    * in TypeScript, augment `OTPFieldPropsColorOverrides`.
    * @default 'primary'
@@ -180,6 +180,11 @@ export interface OTPFieldProps
    * @default false
    */
   error?: boolean | undefined;
+  /**
+   * Override the field's displayed focus state without moving keyboard focus.
+   * Setting this to true highlights the current character, or the next character when the field is idle.
+   */
+  focused?: boolean | undefined;
   /**
    * If `true`, the field fills its container and the character inputs share the available width equally.
    * @default false

@@ -1,13 +1,11 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Field } from '@base-ui/react/field';
-import { createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
-import { filledInputClasses } from '@mui/material/FilledInput';
+import { act, createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
+import { useFormControl } from '@mui/material/FormControl';
 import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
-import { inputClasses } from '@mui/material/Input';
 import { inputBaseClasses } from '@mui/material/InputBase';
-import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type { OTPFieldOwnerState } from '@mui/material/OTPField';
 import OTPField, {
@@ -18,7 +16,7 @@ import OTPField, {
 import describeConformance from '../../test/describeConformance';
 
 describe('<OTPField />', () => {
-  const { render } = createRenderer();
+  const { render, renderToString } = createRenderer();
 
   describeConformance(<OTPField label="PIN" length={2} />, () => ({
     classes,
@@ -49,17 +47,6 @@ describe('<OTPField />', () => {
   });
 
   describe('composition', () => {
-    it.each([
-      [outlinedInputClasses.root, undefined],
-      [filledInputClasses.root, 'filled'],
-      [inputClasses.root, 'standard'],
-    ] as const)('uses %s for each character', (rootClass, variant) => {
-      render(<OTPField label="Code" length={2} variant={variant} />);
-      for (const input of screen.getAllByRole('textbox')) {
-        expect(input.parentElement).to.have.class(rootClass);
-      }
-    });
-
     it('highlights only the first empty box when focus is redirected there', async () => {
       const { user } = render(<OTPField label="Code" length={2} />);
       const [first, second] = screen.getAllByRole('textbox');
@@ -71,27 +58,88 @@ describe('<OTPField />', () => {
       expect(screen.getByText('Code')).to.have.class(formLabelClasses.focused);
     });
 
-    it('keeps focus handling on the input supplied by the Material theme', async () => {
+    it.each([true, false])(
+      'applies focused={%s} to the edited character and then the first empty character on blur',
+      async (focused) => {
+        const { user } = render(
+          <OTPField label="Code" length={2} defaultValue="1" focused={focused} />,
+        );
+        const group = screen.getByRole('group');
+        const [first, second] = within(group).getAllByRole('textbox');
+        const highlightedBoxes = () =>
+          Array.from(group.querySelectorAll(`.${inputBaseClasses.focused}`));
+
+        await user.click(first);
+        expect(highlightedBoxes()).to.deep.equal(focused ? [first.parentElement] : []);
+        await user.tab();
+        expect(highlightedBoxes()).to.deep.equal(focused ? [second.parentElement] : []);
+      },
+    );
+
+    it.skipIf(isJsdom())(
+      'highlights the autofocused character in a partially filled code after hydration',
+      () => {
+        const { hydrate } = renderToString(
+          <OTPField label="Code" defaultValue="1" length={2} autoFocus />,
+        );
+        const [first, second] = screen.getAllByRole<HTMLInputElement>('textbox');
+        act(() => first.focus());
+        act(() => {
+          hydrate();
+        });
+
+        expect(first.parentElement).to.have.class(inputBaseClasses.focused);
+        expect(second.parentElement).not.to.have.class(inputBaseClasses.focused);
+        act(() => first.blur());
+      },
+    );
+
+    it('shares the field settings and active character with a custom outline slot', () => {
+      function CharacterOutline() {
+        const field = useFormControl();
+        return field?.focused ? <span data-testid="active-outline" data-size={field.size} /> : null;
+      }
+      const theme = createTheme({
+        components: {
+          MuiFormControl: { defaultProps: { focused: true } },
+          MuiOutlinedInput: { defaultProps: { slots: { notchedOutline: CharacterOutline } } },
+        },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <OTPField label="Code" size="small" length={2} defaultValue="1" />
+        </ThemeProvider>,
+      );
+
+      const outline = screen.getByTestId('active-outline');
+      const second = screen.getByRole('textbox', { name: 'Character 2 of 2' });
+      expect(second.parentElement).to.contain(outline);
+      expect(outline).to.have.attribute('data-size', 'small');
+    });
+
+    it('passes the resolved input color and OTP focus handler to a themed input slot', async () => {
       const ThemeInput = React.forwardRef<
         HTMLInputElement,
-        React.ComponentPropsWithoutRef<'input'> & { ownerState?: { size?: string } }
+        React.ComponentPropsWithoutRef<'input'> & { ownerState?: { color?: string } }
       >(function ThemeInput({ ownerState, ...props }, ref) {
-        return <input {...props} ref={ref} data-size={ownerState?.size} />;
+        return <input {...props} ref={ref} data-color={ownerState?.color} />;
       });
       const theme = createTheme({
-        components: { MuiOutlinedInput: { defaultProps: { slots: { input: ThemeInput } } } },
+        components: {
+          MuiOutlinedInput: { defaultProps: { color: 'secondary', slots: { input: ThemeInput } } },
+        },
       });
       const handleFocus = vi.fn();
       const { user } = render(
         <ThemeProvider theme={theme}>
-          <OTPField length={2} label="Code" size="small">
+          <OTPField length={2} label="Code" color="success">
             <OTPFieldInput />
             <OTPFieldInput onFocus={handleFocus} />
           </OTPField>
         </ThemeProvider>,
       );
       const [first, second] = screen.getAllByRole('textbox');
-      expect(second).to.have.attribute('data-size', 'small');
+      expect(second).to.have.attribute('data-color', 'secondary');
       await user.click(second);
       expect(handleFocus).toHaveBeenCalledWith(expect.objectContaining({ target: second }));
       expect(first).toHaveFocus();

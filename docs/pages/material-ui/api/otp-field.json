@@ -18,6 +18,7 @@
     "defaultValue": { "type": { "name": "string" }, "default": "''" },
     "disabled": { "type": { "name": "bool" } },
     "error": { "type": { "name": "bool" }, "default": "false" },
+    "focused": { "type": { "name": "bool" } },
     "form": { "type": { "name": "string" } },
     "fullWidth": { "type": { "name": "bool" }, "default": "false" },
     "getInputAriaLabel": {

@@ -13,6 +13,7 @@ import OutlinedInput from '../OutlinedInput';
 import type { Interpolation } from '../styles';
 import { styled } from '../zero-styled';
 import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
+import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
 import type { OTPFieldInputProps } from './OTPFieldInput';
 
 interface RenderInputProps extends React.ComponentPropsWithoutRef<'input'> {
@@ -60,6 +61,17 @@ interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'inpu
   state: BaseOTPField.Input.State;
 }
 
+// The outer FormControl represents one code. Each character publishes only its index.
+const noop = () => {};
+const characterFormControl = {
+  adornedStart: false,
+  onBlur: noop,
+  onEmpty: noop,
+  onFilled: noop,
+  registerEffect: noop,
+  setAdornedStart: noop,
+};
+
 /** @ignore - internal component. */
 const InputElement = React.forwardRef(function InputElement(
   { fieldState, inputRef, render, state, onFocus, ...inputProps }: OTPFieldInputElementProps,
@@ -78,12 +90,28 @@ const InputElement = React.forwardRef(function InputElement(
   const inputRender: RenderInputProps['render'] =
     typeof render === 'function' ? (props) => render(props, state) : render;
   const htmlInputProps = { ...inputProps, ref, render: inputRender, otpFieldOnFocus: onFocus };
+  const formControl = React.useContext(FormControlContext);
+  const { activeIndex, setFocusedIndex } = useOTPFieldContext();
+  const color = formControl?.color ?? fieldState.color;
+  const focused =
+    state.index === activeIndex &&
+    !inputProps.disabled &&
+    (formControl?.focused ?? fieldState.focused ?? state.focused);
+  const characterState = React.useMemo(
+    () => ({
+      ...formControl,
+      ...characterFormControl,
+      color,
+      filled: state.filled,
+      focused,
+      onFocus: () => setFocusedIndex(state.index),
+    }),
+    [formControl, color, state.filled, state.index, focused, setFocusedIndex],
+  );
 
-  // The outer FormControl tracks the whole group. Each character needs its own focused state.
   return (
-    <FormControlContext.Provider value={undefined}>
+    <FormControlContext.Provider value={characterState}>
       <InputComponent
-        color={fieldState.color}
         disabled={inputProps.disabled}
         error={fieldState.error}
         fullWidth={fieldState.fullWidth}

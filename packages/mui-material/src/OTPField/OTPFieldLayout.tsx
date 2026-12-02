@@ -11,6 +11,8 @@ import FormControl from '../FormControl';
 import FormControlContext from '../FormControl/FormControlContext';
 import FormHelperText from '../FormHelperText';
 import FormLabel from '../FormLabel';
+import { getTransitionStyles } from '../transitions/utils';
+import useEnhancedEffect from '../utils/useEnhancedEffect';
 import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
 import { OTPFieldContextProvider } from './OTPFieldContext';
@@ -39,7 +41,12 @@ interface OTPFieldLayoutProps {
 const OTPFieldRoot = styled(FormControl, { name: 'MuiOTPField', slot: 'Root' })({
   maxWidth: '100%',
 });
-const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'Label' })({});
+const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'Label' })(({ theme }) =>
+  getTransitionStyles(theme, 'color', {
+    duration: theme.transitions.duration.shorter,
+    easing: theme.transitions.easing.easeOut,
+  }),
+);
 const OTPFieldFormHelperText = styled(FormHelperText, {
   name: 'MuiOTPField',
   slot: 'FormHelperText',
@@ -72,12 +79,25 @@ function getRenderElement(render: OTPFieldProps['render'], slot: React.ElementTy
 // Each character has its own InputBase. The outer FormControl represents the whole code.
 function OTPFieldFormControlState({
   filled,
+  focused,
   children,
 }: {
   filled: boolean;
+  focused: boolean;
   children: React.ReactNode;
 }) {
   const formControl = React.useContext(FormControlContext);
+  const wasFocused = React.useRef(false);
+  // FormControl types these as DOM handlers, but its context callbacks only toggle state.
+  // InputBase also calls onFocus without an event when it restores focus after hydration.
+  const notifyFocus = (focused ? formControl?.onFocus : formControl?.onBlur) as
+    (() => void) | undefined;
+  useEnhancedEffect(() => {
+    if (focused !== wasFocused.current) {
+      wasFocused.current = focused;
+      notifyFocus?.();
+    }
+  }, [focused, notifyFocus]);
   const value = React.useMemo(
     () => formControl && { ...formControl, filled },
     [formControl, filled],
@@ -116,7 +136,7 @@ function OTPFieldLayout({
     additionalProps: {
       color: formControlState?.color,
       fullWidth: formControlState?.fullWidth,
-      focused: formControlState && baseState.focused,
+      focused: formControlState?.focused,
     },
     internalForwardedProps: getHostProps(render, slots?.root),
   });
@@ -195,9 +215,15 @@ function OTPFieldLayout({
     rootProps.dir;
   const themeDirection = isRtl ? 'rtl' : inheritedDirection;
   const direction = dir === 'ltr' || dir === 'rtl' ? dir : themeDirection;
+  // InputBase reports the focused character even when the browser focused it before hydration.
+  // While idle, highlight the first empty character, or the final one for a complete code.
+  const [focusedIndex, setFocusedIndex] = React.useState(0);
+  const activeIndex = baseState.focused
+    ? focusedIndex
+    : Math.min(baseState.value.length, baseState.length - 1);
   const contextValue = React.useMemo(
-    () => ({ ownerState, ariaLabel, labelledBy, describedBy }),
-    [ownerState, ariaLabel, labelledBy, describedBy],
+    () => ({ ownerState, ariaLabel, labelledBy, describedBy, activeIndex, setFocusedIndex }),
+    [ownerState, ariaLabel, labelledBy, describedBy, activeIndex],
   );
 
   return (
@@ -209,7 +235,7 @@ function OTPFieldLayout({
       size={formControlState?.size}
       variant={formControlState?.variant}
     >
-      <OTPFieldFormControlState filled={baseState.filled}>
+      <OTPFieldFormControlState filled={baseState.filled} focused={baseState.focused}>
         {hasLabel && (
           <LabelSlot {...labelProps} {...getHostProps(labelRender, slots?.label)} id={labelId}>
             {label}

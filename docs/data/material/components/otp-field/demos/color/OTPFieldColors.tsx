@@ -5,8 +5,21 @@ export default function OTPFieldColors() {
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
       {/* @focus-start */}
-      <OTPField label="Secondary" length={4} color="secondary" />
-      <OTPField label="Success" length={4} color="success" />
+      <OTPField label="Outlined secondary" length={4} color="secondary" focused />
+      <OTPField
+        label="Filled success"
+        length={4}
+        variant="filled"
+        color="success"
+        focused
+      />
+      <OTPField
+        label="Standard warning"
+        length={4}
+        variant="standard"
+        color="warning"
+        focused
+      />
       {/* @focus-end */}
     </Box>
   );

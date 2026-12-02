@@ -315,7 +315,7 @@ async function main() {
     });
 
     describe.each([
-      { demo: 'OTPFieldColors', label: 'Secondary', input: '1' },
+      { demo: 'OTPFieldColors', label: 'Outlined secondary', input: '1' },
       { demo: 'ValidationOTPField', label: 'Device code', input: '1x' },
     ])('OTPField/$demo', ({ demo, label, input }) => {
       const route = `/docs-components-otp-field/${demo}`;

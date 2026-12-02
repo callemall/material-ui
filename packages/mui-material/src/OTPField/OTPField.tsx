@@ -56,6 +56,7 @@ const OTPField = React.forwardRef(function OTPField(
     defaultValue,
     disabled,
     error = false,
+    focused,
     form,
     fullWidth = false,
     getInputAriaLabel = defaultGetInputAriaLabel,
@@ -133,6 +134,7 @@ const OTPField = React.forwardRef(function OTPField(
           color,
           disabled: baseState.disabled,
           error: error || baseState.valid === false,
+          focused,
           fullWidth,
           getInputAriaLabel,
           helperText,
@@ -211,7 +213,7 @@ OTPField.propTypes /* remove-proptypes */ = {
    */
   className: PropTypes.string,
   /**
-   * The theme palette color of the focused character input.
+   * The theme palette color of the label and active character when the field is focused.
    * To use a [custom palette color](https://mui.com/material-ui/customization/palette/#custom-colors)
    * in TypeScript, augment `OTPFieldPropsColorOverrides`.
    * @default 'primary'
@@ -235,6 +237,11 @@ OTPField.propTypes /* remove-proptypes */ = {
    * @default false
    */
   error: PropTypes.bool,
+  /**
+   * Override the field's displayed focus state without moving keyboard focus.
+   * Setting this to true highlights the current character, or the next character when the field is idle.
+   */
+  focused: PropTypes.bool,
   /**
    * The ID of the form that owns the field.
    */
