@@ -488,7 +488,7 @@ const CONTROLS: Record<string, Spec> = {
     render: () => openMenu2(<Menu2CheckboxItem>Bold</Menu2CheckboxItem>),
     selector: '.MuiMenu2CheckboxItem-indicator',
     axis: 'minWidth',
-    height: (density) => density.iconSize + density.step.xSmall,
+    height: (density) => density.iconSize,
   },
   Menu2RadioItem: {
     render: () =>
@@ -499,7 +499,7 @@ const CONTROLS: Record<string, Spec> = {
       ),
     selector: '.MuiMenu2RadioItem-indicator',
     axis: 'minWidth',
-    height: (density) => density.iconSize + density.step.xSmall,
+    height: (density) => density.iconSize,
   },
 };
 
@@ -1973,21 +1973,46 @@ describe.skipIf(isJsdom())('density contract', () => {
         });
       });
 
-      test(`${density.id}: the Menu2 submenu chevron gap follows xSmall`, () => {
+      test(`${density.id}: Menu2 item parts sit xSmall apart, whatever the start adornment width`, () => {
         renderIn(
           THEMES[density.id],
-          openMenu2(
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Item</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>,
+          <React.Fragment>
+            {openMenu2(
+              <Menu2Item
+                data-testid="wide"
+                startAdornment={
+                  <span data-testid="wide-start" style={{ display: 'inline-block', width: 40 }} />
+                }
+              >
+                Wide
+              </Menu2Item>,
+            )}
+            {openMenu2(
+              <Menu2Item data-testid="shortcut" endAdornment={<span data-testid="keys">⌘C</span>}>
+                Copy
+              </Menu2Item>,
+            )}
+            {openMenu2(
+              <Menu2Submenu>
+                <Menu2SubmenuTrigger data-testid="submenu">More</Menu2SubmenuTrigger>
+                <Menu2SubmenuPopup>
+                  <Menu2Item>Item</Menu2Item>
+                </Menu2SubmenuPopup>
+              </Menu2Submenu>,
+            )}
+          </React.Fragment>,
+        );
+        const label = (testId: string) => textBox(query(`[data-testid="${testId}"]`));
+        const xSmall = density.step.xSmall;
+        expectNoDrift({
+          'wide start adornment': drift(
+            label('wide').left - rect('[data-testid="wide-start"]').right - xSmall,
           ),
-        );
-        expect(parseFloat(css('.MuiMenu2SubmenuTrigger-indicator').paddingLeft)).to.equal(
-          density.step.xSmall,
-        );
+          shortcut: drift(rect('[data-testid="keys"]').left - label('shortcut').right - xSmall),
+          'submenu chevron': drift(
+            rect('.MuiMenu2SubmenuTrigger-indicator svg').left - label('submenu').right - xSmall,
+          ),
+        });
       });
 
       test(`${density.id}: a top-aligned list avatar sits xSmall below the row content edge`, () => {

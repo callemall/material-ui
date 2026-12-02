@@ -416,31 +416,30 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     [`& .${listItemIconClasses.root}`]: { minWidth: iconSize },
   });
 
-  // Menu2 item roots share the MuiMenu2Item styles. The start column holds the icon
-  // and its gap, so inset labels and separators start where the item text starts.
-  const menu2Column = `calc(${iconSize} + ${spacing('xSmall')})`;
-  const menu2TextStart = `calc(${spacing('xSmall')} + ${menu2Column})`;
+  const menu2TextIndent = `calc(${iconSize} + ${spacing('xSmall')})`;
+  const menu2TextStart = `calc(${spacing('xSmall')} + ${menu2TextIndent})`;
   // A root variant, not the gutters slot, so a user root padding override still wins.
   addStyleOverride(enhanced.components, 'MuiMenu2Item', 'root', {
     minHeight: menuItemHeight,
     paddingBlock: spacing('xxSmall'),
+    gap: spacing('xSmall'),
     [smUp]: { minHeight: menuItemHeight },
     variants: [{ props: { disableGutters: false }, style: { paddingInline: spacing('xSmall') } }],
   });
   addStyleOverride(enhanced.components, 'MuiMenu2Item', 'startAdornment', {
-    minWidth: menu2Column,
+    minWidth: iconSize,
   });
   addStyleOverride(enhanced.components, 'MuiMenu2Item', 'endAdornment', {
-    paddingLeft: spacing('medium'),
+    paddingLeft: 0,
   });
   addStyleOverride(enhanced.components, 'MuiMenu2CheckboxItem', 'indicator', {
-    minWidth: menu2Column,
+    minWidth: iconSize,
   });
   addStyleOverride(enhanced.components, 'MuiMenu2RadioItem', 'indicator', {
-    minWidth: menu2Column,
+    minWidth: iconSize,
   });
   addStyleOverride(enhanced.components, 'MuiMenu2SubmenuTrigger', 'indicator', {
-    paddingLeft: spacing('xSmall'),
+    paddingLeft: 0,
   });
   // The menu role is on the popup surface, so the MuiList menu rule does not match.
   addStyleOverride(enhanced.components, 'MuiMenu2Popup', 'list', {
@@ -449,7 +448,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
   addStyleOverride(enhanced.components, 'MuiMenu2GroupLabel', 'root', {
     variants: [
       { props: { inset: true }, style: { paddingLeft: menu2TextStart } },
-      { props: { inset: true, disableGutters: true }, style: { paddingLeft: menu2Column } },
+      { props: { inset: true, disableGutters: true }, style: { paddingLeft: menu2TextIndent } },
     ],
   });
   addStyleOverride(enhanced.components, 'MuiMenu2Separator', 'root', {
