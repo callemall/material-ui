@@ -415,6 +415,20 @@ Move icons and shortcut hints to the item props:
 Do not keep `ListItemIcon` and `ListItemText` as item children.
 They keep their List styles: `ListItemText` adds vertical margins, and `ListItemText inset` adds a 56px left padding.
 
+For a radio item with an existing icon, pass it to `icon` instead of `startAdornment` to keep a single leading column.
+Use a distinct `checkedIcon` so the current choice is visible without relying on color:
+
+```jsx
+<MenuRadioGroup defaultValue="list">
+  <MenuRadioItem value="list" icon={<ViewList />} checkedIcon={<Check />}>
+    List view
+  </MenuRadioItem>
+  <MenuRadioItem value="grid" icon={<GridView />} checkedIcon={<Check />}>
+    Grid view
+  </MenuRadioItem>
+</MenuRadioGroup>
+```
+
 ### 7. Update the theme keys
 
 Copy menu styles from `MuiMenu` to `MuiMenu2Popup`, and item styles from `MuiMenuItem` to `MuiMenu2Item`.
@@ -528,14 +542,14 @@ The initial focus props, such as `autoFocus`, have none because Menu v2 sets the
 
 **MenuItem**
 
-| Props to remove         | What to do instead                                                                                                                                                                                                         |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autoFocus`             | Delete it.                                                                                                                                                                                                                 |
-| `dense`                 | Delete it. Menu v2 has no dense mode.                                                                                                                                                                                      |
-| `selected`              | For one current value, use `MenuRadioItem` inside a `MenuRadioGroup`, and add `closeOnClick` to close the menu on selection. For independent toggles, use `MenuCheckboxItem`. See [Update the items](#6-update-the-items). |
-| `focusVisibleClassName` | Use `.Mui-focusVisible` for the keyboard focus indicator. To style the highlighted item for both keyboard and pointer navigation, see [Shared theme styles](/material-ui/react-menu2/#shared-theme-styles).                |
-| `onFocusVisible`        | Delete it.                                                                                                                                                                                                                 |
-| `action`                | Delete it. Menu v2 items have no `action` methods, such as `focusVisible()`.                                                                                                                                               |
+| Props to remove         | What to do instead                                                                                                                                                                                                                                                                                                                                                                             |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoFocus`             | Delete it.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `dense`                 | Delete it. Menu v2 has no dense mode.                                                                                                                                                                                                                                                                                                                                                          |
+| `selected`              | For one current value, use `MenuRadioItem` inside a `MenuRadioGroup`. The default role changes from `menuitem` to `menuitemradio`, so screen readers announce the checked state (`aria-checked`). Radio items add a leading indicator column. Add `closeOnClick` to close the menu on selection. For independent toggles, use `MenuCheckboxItem`. See [Update the items](#6-update-the-items). |
+| `focusVisibleClassName` | Use `.Mui-focusVisible` for the keyboard focus indicator. To style the highlighted item for both keyboard and pointer navigation, see [Shared theme styles](/material-ui/react-menu2/#shared-theme-styles).                                                                                                                                                                                    |
+| `onFocusVisible`        | Delete it.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `action`                | Delete it. Menu v2 items have no `action` methods, such as `focusVisible()`.                                                                                                                                                                                                                                                                                                                   |
 
 ## Behavior changes
 
