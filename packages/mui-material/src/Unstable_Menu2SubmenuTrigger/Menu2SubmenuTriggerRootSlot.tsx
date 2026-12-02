@@ -121,7 +121,11 @@ function Menu2SubmenuTriggerRootSlot(
     className: clsx(menu2SubmenuTriggerClasses.indicator, ownerState.classes?.indicator),
     additionalProps: {
       'aria-hidden': true,
-      children: isRtl ? <KeyboardArrowLeft /> : <KeyboardArrowRight />,
+      children: isRtl ? (
+        <KeyboardArrowLeft fontSize="small" />
+      ) : (
+        <KeyboardArrowRight fontSize="small" />
+      ),
     },
   });
 

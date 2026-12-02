@@ -1,3 +1,4 @@
+import * as React from 'react';
 import resolveProps from '@mui/utils/resolveProps';
 import type { Breakpoint } from '@mui/system';
 import type { Theme } from './createTheme';
@@ -30,6 +31,11 @@ import dialogTitleClasses from '../DialogTitle/dialogTitleClasses';
 import cardContentClasses from '../CardContent/cardContentClasses';
 import dividerClasses from '../Divider/dividerClasses';
 import listItemTextClasses from '../ListItemText/listItemTextClasses';
+import CheckBoxIcon from '../internal/svg-icons/CheckBox';
+import CheckBoxOutlineBlankIcon from '../internal/svg-icons/CheckBoxOutlineBlank';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
+import RadioButtonIcon from '../Radio/RadioButtonIcon';
 
 type ThemeComponents = NonNullable<Theme['components']>;
 
@@ -440,6 +446,24 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
   });
   addStyleOverride(enhanced.components, 'MuiMenu2SubmenuTrigger', 'indicator', {
     paddingLeft: 0,
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2CheckboxItem', {
+    icon: React.createElement(CheckBoxOutlineBlankIcon, { fontSize: 'medium' }),
+    checkedIcon: React.createElement(CheckBoxIcon, { fontSize: 'medium' }),
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2RadioItem', {
+    icon: React.createElement(RadioButtonIcon, { fontSize: 'medium' }),
+    checkedIcon: React.createElement(RadioButtonIcon, { checked: true, fontSize: 'medium' }),
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2SubmenuTrigger', {
+    slotProps: {
+      indicator: {
+        children: React.createElement(
+          enhanced.direction === 'rtl' ? KeyboardArrowLeft : KeyboardArrowRight,
+          { fontSize: 'medium' },
+        ),
+      },
+    },
   });
   // The menu role is on the popup surface, so the MuiList menu rule does not match.
   addStyleOverride(enhanced.components, 'MuiMenu2Popup', 'list', {

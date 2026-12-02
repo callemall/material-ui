@@ -2015,6 +2015,34 @@ describe.skipIf(isJsdom())('density contract', () => {
         });
       });
 
+      test(`${density.id}: Menu2 indicators and the submenu arrow use iconSize`, () => {
+        renderIn(
+          THEMES[density.id],
+          <React.Fragment>
+            {openMenu2(<Menu2CheckboxItem defaultChecked>Bold</Menu2CheckboxItem>)}
+            {openMenu2(
+              <Menu2RadioGroup defaultValue="left">
+                <Menu2RadioItem value="left">Left</Menu2RadioItem>
+              </Menu2RadioGroup>,
+            )}
+            {openMenu2(
+              <Menu2Submenu>
+                <Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>
+                <Menu2SubmenuPopup>
+                  <Menu2Item>Item</Menu2Item>
+                </Menu2SubmenuPopup>
+              </Menu2Submenu>,
+            )}
+          </React.Fragment>,
+        );
+        const iconHeight = (selector: string) => drift(rect(selector).height - density.iconSize);
+        expectNoDrift({
+          checkbox: iconHeight('.MuiMenu2CheckboxItem-indicator svg'),
+          radio: iconHeight('.MuiMenu2RadioItem-indicator svg'),
+          'submenu arrow': iconHeight('.MuiMenu2SubmenuTrigger-indicator svg'),
+        });
+      });
+
       test(`${density.id}: a top-aligned list avatar sits xSmall below the row content edge`, () => {
         renderIn(
           THEMES[density.id],

@@ -359,16 +359,16 @@ describe('Menu2 indicator slots', () => {
         expect(queryIndicator()!.childNodes).to.have.length(0);
       });
 
-      it('applies the icon classes and the default size to the default icon', () => {
+      it('applies the icon classes and the small size to the default icon', () => {
         renderItem({ indicatorIconClassName: 'item-icon-class' });
         const icon = queryIndicator()!.firstElementChild!;
         expect(icon).to.have.class(itemClasses.indicatorIcon);
         expect(icon).to.have.class('item-icon-class');
         const svg = icon.tagName.toLowerCase() === 'svg' ? icon : icon.querySelector('svg')!;
-        expect(svg).to.have.class(svgIconClasses.fontSizeMedium);
+        expect(svg).to.have.class(svgIconClasses.fontSizeSmall);
       });
 
-      ([undefined, 'small'] as const).forEach((fontSize) => {
+      ([undefined, 'medium'] as const).forEach((fontSize) => {
         it(`merges the icon classes into a custom icon (fontSize: ${fontSize})`, () => {
           renderItem({
             checked: true,
@@ -382,7 +382,7 @@ describe('Menu2 indicator slots', () => {
             expect(icon).to.have.class(className),
           );
           expect(icon).to.have.class(
-            fontSize === 'small' ? svgIconClasses.fontSizeSmall : svgIconClasses.fontSizeMedium,
+            fontSize === 'medium' ? svgIconClasses.fontSizeMedium : svgIconClasses.fontSizeSmall,
           );
         });
       });

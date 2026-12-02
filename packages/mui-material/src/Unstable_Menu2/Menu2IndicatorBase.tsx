@@ -22,12 +22,16 @@ const Indicator = React.forwardRef<HTMLDivElement, IndicatorProps>(function Indi
   return <ListItemIcon {...iconProps} ref={ref} />;
 });
 
+// Merge the icon classes and default to the small size, as Checkbox and Radio do.
 export function getMenu2IndicatorIcon(icon: React.ReactNode, className: string) {
-  if (!React.isValidElement<{ className?: string | undefined }>(icon)) {
+  if (
+    !React.isValidElement<{ className?: string | undefined; fontSize?: string | undefined }>(icon)
+  ) {
     return icon;
   }
   return React.cloneElement(icon, {
     className: clsx(className, icon.props.className),
+    fontSize: icon.props.fontSize ?? 'small',
   });
 }
 

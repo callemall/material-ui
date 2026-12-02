@@ -63,8 +63,8 @@ const Menu2CheckboxItemIndicator = styled(Menu2IndicatorBase, {
   ],
 })<{ ownerState: Menu2CheckboxItemOwnerState }>({});
 
-const defaultCheckedIcon = <CheckBoxIcon />;
-const defaultIcon = <CheckBoxOutlineBlankIcon />;
+const defaultCheckedIcon = <CheckBoxIcon fontSize="small" />;
+const defaultIcon = <CheckBoxOutlineBlankIcon fontSize="small" />;
 
 interface Menu2CheckboxItemRootSlotProps extends Pick<
   Menu2CheckboxItemProps,
@@ -156,7 +156,7 @@ Menu2CheckboxItemRootSlot.propTypes /* remove-proptypes */ = {
   baseProps: PropTypes.object.isRequired,
   /**
    * The icon to display when the item is checked.
-   * @default <CheckBoxIcon />
+   * @default <CheckBoxIcon fontSize="small" />
    */
   checkedIcon: PropTypes.node,
   /**
@@ -166,7 +166,7 @@ Menu2CheckboxItemRootSlot.propTypes /* remove-proptypes */ = {
   disableRipple: PropTypes.bool,
   /**
    * The icon to display when the item is unchecked.
-   * @default <CheckBoxOutlineBlankIcon />
+   * @default <CheckBoxOutlineBlankIcon fontSize="small" />
    */
   icon: PropTypes.node,
   /**
@@ -372,12 +372,12 @@ export interface Menu2CheckboxItemProps
   checked?: boolean | undefined;
   /**
    * The icon to display when the item is checked.
-   * @default <CheckBoxIcon />
+   * @default <CheckBoxIcon fontSize="small" />
    */
   checkedIcon?: React.ReactNode;
   /**
    * The icon to display when the item is unchecked.
-   * @default <CheckBoxOutlineBlankIcon />
+   * @default <CheckBoxOutlineBlankIcon fontSize="small" />
    */
   icon?: React.ReactNode;
   /**
@@ -452,7 +452,7 @@ Menu2CheckboxItem.propTypes /* remove-proptypes */ = {
   checked: PropTypes.bool,
   /**
    * The icon to display when the item is checked.
-   * @default <CheckBoxIcon />
+   * @default <CheckBoxIcon fontSize="small" />
    */
   checkedIcon: PropTypes.node,
   /**
@@ -505,7 +505,7 @@ Menu2CheckboxItem.propTypes /* remove-proptypes */ = {
   endAdornment: PropTypes.node,
   /**
    * The icon to display when the item is unchecked.
-   * @default <CheckBoxOutlineBlankIcon />
+   * @default <CheckBoxOutlineBlankIcon fontSize="small" />
    */
   icon: PropTypes.node,
   /**
