@@ -436,12 +436,12 @@ describe('<OTPField />', () => {
       expect(within(group).getByRole('textbox', { name: 'Character 2 of 2' })).toHaveFocus();
     });
 
-    it('uses getInputAriaLabel for subsequent inputs unless they provide their own name', () => {
+    it('uses getAriaLabel for subsequent inputs unless they provide their own name', () => {
       render(
         <OTPField
           aria-label="Verification code"
           length={3}
-          getInputAriaLabel={(position, length) => `Digit ${position} out of ${length}`}
+          getAriaLabel={(position, length) => `Digit ${position} out of ${length}`}
         >
           <OTPFieldInput />
           <OTPFieldInput />

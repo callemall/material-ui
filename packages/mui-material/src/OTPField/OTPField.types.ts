@@ -100,7 +100,7 @@ export interface OTPFieldPropsSizeOverrides {}
 export interface OTPFieldOwnerState extends OTPFieldProps {
   color: NonNullable<OTPFieldProps['color']>;
   fullWidth: boolean;
-  getInputAriaLabel: NonNullable<OTPFieldProps['getInputAriaLabel']>;
+  getAriaLabel: NonNullable<OTPFieldProps['getAriaLabel']>;
   length: number;
   size: NonNullable<OTPFieldProps['size']>;
   variant: NonNullable<OTPFieldProps['variant']>;
@@ -197,11 +197,11 @@ export interface OTPFieldProps
   /**
    * Accessible name for a character after the first. Positions start at one.
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
-   * @default function defaultGetInputAriaLabel(position: number, length: number) {
+   * @default function defaultGetAriaLabel(position: number, length: number) {
    *   return `Character ${position} of ${length}`;
    * }
    */
-  getInputAriaLabel?: ((position: number, length: number) => string) | undefined;
+  getAriaLabel?: ((position: number, length: number) => string) | undefined;
   /** The supporting or error text displayed below the inputs. */
   helperText?: React.ReactNode;
   /** A ref to the first visible character input. */

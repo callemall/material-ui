@@ -223,7 +223,7 @@ The helper text describes the group and each character input. Set `aria-describe
 If you customize the label or helper text, set its ID through `slotProps.label.id` or `slotProps.formHelperText.id` and forward the supplied attributes.
 
 Subsequent inputs have positional labels, such as "Character 2 of 6". The [theme locale](/material-ui/guides/localization/#locale-text) supplies the translations.
-Use `getInputAriaLabel(position, length)` to customize these labels. Positions start at one. To name a single input after the first, pass `aria-label` to that `OTPFieldInput`. To change the labels across your app, set `components.MuiOTPField.defaultProps.getInputAriaLabel`.
+Use `getAriaLabel(position, length)` to customize these labels. Positions start at one. To name a single input after the first, pass `aria-label` to that `OTPFieldInput`. To change the labels across your app, set `components.MuiOTPField.defaultProps.getAriaLabel`.
 
 ### Keyboard and focus
 

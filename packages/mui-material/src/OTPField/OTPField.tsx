@@ -23,7 +23,7 @@ function useUtilityClasses(classes: OTPFieldProps['classes']) {
   return composeClasses(slots, getOTPFieldUtilityClass, classes);
 }
 
-function defaultGetInputAriaLabel(position: number, length: number) {
+function defaultGetAriaLabel(position: number, length: number) {
   return `Character ${position} of ${length}`;
 }
 
@@ -59,7 +59,7 @@ const OTPField = React.forwardRef(function OTPField(
     focused,
     form,
     fullWidth = false,
-    getInputAriaLabel = defaultGetInputAriaLabel,
+    getAriaLabel = defaultGetAriaLabel,
     helperText,
     id: idProp,
     inputMode,
@@ -136,7 +136,7 @@ const OTPField = React.forwardRef(function OTPField(
           error: error || baseState.valid === false,
           focused,
           fullWidth,
-          getInputAriaLabel,
+          getAriaLabel,
           helperText,
           id,
           inputRef,
@@ -254,11 +254,11 @@ OTPField.propTypes /* remove-proptypes */ = {
   /**
    * Accessible name for a character after the first. Positions start at one.
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
-   * @default function defaultGetInputAriaLabel(position: number, length: number) {
+   * @default function defaultGetAriaLabel(position: number, length: number) {
    *   return `Character ${position} of ${length}`;
    * }
    */
-  getInputAriaLabel: PropTypes.func,
+  getAriaLabel: PropTypes.func,
   /**
    * The supporting or error text displayed below the inputs.
    */
