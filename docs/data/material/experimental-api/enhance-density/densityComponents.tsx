@@ -176,6 +176,7 @@ function Menu2Preview({ inset }: { inset: boolean }) {
   return (
     <Box
       ref={setStage}
+      inert
       sx={{
         position: 'relative',
         isolation: 'isolate',
