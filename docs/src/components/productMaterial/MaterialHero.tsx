@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { extendTheme, ThemeProvider } from '@mui/material/styles';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Alert from '@mui/material/Alert';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -195,9 +195,8 @@ function SlideDemo() {
 }
 const { palette: lightPalette } = getDesignTokens('light');
 const { palette: darkPalette } = getDesignTokens('dark');
-const customTheme = extendTheme({
-  cssVarPrefix: 'hero',
-  colorSchemeSelector: 'data-mui-color-scheme',
+const customTheme = createTheme({
+  cssVariables: { cssVarPrefix: 'hero', colorSchemeSelector: 'data-mui-color-scheme' },
   colorSchemes: {
     light: {
       palette: {
@@ -296,7 +295,7 @@ export default function MaterialHero() {
               },
             }}
           >
-            <Stack spacing={4} useFlexGap>
+            <Stack spacing={4}>
               <div>
                 <Accordion
                   elevation={0}
@@ -395,11 +394,7 @@ export default function MaterialHero() {
                 </List>
               </Paper>
             </Stack>
-            <Stack
-              spacing={4}
-              useFlexGap
-              sx={{ ml: 4, '& > .MuiPaper-root': { maxWidth: 'none' } }}
-            >
+            <Stack spacing={4} sx={{ ml: 4, '& > .MuiPaper-root': { maxWidth: 'none' } }}>
               <Box sx={{ display: 'flex', gap: 2, '& button': { textWrap: 'nowrap' } }}>
                 <Button variant="contained" startIcon={<DownloadIcon fontSize="small" />} fullWidth>
                   Install library

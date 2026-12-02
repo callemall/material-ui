@@ -26,7 +26,7 @@
   },
   "scripts": {
     "prebuild": "node ./scripts/stagePublishedDocs.mjs",
-    "build": "code-infra build --tsgo --flat --copy \"published-docs/**:docs\"",
+    "build": "code-infra build-new --copy \"published-docs/**:docs\"",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/material\"",
     "typescript": "tsc -p tsconfig.json",
@@ -52,10 +52,10 @@
     "@types/react-dom": "19.3.0",
     "@types/sinon": "22.0.2",
     "css-mediaquery": "0.1.2",
-    "es-toolkit": "1.52.0",
+    "es-toolkit": "1.53.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-router": "8.4.0",
+    "react-router": "8.5.1",
     "sinon": "22.1.0"
   },
   "peerDependencies": {
@@ -112,6 +112,7 @@
     "./Portal": "./src/Portal/index.ts",
     "./TextareaAutosize": "./src/TextareaAutosize/index.ts",
     "./themeCssVarsAugmentation": "./src/themeCssVarsAugmentation/index.ts",
+    "./themeDensityAugmentation": "./src/themeDensityAugmentation/index.ts",
     "./transitions": "./src/transitions/index.ts",
     "./Unstable_TrapFocus": "./src/Unstable_TrapFocus/index.ts",
     "./useLazyRipple": "./src/useLazyRipple/index.ts",

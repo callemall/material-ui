@@ -24,7 +24,7 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/styled-engine-sc\"",
     "typescript": "tsc -p tsconfig.json"
@@ -39,6 +39,7 @@
   "devDependencies": {
     "@types/prop-types": "15.7.15",
     "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
     "react": "19.3.1",
     "styled-components": "6.6.0"
   },

@@ -566,6 +566,30 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(slider).to.have.attribute('aria-valuenow', '0.4');
     });
 
+    it('should keep the precision of a decimal min when the step is an integer', () => {
+      const { container } = render(<Slider defaultValue={0.5} min={0.5} max={10.5} step={1} />);
+      const slider = screen.getByRole('slider');
+
+      stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+        width: 100,
+        height: 10,
+        bottom: 10,
+        left: 0,
+      }));
+
+      fireEvent.touchStart(
+        container.firstChild,
+        createTouches([{ identifier: 1, clientX: 30, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '3.5');
+
+      fireEvent.touchMove(
+        document.body,
+        createTouches([{ identifier: 1, clientX: 72, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '7.5');
+    });
+
     it('should round value to step precision when using the keyboard', () => {
       render(<Slider defaultValue={0.2} min={0} max={1} step={0.1} shiftStep={0.2} />);
       const slider = screen.getByRole('slider');
@@ -1198,6 +1222,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           });
 
           describe('when `step` is `null` and values are restricted by `marks`', () => {
+            it.each([
+              ['Home', 60, 20],
+              ['End', 40, 80],
+            ])('key: %s selects its boundary mark', async (key, defaultValue, expectedValue) => {
+              const { user } = render(
+                <ThemeProvider theme={createTheme({ direction })}>
+                  <Slider
+                    orientation={orientation}
+                    min={10}
+                    max={90}
+                    step={null}
+                    marks={[{ value: 20 }, { value: 40 }, { value: 60 }, { value: 80 }]}
+                    defaultValue={defaultValue}
+                  />
+                </ThemeProvider>,
+              );
+
+              const slider = screen.getByRole('slider');
+              await user.tab();
+              await user.keyboard(`{${key}}`);
+              expect(slider).to.have.attribute('aria-valuenow', String(expectedValue));
+            });
+
             decrementKeys.forEach((key) => {
               it(`key: ${key} decrements the value`, () => {
                 render(
@@ -1926,6 +1973,79 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         expect(handleChangeCommitted.args[0][1]).to.equal(15);
       },
     );
+  });
+
+  it('should not pass a stale value to onChangeCommitted on touch after an external change', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { container, setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+      width: 100,
+      height: 10,
+      bottom: 10,
+      left: 0,
+    }));
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 1, clientX: 30 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 1, clientX: 30 }]));
+    expect(handleChangeCommitted.args[0][1]).to.equal(30);
+    setProps({ value: 30 });
+    setProps({ value: 0 });
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 2, clientX: 0 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 2, clientX: 0 }]));
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(2);
+    expect(handleChangeCommitted.args[1][1]).to.equal(0);
+  });
+
+  it('should not pass a stale value to onChangeCommitted on key press after an external change', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    const slider = screen.getByRole('slider');
+    act(() => {
+      slider.focus();
+    });
+
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(handleChangeCommitted.args[0][1]).to.equal(1);
+    setProps({ value: 1 });
+    setProps({ value: 0 });
+
+    fireEvent.keyDown(slider, { key: 'Home' });
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(2);
+    expect(handleChangeCommitted.args[1][1]).to.equal(0);
+  });
+
+  it('should not pass a stale value to onChangeCommitted after a drag interrupted by disabling', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { container, setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+      width: 100,
+      height: 10,
+      bottom: 10,
+      left: 0,
+    }));
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 1, clientX: 30 }]));
+    setProps({ disabled: true });
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 1, clientX: 30 }]));
+    setProps({ disabled: false });
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 2, clientX: 0 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 2, clientX: 0 }]));
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(1);
+    expect(handleChangeCommitted.args[0][1]).to.equal(0);
   });
 
   it.skipIf(isJsdom())('should not crash when unmounted during a pointer drag (#26754)', () => {

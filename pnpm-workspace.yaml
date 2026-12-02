@@ -14,10 +14,6 @@ minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@mui/*'
   - '@base-ui/*'
-  # Renovate security update: postcss@8.5.23
-  - postcss@8.5.23
-  # Renovate security update: nx@23.2.1
-  - nx@23.2.1
 # Drop exemptions from minimumReleaseAgeExclude once the lockfile stops resolving them,
 # so the security-update entries Renovate adds do not accumulate.
 minimumReleaseAgeExcludePrune: true
@@ -33,23 +29,22 @@ trustPolicyIgnoreAfter: 525600
 
 catalogs:
   docs:
+    # Match @emotion/cache: a newer stylis prefixer throws on its styles. Renovate skips this entry.
     stylis: '4.2.0'
     '@base-ui/react': '^1.9.0'
-    '@docsearch/react': '^4.7.1'
+    '@docsearch/react': '^5.2.0'
     '@emotion/cache': '^11.14.0'
     '@emotion/react': '^11.14.0'
     '@emotion/server': '^11.11.0'
     '@emotion/styled': '^11.14.1'
-    '@mui/internal-docs-infra': '0.13.1-canary.19'
+    '@mui/internal-docs-infra': '0.13.1-canary.38'
 
 overrides:
-  '@mui/internal-docs-infra': '0.13.1-canary.19'
-  # Both were bundled twice in the docs build
-  'docs>stylis': '4.2.0'
+  # Bundled twice in the docs build
   'docs>react-is': '19.3.1'
   # Migrated from package.json "resolutions" (pnpm 11 ignores that field).
-  caniuse-lite: '^1.0.30001819'
-  '@types/node': '22.20.5'
+  caniuse-lite: '^1.0.30001826'
+  '@types/node': '22.20.7'
   cross-fetch: '^4.1.0'
   '@pigment-css/react': '0.0.31'
   '@pigment-css/unplugin': '0.0.31'

@@ -5,6 +5,7 @@ import type {
   AutocompleteOwnerState,
   AutocompleteProps,
   AutocompleteChangeReason,
+  AutocompleteInputChangeReason,
   AutocompleteRenderGetTagProps,
   AutocompleteRenderValue,
   AutocompleteRenderValueGetItemProps,
@@ -765,4 +766,56 @@ const literalMappedProps = {
 
     return option.label === value.label;
   }}
+/>;
+
+// onInputChange receives a null event on programmatic resets and a createOption reason in freeSolo
+<Autocomplete
+  freeSolo
+  multiple
+  options={['one', 'two']}
+  onInputChange={(event, value, reason) => {
+    expectType<React.SyntheticEvent | null, typeof event>(event);
+    expectType<string, typeof value>(value);
+    expectType<AutocompleteInputChangeReason, typeof reason>(reason);
+    if (reason === 'createOption') {
+      expectType<'createOption', typeof reason>(reason);
+    }
+  }}
+  renderInput={() => null}
+/>;
+
+// Existing handlers that annotate the event as non-nullable remain assignable
+function handleInputChange(
+  event: React.SyntheticEvent,
+  value: string,
+  reason: AutocompleteInputChangeReason,
+) {}
+<Autocomplete options={['one']} onInputChange={handleInputChange} renderInput={() => null} />;
+
+function CustomChip(props: { customChipProp: number; children?: React.ReactNode }) {
+  return <span>{props.customChipProp}</span>;
+}
+
+<UncastStyledAutocomplete
+  {...rawWrapperProps}
+  slotProps={{ chip: { size: 'small' }, listbox: { sx: { maxHeight: 200 } } }}
+/>;
+<UncastStyledAutocomplete
+  {...rawWrapperProps}
+  // @ts-expect-error Uncast styled wrappers keep typed default Chip slot props.
+  slotProps={{ chip: { clickable: 'invalid' } }}
+/>;
+
+<Autocomplete<Option, true, false, false, typeof CustomChip>
+  multiple
+  options={options}
+  renderInput={() => null}
+  slotProps={{ chip: { customChipProp: 1 } }}
+/>;
+<Autocomplete<Option, true, false, false, typeof CustomChip>
+  multiple
+  options={options}
+  renderInput={() => null}
+  // @ts-expect-error Custom ChipComponent prop types must still apply when specified.
+  slotProps={{ chip: { customChipProp: 'invalid' } }}
 />;

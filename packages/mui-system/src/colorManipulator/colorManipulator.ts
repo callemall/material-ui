@@ -58,7 +58,8 @@ export function hexToRgb(color: string): string {
 }
 
 function intToHex(int: number) {
-  const hex = int.toString(16);
+  // Channels can be decimal or out of range, e.g. rgb(127.5, 0, 300)
+  const hex = clamp(Math.round(int), 0, 255).toString(16);
   return hex.length === 1 ? `0${hex}` : hex;
 }
 
@@ -93,11 +94,9 @@ export function decomposeColor(color: string): ColorObject {
   let colorSpace: string | undefined;
 
   if (type === 'color') {
-    values = values.split(' ');
+    // The alpha is separated by a slash, with or without spaces around it: `r g b / a` or `r g b /a`.
+    values = values.split(/\s*\/\s*|\s+/);
     colorSpace = values.shift();
-    if (values.length === 4 && values[3].charAt(0) === '/') {
-      values[3] = values[3].slice(1);
-    }
     if (!['srgb', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec-2020'].includes(colorSpace!)) {
       throw /* minify-error */ new Error(
         `MUI: unsupported \`${colorSpace}\` color space.\n` +
@@ -151,10 +150,12 @@ export function recomposeColor(color: ColorObject): string {
     // Only convert the first 3 values to int (i.e. not alpha)
     values = values.map((n: any, i: number) => (i < 3 ? parseInt(n, 10) : n));
   } else if (type.includes('hsl')) {
-    values[1] = `${values[1]}%`;
-    values[2] = `${values[2]}%`;
+    values = values.map((n: any, i: number) => (i === 1 || i === 2 ? `${n}%` : n));
   }
   if (type.includes('color')) {
+    if (values.length === 4) {
+      values = [...values.slice(0, 3), `/${values[3]}`];
+    }
     values = `${colorSpace} ${values.join(' ')}`;
   } else {
     values = `${values.join(', ')}`;
@@ -186,7 +187,7 @@ export function rgbToHex(color: string): string {
 export function hslToRgb(color: string): string {
   color = decomposeColor(color) as any;
   const { values } = color as any;
-  const h = values[0];
+  const h = ((values[0] % 360) + 360) % 360;
   const s = values[1] / 100;
   const l = values[2] / 100;
   const a = s * Math.min(l, 1 - l);
@@ -256,11 +257,7 @@ export function alpha(color: string, value: number): string {
   if ((color as any).type === 'rgb' || (color as any).type === 'hsl') {
     (color as any).type += 'a';
   }
-  if ((color as any).type === 'color') {
-    (color as any).values[3] = `/${value}`;
-  } else {
-    (color as any).values[3] = value;
-  }
+  (color as any).values[3] = value;
 
   return recomposeColor(color as any);
 }
@@ -366,10 +363,28 @@ export function private_safeEmphasize(
 }
 
 /**
+ * Returns the red, green and blue channels of a color in the range 0 - 255.
+ * @param {string} color - CSS color, i.e. one of: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color()
+ * @returns {number[]} The [r, g, b] channels
+ */
+function getRgbChannels(color: string): number[] {
+  const decomposedColor = decomposeColor(color);
+
+  if (decomposedColor.type.includes('hsl')) {
+    return decomposeColor(hslToRgb(color)).values;
+  }
+  if (decomposedColor.type === 'color') {
+    // color() channels are in the range 0 - 1
+    return decomposedColor.values.slice(0, 3).map((value) => value * 255);
+  }
+  return decomposedColor.values;
+}
+
+/**
  * Blend a transparent overlay color with a background color, resulting in a single
  * RGB color.
- * @param {string} background - CSS color
- * @param {string} overlay - CSS color
+ * @param {string} background - CSS color, i.e. one of: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color()
+ * @param {string} overlay - CSS color, i.e. one of: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color()
  * @param {number} opacity - Opacity multiplier in the range 0 - 1
  * @param {number} [gamma=1.0] - Gamma correction factor. For gamma-correct blending, 2.2 is usual.
  */
@@ -377,13 +392,13 @@ export function blend(background: string, overlay: string, opacity: number, gamm
   const blendChannel = (b: number, o: number) =>
     Math.round((b ** (1 / gamma) * (1 - opacity) + o ** (1 / gamma) * opacity) ** gamma);
 
-  const backgroundColor = decomposeColor(background);
-  const overlayColor = decomposeColor(overlay);
+  const backgroundChannels = getRgbChannels(background);
+  const overlayChannels = getRgbChannels(overlay);
 
   const rgb: [number, number, number] = [
-    blendChannel(backgroundColor.values[0], overlayColor.values[0]),
-    blendChannel(backgroundColor.values[1], overlayColor.values[1]),
-    blendChannel(backgroundColor.values[2], overlayColor.values[2]),
+    blendChannel(backgroundChannels[0], overlayChannels[0]),
+    blendChannel(backgroundChannels[1], overlayChannels[1]),
+    blendChannel(backgroundChannels[2], overlayChannels[2]),
   ];
 
   return recomposeColor({

@@ -25,10 +25,6 @@ import Popper from '@mui/material/Popper';
 import Tooltip from '@mui/material/Tooltip';
 import describeConformance from '../../test/describeConformance';
 
-// Firefox reports fractional `scrollTop` values in Vitest browser mode, so the exact
-// scroll-position assertions below fail. See https://github.com/vitest-dev/vitest/issues/9223
-const isFirefox = /firefox/i.test(navigator.userAgent);
-
 function checkHighlightIs(listbox, expected) {
   const focused = listbox.querySelector(`.${classes.focused}`);
 
@@ -635,30 +631,27 @@ describe('<Autocomplete />', () => {
       expect(handleChange.args[0][1]).to.equal('The');
     });
 
-    it.skipIf(isFirefox)(
-      'preserves listbox scroll position when clearing a mouse-created highlight',
-      async () => {
-        const { user } = render(
-          <Autocomplete
-            resetHighlightOnMouseLeave
-            options={['one', 'two', 'three', 'four', 'five', 'six', 'seven']}
-            renderInput={(params) => <TextField {...params} />}
-            slotProps={{ listbox: { style: { maxHeight: '100px', overflow: 'auto' } } }}
-          />,
-        );
+    it('preserves listbox scroll position when clearing a mouse-created highlight', async () => {
+      const { user } = render(
+        <Autocomplete
+          resetHighlightOnMouseLeave
+          options={['one', 'two', 'three', 'four', 'five', 'six', 'seven']}
+          renderInput={(params) => <TextField {...params} />}
+          slotProps={{ listbox: { style: { maxHeight: '100px', overflow: 'auto' } } }}
+        />,
+      );
 
-        const textbox = screen.getByRole('combobox');
-        await user.click(textbox);
-        const listbox = screen.getByRole('listbox');
-        listbox.scrollTop = 50;
+      const textbox = screen.getByRole('combobox');
+      await user.click(textbox);
+      const listbox = screen.getByRole('listbox');
+      listbox.scrollTop = 50;
 
-        await user.pointer({ target: screen.getByRole('option', { name: 'five' }) });
-        await user.pointer({ target: textbox });
+      await user.pointer({ target: screen.getByRole('option', { name: 'five' }) });
+      await user.pointer({ target: textbox });
 
-        expect(getActiveDescendant(textbox)).to.equal(null);
-        expect(listbox.scrollTop).to.equal(50);
-      },
-    );
+      expect(getActiveDescendant(textbox)).to.equal(null);
+      expect(listbox.scrollTop).to.equal(50);
+    });
   });
 
   describe('highlight synchronisation', () => {
@@ -3986,6 +3979,7 @@ describe('<Autocomplete />', () => {
 
       await view.user.click(screen.getByText('Reset'));
 
+      expect(handleInputChange.lastCall.args[0]).to.equal(null);
       expect(handleInputChange.lastCall.args[1]).to.equal(options[1].name);
       expect(handleInputChange.lastCall.args[2]).to.equal('reset');
     });
@@ -4066,6 +4060,24 @@ describe('<Autocomplete />', () => {
 
       expect(handleInputChange.lastCall.args[1]).to.equal('');
       expect(handleInputChange.lastCall.args[2]).to.equal('removeOption');
+    });
+
+    it('provides a reason on create option', async () => {
+      const handleInputChange = spy();
+      const view = render(
+        <Autocomplete
+          onInputChange={handleInputChange}
+          options={['one', 'two']}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+          freeSolo
+          multiple
+        />,
+      );
+
+      await view.user.type(screen.getByRole('combobox'), 'three{Enter}');
+
+      expect(handleInputChange.lastCall.args[1]).to.equal('');
+      expect(handleInputChange.lastCall.args[2]).to.equal('createOption');
     });
   });
 
@@ -5153,6 +5165,31 @@ describe('<Autocomplete />', () => {
   });
 
   describe('prop: readOnly', () => {
+    it('should not clear the value on Escape when clearOnEscape=true', async () => {
+      const handleChange = spy();
+      const handleKeyDown = spy();
+      const { user } = render(
+        <div onKeyDown={handleKeyDown}>
+          <Autocomplete
+            readOnly
+            clearOnEscape
+            defaultValue="one"
+            options={['one', 'two']}
+            onChange={handleChange}
+            renderInput={(params) => <TextField {...params} />}
+          />
+        </div>,
+      );
+      const textbox = screen.getByRole('combobox');
+
+      await user.click(textbox);
+      await user.keyboard('{Escape}');
+
+      expect(textbox).to.have.value('one');
+      expect(handleChange.callCount).to.equal(0);
+      expect(handleKeyDown.callCount).to.equal(1);
+    });
+
     it('should make the input readonly', () => {
       render(
         <Autocomplete
@@ -5406,7 +5443,7 @@ describe('<Autocomplete />', () => {
   });
 
   // https://github.com/mui/material-ui/issues/36212
-  it.skipIf(isJsdom() || isFirefox)(
+  it.skipIf(isJsdom())(
     'should preserve scrollTop position of the listbox when adding new options on mobile',
     function test() {
       function getOptions(count) {
@@ -5439,7 +5476,7 @@ describe('<Autocomplete />', () => {
   );
 
   // https://github.com/mui/material-ui/issues/40250
-  it.skipIf(isFirefox)('should preserve scrollTop when more options are added', () => {
+  it('should preserve scrollTop when more options are added', () => {
     function OptionsAutocomplete({ options }) {
       return (
         <Autocomplete
@@ -5464,39 +5501,36 @@ describe('<Autocomplete />', () => {
     expect(listbox.scrollTop).to.equal(50);
   });
 
-  it.skipIf(isFirefox)(
-    'should preserve scrollTop when filtered options grow without changing the input',
-    async () => {
-      function OptionsAutocomplete({ options }) {
-        return (
-          <Autocomplete
-            open
-            options={options}
-            renderInput={(params) => <TextField {...params} autoFocus />}
-            slotProps={{ listbox: { style: { maxHeight: '100px', overflow: 'auto' } } }}
-          />
-        );
-      }
-
-      const { rerender, user } = render(
-        <OptionsAutocomplete options={['aaaa1', 'aaaa2', 'aaaa3', 'aaaa4', 'aaa5', 'aaa6']} />,
+  it('should preserve scrollTop when filtered options grow without changing the input', async () => {
+    function OptionsAutocomplete({ options }) {
+      return (
+        <Autocomplete
+          open
+          options={options}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+          slotProps={{ listbox: { style: { maxHeight: '100px', overflow: 'auto' } } }}
+        />
       );
-      const textbox = screen.getByRole('combobox');
-      const listbox = screen.getByRole('listbox');
+    }
 
-      await user.type(textbox, 'aaa');
+    const { rerender, user } = render(
+      <OptionsAutocomplete options={['aaaa1', 'aaaa2', 'aaaa3', 'aaaa4', 'aaa5', 'aaa6']} />,
+    );
+    const textbox = screen.getByRole('combobox');
+    const listbox = screen.getByRole('listbox');
 
-      listbox.scrollTop = 50;
+    await user.type(textbox, 'aaa');
 
-      rerender(
-        <OptionsAutocomplete
-          options={['aaaa1', 'aaaa2', 'aaaa3', 'aaaa4', 'aaa5', 'aaa6', 'aaa7', 'aaa8']}
-        />,
-      );
+    listbox.scrollTop = 50;
 
-      expect(listbox.scrollTop).to.equal(50);
-    },
-  );
+    rerender(
+      <OptionsAutocomplete
+        options={['aaaa1', 'aaaa2', 'aaaa3', 'aaaa4', 'aaa5', 'aaa6', 'aaa7', 'aaa8']}
+      />,
+    );
+
+    expect(listbox.scrollTop).to.equal(50);
+  });
 
   it('should reset scrollTop when deleting input adds matching options', async () => {
     const { user } = render(
@@ -5938,6 +5972,66 @@ describe('<Autocomplete />', () => {
       expect(listbox).not.to.have.property('scrollTop', 0);
     },
   );
+
+  // https://github.com/mui/material-ui/issues/49653
+  describe('options positioned with a CSS transform', () => {
+    const options = Array.from({ length: 30 }, (_, index) => `option ${index}`);
+
+    function TransformedAutocomplete() {
+      return (
+        <Autocomplete
+          disablePortal
+          options={options}
+          renderInput={(params) => <TextField {...params} />}
+          renderOption={(props, option, { index }) => (
+            <li
+              {...props}
+              key={option}
+              style={{
+                position: 'absolute',
+                top: 0,
+                height: 36,
+                transform: `translateY(${index * 36}px)`,
+              }}
+            >
+              {option}
+            </li>
+          )}
+          slotProps={{ listbox: { style: { padding: 0, height: 108 } } }}
+        />
+      );
+    }
+
+    async function expectScrollToFollowHighlight(user) {
+      await user.click(screen.getByRole('combobox'));
+      const listbox = screen.getByRole('listbox');
+
+      await user.keyboard('{ArrowDown>10/}');
+      checkHighlightIs(listbox, 'option 9');
+      expect(listbox.scrollTop).to.be.closeTo(252, 1);
+
+      await user.keyboard('{ArrowUp>9/}');
+      checkHighlightIs(listbox, 'option 0');
+      expect(listbox.scrollTop).to.be.closeTo(0, 1);
+    }
+
+    it.skipIf(isJsdom())('should scroll the highlighted option into view', async () => {
+      const { user } = render(<TransformedAutocomplete />);
+      await expectScrollToFollowHighlight(user);
+    });
+
+    it.skipIf(isJsdom())(
+      'should scroll the highlighted option into view inside a scaled ancestor',
+      async () => {
+        const { user } = render(
+          <div style={{ transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+            <TransformedAutocomplete />
+          </div>,
+        );
+        await expectScrollToFollowHighlight(user);
+      },
+    );
+  });
 
   describe('exit transition', () => {
     it.skipIf(isJsdom())(

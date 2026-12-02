@@ -25,7 +25,7 @@ import defaultShouldSkipGeneratingVar from './shouldSkipGeneratingVar';
 import defaultGetSelector from './createGetSelector';
 import { stringifyTheme } from './stringifyTheme';
 import { light, dark } from './createPalette';
-import { resolveFocusVisible, mergeFocusVisibleInput } from './focusVisible';
+import { attachFocusVisible, mergeFocusVisibleInput } from './focusVisible';
 
 function assignNode(obj, keys) {
   keys.forEach((k) => {
@@ -138,7 +138,7 @@ function attachColorScheme(colorSpace, colorSchemes, scheme, restTheme, colorSch
 export default function createThemeWithVars(options = {}, ...args) {
   const {
     colorSchemes: colorSchemesInput = { light: true },
-    defaultColorScheme: defaultColorSchemeInput,
+    defaultColorScheme = 'light',
     disableCssColorScheme = false,
     cssVarPrefix = 'mui',
     nativeColor = false,
@@ -149,10 +149,6 @@ export default function createThemeWithVars(options = {}, ...args) {
     rootSelector = ':root',
     ...input
   } = options;
-  const firstColorScheme = Object.keys(colorSchemesInput)[0];
-  const defaultColorScheme =
-    defaultColorSchemeInput ||
-    (colorSchemesInput.light && firstColorScheme !== 'light' ? 'light' : firstColorScheme);
   const getCssVar = createGetCssVar(cssVarPrefix);
   const {
     [defaultColorScheme]: defaultSchemeInput,
@@ -402,7 +398,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.Button, 'inheritContainedBg', setCssVarColor('palette-grey-300'));
       setColor(palette.Button, 'inheritContainedHoverBg', setCssVarColor('palette-grey-A100'));
       setColor(palette.Chip, 'defaultBorder', setCssVarColor('palette-grey-400'));
-      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-grey-700'));
+      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-common-black'));
       setColor(palette.Chip, 'defaultIconColor', setCssVarColor('palette-grey-700'));
       setColor(palette.FilledInput, 'bg', 'rgba(0, 0, 0, 0.06)');
       setColor(palette.FilledInput, 'hoverBg', 'rgba(0, 0, 0, 0.09)');
@@ -610,7 +606,9 @@ export default function createThemeWithVars(options = {}, ...args) {
         'border',
         colorMix(
           safeLighten,
-          safeAlpha(nativeColor ? getCssVar('palette-divider') : palette.divider, 1),
+          nativeColor
+            ? `oklch(from ${getCssVar('palette-divider')} l c h / 1)`
+            : safeAlpha(palette.divider, 1),
           0.88,
         ),
       );
@@ -728,7 +726,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.Button, 'inheritContainedBg', setCssVarColor('palette-grey-800'));
       setColor(palette.Button, 'inheritContainedHoverBg', setCssVarColor('palette-grey-700'));
       setColor(palette.Chip, 'defaultBorder', setCssVarColor('palette-grey-700'));
-      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-grey-300'));
+      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-common-white'));
       setColor(palette.Chip, 'defaultIconColor', setCssVarColor('palette-grey-300'));
       setColor(palette.FilledInput, 'bg', 'rgba(255, 255, 255, 0.09)');
       setColor(palette.FilledInput, 'hoverBg', 'rgba(255, 255, 255, 0.13)');
@@ -928,7 +926,9 @@ export default function createThemeWithVars(options = {}, ...args) {
         'border',
         colorMix(
           safeDarken,
-          safeAlpha(nativeColor ? getCssVar('palette-divider') : palette.divider, 1),
+          nativeColor
+            ? `oklch(from ${getCssVar('palette-divider')} l c h / 1)`
+            : safeAlpha(palette.divider, 1),
           0.68,
         ),
       );
@@ -999,10 +999,11 @@ export default function createThemeWithVars(options = {}, ...args) {
   // Default color is the palette var, not a hex: `focusVisible` is spread inline (skipped from var
   // generation, see `shouldSkipGeneratingVar`), so the var adapts per scheme at the CSS level — no
   // per-scheme copy needed here, unlike the no-vars path in `createTheme`.
-  const focusVisibleInput = mergeFocusVisibleInput(options.focusVisible, args);
-  if (focusVisibleInput != null && focusVisibleInput !== false) {
-    theme.focusVisible = resolveFocusVisible(focusVisibleInput, getCssVar('palette-primary-main'));
-  }
+  attachFocusVisible(
+    theme,
+    mergeFocusVisibleInput(options.focusVisible, args),
+    getCssVar('palette-primary-main'),
+  );
 
   const parserConfig = {
     prefix: cssVarPrefix,
