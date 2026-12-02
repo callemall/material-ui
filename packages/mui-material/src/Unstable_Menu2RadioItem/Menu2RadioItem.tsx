@@ -63,8 +63,8 @@ const Menu2RadioItemIndicator = styled(Menu2IndicatorBase, {
 })<{ ownerState: Menu2RadioItemOwnerState }>({});
 
 // Both states use the same element type, so the Radio dot stays mounted and animates.
-const defaultCheckedIcon = <RadioButtonIcon checked fontSize="small" />;
-const defaultIcon = <RadioButtonIcon fontSize="small" />;
+const defaultCheckedIcon = <RadioButtonIcon checked />;
+const defaultIcon = <RadioButtonIcon />;
 
 interface Menu2RadioItemRootSlotProps extends Pick<
   Menu2RadioItemProps,
@@ -156,7 +156,7 @@ Menu2RadioItemRootSlot.propTypes /* remove-proptypes */ = {
   baseProps: PropTypes.object.isRequired,
   /**
    * The icon to display when the item is checked.
-   * @default <RadioButtonIcon checked fontSize="small" />
+   * @default <RadioButtonIcon checked />
    */
   checkedIcon: PropTypes.node,
   /**
@@ -166,7 +166,7 @@ Menu2RadioItemRootSlot.propTypes /* remove-proptypes */ = {
   disableRipple: PropTypes.bool,
   /**
    * The icon to display when the item is unchecked.
-   * @default <RadioButtonIcon fontSize="small" />
+   * @default <RadioButtonIcon />
    */
   icon: PropTypes.node,
   /**
@@ -351,12 +351,12 @@ export interface Menu2RadioItemProps
   children?: React.ReactNode;
   /**
    * The icon to display when the item is checked.
-   * @default <RadioButtonIcon checked fontSize="small" />
+   * @default <RadioButtonIcon checked />
    */
   checkedIcon?: React.ReactNode;
   /**
    * The icon to display when the item is unchecked.
-   * @default <RadioButtonIcon fontSize="small" />
+   * @default <RadioButtonIcon />
    */
   icon?: React.ReactNode;
   /**
@@ -416,7 +416,7 @@ Menu2RadioItem.propTypes /* remove-proptypes */ = {
   // └─────────────────────────────────────────────────────────────────────┘
   /**
    * The icon to display when the item is checked.
-   * @default <RadioButtonIcon checked fontSize="small" />
+   * @default <RadioButtonIcon checked />
    */
   checkedIcon: PropTypes.node,
   /**
@@ -462,7 +462,7 @@ Menu2RadioItem.propTypes /* remove-proptypes */ = {
   endAdornment: PropTypes.node,
   /**
    * The icon to display when the item is unchecked.
-   * @default <RadioButtonIcon fontSize="small" />
+   * @default <RadioButtonIcon />
    */
   icon: PropTypes.node,
   /**

@@ -1,7 +1,7 @@
 {
   "props": {
     "checked": { "type": { "name": "bool" } },
-    "checkedIcon": { "type": { "name": "node" }, "default": "<CheckBoxIcon fontSize=\"small\" />" },
+    "checkedIcon": { "type": { "name": "node" }, "default": "<CheckBoxIcon />" },
     "children": { "type": { "name": "node" } },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "closeOnClick": { "type": { "name": "bool" }, "default": "false" },
@@ -11,10 +11,7 @@
     "disableRipple": { "type": { "name": "bool" }, "default": "false" },
     "divider": { "type": { "name": "bool" }, "default": "false" },
     "endAdornment": { "type": { "name": "node" } },
-    "icon": {
-      "type": { "name": "node" },
-      "default": "<CheckBoxOutlineBlankIcon fontSize=\"small\" />"
-    },
+    "icon": { "type": { "name": "node" }, "default": "<CheckBoxOutlineBlankIcon />" },
     "inset": { "type": { "name": "bool" }, "default": "false" },
     "label": { "type": { "name": "string" } },
     "nativeButton": { "type": { "name": "bool" }, "default": "false" },

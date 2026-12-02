@@ -1,10 +1,7 @@
 {
   "props": {
     "value": { "type": { "name": "any" }, "required": true },
-    "checkedIcon": {
-      "type": { "name": "node" },
-      "default": "<RadioButtonIcon checked fontSize=\"small\" />"
-    },
+    "checkedIcon": { "type": { "name": "node" }, "default": "<RadioButtonIcon checked />" },
     "children": { "type": { "name": "node" } },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "closeOnClick": { "type": { "name": "bool" }, "default": "false" },
@@ -13,7 +10,7 @@
     "disableRipple": { "type": { "name": "bool" }, "default": "false" },
     "divider": { "type": { "name": "bool" }, "default": "false" },
     "endAdornment": { "type": { "name": "node" } },
-    "icon": { "type": { "name": "node" }, "default": "<RadioButtonIcon fontSize=\"small\" />" },
+    "icon": { "type": { "name": "node" }, "default": "<RadioButtonIcon />" },
     "inset": { "type": { "name": "bool" }, "default": "false" },
     "label": { "type": { "name": "string" } },
     "nativeButton": { "type": { "name": "bool" }, "default": "false" },

@@ -474,7 +474,6 @@ For example, after the [Tailwind CSS v4 setup](/material-ui/integrations/tailwi
 ### Checkbox and radio indicators
 
 Use `icon` and `checkedIcon` on `MenuCheckboxItem` and `MenuRadioItem` to change the unchecked and checked icons.
-The icons use `fontSize="small"`, unless the icon element sets its own `fontSize`.
 Set an icon to `null` to hide it for that state.
 The empty indicator stays in place, so the item text stays aligned.
 
