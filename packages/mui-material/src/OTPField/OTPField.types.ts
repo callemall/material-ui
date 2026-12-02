@@ -110,7 +110,11 @@ export interface OTPFieldOwnerState extends OTPFieldProps {
   required: boolean;
 }
 
-type GroupProps = Omit<RootProps, Exclude<keyof OTPFieldBehaviorProps, 'id'> | 'role'>;
+type GroupProps = Omit<
+  RootProps,
+  Exclude<keyof OTPFieldBehaviorProps, 'id'> | 'role' | 'className' | 'style'
+> &
+  Pick<RootHTMLProps, 'className' | 'style'>;
 type LabelRenderProps = Pick<
   useRender.ComponentProps<'label', BaseOTPField.Root.State, React.ComponentPropsWithRef<'label'>>,
   'render'
@@ -136,7 +140,7 @@ export type OTPFieldSlotsAndSlotProps = CreateSlotsAndSlotProps<
         Partial<Record<'disabled' | 'error' | 'required' | 'size' | 'variant', undefined>>
     >;
     label: LayoutSlotProps<FormLabelProps, OTPFieldLabelSlotPropsOverrides & LabelRenderProps>;
-    /** Props for the input group. Its render, className, and style callbacks receive the current field state. */
+    /** Props for the input group. Its render callback receives the current field state. */
     group: LayoutSlotProps<
       GroupProps,
       OTPFieldGroupSlotPropsOverrides & Pick<FormControlProps, 'sx'>

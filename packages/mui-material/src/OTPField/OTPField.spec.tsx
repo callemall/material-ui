@@ -54,13 +54,15 @@ function Test() {
         }}
         slotProps={{
           root: { fullWidth: true, sx: { mt: 1 } },
-          group: {
+          group: ({ size }) => ({
             id: 'recovery-digits',
-            className: (state) => {
+            className: size === 'small' ? 'compact' : undefined,
+            style: { gap: 4 },
+            render: (props, state) => {
               expectType<BaseOTPField.Root.State, typeof state>(state);
-              return state.complete ? 'complete' : undefined;
+              return <div {...props} data-status={state.complete ? 'complete' : 'pending'} />;
             },
-          },
+          }),
           label: ({ required }) => ({
             required,
             render: (props) => <label {...props} htmlFor={props.htmlFor} />,
@@ -119,6 +121,10 @@ function Test() {
       <OTPField slotProps={{ group: { length: 4 } }} />
       {/* @ts-expect-error The group always uses the group role. */}
       <OTPField slotProps={{ group: { role: 'switch' } }} />
+      {/* @ts-expect-error The group expects a class name string. */}
+      <OTPField slotProps={{ group: { className: () => 'compact' } }} />
+      {/* @ts-expect-error The group expects a style object. */}
+      <OTPField slotProps={{ group: () => ({ style: () => ({ gap: 4 }) }) }} />
       {/* @ts-expect-error The field initializes all character inputs. */}
       <OTPFieldInput defaultValue="1" />
       {/* @ts-expect-error A separator has no initial value. */}

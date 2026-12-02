@@ -166,22 +166,11 @@ function OTPFieldLayout({
       (id && `${id}-helper-text`))
     : undefined;
 
-  // The slotProps callback receives Material ownerState. Its className and style callbacks
-  // receive live Base UI state, including whether the code is complete.
-  const {
-    render: groupRender,
-    className,
-    style,
-    ...otherGroupProps
-  } = resolveComponentProps(slotProps?.group, ownerState) ?? {};
-  const resolvedGroupProps = {
-    ...otherGroupProps,
-    className: resolveComponentProps(className, baseState),
-    style: resolveComponentProps(style, baseState),
-  };
+  const { render: groupRender, ...otherGroupProps } =
+    resolveComponentProps(slotProps?.group, ownerState) ?? {};
   const [GroupSlot, groupSlotProps] = useSlot('group', {
     elementType: OTPFieldGroup,
-    externalForwardedProps: { slots, slotProps: { group: resolvedGroupProps } },
+    externalForwardedProps: { slots, slotProps: { group: otherGroupProps } },
     ownerState,
     className: classes.group,
     // Base UI runs the consumer's handlers first for cancellation. useSlot combines the refs.

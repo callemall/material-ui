@@ -129,7 +129,8 @@ The example renders a `<section>` and uses `slotProps.formHelperText.render` to 
 
 {{"component": "file://./demos/render/index.ts"}}
 
-The `label`, `group`, and `formHelperText` slots accept `render(props, state)` through `slotProps`. Use `state.complete` to respond to a complete code. The group's `className` and `style` callbacks receive the same state. A `slotProps` callback receives the resolved field props, such as `size` and `error`.
+The `label`, `group`, and `formHelperText` slots accept `render(props, state)` through `slotProps`. Use `state.complete` in a render callback or the group's `data-complete` attribute in CSS to respond to a complete code.
+To set the group's `className` or `style` based on field props such as `size` or `error`, return them from the `slotProps.group` callback.
 
 Spread the supplied props onto your element and forward its ref. Both `OTPFieldInput` and `OTPFieldSeparator` accept `render` directly. For a custom character input, forward the props and ref to a native `<input>` to preserve focus, typing, and paste.
 

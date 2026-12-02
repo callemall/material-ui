@@ -300,13 +300,15 @@ describe('<OTPField />', () => {
         <OTPField
           label="PIN"
           length={2}
+          size="small"
           slots={{ group: 'section' }}
           slotProps={{
-            group: {
+            group: ({ size }) => ({
               ref: groupRef,
               render: <aside />,
-              className: (state) => (state.complete ? 'complete' : undefined),
-            },
+              className: size === 'small' ? 'compact' : undefined,
+              style: { gap: '4px' },
+            }),
           }}
         >
           <OTPFieldInput />
@@ -317,9 +319,11 @@ describe('<OTPField />', () => {
       const group = screen.getByRole('group', { name: 'PIN' });
       expect(group.tagName).to.equal('SECTION');
       expect(groupRef.current).to.equal(group);
+      expect(group).to.have.class('compact');
+      expect(group.style.gap).to.equal('4px');
       await user.click(within(group).getByRole('textbox', { name: 'PIN' }));
       await user.paste('07');
-      expect(group).to.have.class('complete');
+      expect(group).to.have.attribute('data-complete');
     });
 
     it('keeps label and helper slot IDs linked to every composed input and the group', async () => {
