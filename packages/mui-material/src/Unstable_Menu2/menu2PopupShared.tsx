@@ -31,6 +31,52 @@ import {
 import { Menu2SubmenuClosingState } from './Menu2SubmenuClosingContext';
 import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 
+function Menu2Transition({
+  slot: Transition,
+  state: { open, transitionStatus },
+  duration,
+  slotProps,
+  children,
+}: {
+  slot: React.JSXElementConstructor<GrowProps> & { muiSupportAuto?: boolean | undefined };
+  state: BaseMenu.Popup.State;
+  duration: GrowProps['timeout'];
+  slotProps: Partial<GrowProps> | undefined;
+  children: React.ReactElement;
+}) {
+  const props = {
+    timeout: duration === 'auto' && !Transition.muiSupportAuto ? undefined : duration,
+    ...slotProps,
+  };
+  const { timeout, style } = props;
+  const enterTimeout =
+    timeout != null && typeof timeout === 'object' ? (timeout.enter ?? 0) : timeout;
+  const instantEnter =
+    enterTimeout === 0 && style?.transitionDuration == null && style?.transitionDelay == null;
+  const [readyForInstantEnter, setReadyForInstantEnter] = React.useState(false);
+
+  // Animated entries wait for Base UI to remove its starting style. For an instant entry,
+  // switch `in` after mount but before paint so the slot still receives an enter callback.
+  useEnhancedEffect(() => {
+    if (instantEnter) {
+      setReadyForInstantEnter(true);
+    }
+  }, [instantEnter]);
+
+  return (
+    <Transition
+      {...props}
+      appear={false}
+      in={open && (transitionStatus !== 'starting' || (instantEnter && readyForInstantEnter))}
+      mountOnEnter={false}
+      unmountOnExit={false}
+      style={{ ...style, ...(open && { visibility: 'visible' }) }}
+    >
+      {children}
+    </Transition>
+  );
+}
+
 function Menu2ScrollLock({
   locked,
   popupRef,
@@ -152,22 +198,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   const PortalSlot = slots?.portal ?? defaultSlots.portal;
   const PositionerSlot = slots?.positioner ?? defaultSlots.positioner;
   const TransitionSlot = slots?.transition === undefined ? Grow : slots.transition;
-  const transitionProps: Partial<GrowProps> = {
-    timeout:
-      transitionDuration === 'auto' &&
-      !(TransitionSlot as (React.ElementType & { muiSupportAuto?: boolean | undefined }) | null)
-        ?.muiSupportAuto
-        ? undefined
-        : transitionDuration,
-    ...resolveComponentProps(slotProps?.transition, ownerState),
-  };
-  const { timeout } = transitionProps;
-  const enterTimeout =
-    timeout != null && typeof timeout === 'object' ? (timeout.enter ?? 0) : timeout;
-  const instantEnter =
-    enterTimeout === 0 &&
-    transitionProps.style?.transitionDuration == null &&
-    transitionProps.style?.transitionDelay == null;
+  const transitionProps = resolveComponentProps(slotProps?.transition, ownerState);
   // The visual backdrop renders only when configured; null removes it.
   // It never blocks clicks: a modal menu renders an internal layer for that.
   const BackdropSlot =
@@ -218,14 +249,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     ...backdropSlotOtherProps
   } = resolvedBackdropProps;
   const popupRef = React.useRef<HTMLDivElement>(null);
-  // Start a zero-duration entry on mount, before paint. It is still an enter, not an appear.
-  const [instantEnterNode, setInstantEnterNode] = React.useState<HTMLDivElement | null>(null);
-  const handleRootRef = useForkRef(
-    ref,
-    rootSlotRef,
-    popupRef,
-    TransitionSlot && instantEnter ? setInstantEnterNode : null,
-  );
+  const handleRootRef = useForkRef(ref, rootSlotRef, popupRef);
   // Keep focus off the body on an outside press, or a Dialog's FocusTrap takes it before
   // Base UI returns it. Focus leaves the items, so Enter during the exit selects nothing.
   const handleBlockerMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -388,25 +412,15 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
               ) : (
                 <RootSlot {...mergedRootProps} />
               );
-            // Animated entries wait for Base UI to remove its initial transition:none.
             const surface = TransitionSlot ? (
-              <TransitionSlot
-                {...transitionProps}
-                appear={false}
-                in={
-                  state.open &&
-                  (state.transitionStatus !== 'starting' ||
-                    (instantEnter && instantEnterNode != null))
-                }
-                mountOnEnter={false}
-                unmountOnExit={false}
-                style={{
-                  ...transitionProps.style,
-                  ...(state.open && { visibility: 'visible' }),
-                }}
+              <Menu2Transition
+                slot={TransitionSlot}
+                state={state}
+                duration={transitionDuration}
+                slotProps={transitionProps}
               >
                 {root}
-              </TransitionSlot>
+              </Menu2Transition>
             ) : (
               root
             );

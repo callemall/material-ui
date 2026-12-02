@@ -165,12 +165,23 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
     expect(popup.isConnected).to.equal(false);
   });
 
+  function WrappedGrow(props: GrowProps) {
+    return <Grow {...props} />;
+  }
+
   [
-    { duration: 0, keepMounted: false, timeout: undefined },
-    { duration: 300, keepMounted: true, timeout: { enter: 0, exit: 300 } },
-    { duration: { exit: 300 }, keepMounted: false, timeout: undefined },
-  ].forEach(({ duration, keepMounted, timeout }) => {
-    it(`shows the popup on the first frame with timeout=${JSON.stringify(timeout ?? duration)}, keepMounted=${keepMounted}`, async () => {
+    { name: 'default Grow', duration: 0 },
+    {
+      name: 'Fade',
+      transition: Fade,
+      duration: 300,
+      keepMounted: true,
+      timeout: { enter: 0, exit: 300 },
+    },
+    { name: 'Zoom', transition: Zoom, duration: { exit: 300 } },
+    { name: 'wrapped Grow', transition: WrappedGrow, duration: 0 },
+  ].forEach(({ name, transition, duration, keepMounted = false, timeout }) => {
+    it(`shows the popup on the first frame with ${name} and an instant entry`, async () => {
       const completed = vi.fn();
       const entering = vi.fn();
       const firstFrame = vi.fn();
@@ -192,6 +203,7 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
             ref={ref}
             keepMounted={keepMounted}
             transitionDuration={duration}
+            slots={{ transition }}
             slotProps={{
               transition: {
                 ...(timeout && { timeout }),
