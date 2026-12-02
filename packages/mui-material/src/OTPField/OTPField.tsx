@@ -79,6 +79,7 @@ const OTPField = React.forwardRef(function OTPField(
     slots,
     validationType,
     value,
+    variant = 'outlined',
     ...other
   } = props;
   const id = useId(idProp);
@@ -143,6 +144,7 @@ const OTPField = React.forwardRef(function OTPField(
           render,
           required: baseState.required,
           size,
+          variant,
         };
 
         return (
@@ -209,7 +211,7 @@ OTPField.propTypes /* remove-proptypes */ = {
    */
   className: PropTypes.string,
   /**
-   * The theme palette color of the focused character's outline.
+   * The theme palette color of the focused character input.
    * To use a [custom palette color](https://mui.com/material-ui/customization/palette/#custom-colors)
    * in TypeScript, augment `OTPFieldPropsColorOverrides`.
    * @default 'primary'
@@ -368,6 +370,11 @@ OTPField.propTypes /* remove-proptypes */ = {
    * The code when controlling the field. Use an empty string for an empty field.
    */
   value: PropTypes.string,
+  /**
+   * The variant used for each character input.
+   * @default 'outlined'
+   */
+  variant: PropTypes.oneOf(['filled', 'outlined', 'standard']),
 } as any;
 
 export default OTPField;

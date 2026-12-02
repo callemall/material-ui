@@ -22,6 +22,13 @@ Try pasting a six-digit code into the first input. On supported browsers, the de
 
 {{"component": "file://./demos/basic/index.ts"}}
 
+## Variants
+
+Choose `outlined` (default), `filled`, or `standard` to match a `TextField` in the same form.
+Each character uses the selected variant, with one label above the group.
+
+{{"component": "file://./demos/variants/index.ts"}}
+
 ## Form props
 
 Set `required` to prevent form submission until the code is complete.
@@ -69,7 +76,7 @@ Use `size="small"` for more compact character inputs. The default size is `mediu
 
 ## Color
 
-The `color` prop changes the focused input's outline. The default is `primary`, and the `error` state takes precedence.
+The `color` prop changes the focused input's outline or underline. The default is `primary`, and the `error` state takes precedence.
 Focus an input in each field to see its color.
 
 {{"component": "file://./demos/color/index.ts"}}
@@ -98,7 +105,7 @@ To restore an initial code on reset, use a [controlled field](#controlled-and-un
 
 ### Individual inputs
 
-**Set `value` and `name` on `OTPField`.** Each `OTPFieldInput` displays one character from the field's value and ignores `value` and `name` passed directly to it.
+Set `id`, `name`, and `value` on `OTPField`. The field assigns the first character its `id`, derives an ID for each subsequent character, and submits the whole code under one name. These rules also apply when you pass a JSX element to `OTPFieldInput.render`.
 
 Pass per-character attributes, event handlers, or a ref to an `OTPFieldInput` child. In this example, `aria-label` gives the second input the accessible name "Check digit", and `slotProps.group.sx` adds space between the inputs.
 
@@ -129,15 +136,18 @@ Use `slots` to replace an entire component. A replacement takes precedence over 
 
 ### Theme overrides
 
-Set whole-field defaults such as `size` and `color` under `components.MuiOTPField`. Its `styleOverrides` keys are `root`, `label`, `group`, and `formHelperText`.
+Set whole-field defaults such as `variant`, `size`, and `color` under `components.MuiOTPField`. Its `styleOverrides` keys are `root`, `label`, `group`, and `formHelperText`.
 
 Use `MuiOTPFieldInput` to customize every character input, including the ones the field creates for you. Use `MuiOTPFieldSeparator` to customize separators. Both components support `defaultProps`, `styleOverrides.root`, and theme variants.
-The example rounds each character input with `MuiOTPFieldInput.styleOverrides.root` and displays a slash with `MuiOTPFieldSeparator.defaultProps.children`.
+The example makes the characters bold with `MuiOTPFieldInput.styleOverrides.root` and displays a slash with `MuiOTPFieldSeparator.defaultProps.children`.
 
 {{"component": "file://./demos/theme/index.ts"}}
 
 To style the inputs or separators in a single field, use `& .MuiOTPFieldInput-root` or `& .MuiOTPFieldSeparator-root` in the field's `sx` prop.
 The same selectors work in a `MuiOTPField` theme variant, for example to change the input width when `size="small"`. You can import the class names as `otpFieldInputClasses.root` and `otpFieldSeparatorClasses.root` from `@mui/material/OTPField`. Learn more about [themed components](/material-ui/customization/theme-components/).
+
+To style the boxes around the characters, target the Material input for the selected variant.
+For example, `sx={{ '& .MuiOutlinedInput-root': { borderRadius: '50%' } }}` on an outlined `OTPField` rounds every box.
 
 ### Data attributes
 
@@ -153,7 +163,8 @@ You can also import the attribute names from `@mui/material/OTPField` for use in
 ## Anatomy
 
 The root `FormControl` contains the optional `FormLabel`, the group of character inputs, and the optional `FormHelperText`.
-This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between two pairs of inputs.
+Each native character input sits inside an `OutlinedInput`, `FilledInput`, or `Input`.
+This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between two pairs of outlined inputs.
 
 ```html
 <div class="MuiOTPField-root">
@@ -164,11 +175,31 @@ This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between 
     aria-labelledby="pin-label"
     aria-describedby="pin-helper-text"
   >
-    <input class="MuiOTPFieldInput-root" id="pin" aria-labelledby="pin-label" />
-    <input class="MuiOTPFieldInput-root" id="pin-2" aria-label="Character 2 of 4" />
+    <div class="MuiOutlinedInput-root">
+      <input class="MuiOTPFieldInput-root" id="pin" aria-labelledby="pin-label" />
+    </div>
+    <div class="MuiOutlinedInput-root">
+      <input
+        class="MuiOTPFieldInput-root"
+        id="pin-2"
+        aria-label="Character 2 of 4"
+      />
+    </div>
     <div class="MuiOTPFieldSeparator-root" aria-hidden="true">-</div>
-    <input class="MuiOTPFieldInput-root" id="pin-3" aria-label="Character 3 of 4" />
-    <input class="MuiOTPFieldInput-root" id="pin-4" aria-label="Character 4 of 4" />
+    <div class="MuiOutlinedInput-root">
+      <input
+        class="MuiOTPFieldInput-root"
+        id="pin-3"
+        aria-label="Character 3 of 4"
+      />
+    </div>
+    <div class="MuiOutlinedInput-root">
+      <input
+        class="MuiOTPFieldInput-root"
+        id="pin-4"
+        aria-label="Character 4 of 4"
+      />
+    </div>
   </div>
   <p class="MuiOTPField-formHelperText" id="pin-helper-text">
     Enter all four digits.

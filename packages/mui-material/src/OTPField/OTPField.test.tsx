@@ -1,12 +1,20 @@
 import * as React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Field } from '@base-ui/react/field';
-import { createRenderer, screen, within } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
+import { filledInputClasses } from '@mui/material/FilledInput';
 import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
+import { inputClasses } from '@mui/material/Input';
+import { inputBaseClasses } from '@mui/material/InputBase';
+import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type { OTPFieldOwnerState } from '@mui/material/OTPField';
-import OTPField, { OTPFieldInput, otpFieldClasses as classes } from '@mui/material/OTPField';
+import OTPField, {
+  OTPFieldInput,
+  OTPFieldSeparator,
+  otpFieldClasses as classes,
+} from '@mui/material/OTPField';
 import describeConformance from '../../test/describeConformance';
 
 describe('<OTPField />', () => {
@@ -41,6 +49,85 @@ describe('<OTPField />', () => {
   });
 
   describe('composition', () => {
+    it.each([
+      [outlinedInputClasses.root, undefined],
+      [filledInputClasses.root, 'filled'],
+      [inputClasses.root, 'standard'],
+    ] as const)('uses %s for each character', (rootClass, variant) => {
+      render(<OTPField label="Code" length={2} variant={variant} />);
+      for (const input of screen.getAllByRole('textbox')) {
+        expect(input.parentElement).to.have.class(rootClass);
+      }
+    });
+
+    it('highlights only the first empty box when focus is redirected there', async () => {
+      const { user } = render(<OTPField label="Code" length={2} />);
+      const [first, second] = screen.getAllByRole('textbox');
+
+      await user.click(second);
+
+      expect(first.parentElement).to.have.class(inputBaseClasses.focused);
+      expect(second.parentElement).not.to.have.class(inputBaseClasses.focused);
+      expect(screen.getByText('Code')).to.have.class(formLabelClasses.focused);
+    });
+
+    it('keeps focus handling on the input supplied by the Material theme', async () => {
+      const ThemeInput = React.forwardRef<
+        HTMLInputElement,
+        React.ComponentPropsWithoutRef<'input'> & { ownerState?: { size?: string } }
+      >(function ThemeInput({ ownerState, ...props }, ref) {
+        return <input {...props} ref={ref} data-size={ownerState?.size} />;
+      });
+      const theme = createTheme({
+        components: { MuiOutlinedInput: { defaultProps: { slots: { input: ThemeInput } } } },
+      });
+      const handleFocus = vi.fn();
+      const { user } = render(
+        <ThemeProvider theme={theme}>
+          <OTPField length={2} label="Code" size="small">
+            <OTPFieldInput />
+            <OTPFieldInput onFocus={handleFocus} />
+          </OTPField>
+        </ThemeProvider>,
+      );
+      const [first, second] = screen.getAllByRole('textbox');
+      expect(second).to.have.attribute('data-size', 'small');
+      await user.click(second);
+      expect(handleFocus).toHaveBeenCalledWith(expect.objectContaining({ target: second }));
+      expect(first).toHaveFocus();
+    });
+
+    it('uses the entire code to determine whether the label and helper text are filled', async () => {
+      const { user } = render(
+        <OTPField label="Code" helperText="Two digits" length={2} defaultValue="1" />,
+      );
+      const label = screen.getByText('Code');
+      const helper = screen.getByText('Two digits');
+
+      expect(label).to.have.class(formLabelClasses.filled);
+      expect(helper).to.have.class(formHelperTextClasses.filled);
+
+      await user.click(screen.getByRole('textbox', { name: 'Code' }));
+      await user.keyboard('{Backspace}');
+      expect(label).not.to.have.class(formLabelClasses.filled);
+      expect(helper).not.to.have.class(formHelperTextClasses.filled);
+    });
+
+    it.skipIf(isJsdom())('shares the available width between boxes around a separator', () => {
+      render(
+        <div style={{ width: 240 }}>
+          <OTPField label="Code" length={2} fullWidth slotProps={{ group: { style: { gap: 0 } } }}>
+            <OTPFieldInput />
+            <OTPFieldSeparator style={{ width: 24 }} />
+            <OTPFieldInput />
+          </OTPField>
+        </div>,
+      );
+      for (const input of screen.getAllByRole('textbox')) {
+        expect(input.getBoundingClientRect().width).to.equal((240 - 24) / 2);
+      }
+    });
+
     it('passes input theme defaults to generated inputs and their root style override', () => {
       let overridePlaceholder: string | undefined;
       const theme = createTheme({
@@ -371,6 +458,7 @@ describe('<OTPField />', () => {
         .and.have.class(formLabelClasses.required);
       for (const input of screen.getAllByRole('textbox')) {
         expect(input).not.to.have.attribute('aria-invalid');
+        expect(input.parentElement).to.have.class(inputBaseClasses.disabled);
       }
     });
 
@@ -402,6 +490,7 @@ describe('<OTPField />', () => {
         .and.have.class(formHelperTextClasses.sizeSmall);
       screen.getAllByRole('textbox').forEach((input) => {
         expect(input).to.have.attribute('aria-invalid', 'true');
+        expect(input.parentElement).to.have.class(inputBaseClasses.error);
       });
     });
   });

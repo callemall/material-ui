@@ -11,7 +11,7 @@ const customTheme = (outerTheme: Theme): Theme => ({
       defaultProps: { size: 'small', color: 'secondary' },
     },
     MuiOTPFieldInput: {
-      styleOverrides: { root: { borderRadius: '50%' } },
+      styleOverrides: { root: { fontWeight: 'bold' } },
     },
     MuiOTPFieldSeparator: {
       defaultProps: { children: '/' },

@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import type { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
+import type { useRender } from '@base-ui/react/use-render';
 import type { OverridableStringUnion } from '@mui/types';
 import type { FormControlProps } from '../FormControl';
 import type { FormHelperTextProps } from '../FormHelperText';
@@ -102,13 +103,18 @@ export interface OTPFieldOwnerState extends OTPFieldProps {
   getInputAriaLabel: NonNullable<OTPFieldProps['getInputAriaLabel']>;
   length: number;
   size: NonNullable<OTPFieldProps['size']>;
+  variant: NonNullable<OTPFieldProps['variant']>;
   error: boolean;
   disabled: boolean;
   readOnly: boolean;
   required: boolean;
 }
 
-type GroupProps = Omit<RootProps, keyof OTPFieldBehaviorProps | 'role'>;
+type GroupProps = Omit<RootProps, Exclude<keyof OTPFieldBehaviorProps, 'id'> | 'role'>;
+type LabelRenderProps = Pick<
+  useRender.ComponentProps<'label', BaseOTPField.Root.State, React.ComponentPropsWithRef<'label'>>,
+  'render'
+>;
 type LayoutSlotProps<Props, Overrides> = SlotComponentProps<
   React.FC<Props>,
   // Keep functions out of the object form so slot callbacks have their return value checked.
@@ -127,12 +133,9 @@ export type OTPFieldSlotsAndSlotProps = CreateSlotsAndSlotProps<
     root: LayoutSlotProps<
       FormControlProps,
       OTPFieldRootSlotPropsOverrides &
-        Partial<Record<'disabled' | 'error' | 'required' | 'size', undefined>>
+        Partial<Record<'disabled' | 'error' | 'required' | 'size' | 'variant', undefined>>
     >;
-    label: LayoutSlotProps<
-      FormLabelProps,
-      OTPFieldLabelSlotPropsOverrides & Pick<RootProps, 'render'>
-    >;
+    label: LayoutSlotProps<FormLabelProps, OTPFieldLabelSlotPropsOverrides & LabelRenderProps>;
     /** Props for the input group. Its render, className, and style callbacks receive the current field state. */
     group: LayoutSlotProps<
       GroupProps,
@@ -161,7 +164,7 @@ export interface OTPFieldProps
   /** A CSS class name applied to the outer root element. */
   className?: string | undefined;
   /**
-   * The theme palette color of the focused character's outline.
+   * The theme palette color of the focused character input.
    * To use a [custom palette color](https://mui.com/material-ui/customization/palette/#custom-colors)
    * in TypeScript, augment `OTPFieldPropsColorOverrides`.
    * @default 'primary'
@@ -212,4 +215,9 @@ export interface OTPFieldProps
   slots?: OTPFieldSlotsAndSlotProps['slots'] | undefined;
   /** System styles for the outer root element. */
   sx?: FormControlProps['sx'] | undefined;
+  /**
+   * The variant used for each character input.
+   * @default 'outlined'
+   */
+  variant?: FormControlProps['variant'] | undefined;
 }

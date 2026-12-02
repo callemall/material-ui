@@ -1,11 +1,57 @@
 'use client';
 
 import * as React from 'react';
+import { mergeProps } from '@base-ui/react/merge-props';
 import type { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
 import { useRender } from '@base-ui/react/use-render';
+import { useDefaultProps } from '../DefaultPropsProvider';
+import FormControlContext from '../FormControl/FormControlContext';
+import FilledInput from '../FilledInput';
+import Input from '../Input';
+import type { InputBaseProps } from '../InputBase';
+import OutlinedInput from '../OutlinedInput';
+import type { Interpolation } from '../styles';
 import { styled } from '../zero-styled';
 import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
 import type { OTPFieldInputProps } from './OTPFieldInput';
+
+interface RenderInputProps extends React.ComponentPropsWithoutRef<'input'> {
+  as?: React.ElementType | undefined;
+  ownerState?: object | undefined;
+  otpFieldOnFocus?: React.FocusEventHandler<HTMLInputElement> | undefined;
+  render?: useRender.RenderProp | undefined;
+}
+
+/** @ignore - internal component. */
+const RenderInput = React.forwardRef(function RenderInput(
+  { as: InputSlot, ownerState, otpFieldOnFocus, render, ...inputProps }: RenderInputProps,
+  ref: React.ForwardedRef<HTMLInputElement>,
+) {
+  // The label, displayed character, and form entry belong to OTPField.
+  const inputRender = React.isValidElement<React.ComponentPropsWithoutRef<'input'>>(render)
+    ? React.cloneElement(render, { id: inputProps.id, value: inputProps.value, name: undefined })
+    : render;
+  return useRender({
+    defaultTagName: 'input',
+    render:
+      inputRender ??
+      (InputSlot && <InputSlot {...(typeof InputSlot !== 'string' && { ownerState })} />),
+    // Let Material mark this input focused before Base UI can redirect focus to an earlier input.
+    props: mergeProps<'input'>({ onFocus: otpFieldOnFocus }, inputProps),
+    ref,
+  });
+});
+
+const containerStyles: Interpolation<{ fullWidth?: boolean | undefined }> = {
+  minWidth: 0,
+  variants: [{ props: { fullWidth: true }, style: { flex: '1 1 0' } }],
+};
+
+const variantComponent = {
+  standard: { InputComponent: styled(Input)(containerStyles), name: 'MuiInput' },
+  filled: { InputComponent: styled(FilledInput)(containerStyles), name: 'MuiFilledInput' },
+  outlined: { InputComponent: styled(OutlinedInput)(containerStyles), name: 'MuiOutlinedInput' },
+};
 
 interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'input'> {
   fieldState: OTPFieldOwnerState;
@@ -16,50 +62,52 @@ interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'inpu
 
 /** @ignore - internal component. */
 const InputElement = React.forwardRef(function InputElement(
-  { fieldState, inputRef, render, state, ...inputProps }: OTPFieldInputElementProps,
+  { fieldState, inputRef, render, state, onFocus, ...inputProps }: OTPFieldInputElementProps,
   ref: React.ForwardedRef<HTMLInputElement>,
 ) {
-  // useRender attaches Base UI's input ref, the field's inputRef, and any ref on the render element.
-  return useRender({
-    defaultTagName: 'input',
-    render: typeof render === 'function' ? (props) => render(props, state) : render,
-    props: inputProps,
-    ref: [ref, inputRef ?? null],
+  const { InputComponent, name } = variantComponent[fieldState.variant];
+  const { slots } = useDefaultProps<{
+    slots?: { input?: InputBaseProps['inputComponent'] | undefined } | undefined;
+  }>({
+    props: {},
+    // Read the selected Material input's slot so it receives the OTP handlers and ref.
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name
+    name,
   });
+  const themedInput = slots?.input;
+  const inputRender: RenderInputProps['render'] =
+    typeof render === 'function' ? (props) => render(props, state) : render;
+  const htmlInputProps = { ...inputProps, ref, render: inputRender, otpFieldOnFocus: onFocus };
+
+  // The outer FormControl tracks the whole group. Each character needs its own focused state.
+  return (
+    <FormControlContext.Provider value={undefined}>
+      <InputComponent
+        color={fieldState.color}
+        disabled={inputProps.disabled}
+        error={fieldState.error}
+        fullWidth={fieldState.fullWidth}
+        readOnly={inputProps.readOnly}
+        size={fieldState.size}
+        type={inputProps.type}
+        autoFocus={inputProps.autoFocus}
+        {...(fieldState.variant === 'filled' && { hiddenLabel: true })}
+        slots={themedInput ? { input: RenderInput } : undefined}
+        inputComponent={themedInput ?? RenderInput}
+        inputRef={inputRef}
+        slotProps={{ input: htmlInputProps }}
+      />
+    </FormControlContext.Provider>
+  );
 });
 
 const OTPFieldInputElement = styled(InputElement, { name: 'MuiOTPFieldInput', slot: 'Root' })<{
   ownerState: OTPFieldInputProps;
-}>(({ theme, fieldState }) => {
-  const { palette, shape } = theme.vars || theme;
-  const small = fieldState.size === 'small';
-
-  return {
-    ...theme.typography.body1,
-    boxSizing: 'border-box',
-    width: theme.spacing(small ? 5 : 6),
-    flex: fieldState.fullWidth ? '1 1 0' : undefined,
-    minWidth: 0,
-    height: theme.spacing(small ? 5 : 7),
-    padding: 0,
-    textAlign: 'center',
-    fontVariantNumeric: 'tabular-nums',
-    color: palette.text.primary,
-    backgroundColor: 'transparent',
-    border: '1px solid',
-    borderColor: fieldState.error ? palette.error.main : palette.text.secondary,
-    borderRadius: shape.borderRadius,
-    '&:focus': {
-      outline: '2px solid',
-      outlineColor:
-        palette[fieldState.error ? 'error' : fieldState.color]?.main ?? palette.primary.main,
-      outlineOffset: -2,
-    },
-    '&:disabled': {
-      color: palette.text.disabled,
-      borderColor: palette.action.disabled,
-    },
-  };
-});
+}>(({ theme, fieldState }) => ({
+  width: fieldState.fullWidth ? '100%' : theme.spacing(fieldState.size === 'small' ? 5 : 6),
+  paddingInline: 0,
+  textAlign: 'center',
+  fontVariantNumeric: 'tabular-nums',
+}));
 
 export default OTPFieldInputElement;

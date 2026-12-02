@@ -79,7 +79,14 @@
       },
       "default": "'numeric'"
     },
-    "value": { "type": { "name": "string" } }
+    "value": { "type": { "name": "string" } },
+    "variant": {
+      "type": {
+        "name": "enum",
+        "description": "'filled'<br>&#124;&nbsp;'outlined'<br>&#124;&nbsp;'standard'"
+      },
+      "default": "'outlined'"
+    }
   },
   "name": "OTPField",
   "imports": [

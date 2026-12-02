@@ -30,6 +30,7 @@ function Test() {
       <OTPField
         label="Recovery code"
         color="secondary"
+        variant="filled"
         fullWidth
         length={4}
         name="code"
@@ -54,12 +55,16 @@ function Test() {
         slotProps={{
           root: { fullWidth: true, sx: { mt: 1 } },
           group: {
+            id: 'recovery-digits',
             className: (state) => {
               expectType<BaseOTPField.Root.State, typeof state>(state);
               return state.complete ? 'complete' : undefined;
             },
           },
-          label: ({ required }) => ({ required }),
+          label: ({ required }) => ({
+            required,
+            render: (props) => <label {...props} htmlFor={props.htmlFor} />,
+          }),
           formHelperText: { id: 'recovery-hint' },
         }}
       >
@@ -84,6 +89,8 @@ function Test() {
         <OTPFieldInput />
       </OTPField>
       <OTPField defaultValue="0012" />
+      {/* @ts-expect-error The character boxes use a Material input variant. */}
+      <OTPField variant="contained" />
       {/* @ts-expect-error Use render to change the outer element. */}
       <OTPField component="section" />
       {/* @ts-expect-error The outer element is customized with the field's render prop. */}

@@ -8,6 +8,7 @@ import { useRender } from '@base-ui/react/use-render';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
 import { useRtl } from '@mui/system/RtlProvider';
 import FormControl from '../FormControl';
+import FormControlContext from '../FormControl/FormControlContext';
 import FormHelperText from '../FormHelperText';
 import FormLabel from '../FormLabel';
 import useSlot from '../utils/useSlot';
@@ -68,6 +69,22 @@ function getRenderElement(render: OTPFieldProps['render'], slot: React.ElementTy
     : undefined;
 }
 
+// Each character has its own InputBase. The outer FormControl represents the whole code.
+function OTPFieldFormControlState({
+  filled,
+  children,
+}: {
+  filled: boolean;
+  children: React.ReactNode;
+}) {
+  const formControl = React.useContext(FormControlContext);
+  const value = React.useMemo(
+    () => formControl && { ...formControl, filled },
+    [formControl, filled],
+  );
+  return <FormControlContext.Provider value={value}>{children}</FormControlContext.Provider>;
+}
+
 /** @ignore - internal component. */
 function OTPFieldLayout({
   groupProps,
@@ -96,7 +113,11 @@ function OTPFieldLayout({
     ownerState,
     className: classes.root,
     ref: rootRef,
-    additionalProps: { color: formControlState?.color, fullWidth: formControlState?.fullWidth },
+    additionalProps: {
+      color: formControlState?.color,
+      fullWidth: formControlState?.fullWidth,
+      focused: formControlState && baseState.focused,
+    },
     internalForwardedProps: getHostProps(render, slots?.root),
   });
   const [LabelSlot, { render: labelRender, ...labelProps }] = useSlot('label', {
@@ -186,38 +207,43 @@ function OTPFieldLayout({
       error={formControlState?.error}
       required={formControlState?.required}
       size={formControlState?.size}
+      variant={formControlState?.variant}
     >
-      {hasLabel && (
-        <LabelSlot {...labelProps} {...getHostProps(labelRender, slots?.label)} id={labelId}>
-          {label}
-        </LabelSlot>
-      )}
-      <DirectionProvider direction={direction}>
-        <OTPFieldContextProvider value={contextValue}>
-          <GroupSlot
-            {...groupSlotProps}
-            {...(groupRenderElement &&
-              helperId && {
-                // useRender applies the element's own props last. Keep its description in sync with the inputs.
-                render: React.cloneElement(groupRenderElement, { 'aria-describedby': describedBy }),
-              })}
-            role="group"
-            aria-labelledby={labelledBy}
-            aria-describedby={describedBy}
+      <OTPFieldFormControlState filled={baseState.filled}>
+        {hasLabel && (
+          <LabelSlot {...labelProps} {...getHostProps(labelRender, slots?.label)} id={labelId}>
+            {label}
+          </LabelSlot>
+        )}
+        <DirectionProvider direction={direction}>
+          <OTPFieldContextProvider value={contextValue}>
+            <GroupSlot
+              {...groupSlotProps}
+              {...(groupRenderElement &&
+                helperId && {
+                  // useRender applies the element's own props last. Keep its description in sync with the inputs.
+                  render: React.cloneElement(groupRenderElement, {
+                    'aria-describedby': describedBy,
+                  }),
+                })}
+              role="group"
+              aria-labelledby={labelledBy}
+              aria-describedby={describedBy}
+            >
+              {children}
+            </GroupSlot>
+          </OTPFieldContextProvider>
+        </DirectionProvider>
+        {hasHelperText && (
+          <HelperTextSlot
+            {...helperProps}
+            {...getHostProps(helperRender, slots?.formHelperText)}
+            id={helperId}
           >
-            {children}
-          </GroupSlot>
-        </OTPFieldContextProvider>
-      </DirectionProvider>
-      {hasHelperText && (
-        <HelperTextSlot
-          {...helperProps}
-          {...getHostProps(helperRender, slots?.formHelperText)}
-          id={helperId}
-        >
-          {helperText}
-        </HelperTextSlot>
-      )}
+            {helperText}
+          </HelperTextSlot>
+        )}
+      </OTPFieldFormControlState>
     </RootSlot>
   );
 }
