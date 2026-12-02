@@ -17,12 +17,19 @@ export interface OTPFieldInputProps extends Omit<
 > {
   /** Override or extend the styles applied to the component. */
   classes?: Partial<OTPFieldInputClasses> | undefined;
+  /**
+   * Pass an input element or a `(props, state) => element` callback to customize the character input.
+   * Forward the supplied props and ref to a native `<input>` to preserve focus, typing, and paste.
+   */
+  render?: BaseOTPField.Input.Props['render'] | undefined;
   /** System styles for this character input. */
   sx?: SxProps<Theme> | undefined;
 }
 
 /**
  * A single character in an OTPField.
+ * In `render(props, state)`, `className(state)`, and `style(state)`, the state includes the
+ * zero-based `index`, the character's `value`, and whether that input is `filled`.
  *
  * Demos:
  *
@@ -110,10 +117,8 @@ OTPFieldInput.propTypes /* remove-proptypes */ = {
    */
   className: PropTypes.oneOfType([PropTypes.func, PropTypes.string]),
   /**
-   * Allows you to replace the component's HTML element
-   * with a different tag, or compose it with another component.
-   *
-   * Accepts a `ReactElement` or a function that returns the element to render.
+   * Pass an input element or a `(props, state) => element` callback to customize the character input.
+   * Forward the supplied props and ref to a native `<input>` to preserve focus, typing, and paste.
    */
   render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
   /**

@@ -28,6 +28,11 @@ export interface OTPFieldSeparatorProps extends BaseOTPField.Separator.Props {
    * @default 'vertical'
    */
   orientation?: BaseOTPField.Separator.Props['orientation'] | undefined;
+  /**
+   * Pass an element or a `(props, state) => element` callback to customize the separator.
+   * Spread the supplied props and ref onto the rendered element.
+   */
+  render?: BaseOTPField.Separator.Props['render'] | undefined;
   /** System styles for this decorative separator. */
   sx?: SxProps<Theme> | undefined;
 }
@@ -43,6 +48,8 @@ const SeparatorRoot = styled(BaseOTPField.Separator, {
 
 /**
  * A decorative separator between OTPField inputs.
+ * In `render(props, state)`, `className(state)`, and `style(state)`, use `state.orientation`
+ * to distinguish horizontal and vertical separators.
  *
  * Demos:
  *
@@ -113,10 +120,8 @@ OTPFieldSeparator.propTypes /* remove-proptypes */ = {
    */
   orientation: PropTypes.oneOf(['horizontal', 'vertical']),
   /**
-   * Allows you to replace the component's HTML element
-   * with a different tag, or compose it with another component.
-   *
-   * Accepts a `ReactElement` or a function that returns the element to render.
+   * Pass an element or a `(props, state) => element` callback to customize the separator.
+   * Spread the supplied props and ref onto the rendered element.
    */
   render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
   /**

@@ -23,7 +23,12 @@
     "fullWidth": { "type": { "name": "bool" }, "default": "false" },
     "getAriaLabel": {
       "type": { "name": "func" },
-      "default": "function defaultGetAriaLabel(position: number, length: number) {\n  return `Character ${position} of ${length}`;\n}"
+      "default": "function defaultGetAriaLabel(position: number, length: number) {\n  return `Character ${position} of ${length}`;\n}",
+      "signature": {
+        "type": "function(position: number, length: number) => string",
+        "describedArgs": ["position", "length"],
+        "returned": "string"
+      }
     },
     "helperText": { "type": { "name": "node" } },
     "id": { "type": { "name": "string" } },
@@ -40,10 +45,35 @@
     "length": { "type": { "name": "number" }, "default": "6" },
     "mask": { "type": { "name": "bool" }, "default": "false" },
     "name": { "type": { "name": "string" } },
-    "normalizeValue": { "type": { "name": "func" } },
-    "onValueChange": { "type": { "name": "func" } },
-    "onValueComplete": { "type": { "name": "func" } },
-    "onValueInvalid": { "type": { "name": "func" } },
+    "normalizeValue": {
+      "type": { "name": "func" },
+      "signature": {
+        "type": "function(value: string) => string",
+        "describedArgs": ["value"],
+        "returned": "string"
+      }
+    },
+    "onValueChange": {
+      "type": { "name": "func" },
+      "signature": {
+        "type": "function(value: string, eventDetails: OTPFieldChangeEventDetails) => void",
+        "describedArgs": ["value", "eventDetails"]
+      }
+    },
+    "onValueComplete": {
+      "type": { "name": "func" },
+      "signature": {
+        "type": "function(value: string, eventDetails: OTPFieldCompleteEventDetails) => void",
+        "describedArgs": ["value", "eventDetails"]
+      }
+    },
+    "onValueInvalid": {
+      "type": { "name": "func" },
+      "signature": {
+        "type": "function(value: string, eventDetails: OTPFieldInvalidEventDetails) => void",
+        "describedArgs": ["value", "eventDetails"]
+      }
+    },
     "readOnly": { "type": { "name": "bool" } },
     "render": { "type": { "name": "union", "description": "element<br>&#124;&nbsp;func" } },
     "required": { "type": { "name": "bool" } },

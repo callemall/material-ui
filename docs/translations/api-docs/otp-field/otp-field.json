@@ -33,7 +33,15 @@
       "description": "If <code>true</code>, the field fills its container and the character inputs share the available width equally."
     },
     "getAriaLabel": {
-      "description": "Accessible name for a character after the first. Positions start at one. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
+      "description": "Supplies an accessible name for each input after the first that has no explicit accessible name. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
+      "typeDescriptions": {
+        "position": {
+          "name": "position",
+          "description": "The one-based position of the character in the code."
+        },
+        "length": { "name": "length", "description": "The total number of character inputs." },
+        "string": { "name": "string", "description": "The accessible name for this input." }
+      }
     },
     "helperText": { "description": "The supporting or error text displayed below the inputs." },
     "id": {
@@ -50,26 +58,65 @@
     "mask": { "description": "Mask the characters as they are entered." },
     "name": { "description": "The name used to submit the field value as one string." },
     "normalizeValue": {
-      "description": "Normalize the filtered code before it is stored. The function should be idempotent."
+      "description": "Normalizes initial values, controlled values, and edits. The function should be idempotent because the field can normalize a value more than once.",
+      "typeDescriptions": {
+        "value": {
+          "name": "value",
+          "description": "The text of an edit or the whole code, after whitespace removal and <code>validationType</code> filtering."
+        },
+        "string": {
+          "name": "string",
+          "description": "The normalized text. The field reapplies <code>validationType</code> and limits the result to <code>length</code> characters."
+        }
+      }
     },
     "onValueChange": {
-      "description": "Called with the new code and the change details. The change can be canceled."
+      "description": "Called when the code changes. Call <code>eventDetails.cancel()</code> to reject the proposed change.",
+      "typeDescriptions": {
+        "value": {
+          "name": "value",
+          "description": "The proposed code after filtering and normalization."
+        },
+        "eventDetails": {
+          "name": "eventDetails",
+          "description": "The <code>reason</code> is <code>&#39;input-change&#39;</code> for typing or autofill, <code>&#39;input-paste&#39;</code> for pasting, <code>&#39;input-clear&#39;</code> when a text input event clears a character, or <code>&#39;keyboard&#39;</code> when a key such as Backspace or Delete changes the code."
+        }
+      }
     },
     "onValueComplete": {
-      "description": "Called when the code becomes complete or a complete code is pasted, before optional form submission."
+      "description": "Called when the code becomes complete or a complete code is pasted, before optional form submission.",
+      "typeDescriptions": {
+        "value": { "name": "value", "description": "The complete code." },
+        "eventDetails": {
+          "name": "eventDetails",
+          "description": "The <code>reason</code> is <code>&#39;input-change&#39;</code> for typing or autofill, or <code>&#39;input-paste&#39;</code> for pasting."
+        }
+      }
     },
     "onValueInvalid": {
-      "description": "Called with the attempted input when filtering or normalization rejects characters."
+      "description": "Called when filtering or normalization rejects characters.",
+      "typeDescriptions": {
+        "value": {
+          "name": "value",
+          "description": "The attempted text before filtering and normalization."
+        },
+        "eventDetails": {
+          "name": "eventDetails",
+          "description": "The <code>reason</code> is <code>&#39;input-change&#39;</code> for typing or autofill, or <code>&#39;input-paste&#39;</code> for pasting."
+        }
+      }
     },
     "readOnly": { "description": "Keep the field focusable while preventing edits." },
     "render": {
-      "description": "Replaces the outer field element while preserving its styles and behavior. Accepts an element or a function that receives the root props and the current field state."
+      "description": "Replaces the outer field element while preserving its styles and behavior. Pass an element or a <code>(props, state) =&gt; element</code> callback. Spread the supplied props and ref onto the root element. Read <code>state.value</code> for the whole code and <code>state.complete</code> for completion."
     },
     "required": { "description": "Require a complete code before form submission." },
     "size": {
       "description": "The size of the field. Augment <code>OTPFieldPropsSizeOverrides</code> to add a custom size."
     },
-    "slotProps": { "description": "Props for the root, label, group, and formHelperText slots." },
+    "slotProps": {
+      "description": "Props for the root, label, group, and formHelperText slots. Each entry accepts an object or a callback that returns props from <code>ownerState</code>, including the field&#39;s resolved <code>size</code>, <code>variant</code>, and <code>error</code>."
+    },
     "slots": { "description": "Components used to render the field&#39;s slots." },
     "sx": { "description": "System styles for the outer root element." },
     "validationType": { "description": "The set of characters accepted in the code." },

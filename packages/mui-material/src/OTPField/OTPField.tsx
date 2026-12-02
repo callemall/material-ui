@@ -252,8 +252,12 @@ OTPField.propTypes /* remove-proptypes */ = {
    */
   fullWidth: PropTypes.bool,
   /**
-   * Accessible name for a character after the first. Positions start at one.
+   * Supplies an accessible name for each input after the first that has no explicit accessible name.
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   *
+   * @param {number} position The one-based position of the character in the code.
+   * @param {number} length The total number of character inputs.
+   * @returns {string} The accessible name for this input.
    * @default function defaultGetAriaLabel(position: number, length: number) {
    *   return `Character ${position} of ${length}`;
    * }
@@ -308,19 +312,36 @@ OTPField.propTypes /* remove-proptypes */ = {
    */
   name: PropTypes.string,
   /**
-   * Normalize the filtered code before it is stored. The function should be idempotent.
+   * Normalizes initial values, controlled values, and edits. The function should be idempotent
+   * because the field can normalize a value more than once.
+   *
+   * @param {string} value The text of an edit or the whole code, after whitespace removal and `validationType` filtering.
+   * @returns {string} The normalized text. The field reapplies `validationType` and limits the result to `length` characters.
    */
   normalizeValue: PropTypes.func,
   /**
-   * Called with the new code and the change details. The change can be canceled.
+   * Called when the code changes. Call `eventDetails.cancel()` to reject the proposed change.
+   *
+   * @param {string} value The proposed code after filtering and normalization.
+   * @param {OTPFieldChangeEventDetails} eventDetails The `reason` is `'input-change'` for typing or autofill,
+   * `'input-paste'` for pasting, `'input-clear'` when a text input event clears a character,
+   * or `'keyboard'` when a key such as Backspace or Delete changes the code.
    */
   onValueChange: PropTypes.func,
   /**
    * Called when the code becomes complete or a complete code is pasted, before optional form submission.
+   *
+   * @param {string} value The complete code.
+   * @param {OTPFieldCompleteEventDetails} eventDetails The `reason` is `'input-change'` for typing or autofill,
+   * or `'input-paste'` for pasting.
    */
   onValueComplete: PropTypes.func,
   /**
-   * Called with the attempted input when filtering or normalization rejects characters.
+   * Called when filtering or normalization rejects characters.
+   *
+   * @param {string} value The attempted text before filtering and normalization.
+   * @param {OTPFieldInvalidEventDetails} eventDetails The `reason` is `'input-change'` for typing or autofill,
+   * or `'input-paste'` for pasting.
    */
   onValueInvalid: PropTypes.func,
   /**
@@ -329,7 +350,8 @@ OTPField.propTypes /* remove-proptypes */ = {
   readOnly: PropTypes.bool,
   /**
    * Replaces the outer field element while preserving its styles and behavior.
-   * Accepts an element or a function that receives the root props and the current field state.
+   * Pass an element or a `(props, state) => element` callback. Spread the supplied props and ref
+   * onto the root element. Read `state.value` for the whole code and `state.complete` for completion.
    */
   render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
   /**
@@ -343,7 +365,8 @@ OTPField.propTypes /* remove-proptypes */ = {
   size: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
   /**
-   * Props for the root, label, group, and formHelperText slots.
+   * Props for the root, label, group, and formHelperText slots. Each entry accepts an object or
+   * a callback that returns props from `ownerState`, including the field's resolved `size`, `variant`, and `error`.
    */
   slotProps: PropTypes.shape({
     formHelperText: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
