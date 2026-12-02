@@ -12,6 +12,7 @@ import Menu2SubmenuTrigger from '../Unstable_Menu2SubmenuTrigger';
 import { createTheme, ThemeProvider } from '../styles';
 import Fade from '../Fade';
 import Grow from '../Grow';
+import type { GrowProps } from '../Grow';
 import Zoom from '../Zoom';
 
 describe('Menu2 transition slot validation', () => {
@@ -43,7 +44,7 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
   const { render } = createRenderer();
   [
     { duration: { enter: 300, exit: 450 }, slotProps: {}, enter: '0.3s', exit: '0.45s' },
-    { duration: 900, slotProps: { transition: { timeout: 300 } }, enter: '0.3s', exit: '0.3s' },
+    { duration: 0, slotProps: { transition: { timeout: 300 } }, enter: '0.3s', exit: '0.3s' },
   ].forEach(({ duration, slotProps, enter, exit }, index) => {
     it(`honors configured timing and slot overrides (${index})`, async () => {
       const completed = vi.fn();
@@ -60,6 +61,7 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
       await waitFor(() =>
         expect(getComputedStyle(popup).transitionDuration.split(',')[0]).to.equal(enter),
       );
+      await waitFor(() => expect(popup.getAnimations().length).to.be.greaterThan(0));
       await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
       completed.mockClear();
       await user.keyboard('{Escape}');
@@ -67,6 +69,34 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
       await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
     });
   });
+
+  it('lets Base UI remove the starting style before a custom CSS transition', async () => {
+    const entered = vi.fn();
+    function Transition({ children, in: transitionIn }: GrowProps) {
+      React.useLayoutEffect(() => {
+        if (transitionIn) {
+          entered(screen.getByRole('menu').hasAttribute('data-starting-style'));
+        }
+      }, [transitionIn]);
+      return children;
+    }
+
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger render={<button type="button">Options</button>} />
+        <Menu2Popup
+          transitionDuration={0}
+          slots={{ transition: Transition }}
+          slotProps={{ transition: { style: { transitionDuration: '300ms' } } }}
+        >
+          <Menu2Item>Item</Menu2Item>
+        </Menu2Popup>
+      </Menu2>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+    await waitFor(() => expect(entered).toHaveBeenCalledExactlyOnceWith(false));
+  });
+
   [Fade, Zoom].forEach((TransitionSlot) => {
     it(`supports ${TransitionSlot === Fade ? 'Fade' : 'Zoom'} and transition slot callbacks`, async () => {
       const entering = vi.fn();
@@ -135,24 +165,62 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
     expect(popup.isConnected).to.equal(false);
   });
 
-  it('disables Grow with transitionDuration=0', async () => {
-    const completed = vi.fn();
-    const { user } = render(
-      <Menu2 onOpenChangeComplete={completed}>
-        <Menu2Trigger render={<button type="button">Options</button>} />
-        <Menu2Popup transitionDuration={0}>
-          <Menu2Item>Item</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-    const popup = await screen.findByRole('menu');
-    await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
-    expect(getComputedStyle(popup).transitionDuration).to.equal('0s, 0s');
-    expect(popup.getAnimations()).to.have.length(0);
-    completed.mockClear();
-    await user.keyboard('{Escape}');
-    await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
+  [
+    { duration: 0, keepMounted: false, timeout: undefined },
+    { duration: 300, keepMounted: true, timeout: { enter: 0, exit: 300 } },
+    { duration: { exit: 300 }, keepMounted: false, timeout: undefined },
+  ].forEach(({ duration, keepMounted, timeout }) => {
+    it(`shows the popup on the first frame with timeout=${JSON.stringify(timeout ?? duration)}, keepMounted=${keepMounted}`, async () => {
+      const completed = vi.fn();
+      const entering = vi.fn();
+      const firstFrame = vi.fn();
+      const ref = React.createRef<HTMLDivElement>();
+      const { user } = render(
+        <Menu2
+          onOpenChange={(open) => {
+            if (open) {
+              requestAnimationFrame(() => {
+                const style = ref.current && getComputedStyle(ref.current);
+                firstFrame(style?.opacity, style?.visibility, style?.transform);
+              });
+            }
+          }}
+          onOpenChangeComplete={completed}
+        >
+          <Menu2Trigger render={<button type="button">Options</button>} />
+          <Menu2Popup
+            ref={ref}
+            keepMounted={keepMounted}
+            transitionDuration={duration}
+            slotProps={{
+              transition: {
+                ...(timeout && { timeout }),
+                onEnter: entering,
+              },
+            }}
+          >
+            <Menu2Item>Item</Menu2Item>
+          </Menu2Popup>
+        </Menu2>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Options' }));
+      await waitFor(() => expect(firstFrame).toHaveBeenCalledTimes(1));
+      const [opacity, visibility, transform] = firstFrame.mock.calls[0];
+      expect(opacity).to.equal('1');
+      expect(visibility).to.equal('visible');
+      expect(transform).to.be.oneOf(['none', 'matrix(1, 0, 0, 1, 0, 0)']);
+      await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+      const popup = screen.getByRole('menu');
+      expect(entering).toHaveBeenCalledExactlyOnceWith(popup, false);
+      expect(popup.getAnimations()).to.have.length(0);
+      completed.mockClear();
+      await user.keyboard('{Escape}');
+      if (duration !== 0) {
+        await waitFor(() => expect(popup.getAnimations().length).to.be.greaterThan(0));
+      }
+      await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
+      expect(popup.isConnected).to.equal(keepMounted);
+    });
   });
   [false, true].forEach((keepMounted) => {
     it(`shows a defaultOpen popup without an enter animation, keepMounted=${keepMounted}`, async () => {

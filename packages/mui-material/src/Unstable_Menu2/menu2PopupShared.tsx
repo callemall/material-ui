@@ -152,13 +152,22 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   const PortalSlot = slots?.portal ?? defaultSlots.portal;
   const PositionerSlot = slots?.positioner ?? defaultSlots.positioner;
   const TransitionSlot = slots?.transition === undefined ? Grow : slots.transition;
-  const transitionProps = resolveComponentProps(slotProps?.transition, ownerState);
-  const transitionTimeout =
-    transitionDuration === 'auto' &&
-    !(TransitionSlot as (React.ElementType & { muiSupportAuto?: boolean | undefined }) | null)
-      ?.muiSupportAuto
-      ? undefined
-      : transitionDuration;
+  const transitionProps: Partial<GrowProps> = {
+    timeout:
+      transitionDuration === 'auto' &&
+      !(TransitionSlot as (React.ElementType & { muiSupportAuto?: boolean | undefined }) | null)
+        ?.muiSupportAuto
+        ? undefined
+        : transitionDuration,
+    ...resolveComponentProps(slotProps?.transition, ownerState),
+  };
+  const { timeout } = transitionProps;
+  const enterTimeout =
+    timeout != null && typeof timeout === 'object' ? (timeout.enter ?? 0) : timeout;
+  const instantEnter =
+    enterTimeout === 0 &&
+    transitionProps.style?.transitionDuration == null &&
+    transitionProps.style?.transitionDelay == null;
   // The visual backdrop renders only when configured; null removes it.
   // It never blocks clicks: a modal menu renders an internal layer for that.
   const BackdropSlot =
@@ -209,7 +218,14 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     ...backdropSlotOtherProps
   } = resolvedBackdropProps;
   const popupRef = React.useRef<HTMLDivElement>(null);
-  const handleRootRef = useForkRef(ref, rootSlotRef, popupRef);
+  // Start a zero-duration entry on mount, before paint. It is still an enter, not an appear.
+  const [instantEnterNode, setInstantEnterNode] = React.useState<HTMLDivElement | null>(null);
+  const handleRootRef = useForkRef(
+    ref,
+    rootSlotRef,
+    popupRef,
+    TransitionSlot && instantEnter ? setInstantEnterNode : null,
+  );
   // Keep focus off the body on an outside press, or a Dialog's FocusTrap takes it before
   // Base UI returns it. Focus leaves the items, so Enter during the exit selects nothing.
   const handleBlockerMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -359,8 +375,6 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
           aria-label={popupProps['aria-label'] ?? renderElementLabel}
           ref={handleRootRef}
           render={(renderProps, state) => {
-            // Let Base UI apply its initial transition:none before Grow starts.
-            // The opening popup must remain focusable while Grow is still exited.
             const mergedRootProps = mergeProps(renderProps, rootProps);
             // `render` keeps the styled surface; a `slots.root` replacement takes precedence.
             const root =
@@ -374,16 +388,20 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
               ) : (
                 <RootSlot {...mergedRootProps} />
               );
+            // Animated entries wait for Base UI to remove its initial transition:none.
             const surface = TransitionSlot ? (
               <TransitionSlot
-                timeout={transitionTimeout}
                 {...transitionProps}
                 appear={false}
-                in={state.open && state.transitionStatus !== 'starting'}
+                in={
+                  state.open &&
+                  (state.transitionStatus !== 'starting' ||
+                    (instantEnter && instantEnterNode != null))
+                }
                 mountOnEnter={false}
                 unmountOnExit={false}
                 style={{
-                  ...transitionProps?.style,
+                  ...transitionProps.style,
                   ...(state.open && { visibility: 'visible' }),
                 }}
               >
