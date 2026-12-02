@@ -10,7 +10,6 @@ import FilledInput from '../FilledInput';
 import Input from '../Input';
 import type { InputBaseProps } from '../InputBase';
 import OutlinedInput from '../OutlinedInput';
-import type { Interpolation } from '../styles';
 import { styled } from '../zero-styled';
 import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
@@ -43,15 +42,15 @@ const RenderInput = React.forwardRef(function RenderInput(
   });
 });
 
-const containerStyles: Interpolation<{ fullWidth?: boolean | undefined }> = {
-  minWidth: 0,
-  variants: [{ props: { fullWidth: true }, style: { flex: '1 1 0' } }],
-};
+const InputContainer = styled(Input, { slot: 'Container' })(({ fullWidth }) => ({
+  // Let the Material input root's theme overrides take precedence over the OTP layout defaults.
+  '*:where(&)': { minWidth: 0, flex: fullWidth ? '1 1 0' : undefined },
+}));
 
 const variantComponent = {
-  standard: { InputComponent: styled(Input)(containerStyles), name: 'MuiInput' },
-  filled: { InputComponent: styled(FilledInput)(containerStyles), name: 'MuiFilledInput' },
-  outlined: { InputComponent: styled(OutlinedInput)(containerStyles), name: 'MuiOutlinedInput' },
+  standard: { InputComponent: Input, name: 'MuiInput' },
+  filled: { InputComponent: FilledInput, name: 'MuiFilledInput' },
+  outlined: { InputComponent: OutlinedInput, name: 'MuiOutlinedInput' },
 };
 
 interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'input'> {
@@ -111,7 +110,8 @@ const InputElement = React.forwardRef(function InputElement(
 
   return (
     <FormControlContext.Provider value={characterState}>
-      <InputComponent
+      <InputContainer
+        as={InputComponent}
         disabled={inputProps.disabled}
         error={fieldState.error}
         fullWidth={fieldState.fullWidth}

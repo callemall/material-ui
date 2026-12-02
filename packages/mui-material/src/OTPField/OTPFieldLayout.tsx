@@ -19,12 +19,21 @@ import { OTPFieldContextProvider } from './OTPFieldContext';
 import type { OTPFieldOwnerState, OTPFieldProps } from './OTPField.types';
 import type { OTPFieldClasses } from './otpFieldClasses';
 
+function hasContent(node: React.ReactNode) {
+  return node != null && node !== '' && node !== false;
+}
+
 const OTPFieldGroup = styled('div', { name: 'MuiOTPField', slot: 'Group' })<{
   ownerState: OTPFieldOwnerState;
 }>(({ theme }) => ({
   display: 'flex',
   gap: theme.spacing(1),
-  'label + &': { marginTop: theme.spacing(0.5) },
+  variants: [
+    {
+      props: ({ ownerState }) => hasContent(ownerState.label),
+      style: { marginTop: theme.spacing(0.5) },
+    },
+  ],
 }));
 
 interface OTPFieldLayoutProps {
@@ -50,7 +59,7 @@ const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'Label' })(
 const OTPFieldFormHelperText = styled(FormHelperText, {
   name: 'MuiOTPField',
   slot: 'FormHelperText',
-})({});
+})({ marginLeft: 0, marginRight: 0 });
 
 interface RenderElementProps extends React.HTMLAttributes<HTMLElement> {
   render: NonNullable<OTPFieldProps['render']>;
@@ -153,8 +162,8 @@ function OTPFieldLayout({
     ownerState,
     className: classes.formHelperText,
   });
-  const hasLabel = label != null && label !== '' && label !== false;
-  const hasHelperText = helperText != null && helperText !== '' && helperText !== false;
+  const hasLabel = hasContent(label);
+  const hasHelperText = hasContent(helperText);
   const labelId = hasLabel
     ? (getRenderElement(labelRender, slots?.label)?.props.id ??
       labelProps.id ??

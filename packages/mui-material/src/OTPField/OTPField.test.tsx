@@ -6,7 +6,7 @@ import { useFormControl } from '@mui/material/FormControl';
 import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
 import { inputBaseClasses } from '@mui/material/InputBase';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { createTheme, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import type { OTPFieldOwnerState } from '@mui/material/OTPField';
 import OTPField, {
   OTPFieldInput,
@@ -175,6 +175,30 @@ describe('<OTPField />', () => {
         expect(input.getBoundingClientRect().width).to.equal((240 - 24) / 2);
       }
     });
+
+    it.skipIf(isJsdom()).each([false, true])(
+      'lets the input theme override the full-width box layout with modularCssLayers=%s',
+      (modularCssLayers) => {
+        const theme = createTheme({
+          modularCssLayers,
+          components: {
+            MuiOutlinedInput: { styleOverrides: { root: { minWidth: 32, flexGrow: 2 } } },
+          },
+        });
+        render(
+          <StyledEngineProvider enableCssLayer={modularCssLayers}>
+            <ThemeProvider theme={theme}>
+              <OTPField label="Code" length={2} fullWidth />
+            </ThemeProvider>
+          </StyledEngineProvider>,
+        );
+
+        const input = screen.getByRole('textbox', { name: 'Code' });
+        const boxStyle = getComputedStyle(input.parentElement!);
+        expect(boxStyle.minWidth).to.equal('32px');
+        expect(boxStyle.flexGrow).to.equal('2');
+      },
+    );
 
     it('passes input theme defaults to generated inputs and their root style override', () => {
       let overridePlaceholder: string | undefined;
