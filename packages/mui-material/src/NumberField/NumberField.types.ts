@@ -379,21 +379,23 @@ export interface BaseNumberFieldProps extends StandardProps<
    * Call `eventDetails.cancel()` to reject the proposed change.
    *
    * @param {number|null} value The new numeric value, or `null` when the input is empty.
-   * @param {object} eventDetails The interaction details, including the native `event` and a `reason`:
-   * `"input-change"`, `"input-clear"`, `"input-blur"`, `"input-paste"`, `"keyboard"`,
-   * `"increment-press"`, `"decrement-press"`, `"wheel"`, `"scrub"`, or `"none"`.
+   * @param {NumberFieldChangeEventDetails} eventDetails The native `event` and the `reason` for the change.
+   * Typing a number reports `"input-change"`, clearing the input reports `"input-clear"`,
+   * and stepping with Arrow Up or Arrow Down reports `"keyboard"`.
+   * Other reasons are `"input-blur"`, `"input-paste"`, `"increment-press"`, `"decrement-press"`,
+   * `"wheel"`, `"scrub"`, and `"none"`.
    */
   onValueChange?: BaseNumberField.Root.Props['onValueChange'] | undefined;
   /**
    * Callback fired when the value is committed.
    * Direct text entry commits on blur.
    * Pointer presses on the stepper buttons and scrub interactions commit on pointer release.
-   * Keyboard and wheel changes commit immediately.
+   * Keyboard and mouse wheel steps commit immediately.
    *
    * @param {number|null} value The committed numeric value, or `null` when the input is empty.
-   * @param {object} eventDetails The interaction details, including the native `event` and a `reason`:
-   * `"input-blur"`, `"input-clear"`, `"keyboard"`, `"increment-press"`, `"decrement-press"`,
-   * `"wheel"`, `"scrub"`, or `"none"`.
+   * @param {NumberFieldCommitEventDetails} eventDetails The native `event` and the `reason` for the commit.
+   * Leaving the field after typing a number reports `"input-blur"`. Stepping with Arrow Up or Arrow Down reports `"keyboard"`.
+   * Other reasons are `"input-clear"`, `"increment-press"`, `"decrement-press"`, `"wheel"`, `"scrub"`, and `"none"`.
    */
   onValueCommitted?: BaseNumberField.Root.Props['onValueCommitted'] | undefined;
   /**

@@ -4,6 +4,8 @@ import type { NumberField as BaseNumberField } from '@base-ui/react/number-field
 import type { BaseUIEvent } from '@base-ui/react/types';
 import NumberField from '@mui/material/NumberField';
 import type {
+  NumberFieldChangeEventDetails,
+  NumberFieldCommitEventDetails,
   NumberFieldProps,
   NumberFieldVariants,
   NumberFieldOwnerState,
@@ -180,18 +182,18 @@ const invalidVariant: NumberFieldProps<'custom'> = {};
   slotProps={{ input: (ownerState) => ({ hiddenLabel: ownerState.disabled }) }}
 />;
 
-// Numeric callbacks have the same Base UI signatures for every variant.
+// The public event detail types match the numeric callbacks for every variant.
 function ValueCallbacks(props: NumberFieldProps) {
   return (
     <NumberField
       {...props}
       onValueChange={(value, details) => {
         expectType<number | null, typeof value>(value);
-        expectType<BaseNumberField.Root.ChangeEventDetails, typeof details>(details);
+        expectType<NumberFieldChangeEventDetails, typeof details>(details);
       }}
       onValueCommitted={(value, details) => {
         expectType<number | null, typeof value>(value);
-        expectType<BaseNumberField.Root.CommitEventDetails, typeof details>(details);
+        expectType<NumberFieldCommitEventDetails, typeof details>(details);
       }}
     />
   );

@@ -69,12 +69,12 @@
         },
         "eventDetails": {
           "name": "eventDetails",
-          "description": "The interaction details, including the native <code>event</code> and a <code>reason</code>: <code>&quot;input-change&quot;</code>, <code>&quot;input-clear&quot;</code>, <code>&quot;input-blur&quot;</code>, <code>&quot;input-paste&quot;</code>, <code>&quot;keyboard&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, or <code>&quot;none&quot;</code>."
+          "description": "The native <code>event</code> and the <code>reason</code> for the change. Typing a number reports <code>&quot;input-change&quot;</code>, clearing the input reports <code>&quot;input-clear&quot;</code>, and stepping with Arrow Up or Arrow Down reports <code>&quot;keyboard&quot;</code>. Other reasons are <code>&quot;input-blur&quot;</code>, <code>&quot;input-paste&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, and <code>&quot;none&quot;</code>."
         }
       }
     },
     "onValueCommitted": {
-      "description": "Callback fired when the value is committed. Direct text entry commits on blur. Pointer presses on the stepper buttons and scrub interactions commit on pointer release. Keyboard and wheel changes commit immediately.",
+      "description": "Callback fired when the value is committed. Direct text entry commits on blur. Pointer presses on the stepper buttons and scrub interactions commit on pointer release. Keyboard and mouse wheel steps commit immediately.",
       "typeDescriptions": {
         "value": {
           "name": "value",
@@ -82,7 +82,7 @@
         },
         "eventDetails": {
           "name": "eventDetails",
-          "description": "The interaction details, including the native <code>event</code> and a <code>reason</code>: <code>&quot;input-blur&quot;</code>, <code>&quot;input-clear&quot;</code>, <code>&quot;keyboard&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, or <code>&quot;none&quot;</code>."
+          "description": "The native <code>event</code> and the <code>reason</code> for the commit. Leaving the field after typing a number reports <code>&quot;input-blur&quot;</code>. Stepping with Arrow Up or Arrow Down reports <code>&quot;keyboard&quot;</code>. Other reasons are <code>&quot;input-clear&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, and <code>&quot;none&quot;</code>."
         }
       }
     },

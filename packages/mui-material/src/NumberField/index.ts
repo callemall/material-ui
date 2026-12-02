@@ -14,3 +14,7 @@ export {
   NumberFieldScrubAreaDataAttributes,
   NumberFieldScrubAreaCursorDataAttributes,
 } from '@base-ui/react/number-field';
+export type {
+  NumberFieldRootChangeEventDetails as NumberFieldChangeEventDetails,
+  NumberFieldRootCommitEventDetails as NumberFieldCommitEventDetails,
+} from '@base-ui/react/number-field';

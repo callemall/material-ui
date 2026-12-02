@@ -53,14 +53,14 @@
     "onValueChange": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(value: number | null, eventDetails: object) => void",
+        "type": "function(value: number | null, eventDetails: NumberFieldChangeEventDetails) => void",
         "describedArgs": ["value", "eventDetails"]
       }
     },
     "onValueCommitted": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(value: number | null, eventDetails: object) => void",
+        "type": "function(value: number | null, eventDetails: NumberFieldCommitEventDetails) => void",
         "describedArgs": ["value", "eventDetails"]
       }
     },
