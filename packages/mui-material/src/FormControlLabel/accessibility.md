@@ -72,6 +72,7 @@ Tested by: unit `FormControlLabel.test.js`
 
 - `FormControlLabel` renders a real `<label>` as its root and clones the control inside it, so the control and its visible label are programmatically associated without an explicit `htmlFor`/`id` pairing.
 - The association is the relationship this component is responsible for. Grouping several controls, with a `FormGroup` or a `RadioGroup` and a `FormLabel`, is the surrounding structure's job.
+- The required state of a group is a FormLabel gap. The [FormLabel report](../FormLabel/accessibility.md#known-gaps) rates it under 1.3.1.
 - Confirmed by a unit test in [`./FormControlLabel.test.js`](./FormControlLabel.test.js).
 
 **Manual testing steps**
@@ -214,7 +215,8 @@ Tested by: Playwright
 
 <!-- 1.4.4:start -->
 
-- The label is text in a flex container with no fixed height, so it grows under text-only resize to 200% without clipping. Covered by a Playwright resize check.
+- The label is text in a flex container that has no fixed height, so the container grows with the text.
+- Page zoom decides the 1.4.4 rating. A Playwright test confirms that the states fixture does not overflow or clip at 200% page zoom. A second Playwright test confirms the same for a 200% text-only resize.
 
 <!-- 1.4.4:end -->
 
