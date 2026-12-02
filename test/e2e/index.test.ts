@@ -197,6 +197,25 @@ describe('e2e', () => {
       });
     });
 
+    it('uses the shared highlight background for keyboard and pointer navigation', async () => {
+      await renderFixture('Menu2/ItemStates?customHighlight');
+      const trigger = page.getByRole('button', { name: 'Options' });
+      await trigger.hover();
+      await trigger.press('ArrowDown');
+
+      const plain = page.getByRole('menuitem', { name: 'Plain' });
+      const checkbox = page.getByRole('menuitemcheckbox', { name: 'Checkbox' });
+      const pink = 'rgb(255, 192, 203)';
+      await expect(plain).toHaveClass(/Mui-focusVisible/);
+      await expect(plain).toHaveCSS('background-color', pink);
+      await expect(checkbox).not.toHaveCSS('background-color', pink);
+
+      await checkbox.hover();
+      await expect(checkbox).toBeFocused();
+      await expect(checkbox).toHaveCSS('background-color', pink);
+      await expect(plain).not.toHaveCSS('background-color', pink);
+    });
+
     [false, true].forEach((focusVisible) => {
       it(`separates pointer and keyboard styles, focusVisible=${focusVisible}`, async () => {
         await renderFixture('Menu2/ItemStates');

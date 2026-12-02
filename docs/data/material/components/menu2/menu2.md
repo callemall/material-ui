@@ -433,7 +433,22 @@ Callbacks receive the owner state of the rendered component.
 On items, it contains the props and the live state. On popups, it contains only the props.
 Utility classes remain component-specific, and **`defaultProps` are not shared** between theme keys.
 
-Use scoped state selectors such as `.MuiMenu2CheckboxItem-root.Mui-checked` inside a slot override, or a theme variant for states such as `highlighted`.
+To change the background of the highlighted item for both keyboard and pointer navigation, target `[data-highlighted]` in the shared item root.
+This selector overrides the default focus and hover backgrounds.
+
+```jsx
+createTheme({
+  components: {
+    MuiMenu2Item: {
+      styleOverrides: {
+        root: {
+          '&[data-highlighted]': { backgroundColor: 'pink' },
+        },
+      },
+    },
+  },
+});
+```
 
 ### State data attributes
 
@@ -457,7 +472,8 @@ Checked items and their indicators have either `data-checked` or `data-unchecked
 Triggers use `data-popup-open`, not `data-open`.
 On the root trigger, `data-pressed` follows the open state.
 `data-disabled` is present when you set `disabled` on `Menu` or on `MenuTrigger`.
-`data-highlighted` follows pointer and keyboard navigation, including focus on disabled items; use `.Mui-focusVisible` for keyboard focus-visible styles.
+Disabled items can also have `data-highlighted`.
+Use `.Mui-focusVisible` to style the keyboard focus indicator.
 
 The `portal` and `list` slots and the submenu arrow have no automatic state attributes.
 Custom slots must forward the supplied props and ref.

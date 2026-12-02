@@ -13,9 +13,19 @@ import Menu2RadioItem from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger from '@mui/material/Unstable_Menu2SubmenuTrigger';
 
+const highlightOverrides = {
+  MuiMenu2Item: {
+    styleOverrides: { root: { '&[data-highlighted]': { backgroundColor: 'pink' } } },
+  },
+};
+
 export default function ItemStates() {
   const [focusVisible, setFocusVisible] = React.useState(false);
-  const theme = React.useMemo(() => createTheme({ focusVisible }), [focusVisible]);
+  const customHighlight = new URLSearchParams(window.location.search).has('customHighlight');
+  const theme = React.useMemo(
+    () => createTheme({ focusVisible, components: customHighlight ? highlightOverrides : {} }),
+    [focusVisible, customHighlight],
+  );
 
   return (
     <ThemeProvider theme={theme}>
