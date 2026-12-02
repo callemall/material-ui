@@ -234,9 +234,6 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       return mergeProps(ariaInvalid === undefined ? restBaseProps : baseProps, externalHandlers);
     },
   });
-  const useHtmlInputRender = Boolean(
-    htmlInputRender && !externalForwardedProps.slots.htmlInput && !materialInputProps.slots?.input,
-  );
 
   const [DecrementIcon, IncrementIcon] =
     ownerState.controlsPosition === 'stacked'
@@ -378,7 +375,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ...htmlInputProps,
     ...inputStateProps,
     required: ownerState.required,
-    ...(useHtmlInputRender && { render: htmlInputRender, renderState: baseState }),
+    ...(htmlInputRender && { render: htmlInputRender, renderState: baseState }),
   };
 
   const input = (
@@ -401,7 +398,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       slotProps={materialSlotProps}
       // InputBase receives render/state through inputProps; its leaf override
       // preserves the styled input layer for every variant.
-      {...(useHtmlInputRender && { inputComponent: RenderElement })}
+      {...(htmlInputRender && { inputComponent: RenderElement })}
       startAdornment={startAdornment}
       endAdornment={endAdornment}
       {...inputStateProps}

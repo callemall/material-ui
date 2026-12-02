@@ -2550,6 +2550,28 @@ describe('<NumberField />', () => {
       expect(document.activeElement).to.equal(input);
     });
 
+    it('links the label, helper text, and steppers using the IDs on render elements', () => {
+      render(
+        <NumberField
+          id="qty"
+          label="Quantity"
+          helperText="Maximum 10"
+          slotProps={{
+            htmlInput: { id: 'slot-input', render: <input id="quantity" /> },
+            formHelperText: { id: 'slot-help', render: <p id="quantity-help" /> },
+          }}
+        />,
+      );
+
+      const input = screen.getByRole('textbox', { name: 'Quantity' });
+      expect(input).to.have.attribute('id', 'quantity');
+      expect(input).toHaveAccessibleDescription('Maximum 10');
+      expect(input).to.have.attribute('aria-describedby', 'quantity-help');
+      for (const button of screen.getAllByRole('button')) {
+        expect(button).to.have.attribute('aria-controls', input.id);
+      }
+    });
+
     (['object', 'callback'] as const).forEach((configuration) => {
       it(`links the input to a custom helper text ID from ${configuration} slot props`, () => {
         render(

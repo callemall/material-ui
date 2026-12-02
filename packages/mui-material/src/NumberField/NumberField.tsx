@@ -12,7 +12,8 @@ import { useDefaultProps } from '../DefaultPropsProvider';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import RootSlot from './NumberFieldRootSlot';
 import InputSlot from './NumberFieldInputSlot';
-import { getUtilityClasses, resolveInputProps } from './utils';
+import { getUtilityClasses, resolveInputProps, resolveRenderedSlotProps } from './utils';
+
 /**
  * Number fields let users enter, format, and adjust numeric values.
  *
@@ -76,7 +77,7 @@ const NumberField = React.forwardRef(function NumberField(
 
   const id = useId(idProp);
   const hasHelperText = helperText != null && helperText !== '' && helperText !== false;
-  const defaultHelperTextId = hasHelperText && id ? `${id}-helper-text` : undefined;
+  const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
 
   // Resolve at each slot so callbacks retain that slot's owner state, including
   // position for adornments. useSlot consumes the cleared component prop.
@@ -113,13 +114,6 @@ const NumberField = React.forwardRef(function NumberField(
     variant,
   };
 
-  const externalForwardedProps = {
-    slots,
-    slotProps,
-    ...other,
-    component: undefined,
-  };
-
   return (
     <BaseNumberField.Root
       allowOutOfRange={allowOutOfRange}
@@ -148,13 +142,12 @@ const NumberField = React.forwardRef(function NumberField(
         };
         const classes = getUtilityClasses(resolvedOwnerState);
 
-        const resolvedHelperTextProps = resolveComponentProps(
-          slotProps.formHelperText,
-          resolvedOwnerState,
+        const helperTextProps = resolveRenderedSlotProps(
+          resolveComponentProps(slotProps.formHelperText, resolvedOwnerState) ?? {},
+          slots.formHelperText,
         );
-        // Share the final ID so a custom helper ID preserves the input's description.
         const helperTextId = hasHelperText
-          ? (resolvedHelperTextProps?.id ?? defaultHelperTextId)
+          ? (helperTextProps.id ?? defaultHelperTextId)
           : undefined;
 
         // Share slot props used by multiple parts so each callback runs once
@@ -163,18 +156,23 @@ const NumberField = React.forwardRef(function NumberField(
           slotProps,
           resolvedOwnerState,
         );
-        const { id: nativeInputId, ...htmlInputProps } = nativeSlotProps;
-        const resolvedExternalForwardedProps = {
-          ...externalForwardedProps,
+        const { id: nativeInputId, ...htmlInputProps } = resolveRenderedSlotProps(
+          nativeSlotProps,
+          slots.htmlInput ?? materialInputProps.slots?.input,
+        );
+        const externalForwardedProps = {
+          ...other,
+          component: undefined,
+          slots,
           slotProps: {
             ...slotProps,
             input: materialInputProps,
-            htmlInput: { ...htmlInputProps, component: undefined },
+            htmlInput: htmlInputProps,
             inputLabel: {
               htmlFor: nativeInputId ?? id,
               ...resolveComponentProps(slotProps.inputLabel, resolvedOwnerState),
             },
-            formHelperText: resolvedHelperTextProps,
+            formHelperText: { ...helperTextProps, id: helperTextId },
           },
         };
 
@@ -184,10 +182,9 @@ const NumberField = React.forwardRef(function NumberField(
             baseState={baseState}
             classes={classes}
             hasHelperText={hasHelperText}
-            helperTextId={helperTextId}
             materialProps={resolvedOwnerState}
             ref={ref}
-            externalForwardedProps={resolvedExternalForwardedProps}
+            externalForwardedProps={externalForwardedProps}
           >
             <BaseNumberField.Input
               form={form}
@@ -199,7 +196,7 @@ const NumberField = React.forwardRef(function NumberField(
                   classes={classes}
                   helperTextId={helperTextId}
                   materialProps={resolvedOwnerState}
-                  externalForwardedProps={resolvedExternalForwardedProps}
+                  externalForwardedProps={externalForwardedProps}
                 />
               )}
             />
