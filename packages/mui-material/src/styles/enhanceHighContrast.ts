@@ -471,6 +471,16 @@ export default function enhanceHighContrast<
         ],
       },
     },
+    MuiMenu2Popup: {
+      ...c?.MuiMenu2Popup,
+      styleOverrides: {
+        ...c?.MuiMenu2Popup?.styleOverrides,
+        root: [
+          c?.MuiMenu2Popup?.styleOverrides?.root,
+          { [HCM]: { outline: `1px solid ${hcTokens.buttonBorder}` } },
+        ],
+      },
+    },
     MuiMenu2Item: {
       ...c?.MuiMenu2Item,
       styleOverrides: {

@@ -596,6 +596,18 @@ describe('enhanceHighContrast', () => {
     });
   });
 
+  describe('Menu2 popup overrides', () => {
+    test.each([undefined, 'CanvasText'])('uses the buttonBorder token (%s)', (buttonBorder) => {
+      const theme = enhanceHighContrast(createTheme(), { buttonBorder });
+      const rootOverrides = theme.components?.MuiMenu2Popup?.styleOverrides
+        ?.root as Array<StyleOverride>;
+
+      expect(rootOverrides[rootOverrides.length - 1]).to.deep.equal({
+        [HCM]: { outline: `1px solid ${buttonBorder ?? 'ButtonBorder'}` },
+      });
+    });
+  });
+
   describe('Menu2 item overrides', () => {
     // Link items have no disabled state.
     const disabledItemCases: Array<
@@ -1216,6 +1228,7 @@ describe('enhanceHighContrast', () => {
       ['MuiLinearProgress', 'bar2'],
       ['MuiListItemButton', 'root'],
       ['MuiMenuItem', 'root'],
+      ['MuiMenu2Popup', 'root'],
       ['MuiMenu2Item', 'root'],
       ['MuiMenu2LinkItem', 'root'],
       ['MuiMenu2CheckboxItem', 'root'],

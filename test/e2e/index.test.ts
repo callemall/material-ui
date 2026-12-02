@@ -255,6 +255,20 @@ describe('e2e', () => {
       await expect(parent).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.04)');
     });
 
+    it('outlines both menu surfaces only in forced colors', async () => {
+      await renderFixture('Menu2/SubmenuPointerExit');
+      await page.getByRole('button', { name: 'Options' }).click();
+      await page.getByRole('menuitem', { name: 'More', exact: true }).hover();
+      const root = page.getByRole('menu', { name: 'Options', exact: true });
+      const submenu = page.getByRole('menu', { name: 'More', exact: true });
+      await expect(root).toHaveCSS('outline-width', '0px');
+      await expect(submenu).toHaveCSS('outline-width', '0px');
+
+      await page.emulateMedia({ forcedColors: 'active' });
+      await expect(root).toHaveCSS('outline-width', '1px');
+      await expect(submenu).toHaveCSS('outline-width', '1px');
+    });
+
     [false, true].forEach((focusVisible) => {
       [false, true].forEach((forcedColors) => {
         it(`clears the submenu trigger tint during a pointer exit, focusVisible=${focusVisible}, forcedColors=${forcedColors}`, async () => {
