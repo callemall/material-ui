@@ -80,7 +80,7 @@ interface HastNode {
   type: string;
   tagName?: string;
   value?: string;
-  properties?: { className?: string[] };
+  properties?: { className?: string[]; name?: unknown; content?: unknown; href?: unknown };
   children?: HastNode[];
 }
 
@@ -100,7 +100,19 @@ export interface HtmlToMarkdownOptions {
   links?: Record<string, string>;
 }
 
-const HREF = /\bhref=(["'])(.*?)\1/gi;
+function parseHtml(html: string): HastNode {
+  return unified().use(rehypeParse, { fragment: true }).parse(html) as HastNode;
+}
+
+function findElements(node: HastNode, tagName: string, found: HastNode[] = []): HastNode[] {
+  if (node.type === 'element' && node.tagName === tagName) {
+    found.push(node);
+  }
+  for (const child of node.children ?? []) {
+    findElements(child, tagName, found);
+  }
+  return found;
+}
 
 /**
  * Lists the external links in Ashby job descriptions whose redirects should be followed. Skips
@@ -109,9 +121,13 @@ const HREF = /\bhref=(["'])(.*?)\1/gi;
 export function extractLinks(htmls: (string | null | undefined)[]): string[] {
   const links = new Set<string>();
   for (const html of htmls) {
-    for (const [, , href] of (html ?? '').matchAll(HREF)) {
-      const url = decodeHtmlEntities(href);
-      if (/^https?:\/\//i.test(url) && !/^https?:\/\/jobs\.ashbyhq\.com\//i.test(url)) {
+    for (const node of findElements(parseHtml(html ?? ''), 'a')) {
+      const url = node.properties?.href;
+      if (
+        typeof url === 'string' &&
+        /^https?:\/\//i.test(url) &&
+        !/^https?:\/\/jobs\.ashbyhq\.com\//i.test(url)
+      ) {
         links.add(url);
       }
     }
@@ -484,34 +500,15 @@ export function isActiveAshbyJob(
   return true;
 }
 
-const META_DESCRIPTION = /<meta\s[^>]*\bname=["']description["'][^>]*>/i;
-const META_CONTENT = /\bcontent=(["'])(.*?)\1/is;
-const HTML_ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: '\u00A0',
-};
-
-function decodeHtmlEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
-    if (code[0] === '#') {
-      const value =
-        code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : Number(code.slice(1));
-      return String.fromCodePoint(value);
-    }
-    return HTML_ENTITIES[code.toLowerCase()] ?? entity;
-  });
-}
-
 /**
  * Reads the summary Ashby shows in a job page's `<meta name="description">`.
  */
 export function extractMetaDescription(html: string): string | null {
-  const content = html.match(META_DESCRIPTION)?.[0].match(META_CONTENT)?.[2];
-  return content ? decodeHtmlEntities(content).trim() || null : null;
+  const meta = findElements(parseHtml(html), 'meta').find(
+    (node) => node.properties?.name === 'description',
+  );
+  const content = meta?.properties?.content;
+  return typeof content === 'string' ? content.trim() || null : null;
 }
 
 export function matchJobs<
@@ -815,6 +812,50 @@ export function formatSyncSummary(
     .join('\n\n');
 }
 
+const OPTIONAL_STRING_FIELDS = [
+  'department',
+  'team',
+  'publishedAt',
+  'jobUrl',
+  'descriptionHtml',
+] as const;
+
+/**
+ * Checks the shape of the Ashby job board response, so a malformed row fails with a clear error
+ * instead of deep inside the sync.
+ */
+export function parseAshbyJobs(payload: unknown): AshbyJob[] {
+  const jobs = (payload as { jobs?: unknown } | null)?.jobs;
+  if (!Array.isArray(jobs)) {
+    throw new Error('Ashby API response is missing a jobs array');
+  }
+  return jobs.map((row: unknown, index) => {
+    const job = row as Record<string, unknown> | null;
+    const fail = (field: string) => {
+      const id = typeof job?.id === 'string' ? ` (${job.id})` : '';
+      throw new Error(`Ashby job #${index}${id} has an invalid "${field}" field`);
+    };
+    if (typeof job !== 'object' || job === null) {
+      return fail('row');
+    }
+    if (typeof job.id !== 'string' || !job.id) {
+      fail('id');
+    }
+    if (typeof job.title !== 'string' || !job.title) {
+      fail('title');
+    }
+    if (job.isListed !== undefined && typeof job.isListed !== 'boolean') {
+      fail('isListed');
+    }
+    for (const field of OPTIONAL_STRING_FIELDS) {
+      if (job[field] != null && typeof job[field] !== 'string') {
+        fail(field);
+      }
+    }
+    return job as unknown as AshbyJob;
+  });
+}
+
 async function fetchOk(url: string, accept: string) {
   const response = await fetch(url, {
     headers: { Accept: accept },
@@ -861,13 +902,7 @@ async function resolveLinks(urls: string[]): Promise<Record<string, string>> {
 }
 
 async function main() {
-  const payload = (await (await fetchOk(ASHBY_API_URL, 'application/json')).json()) as {
-    jobs?: AshbyJob[];
-  };
-  if (!Array.isArray(payload.jobs)) {
-    throw new Error('Ashby API response is missing a jobs array');
-  }
-  const jobs = payload.jobs;
+  const jobs = parseAshbyJobs(await (await fetchOk(ASHBY_API_URL, 'application/json')).json());
   const descriptions = Object.fromEntries(
     await mapAsync(
       jobs.filter((job) => isActiveAshbyJob(job)),
