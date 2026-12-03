@@ -1,3 +1,6 @@
+import ImageListItem from '@mui/material/ImageListItem';
+import ImageListItemBar from '@mui/material/ImageListItemBar';
+import IconButton from '@mui/material/IconButton';
 import { describe, it, expect } from 'vitest';
 import { createRenderer, screen, isJsdom } from '@mui/internal-test-utils';
 import ImageList, { imageListClasses as classes } from '@mui/material/ImageList';
@@ -204,6 +207,86 @@ describe('<ImageList />', () => {
 
         expect(screen.getByTestId('test-root')).toHaveComputedStyle({
           columnGap: '8px',
+        });
+      });
+    });
+  });
+  
+  describe('WCAG 2.2 conformance', () => {
+    function renderList(props) {
+      return render(
+        <ImageList {...props}>
+          {itemsData.map((item) => (
+            <ImageListItem key={item.title}>
+              <img src={item.img} alt={item.title} />
+              <ImageListItemBar
+                title={item.title}
+                actionIcon={<IconButton aria-label={`info about ${item.title}`} />}
+              />
+            </ImageListItem>
+          ))}
+        </ImageList>,
+      );
+    }
+
+    describe('1.3.1 Info and Relationships', () => {
+      it('exposes a list with one list item per image', () => {
+        renderList();
+
+        expect(screen.getAllByRole('list')).to.have.length(1);
+        expect(screen.getAllByRole('listitem')).to.have.length(itemsData.length);
+      });
+
+      it('counts a subheader inside an ImageListItem as a list item', () => {
+        render(
+          <ImageList>
+            <ImageListItem cols={2}>
+              <div>December</div>
+            </ImageListItem>
+            {itemsData.map((item) => (
+              <ImageListItem key={item.title}>
+                <img src={item.img} alt={item.title} />
+              </ImageListItem>
+            ))}
+          </ImageList>,
+        );
+
+        // The TitlebarImageList demo uses this pattern, so a screen reader counts the subheader.
+        expect(screen.getAllByRole('listitem')).to.have.length(itemsData.length + 1);
+      });
+    });
+
+    describe('1.3.2 Meaningful Sequence', () => {
+      ['standard', 'quilted', 'woven', 'masonry'].forEach((variant) => {
+        it(`keeps the children in DOM order in the ${variant} variant`, () => {
+          renderList({ variant });
+
+          expect(screen.getAllByRole('img').map((img) => img.getAttribute('alt'))).to.deep.equal(
+            itemsData.map((item) => item.title),
+          );
+        });
+      });
+
+      it.skipIf(!isJsdom())(
+        'lays out masonry in CSS columns, so the DOM order runs down each column',
+        function test() {
+          renderList({ variant: 'masonry', cols: 3 });
+
+          // test/regressions/index.test.js pins the visual order in a browser.
+          expect(screen.getByRole('list').style['column-count']).to.equal('3');
+        },
+      );
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      ['standard', 'masonry'].forEach((variant) => {
+        it(`moves through the action icons in DOM order in the ${variant} variant`, async () => {
+          const { user } = renderList({ variant });
+
+          await user.tab();
+          expect(screen.getByRole('button', { name: 'info about Breakfast' })).toHaveFocus();
+          await user.tab();
+          expect(screen.getByRole('button', { name: 'info about Tasty burger' })).toHaveFocus();
         });
       });
     });

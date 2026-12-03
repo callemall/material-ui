@@ -622,7 +622,136 @@ async function main() {
         }
       });
     });
+    describe('ImageList', () => {
+      // A tripwire for the 1.4.10 and 1.4.12 gaps: the bar title does not wrap, so
+      // text that fits ends with an ellipsis. When this fails, the title wraps:
+      // update ImageList/accessibility.md and knownGaps.json.
+      const ROUTE = '/a11y-image-list/ImageListA11yLongTitle';
+      const truncated = (page, index) =>
+        page.evaluate((i) => {
+          const title = document.querySelectorAll('.MuiImageListItemBar-title')[i];
+          return title.scrollWidth > title.clientWidth + 1;
+        }, index);
+      const whiteSpace = (page, index) =>
+        page.evaluate(
+          (i) =>
+            getComputedStyle(document.querySelectorAll('.MuiImageListItemBar-title')[i]).whiteSpace,
+          index,
+        );
 
+      test('known gap: a title that fits at 100% is truncated at 200% text-only resize and with WCAG text spacing', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, ROUTE);
+        if (await truncated(page, 0)) {
+          throw new Error('ImageListA11yLongTitle no longer fits at 100%; pick a shorter title');
+        }
+        if ((await whiteSpace(page, 0)) !== 'nowrap') {
+          throw new Error('ImageListItemBar title can wrap now; the gap may be fixed');
+        }
+        for (const css of [
+          'html { font-size: 200% !important; }',
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+        ]) {
+          // eslint-disable-next-line no-await-in-loop
+          const style = await page.addStyleTag({ content: css });
+          // Remove the style also when the check throws. The page is pooled.
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            if (!(await truncated(page, 0))) {
+              throw new Error(
+                `ImageListItemBar title no longer truncates with ${css}; the gap may be fixed`,
+              );
+            }
+          } finally {
+            // eslint-disable-next-line no-await-in-loop
+            await style.evaluate((node) => node.remove());
+          }
+        }
+      });
+
+      test('known gap: a title that fits a wide viewport is truncated at 320 CSS px', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, ROUTE);
+        if (await truncated(page, 1)) {
+          throw new Error('ImageListA11yLongTitle no longer fits at the default viewport');
+        }
+        await page.setViewportSize({ width: 320, height: 512 });
+        try {
+          await renderFixture(page, ROUTE);
+          if (!(await truncated(page, 1))) {
+            throw new Error(
+              'ImageListItemBar title no longer truncates at 320 CSS px; the gap may be fixed',
+            );
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+
+      test('the whiteSpace workaround keeps the full title at 320 CSS px', async ({ pooled }) => {
+        const { page } = pooled;
+        await page.setViewportSize({ width: 320, height: 512 });
+        try {
+          await renderFixture(page, ROUTE);
+          if (await truncated(page, 2)) {
+            throw new Error('The whiteSpace workaround still truncates the title at 320 CSS px');
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+
+      test('1.3.2 note: masonry flows down each column, not across each row', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-image-list/ImageListA11yReadingOrder');
+        const [first, second, third] = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('.MuiImageList-masonry > .MuiImageListItem-root'))
+            .slice(0, 3)
+            .map((node) => {
+              const { left, top } = node.getBoundingClientRect();
+              return { left, top };
+            }),
+        );
+        // When this fails, update the 1.3.2 and 2.4.3 notes in ImageList/accessibility.md.
+        if (Math.abs(first.left - second.left) > 1 || second.top <= first.top) {
+          throw new Error('Masonry no longer places item 2 below item 1');
+        }
+        if (third.left <= first.left) {
+          throw new Error('Masonry no longer starts a new column at item 3');
+        }
+      });
+
+      test('known gap: the title clips its text at a 200% text-only resize', async ({ pooled }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-image-list/ImageListA11yOverlayBars');
+        // How far the text box of the first title is taller than the title itself.
+        const overflow = () =>
+          page.evaluate(() => {
+            const title = document.querySelector('.MuiImageListItemBar-title');
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            return range.getBoundingClientRect().height - title.getBoundingClientRect().height;
+          });
+        if ((await overflow()) > 0) {
+          throw new Error('The title already clips at 100%; check the fixture');
+        }
+        const style = await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+        // Remove the style also when the check throws. The page is pooled.
+        try {
+          if ((await overflow()) <= 0) {
+            throw new Error('The title no longer clips at 200% text size; the gap may be fixed');
+          }
+        } finally {
+          await style.evaluate((node) => node.remove());
+        }
+      });
+    });
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,

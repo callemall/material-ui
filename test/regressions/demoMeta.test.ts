@@ -255,6 +255,32 @@ describe('getConfig', () => {
       undefined,
     );
   });
+  it('asserts every rule on the ImageList demos and records only the overlay contrast', () => {
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/image-list/WovenImageList'),
+    ).to.deep.include({ enabled: true, assertions: 'all' });
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/image-list/WovenImageList'),
+    ).not.to.have.property('skipAssertions');
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/image-list/StandardImageList'),
+    ).to.deep.include({ skipAssertions: ['scrollable-region-focusable'] });
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/image-list/TitlebarImageList'),
+    ).to.deep.include({ skipAssertions: ['color-contrast'] });
+    expect(
+      getConfig(
+        A11Y_RULES,
+        'test/regressions/a11y/fixtures/image-list/ImageListA11ySemanticStates',
+      ),
+    ).not.to.have.property('skipAssertions');
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/image-list/ImageListA11yOverlayBars'),
+    ).to.deep.include({ skipAssertions: ['color-contrast'] });
+    expect(
+      getConfig(SCREENSHOT_RULES, 'docs/data/material/components/image-list/StandardImageList'),
+    ).to.deep.include({ enabled: false });
+  });
 
   it('asserts every rule on the FormGroup fixture', () => {
     expect(

@@ -62,3 +62,39 @@ In this example the items have a customized titlebar, positioned at the top and 
 The secondary action `IconButton` is positioned on the left. The `gap` prop is used to adjust the gap between items.
 
 {{"component": "file://./demos/custom/index.ts", "collapseToEmpty": true}}
+
+## Accessibility
+
+The Image List renders a `<ul>`, and each Image List Item renders an `<li>`, so screen readers announce a list and its item count.
+A subheader inside an Image List Item, as in the title bar demo, counts as an item.
+
+### Alternative text
+
+Give each image an `alt` text that describes it.
+If the image is decorative, or the title bar already names it, set `alt=""` so screen readers skip it.
+
+### Title bars
+
+The default title bar has a translucent black background and white text.
+Over a light image, the text contrast falls below the 4.5:1 minimum.
+Give the title bar a darker `background`, such as `rgba(0, 0, 0, 0.6)`, or place it below the image with `position="below"`.
+
+The title and subtitle stay on one line and end with an ellipsis when they don't fit.
+To show the full text, set `whiteSpace: 'normal'` on `.MuiImageListItemBar-title` and `.MuiImageListItemBar-subtitle`.
+
+The title has a fixed line height, so at a 200% text size its letters are clipped at the top and bottom.
+To prevent this, set a relative `lineHeight`, such as `1.5` on `.MuiImageListItemBar-title` and `1.25` on `.MuiImageListItemBar-subtitle`.
+
+Give each action icon an `aria-label` that names its image, for example "info about Breakfast".
+
+### Scrolling
+
+When you give the Image List a fixed height, it scrolls.
+If its items have no focusable content, keyboard users may not be able to reach and scroll it.
+Add `tabIndex={0}` and an `aria-label` to the Image List, or include a focusable element in each item.
+
+### Reading order
+
+In the `masonry` variant, items flow down each column.
+Screen readers and the <kbd>Tab</kbd> key go down the first column before moving to the next.
+If the order matters, use the `standard` or `quilted` variant, which keep the order across each row.

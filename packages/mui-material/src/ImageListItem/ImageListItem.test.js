@@ -107,4 +107,32 @@ describe('<ImageListItem />', () => {
       expect(screen.getByTestId('test-children')).not.to.have.class(classes.img);
     });
   });
+  describe('WCAG 2.2 conformance', () => {
+    describe('1.1.1 Non-text Content', () => {
+      it('passes the author alt text to the image unchanged', () => {
+        render(
+          <ImageList>
+            <ImageListItem>
+              <img src={itemData.img} alt={itemData.title} />
+            </ImageListItem>
+          </ImageList>,
+        );
+
+        expect(screen.getByRole('img', { name: 'Breakfast' })).to.have.class(classes.img);
+      });
+
+      it('keeps an empty alt, so a decorative image stays hidden from assistive technology', () => {
+        const { container } = render(
+          <ImageList>
+            <ImageListItem>
+              <img src={itemData.img} alt="" />
+            </ImageListItem>
+          </ImageList>,
+        );
+
+        expect(container.querySelector('img')).to.have.attribute('alt', '');
+        expect(screen.queryByRole('img')).to.equal(null);
+      });
+    });
+  });
 });
