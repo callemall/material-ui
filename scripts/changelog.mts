@@ -26,6 +26,7 @@ const DOCS = 'Docs';
 const CORE = 'Core';
 
 const RELEASE_LABEL = 'release';
+const CHERRY_PICK_LABEL = 'cherry-pick';
 const BREAKING_LABEL = 'breaking change';
 const DOCS_LABEL = 'docs';
 const PACKAGE_LABEL = 'package';
@@ -111,9 +112,7 @@ function getGroup({ title, labels }: ChangelogChange) {
       return DOCS;
     }
 
-    const packages = labelValues(labels, PACKAGE_LABEL).map((name) => `@mui/${name}`);
-
-    return packages.find((name) => PACKAGES.includes(name)) ?? CORE;
+    return labelValues(labels, PACKAGE_LABEL).map(getPackagePrefix).find(Boolean) ?? CORE;
   }
 
   if (matchPrefix(first, DOCS_PREFIXES)) {
@@ -127,15 +126,20 @@ function getGroup({ title, labels }: ChangelogChange) {
   return getPackagePrefix(first) ?? getComponentPackage(first) ?? MATERIAL;
 }
 
-function isListed({ title, labels }: ChangelogChange) {
+/** Without bot pull requests, but with the cherry-picks that bots open. */
+function isListed({ title, labels, pullRequest }: ChangelogChange) {
   const [first] = parseTitle(title).prefixes;
 
-  return !labels.includes(RELEASE_LABEL) && !(first && matchPrefix(first, [WEBSITE_PREFIX]));
+  return (
+    !labels.includes(RELEASE_LABEL) &&
+    !(first && matchPrefix(first, [WEBSITE_PREFIX])) &&
+    (labels.includes(CHERRY_PICK_LABEL) || !pullRequest?.openedBy?.isBot)
+  );
 }
 
 /**
- * The prefixes to show: without the one of the group or of a release branch, lowercase and without
- * spaces.
+ * The prefixes to show: without the ones naming the group or a release branch, lowercase and
+ * without spaces.
  */
 function formatPrefixes(title: string, group: string) {
   const shown = parseTitle(title).prefixes.filter((prefix) => {
@@ -147,7 +151,7 @@ function formatPrefixes(title: string, group: string) {
       return !matchPrefix(prefix, DOCS_PREFIXES);
     }
 
-    return group === CORE || !getPackagePrefix(prefix);
+    return getPackagePrefix(prefix) !== group;
   });
 
   const formatted = new Set(shown.map((prefix) => prefix.toLowerCase().replace(/\s+/g, '')));
@@ -198,8 +202,8 @@ function renderList(changes: ChangelogChange[], group: string) {
 
 /**
  * The version of a package in this release. Before `pnpm release:version`, a package is still at
- * the last release: it gets the version of the repository, or its next prerelease when it has
- * prereleases of its own, like `@mui/lab`.
+ * the last release: it gets the version of the repository, or `@mui/lab` its next prerelease, as
+ * it has prereleases of its own.
  */
 function getVersion(pkg: ChangelogPackage | undefined, version: string) {
   if (!pkg?.version) {
@@ -211,7 +215,8 @@ function getVersion(pkg: ChangelogPackage | undefined, version: string) {
   }
 
   const [major] = version.split('.');
-  const ownPrerelease = pkg.version.includes('-') && !version.includes('-');
+  // Other packages can be at a prerelease too, before the stable release of a major.
+  const ownPrerelease = pkg.name === LAB && pkg.version.includes('-') && !version.includes('-');
 
   if (!ownPrerelease || !pkg.version.startsWith(`${major}.`)) {
     return version;
