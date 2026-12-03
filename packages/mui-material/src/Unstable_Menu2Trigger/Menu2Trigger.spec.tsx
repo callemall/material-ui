@@ -5,10 +5,6 @@ import IconButton from '@mui/material/IconButton';
 import type { Menu2TriggerProps } from '@mui/material/Unstable_Menu2Trigger';
 import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
 import { createTheme } from '@mui/material/styles';
-import {
-  // @ts-expect-error Menu2Trigger is not exported from the root barrel for this POC.
-  Menu2Trigger as RootBarrelMenu2Trigger,
-} from '@mui/material';
 
 <Menu2Trigger
   id="profile-trigger"

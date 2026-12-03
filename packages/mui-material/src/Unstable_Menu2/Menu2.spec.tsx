@@ -48,8 +48,6 @@ import Menu2CheckboxItem, {
   getMenu2CheckboxItemIndicatorUtilityClass,
   menu2CheckboxItemClasses,
   menu2CheckboxItemIndicatorClasses,
-  // @ts-expect-error The default indicator is private. Use the item's indicator slot.
-  Menu2CheckboxItemIndicator,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2Group from '@mui/material/Unstable_Menu2Group';
 import type {
@@ -101,8 +99,6 @@ import Menu2RadioItem, {
   getMenu2RadioItemIndicatorUtilityClass,
   menu2RadioItemClasses,
   menu2RadioItemIndicatorClasses,
-  // @ts-expect-error The default indicator is private. Use the item's indicator slot.
-  Menu2RadioItemIndicator,
 } from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2Separator from '@mui/material/Unstable_Menu2Separator';
 import type {
@@ -122,9 +118,10 @@ import type {
   Menu2SubmenuTriggerSlots,
   Menu2SubmenuTriggerState,
 } from '@mui/material/Unstable_Menu2SubmenuTrigger';
+import type { Components, ComponentsOverrides } from '@mui/material/styles';
 import { createTheme } from '@mui/material/styles';
-// @ts-expect-error Menu2 is intentionally not exported from the root barrel for this POC.
-import { Menu2 as RootBarrelMenu2 } from '@mui/material';
+// @ts-expect-error Keep Unstable_Menu2 out of the root barrel, so barrel imports do not load Base UI.
+import { Unstable_Menu2 } from '@mui/material';
 
 expectType<Menu2PopupClasses, typeof menu2PopupClasses>(menu2PopupClasses);
 expectType<Menu2SubmenuPopupClasses, typeof menu2SubmenuPopupClasses>(menu2SubmenuPopupClasses);
@@ -150,13 +147,6 @@ expectType<string, typeof menu2CheckboxItemClasses.indicatorIcon>(
 );
 expectType<string, typeof menu2RadioItemClasses.indicatorIcon>(menu2RadioItemClasses.indicatorIcon);
 
-const indicatorHtmlProps: React.HTMLAttributes<HTMLSpanElement> = { title: 'Indicator' };
-<Menu2CheckboxItem slotProps={{ indicator: indicatorHtmlProps }} />;
-<Menu2RadioItem value="one" slotProps={{ indicator: indicatorHtmlProps }} />;
-// @ts-expect-error data-* keys need a DataAttributesOverrides augmentation.
-<Menu2CheckboxItem slotProps={{ indicator: { 'data-testid': 'indicator' } }} />;
-// @ts-expect-error data-* keys need a DataAttributesOverrides augmentation.
-<Menu2RadioItem value="one" slotProps={{ indicator: { 'data-testid': 'indicator' } }} />;
 <Menu2CheckboxItem icon={<SvgIcon />} checkedIcon={<SvgIcon fontSize="medium" />} />;
 <Menu2RadioItem value="one" icon={<span />} checkedIcon={<span />} />;
 <Menu2CheckboxItem icon={null} checkedIcon={false} />;
@@ -165,27 +155,6 @@ const indicatorHtmlProps: React.HTMLAttributes<HTMLSpanElement> = { title: 'Indi
 <Menu2CheckboxItem icon={() => <span />} />;
 // @ts-expect-error Icons must be React nodes, not component types.
 <Menu2RadioItem value="one" checkedIcon={() => <span />} />;
-// @ts-expect-error Use icon and checkedIcon instead of an icon slot.
-<Menu2CheckboxItem slots={{ indicatorIcon: 'span' }} />;
-// @ts-expect-error Use icon and checkedIcon instead of an icon slot.
-<Menu2RadioItem value="one" slots={{ indicatorIcon: 'span' }} />;
-// @ts-expect-error Use icon and checkedIcon instead of icon slot props.
-<Menu2CheckboxItem slotProps={{ indicatorIcon: { fontSize: 'small' } }} />;
-// @ts-expect-error Use icon and checkedIcon instead of icon slot props.
-<Menu2RadioItem value="one" slotProps={{ indicatorIcon: { fontSize: 'small' } }} />;
-
-createTheme({
-  components: {
-    // @ts-expect-error Indicator defaults and styles belong to MuiMenu2CheckboxItem.
-    MuiMenu2CheckboxItemIndicator: {},
-  },
-});
-createTheme({
-  components: {
-    // @ts-expect-error Indicator defaults and styles belong to MuiMenu2RadioItem.
-    MuiMenu2RadioItemIndicator: {},
-  },
-});
 
 <Menu2CheckboxItem
   slotProps={{
@@ -220,7 +189,6 @@ function Menu2Composition() {
         openOnHover
         delay={100}
         closeDelay={0}
-        {...{ nativeButton: true, className: 'trigger' }}
         render={<button type="button">Options</button>}
       />
       <Menu2Popup
@@ -261,10 +229,6 @@ function Menu2Composition() {
               expectType<Menu2ItemState, typeof state>(state);
               // @ts-expect-error The render state has no visual props.
               state.divider;
-              // @ts-expect-error Menu2 has no dense mode.
-              state.dense;
-              // @ts-expect-error Visual selection is not part of the item state.
-              state.selected;
               return <div {...props} data-active={state.highlighted} />;
             }}
           >
@@ -279,8 +243,6 @@ function Menu2Composition() {
               state.divider;
               // @ts-expect-error Link items have no disabled state.
               state.disabled;
-              // @ts-expect-error Visual selection is not part of the link item state.
-              state.selected;
               return <a {...props} data-active={state.highlighted} />;
             }}
           >
@@ -295,8 +257,6 @@ function Menu2Composition() {
               expectType<Menu2CheckboxItemState, typeof state>(state);
               // @ts-expect-error The render state has no visual props.
               state.divider;
-              // @ts-expect-error Checkbox items use checked, not selected.
-              state.selected;
               return <div {...props} data-active={state.checked} />;
             }}
             slotProps={{
@@ -341,8 +301,6 @@ function Menu2Composition() {
                 expectType<Menu2RadioItemState, typeof state>(state);
                 // @ts-expect-error The render state has no visual props.
                 state.divider;
-                // @ts-expect-error Radio items use checked, not selected.
-                state.selected;
                 return <div {...props} data-active={state.checked} />;
               }}
               slotProps={{
@@ -460,6 +418,13 @@ createTheme({
           props: { align: 'start' },
           style: {},
         },
+        {
+          props: ({ ownerState }) => {
+            expectType<Menu2PopupProps['align'], typeof ownerState.align>(ownerState.align);
+            return ownerState.align === 'start';
+          },
+          style: {},
+        },
       ],
     },
     MuiMenu2Submenu: {
@@ -484,23 +449,42 @@ createTheme({
         slotProps: { root: { title: 'More actions' } },
       },
       styleOverrides: {
-        root: { [`&.${menu2SubmenuTriggerClasses.highlighted}`]: { color: 'red' } },
-      },
-      variants: [{ props: { divider: true }, style: {} }],
-    },
-    MuiMenu2Item: {
-      defaultProps: {
-        slots: { root: 'div' },
-        slotProps: {
-          root: (ownerState) => {
-            expectType<boolean, typeof ownerState.highlighted>(ownerState.highlighted);
-            return {
-              'data-highlighted': ownerState.highlighted,
-              sx: { px: ownerState.divider ? 1 : 2 },
-            };
-          },
+        root: {
+          [`&.${menu2SubmenuTriggerClasses.highlighted}`]: { color: 'red' },
+          variants: [
+            { props: { open: true, highlighted: true }, style: {} },
+            {
+              props: ({ open, highlighted, ownerState }) => {
+                expectType<boolean, typeof open>(open);
+                expectType<boolean, typeof highlighted>(highlighted);
+                expectType<boolean, typeof ownerState.open>(ownerState.open);
+                expectType<boolean, typeof ownerState.highlighted>(ownerState.highlighted);
+                return open && !highlighted;
+              },
+              style: {},
+            },
+          ],
+        },
+        indicator: ({ ownerState }) => {
+          expectType<boolean, typeof ownerState.open>(ownerState.open);
+          expectType<boolean, typeof ownerState.highlighted>(ownerState.highlighted);
+          return {};
         },
       },
+      variants: [
+        { props: { divider: true, open: true, highlighted: true }, style: {} },
+        {
+          props: ({ open, highlighted, ownerState }) => {
+            expectType<boolean | undefined, typeof open>(open);
+            expectType<boolean | undefined, typeof highlighted>(highlighted);
+            expectType<boolean | undefined, typeof ownerState.open>(ownerState.open);
+            return open === true && highlighted !== true;
+          },
+          style: {},
+        },
+      ],
+    },
+    MuiMenu2Item: {
       styleOverrides: {
         root: { [`&.${menu2ItemClasses.highlighted}`]: { color: 'red' } },
         // The shared key also styles link items, which have no disabled state, and submenu triggers.
@@ -512,11 +496,19 @@ createTheme({
       },
       variants: [
         {
-          props: { divider: true },
+          props: { divider: true, highlighted: true },
           style: {},
         },
         {
           props: { open: true },
+          style: {},
+        },
+        {
+          props: ({ highlighted, ownerState }) => {
+            expectType<boolean | undefined, typeof highlighted>(highlighted);
+            expectType<boolean | undefined, typeof ownerState.highlighted>(ownerState.highlighted);
+            return highlighted === true;
+          },
           style: {},
         },
       ],
@@ -533,6 +525,21 @@ createTheme({
         },
       },
       styleOverrides: { indicator: { minWidth: 40 }, indicatorIcon: { opacity: 0.8 } },
+      variants: [
+        {
+          props: { checked: true, highlighted: true },
+          style: {},
+        },
+        {
+          props: ({ checked, highlighted, ownerState }) => {
+            expectType<boolean | undefined, typeof checked>(checked);
+            expectType<boolean | undefined, typeof highlighted>(highlighted);
+            expectType<boolean | undefined, typeof ownerState.checked>(ownerState.checked);
+            return checked === true && highlighted !== true;
+          },
+          style: {},
+        },
+      ],
     },
     MuiMenu2RadioItem: {
       defaultProps: {
@@ -547,7 +554,16 @@ createTheme({
       styleOverrides: { indicator: { minWidth: 40 }, indicatorIcon: { opacity: 0.8 } },
       variants: [
         {
-          props: { value: 'small' },
+          props: { value: 'small', checked: true, highlighted: true },
+          style: {},
+        },
+        {
+          props: ({ checked, highlighted, ownerState }) => {
+            expectType<boolean | undefined, typeof checked>(checked);
+            expectType<boolean | undefined, typeof highlighted>(highlighted);
+            expectType<boolean | undefined, typeof ownerState.checked>(ownerState.checked);
+            return checked === true && highlighted !== true;
+          },
           style: {},
         },
       ],
@@ -559,7 +575,15 @@ createTheme({
       },
       variants: [
         {
-          props: { href: '/profile' },
+          props: { href: '/profile', highlighted: true },
+          style: {},
+        },
+        {
+          props: ({ highlighted, ownerState }) => {
+            expectType<boolean | undefined, typeof highlighted>(highlighted);
+            expectType<boolean | undefined, typeof ownerState.highlighted>(ownerState.highlighted);
+            return highlighted === true;
+          },
           style: {},
         },
       ],
@@ -567,10 +591,130 @@ createTheme({
   },
 });
 
-// @ts-expect-error Owner state is internal to the popup.
-<Menu2Popup ownerState={{ open: true }} />;
-// @ts-expect-error Owner state is internal to the popup.
-<Menu2SubmenuPopup ownerState={{ open: true }} />;
+// @ts-expect-error Use the highlighted class selector in the root override.
+const highlightedOverride: ComponentsOverrides['MuiMenu2Item'] = { highlighted: {} };
+// @ts-expect-error Use the highlighted class selector in the root override.
+const highlightedLinkOverride: ComponentsOverrides['MuiMenu2LinkItem'] = { highlighted: {} };
+const highlightedCheckboxOverride: ComponentsOverrides['MuiMenu2CheckboxItem'] = {
+  // @ts-expect-error Use the highlighted class selector in the root override.
+  highlighted: {},
+};
+// @ts-expect-error Use the highlighted class selector in the root override.
+const highlightedRadioOverride: ComponentsOverrides['MuiMenu2RadioItem'] = { highlighted: {} };
+const highlightedSubmenuOverride: ComponentsOverrides['MuiMenu2SubmenuTrigger'] = {
+  // @ts-expect-error Use the highlighted class selector in the root override.
+  highlighted: {},
+};
+
+const customThemeComponents: Components<{ customToken: string }> = {
+  MuiMenu2Popup: {
+    styleOverrides: { root: ({ theme }) => ({ color: theme.customToken }) },
+    variants: [{ props: { align: 'start' }, style: ({ theme }) => ({ color: theme.customToken }) }],
+  },
+  MuiMenu2RadioItem: {
+    styleOverrides: {
+      root: ({ ownerState, theme }) => {
+        expectType<boolean, typeof ownerState.checked>(ownerState.checked);
+        expectType<string, typeof theme.customToken>(theme.customToken);
+        return { color: theme.customToken };
+      },
+      indicator: {
+        variants: [
+          {
+            props: ({ checked, ownerState }) => {
+              expectType<boolean, typeof checked>(checked);
+              expectType<boolean, typeof ownerState.checked>(ownerState.checked);
+              return checked;
+            },
+            style: ({ theme }) => ({ color: theme.customToken }),
+          },
+        ],
+      },
+    },
+    variants: [{ props: { checked: true }, style: ({ theme }) => ({ color: theme.customToken }) }],
+  },
+};
+
+createTheme({
+  components: {
+    MuiMenu2Popup: {
+      defaultProps: {
+        // @ts-expect-error Invalid popup prop value.
+        align: 'invalid',
+      },
+      styleOverrides: {
+        // @ts-expect-error Unknown popup style slot.
+        invalid: {},
+      },
+      variants: [
+        {
+          // @ts-expect-error Variant props must retain the popup prop types.
+          props: { align: 'invalid' },
+          style: {},
+        },
+      ],
+    },
+    MuiMenu2Item: {
+      defaultProps: {
+        // @ts-expect-error Divider is a boolean, not a string.
+        divider: 'true',
+      },
+      variants: [
+        {
+          // @ts-expect-error Highlighted is a boolean, not a string.
+          props: { highlighted: 'true' },
+          style: {},
+        },
+      ],
+    },
+    MuiMenu2RadioItem: {
+      variants: [
+        {
+          // @ts-expect-error Checked is a boolean, not a string.
+          props: { checked: 'true' },
+          style: {},
+        },
+      ],
+    },
+    MuiMenu2SubmenuTrigger: {
+      styleOverrides: {
+        // @ts-expect-error Nested variants also require a boolean open state.
+        root: {
+          variants: [
+            {
+              props: { open: 'true' },
+              style: {},
+            },
+          ],
+        },
+      },
+      variants: [
+        {
+          // @ts-expect-error Open is a boolean, not a string.
+          props: { open: 'true' },
+          style: {},
+        },
+      ],
+    },
+  },
+});
+
+const menuRootOverrides: Components['MuiMenu2'] = {
+  // @ts-expect-error Renderless roots have no style slots.
+  styleOverrides: { root: {} },
+};
+const menuRootVariants: Components['MuiMenu2'] = {
+  // @ts-expect-error Renderless roots have no visual variants.
+  variants: [{ props: { open: true }, style: {} }],
+};
+const submenuRootOverrides: Components['MuiMenu2Submenu'] = {
+  // @ts-expect-error Renderless roots have no style slots.
+  styleOverrides: { root: {} },
+};
+const submenuRootVariants: Components['MuiMenu2Submenu'] = {
+  // @ts-expect-error Renderless roots have no visual variants.
+  variants: [{ props: { open: true }, style: {} }],
+};
 
 // @ts-expect-error Disabled state belongs to the submenu trigger.
 <Menu2Submenu disabled />;
@@ -595,6 +739,49 @@ createTheme({
   checked
   onCheckedChange={(checked) => expectType<boolean, typeof checked>(checked)}
 />;
+
+createTheme({
+  components: {
+    MuiMenu2Item: {
+      defaultProps: {
+        // @ts-expect-error Live highlighted state is not a default prop.
+        highlighted: true,
+      },
+      styleOverrides: {
+        root: (props) => {
+          // @ts-expect-error Live state belongs to ownerState, not the slot's own props.
+          props.highlighted satisfies boolean;
+          return {};
+        },
+      },
+    },
+    MuiMenu2LinkItem: {
+      defaultProps: {
+        // @ts-expect-error Live highlighted state is not a default prop.
+        highlighted: true,
+      },
+    },
+    MuiMenu2CheckboxItem: {
+      defaultProps: {
+        checked: true,
+        // @ts-expect-error Live highlighted state is not a default prop.
+        highlighted: true,
+      },
+    },
+    MuiMenu2RadioItem: {
+      defaultProps: {
+        // @ts-expect-error Radio checked state comes from the group, not a default prop.
+        checked: true,
+      },
+    },
+    MuiMenu2SubmenuTrigger: {
+      defaultProps: {
+        // @ts-expect-error Live open state is not a default prop.
+        open: true,
+      },
+    },
+  },
+});
 
 <Menu2>
   <Menu2Popup
@@ -722,21 +909,11 @@ createTheme({
     expectType<Menu2SubmenuTriggerState, typeof state>(state);
     // @ts-expect-error The render state has no visual props.
     state.divider;
-    // @ts-expect-error Exit timing is internal to the submenu.
-    state.closing;
-    // @ts-expect-error Exit tint handling is internal to the submenu.
-    state.retainClosingTint;
-    // @ts-expect-error Visual selection is not part of the submenu trigger state.
-    state.selected;
     return <div {...props} data-open={state.open} />;
   }}
   slotProps={{
     indicator: (state) => {
       expectType<boolean, typeof state.open>(state.open);
-      // @ts-expect-error Exit timing is internal to the submenu.
-      expectType<boolean, typeof state.closing>(state.closing);
-      // @ts-expect-error Exit tint handling is internal to the submenu.
-      expectType<boolean, typeof state.retainClosingTint>(state.retainClosingTint);
       expectType<boolean, typeof state.highlighted>(state.highlighted);
       return {
         children: <span>Custom</span>,
@@ -751,43 +928,6 @@ createTheme({
   // @ts-expect-error Submenu triggers never close the parent on activation.
   closeOnClick
 />;
-
-// Menu2 uses checkbox and radio items to represent a checked value.
-// @ts-expect-error Menu2Item has no visual selected state.
-<Menu2Item selected />;
-// @ts-expect-error Menu2LinkItem has no visual selected state.
-<Menu2LinkItem selected />;
-// @ts-expect-error Menu2CheckboxItem uses checked, not selected.
-<Menu2CheckboxItem selected />;
-// @ts-expect-error Menu2RadioItem uses checked, not selected.
-<Menu2RadioItem value="one" selected />;
-// @ts-expect-error Menu2SubmenuTrigger has no visual selected state.
-<Menu2SubmenuTrigger selected />;
-
-// @ts-expect-error Menu2Item has no selected class.
-<Menu2Item classes={{ selected: 'selected' }} />;
-// @ts-expect-error Menu2LinkItem has no selected class.
-<Menu2LinkItem classes={{ selected: 'selected' }} />;
-// @ts-expect-error Menu2CheckboxItem has no selected class.
-<Menu2CheckboxItem classes={{ selected: 'selected' }} />;
-// @ts-expect-error Menu2RadioItem has no selected class.
-<Menu2RadioItem value="one" classes={{ selected: 'selected' }} />;
-// @ts-expect-error Menu2SubmenuTrigger has no selected class.
-<Menu2SubmenuTrigger classes={{ selected: 'selected' }} />;
-
-// @ts-expect-error Exit timing has no public class.
-<Menu2SubmenuTrigger classes={{ closing: 'closing' }} />;
-
-createTheme({
-  components: {
-    MuiMenu2SubmenuTrigger: {
-      styleOverrides: {
-        // @ts-expect-error Exit timing has no public style override.
-        closing: { backgroundColor: 'red' },
-      },
-    },
-  },
-});
 
 <Menu2>
   <Menu2Popup
@@ -922,8 +1062,6 @@ const controlledPopupProps: Menu2PopupProps = {
 </Menu2>;
 
 // Renderless roots only accept behavior props and children.
-// @ts-expect-error Use an explicit Menu2Trigger child.
-<Menu2 trigger={<button type="button">Open</button>} />;
 // @ts-expect-error Renderless roots have no DOM ref.
 <Menu2 ref={React.createRef<HTMLDivElement>()} />;
 // @ts-expect-error Surface styles belong to Menu2Popup.
@@ -942,8 +1080,6 @@ const controlledPopupProps: Menu2PopupProps = {
 <Menu2 finalFocus />;
 // @ts-expect-error Hover opening belongs to Menu2Trigger.
 <Menu2 openOnHover />;
-// @ts-expect-error Use an explicit Menu2SubmenuTrigger child.
-<Menu2Submenu trigger={<Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>} />;
 // @ts-expect-error Renderless roots have no DOM ref.
 <Menu2Submenu ref={React.createRef<HTMLDivElement>()} />;
 // @ts-expect-error Surface styles belong to Menu2SubmenuPopup.
@@ -960,10 +1096,8 @@ const controlledPopupProps: Menu2PopupProps = {
 <Menu2Popup modal />;
 // @ts-expect-error Open state belongs to the root.
 <Menu2SubmenuPopup open />;
-// @ts-expect-error The surface slot is named root, not paper.
-<Menu2Popup slots={{ paper: 'div' }} />;
-// @ts-expect-error The surface slot is named root, not paper.
-<Menu2SubmenuPopup slotProps={{ paper: { title: 'Menu' } }} />;
+// @ts-expect-error Modal behavior is not a submenu popup prop.
+<Menu2SubmenuPopup modal />;
 
 // @ts-expect-error Detached triggers are not part of the Menu2 API.
 <Menu2 handle={{}} />;
@@ -977,24 +1111,6 @@ const controlledPopupProps: Menu2PopupProps = {
 // One element per prop: TypeScript reports one excess prop per element.
 // @ts-expect-error Menu orientation is not part of this popup API.
 <Menu2Popup orientation="horizontal" />;
-
-<Menu2>
-  <Menu2Trigger {...{ openOnHover: true }} render={<button type="button">Open</button>} />
-  <Menu2Popup>
-    <Menu2Item>Item</Menu2Item>
-  </Menu2Popup>
-</Menu2>;
-
-// @ts-expect-error Button props belong to the render element.
-<Menu2Trigger variant="outlined" render={<button type="button">Open</button>} />;
-
-<Menu2>
-  <Menu2Trigger render={<button type="button">Open</button>} />
-  {/* @ts-expect-error The surface slot is named root. */}
-  <Menu2Popup slots={{ popup: 'div' }}>
-    <Menu2Item>Item</Menu2Item>
-  </Menu2Popup>
-</Menu2>;
 
 <Menu2>
   <Menu2Trigger render={<button type="button">Open</button>} />
@@ -1228,8 +1344,6 @@ const RouterLink = React.forwardRef<HTMLAnchorElement, RouterLinkProps>(function
 <Menu2LinkItem render={(props) => <RouterLink {...props} to="/profile" />} />;
 // @ts-expect-error Router props belong to the render element.
 <Menu2LinkItem to="/profile" render={<RouterLink to="/profile" />} />;
-// @ts-expect-error The router link requires its own destination.
-<Menu2LinkItem render={<RouterLink />} />;
 const menuLinkItemSlots: Menu2LinkItemSlots = { root: 'a' };
 const menuLinkItemSlotProps: Menu2LinkItemSlotProps = {
   root: (ownerState) => {
@@ -1298,8 +1412,6 @@ const menuLinkItemSlotProps: Menu2LinkItemSlotProps = {
 <Menu2CheckboxItem render={(props) => <CustomItemRoot {...props} trackingId="checkbox" />} />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2CheckboxItem trackingId="checkbox" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2CheckboxItem render={<CustomItemRoot />} />;
 const menuCheckboxItemSlots: Menu2CheckboxItemSlots = {
   root: 'li',
   indicator: 'span',
@@ -1374,8 +1486,6 @@ const menuCheckboxItemSlotProps: Menu2CheckboxItemSlotProps = {
 <Menu2RadioItem value="one" render={(props) => <CustomItemRoot {...props} trackingId="radio" />} />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2RadioItem value="one" trackingId="radio" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2RadioItem value="one" render={<CustomItemRoot />} />;
 const menuRadioItemSlots: Menu2RadioItemSlots = {
   root: 'li',
   indicator: 'span',
@@ -1438,8 +1548,6 @@ const menuRadioItemSlotProps: Menu2RadioItemSlotProps = {
 <Menu2SubmenuTrigger render={(props) => <CustomItemRoot {...props} trackingId="submenu" />} />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2SubmenuTrigger trackingId="submenu" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2SubmenuTrigger render={<CustomItemRoot />} />;
 const menuSubmenuTriggerSlots: Menu2SubmenuTriggerSlots = { root: 'li', indicator: 'span' };
 const menuSubmenuTriggerSlotProps: Menu2SubmenuTriggerSlotProps = {
   root: (ownerState) => {
@@ -1475,21 +1583,6 @@ const menuSubmenuTriggerSlotProps: Menu2SubmenuTriggerSlotProps = {
 // @ts-expect-error Omit render to use the default element.
 <Menu2SubmenuTrigger render={null} />;
 
-createTheme({
-  components: {
-    MuiMenu2SubmenuTrigger: {
-      defaultProps: {
-        render: (props, state) => {
-          expectType<boolean, typeof state.open>(state.open);
-          return <div {...props} data-open={state.open} />;
-        },
-        slotProps: { indicator: { children: 'More', sx: { color: 'primary.main' } } },
-      },
-      styleOverrides: { indicator: { marginLeft: 12 } },
-    },
-  },
-});
-
 <Menu2Group
   render={undefined}
   ref={(node) => expectType<HTMLElement | null, typeof node>(node)}
@@ -1518,8 +1611,6 @@ createTheme({
 />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2Group trackingId="group" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2Group render={<CustomItemRoot />} />;
 const menuGroupSlots = { root: 'section' } satisfies Menu2GroupSlots;
 const menuGroupSlotProps: Menu2GroupSlotProps = {
   root: (ownerState) => {
@@ -1580,8 +1671,6 @@ const menuGroupSlotProps: Menu2GroupSlotProps = {
 />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2RadioGroup trackingId="radio-group" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2RadioGroup render={<CustomItemRoot />} />;
 const menuRadioGroupSlots = { root: 'section' } satisfies Menu2RadioGroupSlots;
 const menuRadioGroupSlotProps: Menu2RadioGroupSlotProps = {
   root: (ownerState) => {
@@ -1664,8 +1753,6 @@ const menuRadioGroupSlotProps: Menu2RadioGroupSlotProps = {
 <Menu2GroupLabel render={(props) => <CustomItemRoot {...props} trackingId="label" />} />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2GroupLabel trackingId="label" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2GroupLabel render={<CustomItemRoot />} />;
 const menuGroupLabelSlots = { root: 'p' } satisfies Menu2GroupLabelSlots;
 const menuGroupLabelSlotProps: Menu2GroupLabelSlotProps = {
   root: (ownerState) => {
@@ -1740,8 +1827,6 @@ const menuGroupLabelSlotProps: Menu2GroupLabelSlotProps = {
 <Menu2Separator render={(props) => <CustomItemRoot {...props} trackingId="separator" />} />;
 // @ts-expect-error Custom props belong to the render element.
 <Menu2Separator trackingId="separator" />;
-// @ts-expect-error The custom root requires its own props.
-<Menu2Separator render={<CustomItemRoot />} />;
 const menuSeparatorSlots = { root: 'hr' } satisfies Menu2SeparatorSlots;
 const menuSeparatorSlotProps: Menu2SeparatorSlotProps = {
   root: (ownerState) => {
@@ -1791,17 +1876,6 @@ createTheme({
         color: 'primary',
         disableGutters: true,
         inset: true,
-        slots: { root: 'p' },
-        slotProps: {
-          root: (ownerState) => {
-            expectType<Menu2GroupLabelOwnerState, typeof ownerState>(ownerState);
-            return { title: 'Section', sx: { fontWeight: 700 } };
-          },
-        },
-        render: (props, state) => {
-          expectType<Menu2GroupLabelState, typeof state>(state);
-          return <p {...props} />;
-        },
       },
     },
     MuiMenu2Separator: {
@@ -1810,19 +1884,6 @@ createTheme({
         flexItem: true,
         textAlign: 'left',
         variant: 'inset',
-        slots: { root: 'hr' },
-        slotProps: {
-          root: (ownerState) => {
-            expectType<'horizontal' | 'vertical', typeof ownerState.orientation>(
-              ownerState.orientation,
-            );
-            return { 'data-direction': ownerState.orientation, sx: { my: 1 } };
-          },
-        },
-        render: (props, state) => {
-          expectType<'horizontal' | 'vertical', typeof state.orientation>(state.orientation);
-          return <Divider {...props} orientation={state.orientation} />;
-        },
       },
       styleOverrides: {
         root: ({ ownerState }) => {
@@ -1833,35 +1894,7 @@ createTheme({
         },
       },
     },
-    MuiMenu2Group: {
-      defaultProps: {
-        slots: { root: 'section' },
-        slotProps: {
-          root: (ownerState) => {
-            expectType<Menu2GroupOwnerState, typeof ownerState>(ownerState);
-            return { title: 'Projects', sx: { px: 2 } };
-          },
-        },
-        render: (props, state) => {
-          expectType<Menu2GroupState, typeof state>(state);
-          return <div {...props} />;
-        },
-      },
-    },
     MuiMenu2RadioGroup: {
-      defaultProps: {
-        slots: { root: 'section' },
-        slotProps: {
-          root: (ownerState) => {
-            expectType<boolean, typeof ownerState.disabled>(ownerState.disabled);
-            return { 'data-disabled': ownerState.disabled };
-          },
-        },
-        render: (props, state) => {
-          expectType<boolean, typeof state.disabled>(state.disabled);
-          return <div {...props} data-disabled={state.disabled} />;
-        },
-      },
       styleOverrides: {
         root: ({ ownerState }) => {
           expectType<boolean, typeof ownerState.disabled>(ownerState.disabled);

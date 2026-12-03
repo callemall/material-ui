@@ -1,6 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 
-// Theme types are available without importing a Menu2 component.
+// Theme types are available without importing a Menu2 component. The es6 lib checks
+// that the es2020.intl reference in Unstable_Menu2/index.ts reaches a styles-only consumer.
 const theme = createTheme({
   components: {
     MuiMenu2: {
