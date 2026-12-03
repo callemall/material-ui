@@ -1,4 +1,5 @@
-import OTPField, { OTPFieldInput, OTPFieldSeparator } from '@mui/material/OTPField';
+import OTPField from '@mui/material/OTPField';
+import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { ThemeProvider, useTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 
@@ -8,13 +9,14 @@ const customTheme = (outerTheme: Theme): Theme => ({
     ...outerTheme.components,
     // @focus-start
     MuiOTPField: {
-      defaultProps: { size: 'small', color: 'secondary' },
+      styleOverrides: {
+        root: {
+          [`& .${outlinedInputClasses.root}`]: { borderRadius: 16 },
+        },
+      },
     },
     MuiOTPFieldInput: {
       styleOverrides: { root: { fontWeight: 'bold' } },
-    },
-    MuiOTPFieldSeparator: {
-      defaultProps: { children: '/' },
     },
     // @focus-end
   },
@@ -25,17 +27,7 @@ export default function OTPFieldTheme() {
 
   return (
     <ThemeProvider theme={customTheme(outerTheme)}>
-      <OTPField
-        label="Unlock code"
-        length={4}
-        helperText="Enter the four digits shown on your device."
-      >
-        <OTPFieldInput />
-        <OTPFieldInput />
-        <OTPFieldSeparator />
-        <OTPFieldInput />
-        <OTPFieldInput />
-      </OTPField>
+      <OTPField label="Unlock code" length={4} defaultValue="0123" />
     </ThemeProvider>
   );
 }

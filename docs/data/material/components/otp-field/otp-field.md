@@ -58,12 +58,16 @@ In this example, typing a letter sets `error` and displays "Use digits 0–9." i
 
 {{"component": "file://./demos/validation/index.ts"}}
 
-## Grouped recovery code
+## Composition
 
-To match the grouping on a recovery card, place an `OTPFieldSeparator` between two `OTPFieldInput` children. It displays a hyphen by default. Pass children to the separator to change what it displays.
-Set `length` to the number of character inputs. Separators are decorative and contribute no characters to the value.
+By default, `OTPField` creates one input per character. To customize the layout, pass `OTPFieldInput` children and set `length` to the number of inputs.
+Place an `OTPFieldSeparator` between groups of inputs. It displays a hyphen by default. Pass children to the separator to change what it displays.
+Separators are decorative and contribute no characters to the value.
 
-Paste `ab1-cd2` into the example. The alphanumeric filter removes the hyphen, then `normalizeValue` converts the letters to uppercase. The field displays `AB1-CD2` and its value is `"AB1CD2"`.
+### Grouped recovery code
+
+This example groups six characters into two sets of three to match a recovery card.
+Paste `ab1-cd2` into the first input. The alphanumeric filter removes the hyphen, then `normalizeValue` converts the letters to uppercase. The field displays `AB1-CD2` and its value is `"AB1CD2"`.
 If you supply a normalizer, applying it to an already normalized code should give the same result.
 
 {{"component": "file://./demos/grouped/index.ts"}}
@@ -136,20 +140,12 @@ Spread the supplied props onto your element and forward its ref. Both `OTPFieldI
 
 Use `slots` to replace an entire component. A replacement takes precedence over `render` for that slot. When replacing `slots.root`, forward its props and ref to a `FormControl` so the label and helper text still reflect the field's error and disabled states. See the [OTP Field slots](/material-ui/api/otp-field/#slots).
 
-### Theme overrides
+### Using the theme style overrides API
 
-Set whole-field defaults such as `variant`, `size`, and `color` under `components.MuiOTPField`. Its `styleOverrides` keys are `root`, `label`, `group`, and `formHelperText`.
-
-Use `MuiOTPFieldInput` to customize every character input, including the ones the field creates for you. Use `MuiOTPFieldSeparator` to customize separators. Both components support `defaultProps`, `styleOverrides.root`, and theme variants.
-The example makes the characters bold with `MuiOTPFieldInput.styleOverrides.root` and displays a slash with `MuiOTPFieldSeparator.defaultProps.children`.
+Use `MuiOTPFieldInput.styleOverrides.root` to style the characters. To style the boxes around them, target the input component for the selected variant.
+The example makes the digits bold and rounds the corners of each `OutlinedInput` within `MuiOTPField`. See the [theme style overrides guide](/material-ui/customization/theme-components/#theme-style-overrides) for more details.
 
 {{"component": "file://./demos/theme/index.ts"}}
-
-To style the inputs or separators in a single field, use `& .MuiOTPFieldInput-root` or `& .MuiOTPFieldSeparator-root` in the field's `sx` prop.
-The same selectors work in a `MuiOTPField` theme variant, for example to change the input width when `size="small"`. You can import the class names as `otpFieldInputClasses.root` and `otpFieldSeparatorClasses.root` from `@mui/material/OTPField`. Learn more about [themed components](/material-ui/customization/theme-components/).
-
-To style the boxes around the characters, target the Material input for the selected variant.
-For example, `sx={{ '& .MuiOutlinedInput-root': { borderRadius: '50%' } }}` on an outlined `OTPField` rounds every box.
 
 ### Data attributes
 
