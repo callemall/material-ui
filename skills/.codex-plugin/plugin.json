@@ -1,6 +1,5 @@
 {
   "name": "material-ui",
-  "version": "0.1.1",
   "description": "Material UI agent skills for styling, theming, Next.js, and Tailwind CSS integration.",
   "author": {
     "name": "MUI",
