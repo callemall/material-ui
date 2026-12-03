@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   buildRoleMarkdown,
@@ -687,6 +691,66 @@ describe('syncCareers', () => {
       expect(() => run([{ ...job, department: null }], [], [], { new: 'Description.' })).to.throw(
         'has no department',
       );
+    });
+  });
+
+  describe('syncCareersPullRequest.sh', () => {
+    const script = path.join(import.meta.dirname, 'syncCareersPullRequest.sh');
+
+    function runScript({
+      status,
+      openPr,
+    }: {
+      status: { code: number; output: string };
+      openPr: string;
+    }) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-careers-pr-'));
+      const log = path.join(dir, 'calls.log');
+      const stub = (name: string, body: string) => {
+        const file = path.join(dir, name);
+        fs.writeFileSync(file, `#!/usr/bin/env bash\necho "${name} $*" >> "${log}"\n${body}\n`);
+        fs.chmodSync(file, 0o755);
+      };
+      stub(
+        'git',
+        `if [ "$1" = status ]; then printf '%s' '${status.output}'; exit ${status.code}; fi`,
+      );
+      stub('gh', `if [ "$1 $2" = "pr list" ]; then echo '${openPr}'; fi`);
+      const result = spawnSync('bash', [script], {
+        cwd: dir,
+        env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SYNC_SUMMARY: 'Summary' },
+        encoding: 'utf8',
+      });
+      const calls = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [];
+      fs.rmSync(dir, { recursive: true, force: true });
+      return { code: result.status, calls };
+    }
+
+    it('closes the open sync PR when the sync produced no changes', () => {
+      const { code, calls } = runScript({ status: { code: 0, output: '' }, openPr: '42' });
+      expect(code).to.equal(0);
+      expect(calls).to.include(
+        'gh pr close 42 --delete-branch --comment Closing: master already matches the Ashby job board.',
+      );
+      expect(calls.some((call) => call.startsWith('git push'))).to.equal(false);
+    });
+
+    it('stops without closing or pushing when git status fails', () => {
+      const { code, calls } = runScript({ status: { code: 128, output: '' }, openPr: '42' });
+      expect(code).not.to.equal(0);
+      expect(calls.some((call) => call.startsWith('gh pr close'))).to.equal(false);
+      expect(calls.some((call) => call.startsWith('git push'))).to.equal(false);
+    });
+
+    it('pushes and updates the open sync PR when files changed', () => {
+      const { code, calls } = runScript({
+        status: { code: 0, output: ' M docs/data/careers/openRoles.json' },
+        openPr: '42',
+      });
+      expect(code).to.equal(0);
+      expect(calls).to.include('git push --force origin cherry-pick-sync-careers');
+      expect(calls.some((call) => call.startsWith('gh pr edit 42'))).to.equal(true);
+      expect(calls.some((call) => call.startsWith('gh pr close'))).to.equal(false);
     });
   });
 });
