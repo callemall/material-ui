@@ -22,15 +22,15 @@ The following steps must be proposed as a pull request.
 
 1. Fetch the upstream tags: `git fetch upstream --tags`.
 2. Update the root `/package.json`'s version.
-3. Generate the changelog with `pnpm release:changelog`:
-   - The output must be prepended to the top level `CHANGELOG.md`
-   - `pnpm release:changelog --help` for more information.
-4. Clean the generated changelog:
-   1. Match the format of https://github.com/mui/material-ui/releases.
-   2. Change the packages names casing to be lowercase if applicable
-5. Run `pnpm release:version`. Keep in mind:
+3. Run `pnpm release:version`. Keep in mind:
    1. Only packages that have changes since the last release should have their version bumped.
    2. If they have changes, packages that follow Material-UI's versioning scheme should be bumped to the same version as the root `package.json`. This might require skipping some version numbers.
+4. Generate the changelog with `pnpm release:changelog`. It takes the package versions from the previous step:
+   - The output must be prepended to the top level `CHANGELOG.md`
+   - `pnpm release:changelog --help` for more information.
+5. Clean the generated changelog:
+   1. Match the format of https://github.com/mui/material-ui/releases.
+   2. Change the packages names casing to be lowercase if applicable
 6. Open PR with changes and wait for review and green CI.
 7. Merge PR once CI is green and it has been approved.
 
@@ -83,16 +83,16 @@ Hotfix branch creation requires the help of a repository admin. They need to tak
 The following steps must be proposed as a pull request to `release/<PATCH_VERSION>`.
 
 1. check out `release/<PATCH_VERSION>` and cherry-pick the hotfix commits on top of it.
-2. Generate the changelog with `pnpm release:changelog`
-   The output must be prepended to the top level `CHANGELOG.md`
-   `pnpm release:changelog --help` for more information.
-3. Clean the generated changelog:
-   1. Match the format of https://github.com/mui/material-ui/releases.
-   2. Change the packages names casing to be lowercase if applicable
-4. Update the root `/package.json`'s version
-5. Run `pnpm release:version`. Keep in mind:
+2. Update the root `/package.json`'s version
+3. Run `pnpm release:version`. Keep in mind:
    1. Only packages that have changes since the last release should have their version bumped.
    2. If they have changes, packages that follow Material-UI's versioning scheme should be bumped to the same version as the root `package.json`. This might require skipping some version numbers.
+4. Generate the changelog with `pnpm release:changelog`. It takes the package versions from the previous step.
+   The output must be prepended to the top level `CHANGELOG.md`
+   `pnpm release:changelog --help` for more information.
+5. Clean the generated changelog:
+   1. Match the format of https://github.com/mui/material-ui/releases.
+   2. Change the packages names casing to be lowercase if applicable
 6. Open PR with changes and wait for review and green CI.
 7. Merge PR into `release/<PATCH_VERSION>` once CI is green and it has been approved.
 8. Open and merge a PR from `release/<PATCH_VERSION>` to master to correct the package versioning and update the changelog.

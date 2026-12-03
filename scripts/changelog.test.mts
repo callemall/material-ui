@@ -176,26 +176,25 @@ describe('the changelog', () => {
     });
   });
 
-  describe('package versions before `pnpm release:version`', () => {
-    it('gives the stable release of a major to its prereleased packages but @mui/lab', () => {
+  describe('package versions', () => {
+    it('are the versions in the workspace', () => {
       const changelog = generate({
         version: '9.0.0',
         changes: [change(1, '[material-ui] Fix a bug'), change(2, '[lab] Fix a bug')],
-        packages: [pkg('@mui/material', '9.0.0-beta.1'), pkg('@mui/lab', '9.0.0-beta.1')],
+        packages: [pkg('@mui/material', '9.0.0', true), pkg('@mui/lab', '9.0.0-beta.2', true)],
       });
 
       expect(changelog).toContain('### `@mui/material@9.0.0`');
       expect(changelog).toContain('### `@mui/lab@9.0.0-beta.2`');
     });
 
-    it('uses the version of a package that was already bumped', () => {
+    it('is the version of the release for a package missing from the workspace', () => {
       const changelog = generate({
         version: '9.6.0',
         changes: [change(1, '[lab] Fix a bug')],
-        packages: [pkg('@mui/lab', '9.0.0-beta.12', true)],
       });
 
-      expect(changelog).toContain('### `@mui/lab@9.0.0-beta.12`');
+      expect(changelog).toContain('### `@mui/lab@9.6.0`');
     });
   });
 });

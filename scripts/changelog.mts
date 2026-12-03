@@ -13,11 +13,7 @@ import {
   parseTitle,
   section,
 } from '@mui/internal-code-infra/changelog';
-import type {
-  ChangelogChange,
-  ChangelogData,
-  ChangelogPackage,
-} from '@mui/internal-code-infra/changelog';
+import type { ChangelogChange, ChangelogData } from '@mui/internal-code-infra/changelog';
 
 const MATERIAL = '@mui/material';
 const LAB = '@mui/lab';
@@ -90,7 +86,6 @@ const COMPONENT_PACKAGES = [MATERIAL, LAB, SYSTEM].map((name) => ({
     .map((entry) => entry.name),
 }));
 
-const PRERELEASE_NUMBER = /(\d+)$/;
 const MAJOR_PRERELEASE = /^\d+\.0\.0-/;
 
 function getComponentPackage(prefix: string) {
@@ -200,34 +195,10 @@ function renderList(changes: ChangelogChange[], group: string) {
   return bulletList(entries.map(({ change, prefixes }) => renderEntry(change, prefixes)));
 }
 
-/**
- * The version of a package in this release. Before `pnpm release:version`, a package is still at
- * the last release: it gets the version of the repository, or `@mui/lab` its next prerelease, as
- * it has prereleases of its own.
- */
-function getVersion(pkg: ChangelogPackage | undefined, version: string) {
-  if (!pkg?.version) {
-    return version;
-  }
-
-  if (pkg.changed) {
-    return pkg.version;
-  }
-
-  const [major] = version.split('.');
-  // Other packages can be at a prerelease too, before the stable release of a major.
-  const ownPrerelease = pkg.name === LAB && pkg.version.includes('-') && !version.includes('-');
-
-  if (!ownPrerelease || !pkg.version.startsWith(`${major}.`)) {
-    return version;
-  }
-
-  return pkg.version.replace(PRERELEASE_NUMBER, (number) => String(Number(number) + 1));
-}
-
 function renderPackage(name: string, changes: ChangelogChange[], data: ChangelogData) {
   const pkg = data.packages.find((candidate) => candidate.name === name);
-  const heading = `### \`${name}@${getVersion(pkg, data.version)}\``;
+  // The packages are bumped by `pnpm release:version` before the changelog is generated.
+  const heading = `### \`${name}@${pkg?.version ?? data.version}\``;
   const breaking = changes.filter(({ labels }) => labels.includes(BREAKING_LABEL));
 
   // Breaking changes are told apart in the prereleases of a major only, as editors did.
