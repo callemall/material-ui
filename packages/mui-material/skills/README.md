@@ -1,9 +1,9 @@
 # Material UI agent skills
 
-Packaged guidance for AI agents and humans. Each skill is a directory under `skills/` with this layout:
+Packaged guidance for AI agents and humans. Each skill is a directory under `packages/mui-material/skills/`, which ships in `@mui/material`:
 
 ```text
-skills/
+packages/mui-material/skills/
 ├── README.md                    # this file
 ├── material-ui-styling/         # sx vs styled vs theme vs global CSS
 │   ├── AGENTS.md                # full guide (read for complete detail)
@@ -43,14 +43,14 @@ skills/
 
 ## Discovery
 
-The root `AGENTS.md` lists each skill and links directly to `skills/<name>/AGENTS.md`. Any agent that reads `AGENTS.md` files will find the skills from there.
+The root `AGENTS.md` lists each skill and links directly to each skill's `AGENTS.md`. Any agent that reads `AGENTS.md` files will find the skills from there.
 
 ## Distribution
 
 This folder is the single source for every channel:
 
-- **npm:** each skill folder (any folder with a `SKILL.md`) is copied into `@mui/material` at `skills/<name>/` on build. `npx skills experimental_sync` links it from `node_modules`, so the skill matches the installed version.
-- **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest).
+- **npm:** this folder is copied into `@mui/material` at `skills/` on build. `npx skills experimental_sync` links it from `node_modules`, so the skill matches the installed version.
+- **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest). The root `skills.sh.json` points it here.
 - **Plugin marketplaces** (Claude Code, Codex): see [#49747](https://github.com/mui/material-ui/pull/49747). Also installs from the default branch.
 
 ## Guidelines
@@ -66,7 +66,7 @@ Don't use skills for:
 - API reference or anything version-specific: that belongs in the docs, which ship with the package. Skills installed from GitHub are the latest version, not the installed one.
 - Styling guidance or styled examples.
 - MCP configuration.
-- Workflows for contributors to this repo (review, release): those live in `.agents/skills/` and are never published.
+- Workflows for contributors to this repo (review, release): those live in `.agents/skills/`, are marked `metadata.internal: true`, and are never published.
 
 How to write them:
 
@@ -76,7 +76,7 @@ How to write them:
 
 ## Adding a skill
 
-1. Create `skills/<kebab-case-name>/` with `AGENTS.md`, `SKILL.md`, `README.md`, `metadata.json` (optional: `reference.md`).
+1. Create `<kebab-case-name>/` in this folder with `AGENTS.md`, `SKILL.md`, `README.md`, `metadata.json` (optional: `reference.md`).
 2. Add an entry to the table in the root `AGENTS.md` linking to the new `AGENTS.md`.
 3. List the new skill in the catalog below.
 

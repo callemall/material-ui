@@ -3,7 +3,7 @@
 <p class="description">Learn how to use Material UI with Next.js.</p>
 
 :::success
-Use the [Material UI + Next.js agent skill](https://github.com/mui/material-ui/tree/master/skills/material-ui-nextjs) to give your AI coding assistant full context on this integration, including App Router, SSR cache providers, `next/font`, and CSS layers.
+Use the [Material UI + Next.js agent skill](https://github.com/mui/material-ui/tree/master/packages/mui-material/skills/material-ui-nextjs) to give your AI coding assistant full context on this integration, including App Router, SSR cache providers, `next/font`, and CSS layers.
 :::
 
 ## App Router
