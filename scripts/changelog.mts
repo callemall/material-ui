@@ -8,6 +8,7 @@ import {
   groupBy,
   joinBlocks,
   joinWords,
+  labelValues,
   matchPrefix,
   parseTitle,
   section,
@@ -110,11 +111,7 @@ function getGroup({ title, labels }: ChangelogChange) {
       return DOCS;
     }
 
-    const packages = labels.flatMap((label) =>
-      label.startsWith(`${PACKAGE_LABEL}: `)
-        ? [`@mui/${label.slice(PACKAGE_LABEL.length + 2)}`]
-        : [],
-    );
+    const packages = labelValues(labels, PACKAGE_LABEL).map((name) => `@mui/${name}`);
 
     return packages.find((name) => PACKAGES.includes(name)) ?? CORE;
   }
