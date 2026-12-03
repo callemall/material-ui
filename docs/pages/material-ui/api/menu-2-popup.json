@@ -131,7 +131,7 @@
     {
       "name": "list",
       "description": "The component used for the presentational list wrapper.\nTakes precedence over `slotProps.list.render`.",
-      "default": "List",
+      "default": "'div'",
       "class": "MuiMenu2Popup-list"
     }
   ],

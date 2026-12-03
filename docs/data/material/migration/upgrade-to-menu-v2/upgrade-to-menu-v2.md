@@ -386,8 +386,8 @@ These item props work as before:
 These `MenuList` props move or change:
 
 - `MenuList.disableListWrap` becomes `loopFocus` on `Menu` (default `true`), with the value inverted.
-- `MenuList.disablePadding` moves to `slotProps.list` on `MenuPopup`.
-  The `list` slot is a `List`, so the prop is unchanged.
+- `MenuList.disablePadding` becomes `slotProps.list.sx` on `MenuPopup`, for example `sx: { py: 0 }`.
+  The `list` slot is a plain `div`, so it has no `disablePadding` prop.
 - `slotProps.list.component` becomes `slotProps.list.render`, for example `render: <section />`.
 - Naming attributes on `slotProps.list` move to `MenuPopup`.
   See [Move popup props to MenuPopup](#8-move-popup-props-to-menupopup).
@@ -464,6 +464,10 @@ The CSS classes use the same component names as the theme keys:
 
 For example, use `& .MuiMenu2Popup-list` for Menu v2 where you use `& .MuiMenu-list` for the classic Menu.
 The `menu2PopupClasses` and `menu2SubmenuPopupClasses` exports provide these class names from `@mui/material/Unstable_Menu2Popup` and `@mui/material/Unstable_Menu2SubmenuPopup`.
+
+The Menu v2 list is a plain `div`, so `MuiList` theme styles and default props do not apply to it.
+To keep these styles on the menu list, copy them to `styleOverrides.list` on `MuiMenu2Popup`.
+For example, to replace a global `disablePadding` default, set `padding: 0` there.
 
 Menu v2 has separate theme keys for behavior and presentation:
 

@@ -1,10 +1,7 @@
 'use client';
-import * as React from 'react';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import Paper from '../Paper';
-import List from '../List';
-import type { ListProps } from '../List';
 import { menu2PopupClasses, menu2SubmenuPopupClasses } from './menu2Classes';
 
 // The bases apply the MuiMenu2Popup theme styles. The submenu wrappers add the
@@ -46,12 +43,12 @@ export const Menu2RootBase = styled(Paper, { name: 'MuiMenu2Popup', slot: 'root'
   transformOrigin: 'var(--transform-origin)',
 });
 
-// Menu2 has no dense mode. Pin `dense`, so the MuiList theme default does not apply.
-const Menu2List = React.forwardRef<HTMLUListElement, ListProps>(function Menu2List(props, ref) {
-  return <List {...props} ref={ref} dense={false} />;
-});
-
-export const Menu2ListBase = styled(Menu2List, { name: 'MuiMenu2Popup', slot: 'list' })({
+export const Menu2ListBase = styled('div', { name: 'MuiMenu2Popup', slot: 'list' })({
+  position: 'relative',
+  // The margin and list style also reset a `ul` from `slotProps.list.render`.
+  margin: 0,
+  padding: '8px 0',
+  listStyle: 'none',
   // The items, not the list, show focus.
   outline: 0,
 });

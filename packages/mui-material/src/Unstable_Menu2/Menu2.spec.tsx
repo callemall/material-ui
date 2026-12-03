@@ -780,14 +780,10 @@ createTheme({
 // @ts-expect-error Submenu popups have no backdrop slot.
 <Menu2SubmenuPopup slotProps={{ backdrop: {} }} />;
 
-// @ts-expect-error Menu2 has no dense mode.
-<Menu2Popup slotProps={{ list: { dense: true } }} />;
-<Menu2SubmenuPopup slotProps={{ list: { disablePadding: true, sx: { py: 1 } } }} />;
+<Menu2SubmenuPopup slotProps={{ list: { className: 'submenu-list', sx: { py: 0 } } }} />;
 <Menu2SubmenuPopup
-  slotProps={{ list: (ownerState) => ({ disablePadding: true, 'data-side': ownerState.side }) }}
+  slotProps={{ list: (ownerState) => ({ sx: { py: 0 }, 'data-side': ownerState.side }) }}
 />;
-// @ts-expect-error Menu2 has no dense mode.
-<Menu2SubmenuPopup slotProps={{ list: { dense: true } }} />;
 <Menu2Popup slotProps={{ list: { render: <ul /> } }} />;
 <Menu2Popup
   slotProps={{
@@ -853,14 +849,6 @@ createTheme({
 <Menu2RadioItem value="one" slotProps={{ indicator: { component: 'i' } }} />;
 // @ts-expect-error The indicator takes render, not component.
 <Menu2SubmenuTrigger slotProps={{ indicator: { component: 'i' } }} />;
-createTheme({
-  components: {
-    MuiMenu2SubmenuPopup: {
-      // @ts-expect-error Menu2 has no dense mode.
-      defaultProps: { slotProps: { list: { dense: true } } },
-    },
-  },
-});
 
 <Menu2SubmenuTrigger slots={{ indicator: null }}>More</Menu2SubmenuTrigger>;
 <Menu2Submenu>

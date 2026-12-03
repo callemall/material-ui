@@ -9,9 +9,9 @@ import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import { buttonBaseClasses } from '@mui/material/ButtonBase';
-import type { ListProps } from '@mui/material/List';
 import List, { listClasses } from '@mui/material/List';
-import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItem from '@mui/material/ListItem';
+import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
 import ListItemText, { listItemTextClasses } from '@mui/material/ListItemText';
 import { paperClasses } from '@mui/material/Paper';
 import Tooltip from '@mui/material/Tooltip';
@@ -114,7 +114,7 @@ describe('<Menu2 />', () => {
     const list = menu.querySelector(`.${menu2PopupClasses.list}`);
     expect(list).not.to.equal(null);
     expect(list!.tagName).to.equal('DIV');
-    expect(list!).to.have.class(listClasses.padding);
+    expect(list!).not.to.have.class(listClasses.root);
 
     expect(screen.getByRole('menuitem', { name: 'Profile' })).to.have.class(menu2ItemClasses.root);
   });
@@ -323,8 +323,8 @@ describe('<Menu2 />', () => {
     }
   });
 
-  it('keeps List styles and props when the list renders another element', async () => {
-    const listRef = React.createRef<HTMLUListElement>();
+  it('passes the list props when the list renders another element', async () => {
+    const listRef = React.createRef<HTMLDivElement>();
     const handleClick = vi.fn();
     const { user } = render(
       <Menu2>
@@ -337,7 +337,6 @@ describe('<Menu2 />', () => {
               ref: listRef,
               'data-align': ownerState.align,
               className: 'custom-list',
-              disablePadding: true,
               sx: { paddingLeft: '13px' },
               onClick: handleClick,
             }),
@@ -357,61 +356,96 @@ describe('<Menu2 />', () => {
     expect(list).to.have.attribute('data-align', 'end');
     expect(list).to.have.class('custom-list');
     expect(list).to.have.class(menu2PopupClasses.list);
-    expect(list).to.have.class(listClasses.root);
-    expect(list).not.to.have.class(listClasses.padding);
     expect(list).toHaveComputedStyle({ paddingLeft: '13px' });
 
     await user.click(screen.getByRole('menuitem', { name: 'Profile' }));
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores an outer dense List and the MuiList dense theme default', async () => {
-    const theme = createTheme({ components: { MuiList: { defaultProps: { dense: true } } } });
-    const { user } = render(
+  // jsdom has no browser styles for a ul.
+  it.skipIf(isJsdom())('keeps the list styles when the list renders a ul', () => {
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Popup anchor={document.body} slotProps={{ list: { render: <ul /> } }}>
+          <Menu2Item>Profile</Menu2Item>
+        </Menu2Popup>
+      </Menu2>,
+    );
+
+    expect(screen.getByRole('menuitem').parentElement!).toHaveComputedStyle({
+      marginTop: '0px',
+      marginBottom: '0px',
+      paddingTop: '8px',
+      paddingRight: '0px',
+      paddingBottom: '8px',
+      paddingLeft: '0px',
+      listStyleType: 'none',
+    });
+  });
+
+  it('does not apply the MuiList theme to the list', () => {
+    const theme = createTheme({
+      components: {
+        MuiList: {
+          defaultProps: { dense: true, disablePadding: true },
+          styleOverrides: { root: { paddingTop: '3px' } },
+        },
+      },
+    });
+    render(
       <ThemeProvider theme={theme}>
-        <List dense>
-          <li>
-            <Menu2>
-              <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-              <Menu2Popup>
-                <Menu2Item>
-                  <ListItemText>Item</ListItemText>
-                </Menu2Item>
-                <Menu2Submenu>
-                  <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                  <Menu2SubmenuPopup>
-                    <Menu2Item>Nested</Menu2Item>
-                  </Menu2SubmenuPopup>
-                </Menu2Submenu>
-              </Menu2Popup>
-            </Menu2>
-          </li>
-        </List>
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Item>
+              <ListItemText>Profile</ListItemText>
+            </Menu2Item>
+          </Menu2Popup>
+        </Menu2>
       </ThemeProvider>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'More' }));
-    await screen.findByRole('menuitem', { name: 'Nested' });
+    const item = screen.getByRole('menuitem');
+    expect(item.parentElement!).toHaveComputedStyle({
+      paddingTop: '8px',
+      paddingRight: '0px',
+      paddingBottom: '8px',
+      paddingLeft: '0px',
+    });
+    expect(item.querySelector(`.${listItemTextClasses.root}`)!).not.to.have.class(
+      listItemTextClasses.dense,
+    );
+  });
 
-    expect(
-      screen.getByRole('menu', { name: 'Options' }).querySelector(`.${menu2PopupClasses.list}`)!,
-    ).not.to.have.class(listClasses.dense);
-    expect(
-      screen
-        .getByRole('menu', { name: 'More' })
-        .querySelector(`.${menu2SubmenuPopupClasses.list}`)!,
-    ).not.to.have.class(listClasses.dense);
-    expect(
-      screen.getByRole('menuitem', { name: 'Item' }).querySelector(`.${listItemTextClasses.root}`)!,
-    ).not.to.have.class('MuiListItemText-dense');
-    ['Item', 'More', 'Nested'].forEach((name) => {
-      expect(screen.getByRole('menuitem', { name }).className).not.to.match(/-dense\b/);
+  it('resets the context of an outer List and ListItem', () => {
+    render(
+      <List dense>
+        <ListItem alignItems="flex-start">
+          <Menu2 defaultOpen modal={false}>
+            <Menu2Popup anchor={document.body}>
+              <Menu2Item startAdornment={<span />}>
+                <ListItemText>Profile</ListItemText>
+              </Menu2Item>
+              <Menu2CheckboxItem>Bold</Menu2CheckboxItem>
+            </Menu2Popup>
+          </Menu2>
+        </ListItem>
+      </List>,
+    );
+
+    const menu = screen.getByRole('menu');
+    expect(menu.querySelector(`.${listItemTextClasses.root}`)!).not.to.have.class(
+      listItemTextClasses.dense,
+    );
+    // The start adornment and the checkbox indicator use ListItemIcon.
+    const icons = menu.querySelectorAll(`.${listItemIconClasses.root}`);
+    expect(icons).to.have.length(2);
+    icons.forEach((icon) => {
+      expect(icon).not.to.have.class(listItemIconClasses.alignItemsFlexStart);
     });
   });
 
   it('passes callback list props and the owner state to a submenu list', async () => {
-    const listRef = React.createRef<HTMLUListElement>();
+    const listRef = React.createRef<HTMLDivElement>();
     const handleClick = vi.fn();
     const { user } = render(
       <Menu2>
@@ -425,7 +459,6 @@ describe('<Menu2 />', () => {
                 list: (ownerState) => ({
                   render: <ul />,
                   ref: listRef,
-                  disablePadding: true,
                   className: 'custom-list',
                   'data-align': ownerState.align,
                   onClick: handleClick,
@@ -449,21 +482,18 @@ describe('<Menu2 />', () => {
     expect(listRef.current).to.equal(list);
     expect(list).to.have.attribute('data-align', 'end');
     expect(list).to.have.class('custom-list');
-    expect(list).not.to.have.class(listClasses.padding);
 
     await user.click(screen.getByRole('menuitem', { name: 'Nested' }));
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
   it('passes the owner state and ref to a custom list slot', async () => {
-    const listRef = React.createRef<HTMLUListElement>();
+    const listRef = React.createRef<HTMLDivElement>();
     const CustomList = React.forwardRef<
-      HTMLUListElement,
-      ListProps & { ownerState: { align?: string | undefined } }
+      HTMLDivElement,
+      React.ComponentPropsWithoutRef<'div'> & { ownerState: { align?: string | undefined } }
     >(function CustomList({ ownerState, ...props }, ref) {
-      return (
-        <List {...props} ref={ref} data-align={ownerState.align} data-component={props.component} />
-      );
+      return <div {...props} ref={ref} data-align={ownerState.align} />;
     });
     const { user } = render(
       <Menu2>
@@ -478,12 +508,9 @@ describe('<Menu2 />', () => {
 
     // The items are direct children of the list.
     const list = (await screen.findByRole('menuitem', { name: 'Profile' })).parentElement!;
-    expect(list.tagName).to.equal('DIV');
     expect(listRef.current).to.equal(list);
     expect(list).to.have.attribute('data-align', 'end');
     expect(list).to.have.class(menu2PopupClasses.list);
-    expect(list).to.have.attribute('data-component', 'div');
-    expect(list).to.have.class(listClasses.padding);
   });
 
   it('does not pass internal props to host paper and list slots', async () => {
@@ -501,9 +528,7 @@ describe('<Menu2 />', () => {
               elevation: 4,
             },
             list: {
-              classes: { root: 'list-root' },
               ...({ component: 'ul' } as object),
-              disablePadding: false,
               sx: { color: 'red' },
             },
           }}
@@ -523,10 +548,8 @@ describe('<Menu2 />', () => {
 
     const list = paper.querySelector(`.${menu2PopupClasses.list}`)!;
     expect(list.tagName).to.equal('DIV');
-    expect(list).not.to.have.attribute('classes');
     expect(list).not.to.have.attribute('component');
-    expect(list).not.to.have.attribute('disablePadding');
-    expect(list).not.to.have.attribute('disablepadding');
+    expect(list).not.to.have.attribute('ownerState');
     expect(list).not.to.have.attribute('sx');
   });
 

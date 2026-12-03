@@ -278,7 +278,7 @@ export interface Menu2SubmenuPopupSlots {
   /**
    * The component used for the presentational list wrapper.
    * Takes precedence over `slotProps.list.render`.
-   * @default List
+   * @default 'div'
    */
   list?: React.ElementType | undefined;
 }

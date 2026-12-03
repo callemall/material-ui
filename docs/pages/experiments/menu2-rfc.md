@@ -85,7 +85,7 @@ The classic `Menu` keeps its API. Menu2 reuses no code from the classic `Menu`, 
 
 - **Customization:** use `render` for the unstyled `Menu2Trigger`. On items, groups, labels, separators, and popups, `render` keeps Material styles; `slots.root` replaces the styled root. The other DOM slots follow the same rule with `slotProps.<slot>.render` and `slots.<slot>`. No part or slot takes `component`. The customization targets below define the forwarding contract.
 - **Slot handling:** use `useSlot` for item, group, label, and separator roots and the popup list. At Base UI render boundaries, reuse `appendOwnerState`, `resolveComponentProps`, and Material UI's `mergeSlotProps`. Use Base UI's `mergeProps` for behavioral props and compose refs. Keep adapters local until another integration needs them. They filter Material props from host elements, combine state classes, infer native buttons, and prevent duplicate keyboard activation.
-- **Style reuse:** do not reuse code from the classic `Menu`, `MenuList`, or `MenuItem`. Copy their styles where Menu2 needs them. General components, such as `Paper`, `List`, `Divider`, and `ListItemIcon`, stay. New parts own their spacing; use `Menu2Separator` between items.
+- **Style reuse:** do not reuse code from the classic `Menu`, `MenuList`, or `MenuItem`. Copy their styles where Menu2 needs them. General components, such as `Paper`, `Divider`, and `ListItemIcon`, stay. The popup list is a plain styled `div`, so the `MuiList` theme keys do not reach Menu2. New parts own their spacing; use `Menu2Separator` between items.
 - **Composition:** build menus only from Menu2 parts. A classic `MenuItem` throws inside a Menu2 popup, and Base UI does not register other components as items. Compose other components through `render` on a part.
 - **Presentation:** retain `disableGutters` and `divider`. Omit the visual-only `selected` prop; checkbox and radio items express checked state.
 - **Density:** Menu2 has no dense mode. Items and popup lists do not take `dense`. `unstable_enhanceDensity` sizes the items, indicators, group labels, and inset separators on its scale, and keeps their text aligned.
@@ -96,7 +96,7 @@ The classic `Menu` keeps its API. Menu2 reuses no code from the classic `Menu`, 
 
 ### API shape: explicit root, trigger, and popup
 
-`Menu2` and `Menu2Submenu` own behavior and render no element. Each contains an explicit trigger and popup. `Menu2Popup` and `Menu2SubmenuPopup` combine Portal, Positioner, Popup, Paper, Grow, and List. This exposes the composition boundary without requiring callers to assemble every internal layer. Items, links, checkbox items, radio groups and items, groups, labels, and separators remain separate. Checkbox and radio indicators are internal defaults, not separate public components.
+`Menu2` and `Menu2Submenu` own behavior and render no element. Each contains an explicit trigger and popup. `Menu2Popup` and `Menu2SubmenuPopup` combine Portal, Positioner, Popup, Paper, Grow, and a list `div`. This exposes the composition boundary without requiring callers to assemble every internal layer. Items, links, checkbox items, radio groups and items, groups, labels, and separators remain separate. Checkbox and radio indicators are internal defaults, not separate public components.
 
 ```jsx
 <Menu2>
@@ -317,7 +317,7 @@ These need a maintainer decision before the API is stable.
    - Costs: `render` does not see values from theme `defaultProps`, and one element has two state shapes.
    - Alternative: pass `ownerState`, the props plus the live state, to `render` on every part. The popup `ownerState` would then also need the live `open` state.
 
-2. **Classic theme keys:** Menu2 parts render classic components. The separator renders `Divider`, the group label `ListSubheader`, the start adornment and the indicators `ListItemIcon`, the popup list `List`, the popup surface `Paper`, and the item roots `ButtonBase`. The theme defaults and styles of these classic keys also reach the Menu2 parts, for example `MuiDivider.defaultProps.variant`. Menu2 resolves the `MuiDivider` variant and the `MuiListSubheader` inset, so an inset from these defaults lines up with the Menu2 items.
+2. **Classic theme keys:** Menu2 parts render classic components. The separator renders `Divider`, the group label `ListSubheader`, the start adornment and the indicators `ListItemIcon`, the popup surface `Paper`, and the item roots `ButtonBase`. The theme defaults and styles of these classic keys also reach the Menu2 parts, for example `MuiDivider.defaultProps.variant`. Menu2 resolves the `MuiDivider` variant and the `MuiListSubheader` inset, so an inset from these defaults lines up with the Menu2 items.
    - Gains: an existing theme for these components also styles Menu2.
    - Costs: a theme change for a classic component also changes Menu2, and Menu2 must adjust values that do not fit, such as the 72px List inset.
    - Alternative: separate the Menu2 parts from these keys, as Menu2 already does for `MuiMenu` and `MuiMenuItem`. Theme authors then style Menu2 only through the `MuiMenu2*` keys.
@@ -463,7 +463,7 @@ This example follows the system preference. The playground also shows the theme 
 | `focusVisibleClassName`, `onFocusVisible`, `action.focusVisible()` | No dedicated Menu2 equivalents          | Use `.Mui-focusVisible` for the keyboard focus indicator. The highlighted state also includes pointer navigation.                                 |
 | `MenuList.disableListWrap`                                         | `loopFocus`, default `true`             | Inverse boolean.                                                                                                                                  |
 | `MenuList.autoFocus` / `autoFocusItem` / `variant`                 | No direct equivalent                    | Initial focus follows Base UI behavior.                                                                                                           |
-| `MenuList.disablePadding`, `subheader`                             | `slotProps.list`, group and label parts | Use semantic groups for labeled sections.                                                                                                         |
+| `MenuList.disablePadding`, `subheader`                             | `slotProps.list`, group and label parts | For `disablePadding`, set `sx: { py: 0 }` on the list. Use semantic groups for labeled sections.                                                  |
 
 </details>
 

@@ -465,7 +465,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     },
   });
-  // The menu role is on the popup surface, so the MuiList menu rule does not match.
+  // The Menu2 list is not a MuiList, so the MuiList menu rule does not reach it.
   addStyleOverride(enhanced.components, 'MuiMenu2Popup', 'list', {
     '--_subheaderInline': spacing('xSmall'),
   });

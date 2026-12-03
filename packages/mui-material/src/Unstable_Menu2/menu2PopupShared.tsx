@@ -19,7 +19,7 @@ import type { Theme } from '../styles';
 import type { GrowProps } from '../Grow';
 import Grow from '../Grow';
 import type { PaperProps } from '../Paper';
-import type { ListProps } from '../List';
+import ListContext from '../List/ListContext';
 import { manager as modalManager } from '../Modal/useModal';
 import type { Menu2SlotRender, SlotProps } from './menu2Utils';
 import {
@@ -145,14 +145,10 @@ const paperHostOmittedProps = [
   'sx',
   'variant',
 ] as const;
-const listHostOmittedProps = [
-  'classes',
-  'component',
-  'dense',
-  'disablePadding',
-  'subheader',
-  'sx',
-] as const;
+const listHostOmittedProps = ['sx'] as const;
+
+// Reset the context of an outer List or ListItem, such as `dense` and `alignItems`.
+const emptyListContext = {};
 
 export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerState extends object>(
   props: Menu2PopupSharedProps<OwnerState>,
@@ -337,18 +333,16 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     slotProps?.list,
     ownerState,
   );
-  const renderList = listRender && !slots?.list;
   const [ListSlot, mergedListProps] = useSlot('list', {
     elementType: defaultSlots.list,
     externalForwardedProps: { slots, slotProps: { list: resolvedListProps } },
     ownerState,
-    additionalProps: { component: renderList ? Menu2RenderRoot : 'div', disablePadding: false },
     // The list state is empty, as in Base UI's Menu.List.
-    internalForwardedProps: renderList
-      ? { internalRender: listRender, internalRenderState: {} }
-      : undefined,
+    internalForwardedProps:
+      listRender && !slots?.list
+        ? { as: Menu2RenderRoot, internalRender: listRender, internalRenderState: {} }
+        : undefined,
     className: classes?.list,
-    shouldForwardComponentProp: true,
   });
 
   const listSlotProps = getSlotProps(ListSlot, mergedListProps, listHostOmittedProps);
@@ -441,7 +435,9 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
           className={clsx(classes?.root, className, rootSlotClassName)}
           style={rootStyle}
         >
-          <ListSlot {...listSlotProps}>{children}</ListSlot>
+          <ListSlot {...listSlotProps}>
+            <ListContext.Provider value={emptyListContext}>{children}</ListContext.Provider>
+          </ListSlot>
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
@@ -490,15 +486,12 @@ export interface Menu2PopupSharedSlots {
   /**
    * The component used for the presentational list wrapper.
    * Takes precedence over `slotProps.list.render`.
-   * @default List
+   * @default 'div'
    */
   list?: React.ElementType | undefined;
 }
 
 type WithSx = { sx?: SxProps<Theme> | undefined };
-
-// Menu2 has no dense mode.
-export type Menu2ListProps = Omit<ListProps, 'dense'> & { dense?: never | undefined };
 
 // These slots take `render` instead of `component`.
 type Menu2RenderSlotProps<Props, State> = Omit<ExternalSlotProps<Props>, 'render'> & {
@@ -543,7 +536,7 @@ export interface Menu2PopupSharedSlotProps<OwnerState> {
   root?: SlotProps<ExternalSlotProps<Omit<PaperProps, 'component'>>, OwnerState> | undefined;
   list?:
     | SlotProps<
-        Menu2RenderSlotProps<Omit<Menu2ListProps, 'component'>, BaseMenu.List.State>,
+        Menu2RenderSlotProps<React.ComponentPropsWithRef<'div'>, BaseMenu.List.State> & WithSx,
         OwnerState
       >
     | undefined;

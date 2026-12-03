@@ -532,20 +532,25 @@ describe('Menu2 popup contract', () => {
         expect(document.querySelector('[aria-owns="custom-portal"]')).not.to.equal(null);
       });
 
-      it('lets the portal and positioner slots take precedence over render', async () => {
+      it('lets the portal, positioner, and list slots take precedence over render', async () => {
         const renderSpy = vi.fn((props: React.HTMLAttributes<HTMLElement>) => (
           <section {...props} />
         ));
         const { user } = render(
           <TestMenu
-            slots={{ portal: 'div', positioner: 'div' }}
-            slotProps={{ portal: { render: renderSpy }, positioner: { render: renderSpy } }}
+            slots={{ portal: 'div', positioner: 'div', list: 'div' }}
+            slotProps={{
+              portal: { render: renderSpy },
+              positioner: { render: renderSpy },
+              list: { render: renderSpy },
+            }}
           />,
         );
 
         const positioner = (await openMenu(user)).parentElement!;
         expect(positioner.tagName).to.equal('DIV');
         expect(positioner.parentElement!.tagName).to.equal('DIV');
+        expect(positioner.querySelector(`.${popupClasses.list}`)!.tagName).to.equal('DIV');
         expect(renderSpy).not.toHaveBeenCalled();
       });
 
