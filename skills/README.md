@@ -45,6 +45,35 @@ skills/
 
 The root `AGENTS.md` lists each skill and links directly to `skills/<name>/AGENTS.md`. Any agent that reads `AGENTS.md` files will find the skills from there.
 
+## Distribution
+
+This folder is the single source for every channel:
+
+- **npm:** each skill folder (any folder with a `SKILL.md`) is copied into `@mui/material` at `skills/<name>/` on build. `npx skills experimental_sync` links it from `node_modules`, so the skill matches the installed version.
+- **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest).
+- **Plugin marketplaces** (Claude Code, Codex): see [#49747](https://github.com/mui/material-ui/pull/49747). Also installs from the default branch.
+
+## Guidelines
+
+Use skills for:
+
+- Multi-step workflows: migrations (run `npx @mui/codemod` first, then fix what's left), framework setup, major-version upgrades.
+- Fix guides that runtime error codes link to.
+- Pointing the agent to the right bundled doc for a task (`node_modules/@mui/material/docs/…`), instead of repeating its content.
+
+Don't use skills for:
+
+- API reference or anything version-specific: that belongs in the docs, which ship with the package. Skills installed from GitHub are the latest version, not the installed one.
+- Styling guidance or styled examples.
+- MCP configuration.
+- Workflows for contributors to this repo (review, release): those live in `.agents/skills/` and are never published.
+
+How to write them:
+
+- Work at any installed version: read the installed version from `package.json` first, then use that version's docs in `node_modules`.
+- Link to the docs instead of copying them, so skills don't drift.
+- Write the `description` around when to use the skill, so agents actually invoke it.
+
 ## Adding a skill
 
 1. Create `skills/<kebab-case-name>/` with `AGENTS.md`, `SKILL.md`, `README.md`, `metadata.json` (optional: `reference.md`).
