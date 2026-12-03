@@ -27,15 +27,38 @@ function print(text: string) {
   process.stdout.write(`${text}\n`);
 }
 
+/** Progress on one line of stderr, which a terminal shows and redirected output leaves out. */
+function createProgress() {
+  let currentPhase: string | undefined;
+
+  return {
+    report: ({ phase, count, total }: { phase: string; count: number; total: number }) => {
+      if (currentPhase !== undefined && currentPhase !== phase) {
+        process.stderr.write('\n');
+      }
+      currentPhase = phase;
+      process.stderr.write(`\r${phase} ${count}/${total}`);
+    },
+    end: () => {
+      if (currentPhase !== undefined) {
+        process.stderr.write('\n');
+      }
+    },
+  };
+}
+
 if (values.help) {
   print(HELP);
 } else {
+  const progress = createProgress();
+
   try {
     const data = await fetchChangelogData({
       repo: REPO,
       lastRelease: values.lastRelease,
       release: values.release,
-    });
+      onProgress: process.stderr.isTTY ? progress.report : undefined,
+    }).finally(progress.end);
 
     print(renderChangelog(data));
   } catch (error) {
