@@ -66,11 +66,17 @@ function MixedMenu({ direction, dark }: MixedMenuProps) {
             slots={{ transition: null }}
             slotProps={{ root: { sx: { width: 224 } } }}
           >
-            <Menu2Item startAdornment={<FormatPaintIcon fontSize="small" />}>
+            <Menu2Item startAdornment={<FormatPaintIcon fontSize="small" />} endAdornment="⌥⌘C">
               Paint format
             </Menu2Item>
-            <Menu2CheckboxItem defaultChecked>Show labels</Menu2CheckboxItem>
-            <Menu2CheckboxItem>Show guide lines</Menu2CheckboxItem>
+            <Menu2CheckboxItem
+              defaultChecked
+              startAdornment={<FormatPaintIcon fontSize="small" />}
+              endAdornment="⌘L"
+            >
+              Labels
+            </Menu2CheckboxItem>
+            <Menu2CheckboxItem inset>Guide lines</Menu2CheckboxItem>
             <Menu2RadioGroup defaultValue="list">
               <Menu2RadioItem value="list">List view</Menu2RadioItem>
               <Menu2RadioItem value="grid">Grid view</Menu2RadioItem>
@@ -82,7 +88,7 @@ function MixedMenu({ direction, dark }: MixedMenuProps) {
             </Menu2RadioGroup>
             <Menu2Item inset>Reset layout</Menu2Item>
             <Menu2Submenu>
-              <Menu2SubmenuTrigger>More layouts</Menu2SubmenuTrigger>
+              <Menu2SubmenuTrigger endAdornment="3">More layouts</Menu2SubmenuTrigger>
               <Menu2SubmenuPopup>
                 <Menu2Item>Compact layout</Menu2Item>
               </Menu2SubmenuPopup>
