@@ -14,7 +14,9 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'mui/material-ui'
+    # The PR step compares against the checkout and treats an empty diff as "master matches
+    # Ashby", so a run from another branch could close a valid sync PR.
+    if: github.repository == 'mui/material-ui' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write
