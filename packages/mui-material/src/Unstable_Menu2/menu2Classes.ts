@@ -152,31 +152,6 @@ export const menu2CheckboxItemClasses: Menu2CheckboxItemClasses = generateUtilit
   ],
 );
 
-export interface Menu2CheckboxItemIndicatorClasses {
-  /** Styles applied to the root element. */
-  root: string;
-  /** State class applied to the root element if `checked={true}`. */
-  checked: string;
-  /** State class applied to the root element if `disabled={true}`. */
-  disabled: string;
-  /** State class applied to the root element if highlighted. */
-  highlighted: string;
-}
-
-export type Menu2CheckboxItemIndicatorClassKey = keyof Menu2CheckboxItemIndicatorClasses;
-
-export function getMenu2CheckboxItemIndicatorUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiMenu2CheckboxItemIndicator', slot);
-}
-
-export const menu2CheckboxItemIndicatorClasses: Menu2CheckboxItemIndicatorClasses =
-  generateUtilityClasses('MuiMenu2CheckboxItemIndicator', [
-    'root',
-    'checked',
-    'disabled',
-    'highlighted',
-  ]);
-
 export interface Menu2RadioGroupClasses {
   /** Styles applied to the root element. */
   root: string;
@@ -226,31 +201,6 @@ export const menu2RadioItemClasses: Menu2RadioItemClasses = generateUtilityClass
     'indicatorIcon',
   ],
 );
-
-export interface Menu2RadioItemIndicatorClasses {
-  /** Styles applied to the root element. */
-  root: string;
-  /** State class applied to the root element if `checked={true}`. */
-  checked: string;
-  /** State class applied to the root element if `disabled={true}`. */
-  disabled: string;
-  /** State class applied to the root element if highlighted. */
-  highlighted: string;
-}
-
-export type Menu2RadioItemIndicatorClassKey = keyof Menu2RadioItemIndicatorClasses;
-
-export function getMenu2RadioItemIndicatorUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiMenu2RadioItemIndicator', slot);
-}
-
-export const menu2RadioItemIndicatorClasses: Menu2RadioItemIndicatorClasses =
-  generateUtilityClasses('MuiMenu2RadioItemIndicator', [
-    'root',
-    'checked',
-    'disabled',
-    'highlighted',
-  ]);
 
 export interface Menu2GroupClasses {
   /** Styles applied to the root element. */

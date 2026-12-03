@@ -9,15 +9,13 @@ import { listItemIconClasses } from '@mui/material/ListItemIcon';
 import SvgIcon, { svgIconClasses } from '@mui/material/SvgIcon';
 import type { Menu2CheckboxItemSlotProps } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2CheckboxItem, {
-  getMenu2CheckboxItemIndicatorUtilityClass,
+  getMenu2CheckboxItemUtilityClass,
   menu2CheckboxItemClasses,
-  menu2CheckboxItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
 import Menu2RadioItem, {
-  getMenu2RadioItemIndicatorUtilityClass,
+  getMenu2RadioItemUtilityClass,
   menu2RadioItemClasses,
-  menu2RadioItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2Item from '@mui/material/Unstable_Menu2Item';
 import Menu2 from './Menu2';
@@ -30,8 +28,10 @@ interface IndicatorState {
 
 interface ItemOptions {
   checked?: boolean;
+  checkedClassName?: string;
   checkedIcon?: React.ReactNode;
   disabled?: boolean;
+  disabledClassName?: string;
   icon?: React.ReactNode;
   indicator?: React.ElementType;
   indicatorClassName?: string;
@@ -43,9 +43,8 @@ interface ItemOptions {
 const parts = [
   {
     name: 'MuiMenu2CheckboxItem',
-    classes: menu2CheckboxItemIndicatorClasses,
     itemClasses: menu2CheckboxItemClasses,
-    getUtilityClass: getMenu2CheckboxItemIndicatorUtilityClass,
+    getUtilityClass: getMenu2CheckboxItemUtilityClass,
     role: 'menuitemcheckbox',
     createItem: (options: ItemOptions) => (
       <Menu2CheckboxItem
@@ -55,6 +54,8 @@ const parts = [
         icon={options.icon}
         closeOnClick={false}
         classes={{
+          checked: options.checkedClassName,
+          disabled: options.disabledClassName,
           indicator: options.indicatorClassName,
           indicatorIcon: options.indicatorIconClassName,
         }}
@@ -67,9 +68,8 @@ const parts = [
   },
   {
     name: 'MuiMenu2RadioItem',
-    classes: menu2RadioItemIndicatorClasses,
     itemClasses: menu2RadioItemClasses,
-    getUtilityClass: getMenu2RadioItemIndicatorUtilityClass,
+    getUtilityClass: getMenu2RadioItemUtilityClass,
     role: 'menuitemradio',
     createItem: (options: ItemOptions) => (
       <Menu2RadioGroup defaultValue={options.checked ? 'target' : undefined}>
@@ -80,6 +80,8 @@ const parts = [
           icon={options.icon}
           closeOnClick={false}
           classes={{
+            checked: options.checkedClassName,
+            disabled: options.disabledClassName,
             indicator: options.indicatorClassName,
             indicatorIcon: options.indicatorIconClassName,
           }}
@@ -103,7 +105,7 @@ const CustomIndicator = styled('span')({});
 describe('Menu2 indicator slots', () => {
   const { render } = createRenderer();
 
-  parts.forEach(({ name, classes, itemClasses, getUtilityClass, role, createItem }) => {
+  parts.forEach(({ name, itemClasses, getUtilityClass, role, createItem }) => {
     describe(`${name}`, () => {
       function renderItem(options: ItemOptions = {}) {
         return render(
@@ -115,17 +117,18 @@ describe('Menu2 indicator slots', () => {
 
       // The indicator is aria-hidden, so find it by its utility class.
       function queryIndicator() {
-        return screen.getByRole(role, { name: 'Target' }).querySelector(`.${classes.root}`);
+        return screen
+          .getByRole(role, { name: 'Target' })
+          .querySelector(`.${itemClasses.indicator}`);
       }
 
-      it('exports the existing indicator class names from the item entry point', () => {
-        expect(classes.root).to.equal(`${name}Indicator-root`);
-        expect(classes.checked).to.equal('Mui-checked');
-        expect(classes.disabled).to.equal('Mui-disabled');
-        expect(classes.highlighted).to.equal(`${name}Indicator-highlighted`);
+      it('uses the item indicator class and the global state classes', () => {
+        expect(itemClasses.indicator).to.equal(`${name}-indicator`);
+        expect(itemClasses.checked).to.equal('Mui-checked');
+        expect(itemClasses.disabled).to.equal('Mui-disabled');
         expect(itemClasses.indicatorIcon).to.equal(`${name}-indicatorIcon`);
-        Object.entries(classes).forEach(([slot, className]) => {
-          expect(getUtilityClass(slot)).to.equal(className);
+        (['indicator', 'checked', 'disabled', 'indicatorIcon'] as const).forEach((slot) => {
+          expect(getUtilityClass(slot)).to.equal(itemClasses[slot]);
         });
       });
 
@@ -141,8 +144,10 @@ describe('Menu2 indicator slots', () => {
           renderItem({
             indicator,
             checked: true,
+            checkedClassName: 'item-checked-class',
             checkedIcon: <span data-testid="checked-icon" />,
             disabled: true,
+            disabledClassName: 'item-disabled-class',
             indicatorClassName: 'item-indicator-class',
             indicatorProps: {
               ref,
@@ -160,14 +165,18 @@ describe('Menu2 indicator slots', () => {
             expect(target).to.have.class(listItemIconClasses.root);
           }
           [
-            classes.root,
-            classes.checked,
-            classes.disabled,
             itemClasses.indicator,
+            itemClasses.checked,
+            itemClasses.disabled,
             'item-indicator-class',
             'slot-indicator-class',
           ].forEach((className) => {
             expect(target).to.have.class(className);
+          });
+          // The `classes.checked` and `classes.disabled` values apply to the root only.
+          ['item-checked-class', 'item-disabled-class'].forEach((className) => {
+            expect(screen.getByRole(role, { name: 'Target' })).to.have.class(className);
+            expect(target).not.to.have.class(className);
           });
           expect(target).to.have.attribute('data-checked');
           expect(target).to.have.attribute('data-disabled');
@@ -432,20 +441,22 @@ describe('Menu2 indicator slots', () => {
         const item = screen.getByRole(role, { name: 'Target' });
         await waitFor(() => expect(item).toHaveFocus());
         const indicator = queryIndicator()!;
-        expect(indicator).to.have.class(classes.highlighted);
+        // Only the item gets a highlighted class. The indicator gets the Base UI attribute.
+        expect(item).to.have.class(itemClasses.highlighted);
+        expect(indicator.className).not.to.include('highlighted');
         expect(indicator).to.have.attribute('data-highlighted');
         expect(states[states.length - 1].highlighted).to.equal(true);
 
         await user.keyboard('[Space]');
         await waitFor(() => expect(item).to.have.attribute('aria-checked', 'true'));
         expect(states[states.length - 1].checked).to.equal(true);
-        expect(indicator).to.have.class(classes.checked);
+        expect(indicator).to.have.class(itemClasses.checked);
         expect(indicator).to.have.attribute('data-checked');
 
         await user.keyboard('{ArrowDown}');
         await waitFor(() => expect(screen.getByRole('menuitem', { name: 'After' })).toHaveFocus());
         expect(states[states.length - 1].highlighted).to.equal(false);
-        expect(indicator).not.to.have.class(classes.highlighted);
+        expect(item).not.to.have.class(itemClasses.highlighted);
         expect(indicator).not.to.have.attribute('data-highlighted');
       });
 

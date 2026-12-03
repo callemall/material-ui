@@ -8,7 +8,6 @@ import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
 import type { Menu2RadioItemProps } from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2RadioItem, {
   menu2RadioItemClasses as classes,
-  menu2RadioItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2RadioItem';
 import describeConformance from '../../test/describeConformance';
 
@@ -84,14 +83,14 @@ describe('<Menu2RadioItem />', () => {
       </Menu2>,
     );
     const item = screen.getByRole('menuitemradio', { name: 'Two' });
-    const indicator = item.querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
+    const indicator = item.querySelector(`.${classes.indicator}`)!;
     expect(slotRef.current).to.equal(item);
     expect(item).to.have.attribute('data-slot-checked', 'false');
     expect(item).to.have.attribute('data-slot-value', 'two');
     expect(item).not.to.have.class('MuiButtonBase-root');
     expect(getComputedStyle(item).display).not.to.equal('flex');
     expect(getComputedStyle(item).paddingLeft).not.to.equal('31px');
-    expect(indicator).to.have.class(classes.indicator);
+    expect(indicator).not.to.equal(null);
     expect(indicator.querySelector('[data-testid="icon"]')).not.to.equal(null);
     expect(renderItem).not.toHaveBeenCalled();
 
@@ -100,7 +99,7 @@ describe('<Menu2RadioItem />', () => {
     expect(item).to.have.attribute('data-slot-checked', 'true');
     expect(indicator).to.have.attribute('data-checked');
     expect(indicator.querySelector('[data-testid="checked-icon"]')).not.to.equal(null);
-    expect(item.querySelector(`.${menu2RadioItemIndicatorClasses.root}`)).to.equal(indicator);
+    expect(item.querySelector(`.${classes.indicator}`)).to.equal(indicator);
     expect(slotRef.current).to.equal(item);
   });
 
@@ -175,9 +174,7 @@ describe('<Menu2RadioItem />', () => {
 
   // The indicator is aria-hidden, so find it by its utility class.
   function getIndicator(name: string) {
-    return screen
-      .getByRole('menuitemradio', { name })
-      .querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
+    return screen.getByRole('menuitemradio', { name }).querySelector(`.${classes.indicator}`)!;
   }
 
   it('renders both Radio layers and scales the dot with the state', () => {

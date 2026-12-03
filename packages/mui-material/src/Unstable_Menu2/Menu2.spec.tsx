@@ -35,8 +35,6 @@ import Menu2SubmenuPopup, {
   menu2SubmenuPopupClasses,
 } from '@mui/material/Unstable_Menu2SubmenuPopup';
 import type {
-  Menu2CheckboxItemIndicatorClassKey,
-  Menu2CheckboxItemIndicatorClasses,
   Menu2CheckboxItemIndicatorState,
   Menu2CheckboxItemOwnerState,
   Menu2CheckboxItemSlotProps,
@@ -45,9 +43,7 @@ import type {
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2CheckboxItem, {
   getMenu2CheckboxItemUtilityClass,
-  getMenu2CheckboxItemIndicatorUtilityClass,
   menu2CheckboxItemClasses,
-  menu2CheckboxItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2Group from '@mui/material/Unstable_Menu2Group';
 import type {
@@ -86,8 +82,6 @@ import type {
   Menu2RadioGroupState,
 } from '@mui/material/Unstable_Menu2RadioGroup';
 import type {
-  Menu2RadioItemIndicatorClassKey,
-  Menu2RadioItemIndicatorClasses,
   Menu2RadioItemIndicatorState,
   Menu2RadioItemOwnerState,
   Menu2RadioItemSlotProps,
@@ -96,9 +90,7 @@ import type {
 } from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2RadioItem, {
   getMenu2RadioItemUtilityClass,
-  getMenu2RadioItemIndicatorUtilityClass,
   menu2RadioItemClasses,
-  menu2RadioItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2Separator from '@mui/material/Unstable_Menu2Separator';
 import type {
@@ -130,16 +122,6 @@ const submenuClassKey: Menu2SubmenuPopupClassKey = 'root';
 getMenu2PopupUtilityClass(menuClassKey);
 getMenu2SubmenuPopupUtilityClass(submenuClassKey);
 
-expectType<Menu2CheckboxItemIndicatorClasses, typeof menu2CheckboxItemIndicatorClasses>(
-  menu2CheckboxItemIndicatorClasses,
-);
-expectType<Menu2RadioItemIndicatorClasses, typeof menu2RadioItemIndicatorClasses>(
-  menu2RadioItemIndicatorClasses,
-);
-const checkboxIndicatorClassKey: Menu2CheckboxItemIndicatorClassKey = 'checked';
-const radioIndicatorClassKey: Menu2RadioItemIndicatorClassKey = 'checked';
-getMenu2CheckboxItemIndicatorUtilityClass(checkboxIndicatorClassKey);
-getMenu2RadioItemIndicatorUtilityClass(radioIndicatorClassKey);
 getMenu2CheckboxItemUtilityClass('indicatorIcon');
 getMenu2RadioItemUtilityClass('indicatorIcon');
 expectType<string, typeof menu2CheckboxItemClasses.indicatorIcon>(

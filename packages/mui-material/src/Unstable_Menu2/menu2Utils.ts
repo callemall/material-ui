@@ -12,10 +12,9 @@ import type { MuiKeyboardEvent } from '../ButtonBase/useButtonBase';
 import type { SlotComponentProps, WithDataAttributes } from '../utils/types';
 import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 
-// One log per component for each warning, so a bad trigger does not spam the
-// console on every render.
-const warnedFragmentTrigger = new Set<string>();
-const warnedTriggerRef = new Set<string>();
+// Log each warning only one time, not on each render of a bad trigger.
+let warnedFragmentTrigger = false;
+let warnedTriggerRef = false;
 
 // Base UI marks each popup of a menu tree, submenus included, with the root id.
 export function isOutsideMenuTree(element: Element | null, popup: Element | null | undefined) {
@@ -31,48 +30,39 @@ export function isOutsideMenuTree(element: Element | null, popup: Element | null
 }
 
 export function resetMenu2WarningFlags() {
-  warnedFragmentTrigger.clear();
-  warnedTriggerRef.clear();
+  warnedFragmentTrigger = false;
+  warnedTriggerRef = false;
 }
 
-export function warnMenu2FragmentTrigger(
-  trigger: unknown,
-  componentName: string,
-  triggerExample: string,
-  propName = 'trigger',
-) {
+export function warnMenu2FragmentTrigger(render: unknown) {
   // A fragment is an element, so the type does not catch it. Base UI cannot
   // merge the trigger behavior into a fragment, and the trigger renders as
   // bare content instead.
-  if (
-    !React.isValidElement(trigger) ||
-    trigger.type !== React.Fragment ||
-    warnedFragmentTrigger.has(componentName)
-  ) {
+  if (!React.isValidElement(render) || render.type !== React.Fragment || warnedFragmentTrigger) {
     return;
   }
 
-  warnedFragmentTrigger.add(componentName);
+  warnedFragmentTrigger = true;
   console.error(
-    `MUI: The \`${propName}\` prop of \`${componentName}\` cannot be a fragment. ` +
-      `Pass a single element, for example a \`${triggerExample}\`.`,
+    'MUI: The `render` prop of `Menu2Trigger` cannot be a fragment. ' +
+      'Pass a single element, for example a `Button`.',
   );
 }
 
-export function warnMenu2TriggerRef(trigger: unknown, componentName: string, propName = 'trigger') {
+export function warnMenu2TriggerRef(render: unknown) {
   // A wrapper that does not forward the ref also swallows the trigger behavior,
   // and nothing else reports it.
   if (
-    trigger == null ||
-    (React.isValidElement(trigger) && trigger.type === React.Fragment) ||
-    warnedTriggerRef.has(componentName)
+    render == null ||
+    (React.isValidElement(render) && render.type === React.Fragment) ||
+    warnedTriggerRef
   ) {
     return;
   }
 
-  warnedTriggerRef.add(componentName);
+  warnedTriggerRef = true;
   console.error(
-    `MUI: The element rendered by the \`${propName}\` prop of \`${componentName}\` did not receive a ref. ` +
+    'MUI: The element rendered by the `render` prop of `Menu2Trigger` did not receive a ref. ' +
       'A component used as the trigger must forward its props and its ref to ' +
       'the element that it renders, the way Tooltip does. Without them the ' +
       'menu behavior does not reach the element.',
@@ -102,18 +92,12 @@ export function suppressButtonBaseKeyboardActivation(props?: {
 
 export type StateClassName<State> = string | ((state: State) => string | undefined) | undefined;
 
-export function resolveStateClassName<State>(
-  className: StateClassName<State>,
-  state: State,
-): string | undefined {
-  return typeof className === 'function' ? className(state) : className;
-}
-
 export function mergeStateClassName<State>(
   className: StateClassName<State>,
   getClassName: (state: State) => string | undefined,
 ) {
-  return (state: State) => clsx(getClassName(state), resolveStateClassName(className, state));
+  return (state: State) =>
+    clsx(getClassName(state), typeof className === 'function' ? className(state) : className);
 }
 
 export type Menu2SlotRender<State> =

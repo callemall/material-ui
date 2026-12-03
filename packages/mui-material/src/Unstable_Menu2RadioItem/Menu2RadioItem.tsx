@@ -7,7 +7,6 @@ import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
 import Menu2ItemBase, { menu2ItemOverridesResolver } from '../internal/Menu2ItemBase';
-import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import RadioButtonIcon from '../Radio/RadioButtonIcon';
 import type { Menu2IndicatorSlotProps } from '../Unstable_Menu2/Menu2IndicatorBase';
 import Menu2IndicatorBase, { getMenu2IndicatorIcon } from '../Unstable_Menu2/Menu2IndicatorBase';
@@ -20,13 +19,13 @@ import {
 } from '../Unstable_Menu2/Menu2ItemAdornment';
 import type {
   Menu2ItemBaseOwnerState,
-  Menu2ItemBaseProps,
   Menu2ItemVisualProps,
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
   getMenu2ItemOwnerState,
+  getMenu2NativeButton,
   Menu2ItemRootSlot,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
@@ -34,7 +33,6 @@ import type { Menu2RadioItemClasses } from '../Unstable_Menu2/menu2Classes';
 import {
   getMenu2RadioItemUtilityClass,
   menu2RadioItemClasses,
-  menu2RadioItemIndicatorClasses,
 } from '../Unstable_Menu2/menu2Classes';
 
 const Menu2RadioItemRoot = styled(Menu2ItemBase, {
@@ -103,13 +101,12 @@ function Menu2RadioItemRootSlot(props: Menu2RadioItemRootSlotProps) {
     elementType: Menu2RadioItemIndicator,
     externalForwardedProps: { slots, slotProps: { indicator: resolvedIndicatorProps } },
     ownerState,
+    // Add only the global state classes, so `classes.checked` applies to the root only.
     className: clsx(
       menu2RadioItemClasses.indicator,
-      menu2RadioItemIndicatorClasses.root,
       ownerState.classes?.indicator,
-      ownerState.checked && menu2RadioItemIndicatorClasses.checked,
-      ownerState.disabled && menu2RadioItemIndicatorClasses.disabled,
-      ownerState.highlighted && menu2RadioItemIndicatorClasses.highlighted,
+      ownerState.checked && menu2RadioItemClasses.checked,
+      ownerState.disabled && menu2RadioItemClasses.disabled,
     ),
   });
 
@@ -120,7 +117,6 @@ function Menu2RadioItemRootSlot(props: Menu2RadioItemRootSlotProps) {
       slotProps={slotProps}
       ownerState={ownerState}
       elementType={Menu2RadioItemRoot}
-      component={renderProp ? Menu2RenderRoot : undefined}
       internalRender={renderProp}
       internalRenderState={renderState}
       startIndicator={
@@ -254,11 +250,7 @@ const Menu2RadioItem = React.forwardRef(function Menu2RadioItem(
     ownerState,
     getMenu2RadioItemUtilityClass,
   );
-  const nativeButton =
-    nativeButtonProp ??
-    (slots?.root
-      ? slots.root === 'button'
-      : React.isValidElement(renderProp) && renderProp.type === 'button');
+  const nativeButton = getMenu2NativeButton(nativeButtonProp, slots, renderProp);
 
   return (
     <BaseMenu.RadioItem
@@ -343,7 +335,6 @@ export interface Menu2RadioItemSlotProps {
 export interface Menu2RadioItemProps
   extends
     Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
-    Menu2ItemBaseProps,
     Menu2ItemVisualProps<Menu2RadioItemClasses, Menu2RadioItemSlots, Menu2RadioItemSlotProps> {
   /**
    * The content of the component.

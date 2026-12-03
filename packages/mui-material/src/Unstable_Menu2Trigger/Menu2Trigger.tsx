@@ -38,14 +38,14 @@ const Menu2Trigger = React.forwardRef(function Menu2Trigger(
     name: 'MuiMenu2Trigger',
   });
   if (process.env.NODE_ENV !== 'production') {
-    warnMenu2FragmentTrigger(renderProp, 'Menu2Trigger', 'Button', 'render');
+    warnMenu2FragmentTrigger(renderProp);
   }
 
   const localRef = React.useRef<HTMLElement | null>(null);
   const handleRef = useForkRef(ref, localRef);
   React.useEffect(() => {
     if (process.env.NODE_ENV !== 'production' && localRef.current == null) {
-      warnMenu2TriggerRef(renderProp, 'Menu2Trigger', 'render');
+      warnMenu2TriggerRef(renderProp);
     }
   }, [renderProp]);
 

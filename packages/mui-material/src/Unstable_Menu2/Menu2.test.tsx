@@ -18,7 +18,6 @@ import Tooltip from '@mui/material/Tooltip';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2CheckboxItem, {
   menu2CheckboxItemClasses,
-  menu2CheckboxItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2Group from '@mui/material/Unstable_Menu2Group';
 import Menu2GroupLabel from '@mui/material/Unstable_Menu2GroupLabel';
@@ -643,10 +642,9 @@ describe('<Menu2 />', () => {
       expect(matches(menu2SubmenuTriggerClasses.open)).to.equal(true);
       const indicator = screen
         .getByRole('menuitemcheckbox', { name: /Bookmarks/ })
-        .querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+        .querySelector(`.${menu2CheckboxItemClasses.indicator}`)!;
       expect(indicator).not.to.equal(null);
-      // The item owns the indicator styles; the old indicator root class remains
-      // available as a styling hook but no longer names the generated CSS rule.
+      // The item owns the indicator styles. Find the generated class of its indicator slot.
       const indicatorStyleClass = Array.from(indicator.classList).find(
         (className) =>
           className !== menu2CheckboxItemClasses.indicator &&

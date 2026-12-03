@@ -10,7 +10,6 @@ import type {
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2CheckboxItem, {
   menu2CheckboxItemClasses as classes,
-  menu2CheckboxItemIndicatorClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import describeConformance from '../../test/describeConformance';
 
@@ -91,7 +90,7 @@ describe('<Menu2CheckboxItem />', () => {
       </Menu2>,
     );
     const item = screen.getByRole('menuitemcheckbox', { name: 'Ruler' });
-    const indicator = item.querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+    const indicator = item.querySelector(`.${classes.indicator}`)!;
     expect(slotRef.current).to.equal(item);
     expect(item).to.have.attribute('data-owner-checked', 'false');
     expect(item).to.have.attribute('data-slot-checked', 'false');
@@ -99,7 +98,7 @@ describe('<Menu2CheckboxItem />', () => {
     expect(item).not.to.have.class('MuiButtonBase-root');
     expect(getComputedStyle(item).display).not.to.equal('flex');
     expect(getComputedStyle(item).paddingLeft).not.to.equal('31px');
-    expect(indicator).to.have.class(classes.indicator);
+    expect(indicator).not.to.equal(null);
     expect(indicator.querySelector('[data-testid="icon"]')).not.to.equal(null);
     expect(renderItem).not.toHaveBeenCalled();
 
@@ -109,7 +108,7 @@ describe('<Menu2CheckboxItem />', () => {
     expect(item).to.have.attribute('data-slot-checked', 'true');
     expect(indicator).to.have.attribute('data-checked');
     expect(indicator.querySelector('[data-testid="checked-icon"]')).not.to.equal(null);
-    expect(item.querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)).to.equal(indicator);
+    expect(item.querySelector(`.${classes.indicator}`)).to.equal(indicator);
     expect(slotRef.current).to.equal(item);
   });
 
@@ -174,9 +173,7 @@ describe('<Menu2CheckboxItem />', () => {
     );
     // The indicator is aria-hidden, so find it by its utility class.
     const getIndicator = (name: string) =>
-      screen
-        .getByRole('menuitemcheckbox', { name })
-        .querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+      screen.getByRole('menuitemcheckbox', { name }).querySelector(`.${classes.indicator}`)!;
 
     const unchecked = getIndicator('Ruler');
     expect(unchecked.querySelector('[data-testid="CheckBoxOutlineBlankIcon"]')).not.to.equal(null);

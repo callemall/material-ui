@@ -11,11 +11,9 @@ import listItemButtonClasses from '../ListItemButton/listItemButtonClasses';
 import menuItemClasses from '../MenuItem/menuItemClasses';
 import {
   menu2CheckboxItemClasses,
-  menu2CheckboxItemIndicatorClasses,
   menu2ItemClasses,
   menu2LinkItemClasses,
   menu2RadioItemClasses,
-  menu2RadioItemIndicatorClasses,
   menu2SubmenuTriggerClasses,
 } from '../Unstable_Menu2/menu2Classes';
 import nativeSelectClasses from '../NativeSelect/nativeSelectClasses';
@@ -795,8 +793,8 @@ describe('enhanceHighContrast', () => {
 
   describe('Menu2 indicator overrides', () => {
     const indicatorCases = [
-      ['MuiMenu2CheckboxItem', menu2CheckboxItemIndicatorClasses, menu2CheckboxItemClasses],
-      ['MuiMenu2RadioItem', menu2RadioItemIndicatorClasses, menu2RadioItemClasses],
+      ['MuiMenu2CheckboxItem', menu2CheckboxItemClasses],
+      ['MuiMenu2RadioItem', menu2RadioItemClasses],
     ] as const;
 
     // The checkmark is a hole in the `CheckBox` icon, so it shows the item
@@ -815,8 +813,8 @@ describe('enhanceHighContrast', () => {
         '&[data-checked]',
         `&.${classes.disabled}`,
         `&[data-checked].${classes.disabled}`,
-        `&.${classes.highlighted}`,
-        `&[data-checked].${classes.highlighted}`,
+        '&[data-highlighted]',
+        '&[data-checked][data-highlighted]',
       ]);
       expect(hcmOverride[selector]).to.deep.equal({
         color: 'inherit',
@@ -830,8 +828,8 @@ describe('enhanceHighContrast', () => {
         const custom = {
           color: '#111',
           backgroundColor: '#222',
-          [`&.${classes.highlighted}`]: { color: '#333', backgroundColor: '#444' },
-          [`&.${classes.checked}.${classes.highlighted}`]: {
+          '&[data-highlighted]': { color: '#333', backgroundColor: '#444' },
+          [`&.${classes.checked}[data-highlighted]`]: {
             color: '#555',
             backgroundColor: '#666',
           },
@@ -862,7 +860,7 @@ describe('enhanceHighContrast', () => {
 
     test.each(indicatorCases)(
       '%s indicators inherit custom system colors',
-      (component, classes, itemClasses) => {
+      (component, classes) => {
         const theme = enhanceHighContrast(createTheme(), {
           disabled: 'ButtonText',
           activeText: 'Canvas',
@@ -875,9 +873,7 @@ describe('enhanceHighContrast', () => {
         expect(rootOverrides[rootOverrides.length - 1][`&.${classes.disabled}`]).to.deep.equal({
           [HCM]: { color: 'ButtonText', opacity: 1 },
         });
-        expect(
-          rootOverrides[rootOverrides.length - 1][`&.${itemClasses.highlighted}`],
-        ).to.deep.equal({
+        expect(rootOverrides[rootOverrides.length - 1][`&.${classes.highlighted}`]).to.deep.equal({
           [HCM]: {
             forcedColorAdjust: 'none',
             color: 'Canvas',

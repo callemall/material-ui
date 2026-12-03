@@ -8,12 +8,10 @@ import { touchRippleClasses } from '@mui/material/ButtonBase';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import type { Menu2CheckboxItemProps } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2CheckboxItem, {
-  menu2CheckboxItemIndicatorClasses,
+  menu2CheckboxItemClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
-import Menu2RadioItem, {
-  menu2RadioItemIndicatorClasses,
-} from '@mui/material/Unstable_Menu2RadioItem';
+import Menu2RadioItem, { menu2RadioItemClasses } from '@mui/material/Unstable_Menu2RadioItem';
 
 describe('Menu2 live checked ownerState', () => {
   const { render } = createRenderer();
@@ -22,10 +20,9 @@ describe('Menu2 live checked ownerState', () => {
     describe(`${kind} item`, () => {
       const role = kind === 'checkbox' ? 'menuitemcheckbox' : 'menuitemradio';
       const componentName = kind === 'checkbox' ? 'MuiMenu2CheckboxItem' : 'MuiMenu2RadioItem';
-      const indicatorClasses =
-        kind === 'checkbox' ? menu2CheckboxItemIndicatorClasses : menu2RadioItemIndicatorClasses;
+      const itemClasses = kind === 'checkbox' ? menu2CheckboxItemClasses : menu2RadioItemClasses;
       // The indicator is aria-hidden, so find it by its utility class.
-      const queryIndicator = () => document.querySelector<HTMLElement>(`.${indicatorClasses.root}`);
+      const queryIndicator = () => document.querySelector<HTMLElement>(`.${itemClasses.indicator}`);
       const renderItem: Menu2CheckboxItemProps['render'] = (props, state) => (
         <div
           {...props}
@@ -217,7 +214,6 @@ describe('Menu2 live checked ownerState', () => {
         const indicator = queryIndicator()!;
         expect(item).to.contain(indicator);
         expect(indicator.tagName).to.equal('STRONG');
-        expect(indicator).to.have.class(`${componentName}-indicator`);
         [
           'checked',
           'defaultChecked',

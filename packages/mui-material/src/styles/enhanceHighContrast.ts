@@ -11,11 +11,9 @@ import listItemButtonClasses from '../ListItemButton/listItemButtonClasses';
 import menuItemClasses from '../MenuItem/menuItemClasses';
 import {
   menu2CheckboxItemClasses,
-  menu2CheckboxItemIndicatorClasses,
   menu2ItemClasses,
   menu2LinkItemClasses,
   menu2RadioItemClasses,
-  menu2RadioItemIndicatorClasses,
   menu2SubmenuTriggerClasses,
 } from '../Unstable_Menu2/menu2Classes';
 import nativeSelectClasses from '../NativeSelect/nativeSelectClasses';
@@ -134,7 +132,7 @@ function menu2ItemOverrides(
   };
 }
 
-function menu2IndicatorOverrides(classes: { disabled: string; highlighted: string }) {
+function menu2IndicatorOverrides(classes: { disabled: string }) {
   // Match the default checked rule and nested state overrides. The item supplies
   // the system colors, including the disabled color, for its indicator to inherit.
   const selector = [
@@ -142,8 +140,8 @@ function menu2IndicatorOverrides(classes: { disabled: string; highlighted: strin
     '&[data-checked]',
     `&.${classes.disabled}`,
     `&[data-checked].${classes.disabled}`,
-    `&.${classes.highlighted}`,
-    `&[data-checked].${classes.highlighted}`,
+    '&[data-highlighted]',
+    '&[data-checked][data-highlighted]',
   ].join(', ');
 
   return {
@@ -520,7 +518,7 @@ export default function enhanceHighContrast<
         ],
         indicator: [
           c?.MuiMenu2CheckboxItem?.styleOverrides?.indicator,
-          menu2IndicatorOverrides(menu2CheckboxItemIndicatorClasses),
+          menu2IndicatorOverrides(menu2CheckboxItemClasses),
         ],
       },
     },
@@ -534,7 +532,7 @@ export default function enhanceHighContrast<
         ],
         indicator: [
           c?.MuiMenu2RadioItem?.styleOverrides?.indicator,
-          menu2IndicatorOverrides(menu2RadioItemIndicatorClasses),
+          menu2IndicatorOverrides(menu2RadioItemClasses),
         ],
       },
     },

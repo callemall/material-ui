@@ -14,12 +14,12 @@ import Menu2SubmenuTriggerRootSlot, {
 import type {
   Menu2ItemBaseOwnerState,
   Menu2ItemVisualProps,
-  Menu2SubmenuTriggerBaseProps,
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
   getMenu2ItemOwnerState,
+  getMenu2NativeButton,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
 import type { Menu2SubmenuTriggerClasses } from '../Unstable_Menu2/menu2Classes';
@@ -72,11 +72,7 @@ const Menu2SubmenuTrigger = React.forwardRef(function Menu2SubmenuTrigger(
     ownerState,
     getMenu2SubmenuTriggerUtilityClass,
   );
-  const nativeButton =
-    nativeButtonProp ??
-    (slots?.root
-      ? slots.root === 'button'
-      : React.isValidElement(renderProp) && renderProp.type === 'button');
+  const nativeButton = getMenu2NativeButton(nativeButtonProp, slots, renderProp);
   const { closing, retainClosingTint } = React.useContext(Menu2SubmenuClosingContext);
 
   return (
@@ -172,7 +168,6 @@ export interface Menu2SubmenuTriggerSlotProps {
 export interface Menu2SubmenuTriggerProps
   extends
     Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
-    Menu2SubmenuTriggerBaseProps,
     Menu2ItemVisualProps<
       Menu2SubmenuTriggerClasses,
       Menu2SubmenuTriggerSlots,

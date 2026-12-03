@@ -136,7 +136,6 @@ function Menu2SubmenuTriggerRootSlot(
       slotProps={slotProps}
       ownerState={ownerState}
       elementType={Menu2SubmenuTriggerRoot}
-      component={renderProp ? Menu2RenderRoot : undefined}
       internalRender={renderProp}
       internalRenderState={renderState}
       endIndicator={slots?.indicator === null ? null : <IndicatorSlot {...indicatorProps} />}

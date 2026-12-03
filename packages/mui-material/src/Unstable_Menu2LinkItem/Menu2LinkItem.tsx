@@ -9,11 +9,9 @@ import {
   Menu2ItemStartAdornment,
 } from '../Unstable_Menu2/Menu2ItemAdornment';
 import Menu2ItemBase, { menu2ItemOverridesResolver } from '../internal/Menu2ItemBase';
-import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import type {
   Menu2ItemBaseOwnerState,
-  Menu2LinkItemBaseProps,
   Menu2ItemVisualProps,
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
@@ -101,7 +99,6 @@ const Menu2LinkItem = React.forwardRef(function Menu2LinkItem(
             ownerState={itemOwnerState}
             elementType={Menu2LinkItemRoot}
             defaultComponent="a"
-            component={renderProp ? Menu2RenderRoot : undefined}
             disableRipple={disableRipple}
             internalRender={renderProp}
             internalRenderState={state}
@@ -153,7 +150,6 @@ export interface Menu2LinkItemSlotProps {
 export interface Menu2LinkItemProps
   extends
     Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'color'>,
-    Menu2LinkItemBaseProps,
     Menu2ItemVisualProps<Menu2LinkItemClasses, Menu2LinkItemSlots, Menu2LinkItemSlotProps> {
   /**
    * The content of the component.

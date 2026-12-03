@@ -7,6 +7,7 @@ import type { SxProps } from '@mui/system';
 import { mergeProps } from '@base-ui/react/merge-props';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import type { Theme } from '../styles';
+import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import mergeSlotProps from '../utils/mergeSlotProps';
 import useSlot from '../utils/useSlot';
 import type { Menu2RootSlotProps, Menu2RootSlots, StateClassName } from './menu2Utils';
@@ -30,11 +31,10 @@ export interface Menu2ItemRootSlotProps<OwnerState extends object, RenderState e
    */
   elementType: React.ElementType;
   /**
-   * The element that the default root renders when `component` is not set.
+   * The element that the default root renders when `internalRender` is not set.
    * @default 'div'
    */
   defaultComponent?: React.ElementType | undefined;
-  component?: React.ElementType | undefined;
   disableRipple?: boolean | undefined;
   internalRender?:
     React.ReactElement | ComponentRenderFn<Omit<HTMLProps, 'color'>, RenderState> | undefined;
@@ -58,7 +58,6 @@ export function Menu2ItemRootSlot<OwnerState extends object, RenderState extends
 ) {
   const {
     baseProps,
-    component,
     defaultComponent = 'div',
     disableRipple,
     elementType,
@@ -85,7 +84,7 @@ export function Menu2ItemRootSlot<OwnerState extends object, RenderState extends
     getSlotProps: (handlers): HTMLProps => mergeProps(baseProps, handlers),
     // Only the default root uses ButtonBase and the Material render adapter.
     internalForwardedProps: {
-      component: component ?? defaultComponent,
+      component: internalRender ? Menu2RenderRoot : defaultComponent,
       ...(internalRender && { internalRender, internalRenderState }),
       // Leave the ButtonBase theme default intact when the prop is omitted.
       ...(disableRipple !== undefined && { disableRipple }),
@@ -122,6 +121,20 @@ export function getMenu2ItemOwnerState(
     disableGutters: props.disableGutters ?? false,
     inset: props.inset ?? false,
   };
+}
+
+// A root slot replaces `render`, so the render element counts only without a root slot.
+export function getMenu2NativeButton(
+  nativeButton: boolean | undefined,
+  slots: Menu2RootSlots | undefined,
+  render: unknown,
+) {
+  return (
+    nativeButton ??
+    (slots?.root
+      ? slots.root === 'button'
+      : React.isValidElement(render) && render.type === 'button')
+  );
 }
 
 function hasAdornment(node: React.ReactNode) {
@@ -267,94 +280,6 @@ export interface Menu2ItemVisualProps<Classes, Slots = never, SlotProps = never>
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
-}
-
-export interface Menu2ItemBaseProps {
-  /**
-   * The content of the component.
-   */
-  children?: React.ReactNode;
-  /**
-   * Whether the component should ignore user interaction.
-   * @default false
-   */
-  disabled?: boolean | undefined;
-  /**
-   * Whether the component renders a native `<button>` element.
-   * Inferred from a button element passed to `render`.
-   * Set to `true` for a custom component or render function that returns a button.
-   */
-  nativeButton?: boolean | undefined;
-  /**
-   * Overrides the text label to use when the item is matched during keyboard text navigation.
-   */
-  label?: string | undefined;
-  /**
-   * Whether to close the menu when the item is clicked.
-   * @default true
-   */
-  closeOnClick?: boolean | undefined;
-}
-
-export interface Menu2LinkItemBaseProps {
-  /**
-   * The content of the component.
-   */
-  children?: React.ReactNode;
-  /**
-   * The URL that the link item points to.
-   */
-  href?: string | undefined;
-  /**
-   * Overrides the text label to use when the item is matched during keyboard text navigation.
-   */
-  label?: string | undefined;
-  /**
-   * Whether to close the menu when the item is clicked.
-   * @default false
-   */
-  closeOnClick?: boolean | undefined;
-}
-
-export interface Menu2SubmenuTriggerBaseProps {
-  /**
-   * The content of the component.
-   */
-  children?: React.ReactNode;
-  /**
-   * Whether the component should ignore user interaction.
-   * @default false
-   */
-  disabled?: boolean | undefined;
-  /**
-   * Whether the component renders a native `<button>` element.
-   * Inferred from a button element passed to `render`.
-   * Set to `true` for a custom component or render function that returns a button.
-   */
-  nativeButton?: boolean | undefined;
-  /**
-   * Overrides the text label to use when the item is matched during keyboard text navigation.
-   */
-  label?: string | undefined;
-  /**
-   * How long to wait before the submenu may be opened on hover, in milliseconds.
-   *
-   * Requires the `openOnHover` prop.
-   * @default 100
-   */
-  delay?: number | undefined;
-  /**
-   * How long to wait before closing the submenu that was opened on hover, in milliseconds.
-   *
-   * Requires the `openOnHover` prop.
-   * @default 0
-   */
-  closeDelay?: number | undefined;
-  /**
-   * Whether the submenu should also open when the trigger is hovered.
-   * @default true
-   */
-  openOnHover?: boolean | undefined;
 }
 
 export interface Menu2BaseItemState {

@@ -17,11 +17,7 @@ import Menu2RadioItem from '../Unstable_Menu2RadioItem';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger, { menu2SubmenuTriggerClasses } from '../Unstable_Menu2SubmenuTrigger';
 import Menu2 from './Menu2';
-import {
-  menu2CheckboxItemIndicatorClasses,
-  menu2ItemClasses,
-  menu2RadioItemIndicatorClasses,
-} from './menu2Classes';
+import { menu2CheckboxItemClasses, menu2ItemClasses, menu2RadioItemClasses } from './menu2Classes';
 
 // The render callback reports the highlighted state that it receives.
 const renderRoot: Menu2ItemProps['render'] = (props, state) => (
@@ -84,16 +80,14 @@ const highlightedCases = [
     name: 'MuiMenu2CheckboxItem',
     role: 'menuitemcheckbox',
     slot: 'indicator',
-    stateName: 'MuiMenu2CheckboxItemIndicator',
-    indicatorClass: menu2CheckboxItemIndicatorClasses.root,
+    indicatorClass: menu2CheckboxItemClasses.indicator,
     item: <Menu2CheckboxItem defaultChecked>Target</Menu2CheckboxItem>,
   },
   {
     name: 'MuiMenu2RadioItem',
     role: 'menuitemradio',
     slot: 'indicator',
-    stateName: 'MuiMenu2RadioItemIndicator',
-    indicatorClass: menu2RadioItemIndicatorClasses.root,
+    indicatorClass: menu2RadioItemClasses.indicator,
     item: (
       <Menu2RadioGroup defaultValue="target">
         <Menu2RadioItem value="target">Target</Menu2RadioItem>
@@ -111,13 +105,11 @@ async function findTarget(entry: (typeof highlightedCases)[number]) {
 }
 
 // Each hook sets its own custom property, so a failure names the hook.
-function getHighlightedComponents(
-  name: string,
-  slot: string,
-  stateName: string,
-): ThemeOptions['components'] {
+function getHighlightedComponents(name: string, slot: string): ThemeOptions['components'] {
+  // The indicator has no highlighted class, so its rule uses the Base UI attribute.
+  const selector = slot === 'root' ? `&.${name}-highlighted` : '&[data-highlighted]';
   const rule = {
-    [`&.${stateName}-highlighted`]: {
+    [selector]: {
       '--menu2-highlighted-rule': 'active',
       backgroundColor: 'rgb(1, 2, 3)',
     },
@@ -159,7 +151,6 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
       highlightedCases.forEach((entry) => {
         const { name, item } = entry;
         const slot = 'slot' in entry ? entry.slot : 'root';
-        const stateName = 'stateName' in entry ? entry.stateName : name;
         it(`applies ${name}.${slot} highlight styles only while the item is highlighted`, async () => {
           const { user, unmount } = renderWithTheme(
             <Menu2>
@@ -170,7 +161,7 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
                 <Menu2Item>After</Menu2Item>
               </Menu2Popup>
             </Menu2>,
-            getHighlightedComponents(name, slot, stateName),
+            getHighlightedComponents(name, slot),
           );
 
           try {
@@ -229,13 +220,11 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
         it(`lets a matching highlighted sx selector override the ${kind} theme`, async () => {
           const name = kind === 'item' ? 'MuiMenu2Item' : 'MuiMenu2CheckboxItem';
           const slot = kind === 'item' ? 'root' : 'indicator';
-          const highlightedClass =
-            kind === 'item'
-              ? menu2ItemClasses.highlighted
-              : menu2CheckboxItemIndicatorClasses.highlighted;
-          const sx = { [`&.${highlightedClass}`]: { backgroundColor: 'rgb(4, 5, 6)' } };
+          const highlightedSelector =
+            kind === 'item' ? `&.${menu2ItemClasses.highlighted}` : '&[data-highlighted]';
+          const sx = { [highlightedSelector]: { backgroundColor: 'rgb(4, 5, 6)' } };
           const highlightedStyles = {
-            [`&.${highlightedClass}`]: {
+            [highlightedSelector]: {
               backgroundColor: 'rgb(1, 2, 3)',
               '--menu2-highlighted-test': 'active',
             },
@@ -269,7 +258,7 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
             const target =
               kind === 'item'
                 ? item
-                : item.querySelector<HTMLElement>(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+                : item.querySelector<HTMLElement>(`.${menu2CheckboxItemClasses.indicator}`)!;
             await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
             expect(getComputedStyle(target).backgroundColor).not.to.equal('rgb(4, 5, 6)');
             expect(getComputedStyle(target).getPropertyValue('--menu2-highlighted-test')).to.equal(

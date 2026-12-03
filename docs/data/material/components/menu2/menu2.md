@@ -538,7 +538,6 @@ The default indicators use `ListItemIcon`, so its selectors also affect indicato
 With modular CSS layers, `MuiListItemIcon` theme overrides take precedence over default indicator colors.
 Use `MuiMenu2CheckboxItem.styleOverrides.indicator` or `MuiMenu2RadioItem.styleOverrides.indicator` for the container, and `styleOverrides.indicatorIcon` for the icon.
 The indicator and the icon have no separate theme keys.
-The internal indicator components are not exported, but their owning items export `menu2CheckboxItemIndicatorClasses` and `menu2RadioItemIndicatorClasses` for CSS selectors.
 The icon gets the `menu2CheckboxItemClasses.indicatorIcon` or `menu2RadioItemClasses.indicatorIcon` class, and the class from `classes.indicatorIcon`.
 
 ### Transitions

@@ -4,12 +4,10 @@ import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
 import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
-import Menu2CheckboxItem, {
-  menu2CheckboxItemIndicatorClasses,
-} from '../Unstable_Menu2CheckboxItem';
+import Menu2CheckboxItem, { menu2CheckboxItemClasses } from '../Unstable_Menu2CheckboxItem';
 import Menu2Item from '../Unstable_Menu2Item';
 import Menu2RadioGroup from '../Unstable_Menu2RadioGroup';
-import Menu2RadioItem, { menu2RadioItemIndicatorClasses } from '../Unstable_Menu2RadioItem';
+import Menu2RadioItem, { menu2RadioItemClasses } from '../Unstable_Menu2RadioItem';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger from '../Unstable_Menu2SubmenuTrigger';
 import Menu2 from './Menu2';
@@ -95,7 +93,7 @@ describe('Menu2 state data attributes', () => {
       </Menu2>,
     );
     const item = screen.getByRole('menuitemcheckbox', { name: 'Ruler' });
-    const indicator = item.querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+    const indicator = item.querySelector(`.${menu2CheckboxItemClasses.indicator}`)!;
     expectCheckedState([item, indicator], false);
 
     await user.click(item);
@@ -119,8 +117,8 @@ describe('Menu2 state data attributes', () => {
     );
     const one = screen.getByRole('menuitemradio', { name: 'One' });
     const two = screen.getByRole('menuitemradio', { name: 'Two' });
-    const oneIndicator = one.querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
-    const twoIndicator = two.querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
+    const oneIndicator = one.querySelector(`.${menu2RadioItemClasses.indicator}`)!;
+    const twoIndicator = two.querySelector(`.${menu2RadioItemClasses.indicator}`)!;
     expectCheckedState([one, oneIndicator], true);
     expectCheckedState([two, twoIndicator], false);
 
@@ -163,8 +161,8 @@ describe('Menu2 state data attributes', () => {
       screen.getByRole('menuitem', { name: 'Action' }),
       checkboxItem,
       radioItem,
-      checkboxItem.querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!,
-      radioItem.querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!,
+      checkboxItem.querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
+      radioItem.querySelector(`.${menu2RadioItemClasses.indicator}`)!,
     ];
     expect(enableItem).not.to.have.attribute('data-disabled');
     targets.forEach((target) => expect(target).to.have.attribute('data-disabled', ''));

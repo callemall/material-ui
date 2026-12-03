@@ -4,16 +4,15 @@ import PropTypes from 'prop-types';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import Menu2ItemRoot from '../internal/Menu2ItemBase';
-import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import type {
   Menu2ItemBaseOwnerState,
-  Menu2ItemBaseProps,
   Menu2ItemVisualProps,
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
   getMenu2ItemAdornments,
   getMenu2ItemOwnerState,
+  getMenu2NativeButton,
   Menu2ItemRootSlot,
   mergeMenu2ItemClassName,
   useMenu2ItemUtilityClasses,
@@ -72,11 +71,7 @@ const Menu2Item = React.forwardRef(function Menu2Item(
     ownerState,
     getMenu2ItemUtilityClass,
   );
-  const nativeButton =
-    nativeButtonProp ??
-    (slots?.root
-      ? slots.root === 'button'
-      : React.isValidElement(renderProp) && renderProp.type === 'button');
+  const nativeButton = getMenu2NativeButton(nativeButtonProp, slots, renderProp);
 
   return (
     <BaseMenu.Item
@@ -88,7 +83,6 @@ const Menu2Item = React.forwardRef(function Menu2Item(
             baseProps={renderProps}
             ownerState={itemOwnerState}
             elementType={Menu2ItemRoot}
-            component={renderProp ? Menu2RenderRoot : undefined}
             disableRipple={disableRipple}
             nativeButton={nativeButton}
             internalRender={renderProp}
@@ -141,7 +135,6 @@ export interface Menu2ItemSlotProps {
 export interface Menu2ItemProps
   extends
     Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
-    Menu2ItemBaseProps,
     Menu2ItemVisualProps<Menu2ItemClasses, Menu2ItemSlots, Menu2ItemSlotProps> {
   /**
    * The content of the component.
