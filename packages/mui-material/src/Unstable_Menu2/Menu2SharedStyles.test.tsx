@@ -74,12 +74,11 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
         });
       });
 
-      it('applies ListItemIcon theme colors according to the CSS layer order', () => {
-        const iconColor = 'rgb(123, 45, 67)';
+      it('does not apply ListItemIcon theme colors', () => {
         const theme = createTheme({
           modularCssLayers,
           components: {
-            MuiListItemIcon: { styleOverrides: { root: { color: iconColor } } },
+            MuiListItemIcon: { styleOverrides: { root: { color: 'rgb(123, 45, 67)' } } },
           },
         });
         render(
@@ -87,6 +86,9 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
             <ThemeProvider theme={theme}>
               <Menu2 defaultOpen modal={false}>
                 <Menu2Popup anchor={document.body} slots={{ transition: null }}>
+                  <Menu2Item startAdornment={<svg width={20} height={20} aria-hidden="true" />}>
+                    Action
+                  </Menu2Item>
                   {[true, false].map((checked) => (
                     <Menu2CheckboxItem key={String(checked)} defaultChecked={checked}>
                       Checkbox
@@ -105,13 +107,13 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
           </StyledEngineProvider>,
         );
 
+        const startAdornment = screen
+          .getByRole('menuitem', { name: 'Action' })
+          .querySelector(`.${menu2ItemClasses.startAdornment}`)!;
+        expect(getComputedStyle(startAdornment).color).to.equal('rgba(0, 0, 0, 0.54)');
         (['menuitemcheckbox', 'menuitemradio'] as const).forEach((role) => {
-          expect(getComputedStyle(getIndicator(role, true)).color).to.equal(
-            modularCssLayers ? iconColor : 'rgb(25, 118, 210)',
-          );
-          expect(getComputedStyle(getIndicator(role, false)).color).to.equal(
-            modularCssLayers ? iconColor : 'rgba(0, 0, 0, 0.6)',
-          );
+          expect(getComputedStyle(getIndicator(role, true)).color).to.equal('rgb(25, 118, 210)');
+          expect(getComputedStyle(getIndicator(role, false)).color).to.equal('rgba(0, 0, 0, 0.6)');
         });
       });
 
@@ -184,6 +186,7 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
             expect(styles.color).to.equal(expectedColors[source]);
             // A flex item has a block outer display type.
             expect(styles.display).to.equal('flex');
+            expect(styles.flexShrink).to.equal('0');
           });
         });
       });

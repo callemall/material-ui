@@ -19,7 +19,6 @@ import type { Theme } from '../styles';
 import type { GrowProps } from '../Grow';
 import Grow from '../Grow';
 import type { PaperProps } from '../Paper';
-import ListContext from '../List/ListContext';
 import { manager as modalManager } from '../Modal/useModal';
 import type { Menu2SlotRender, SlotProps } from './menu2Utils';
 import {
@@ -146,9 +145,6 @@ const paperHostOmittedProps = [
   'variant',
 ] as const;
 const listHostOmittedProps = ['sx'] as const;
-
-// Reset the context of an outer List or ListItem, such as `dense` and `alignItems`.
-const emptyListContext = {};
 
 export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerState extends object>(
   props: Menu2PopupSharedProps<OwnerState>,
@@ -435,9 +431,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
           className={clsx(classes?.root, className, rootSlotClassName)}
           style={rootStyle}
         >
-          <ListSlot {...listSlotProps}>
-            <ListContext.Provider value={emptyListContext}>{children}</ListContext.Provider>
-          </ListSlot>
+          <ListSlot {...listSlotProps}>{children}</ListSlot>
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>

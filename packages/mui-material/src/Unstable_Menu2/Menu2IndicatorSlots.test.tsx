@@ -162,7 +162,7 @@ describe('Menu2 indicator slots', () => {
           expect(ref.current).to.equal(target);
           expect(target.tagName).to.equal(indicator === 'i' ? 'I' : 'SPAN');
           if (slotName === 'default') {
-            expect(target).to.have.class(listItemIconClasses.root);
+            expect(target).not.to.have.class(listItemIconClasses.root);
           }
           [
             itemClasses.indicator,
@@ -197,7 +197,7 @@ describe('Menu2 indicator slots', () => {
         renderItem({ indicatorProps: { render: <i /> } });
         const indicator = queryIndicator()!;
         expect(indicator.tagName).to.equal('I');
-        expect(indicator).to.have.class(listItemIconClasses.root);
+        expect(getComputedStyle(indicator).minWidth).to.equal('36px');
         expect(indicator).to.have.attribute('aria-hidden', 'true');
       });
 
@@ -211,7 +211,7 @@ describe('Menu2 indicator slots', () => {
         });
         const indicator = queryIndicator()!;
         expect(indicator.tagName).to.equal('I');
-        expect(indicator).to.have.class(listItemIconClasses.root);
+        expect(getComputedStyle(indicator).minWidth).to.equal('36px');
         expect(indicator).to.have.attribute('data-render-checked', 'false');
         expect(ref.current).to.equal(indicator);
 
@@ -232,18 +232,13 @@ describe('Menu2 indicator slots', () => {
 
       [false, true].forEach((modularCssLayers) => {
         it.skipIf(isJsdom())(
-          `shares ListItemIcon styling (modularCssLayers: ${modularCssLayers})`,
+          `does not take ListItemIcon theme styles (modularCssLayers: ${modularCssLayers})`,
           () => {
             const theme = createTheme({
               modularCssLayers,
               components: {
                 MuiListItemIcon: {
-                  styleOverrides: { root: { paddingRight: 11 } },
-                },
-                [name]: {
-                  styleOverrides: {
-                    root: { [`& .${listItemIconClasses.root}`]: { minWidth: 48 } },
-                  },
+                  styleOverrides: { root: { minWidth: 48, paddingRight: 11 } },
                 },
               },
             });
@@ -260,9 +255,9 @@ describe('Menu2 indicator slots', () => {
             );
 
             const indicator = queryIndicator()!;
-            expect(indicator).to.have.class(listItemIconClasses.root);
-            expect(getComputedStyle(indicator).minWidth).to.equal('48px');
-            expect(getComputedStyle(indicator).paddingRight).to.equal('11px');
+            expect(indicator).not.to.have.class(listItemIconClasses.root);
+            expect(getComputedStyle(indicator).minWidth).to.equal('36px');
+            expect(getComputedStyle(indicator).paddingRight).to.equal('0px');
           },
         );
       });

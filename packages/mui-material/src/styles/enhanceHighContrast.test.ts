@@ -789,6 +789,22 @@ describe('enhanceHighContrast', () => {
         keys.indexOf('&[data-mui-internal-retain-open-tint]'),
       );
     });
+
+    test('MuiMenu2Item start adornments inherit the item colors before a custom override', () => {
+      const custom = { color: '#111' };
+      const themeInput = createTheme({
+        components: { MuiMenu2Item: { styleOverrides: { startAdornment: custom } } },
+      });
+      const theme = enhanceHighContrast(themeInput);
+
+      expect(theme.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal([
+        { [HCM]: { color: 'inherit' } },
+        custom,
+      ]);
+      expect(themeInput.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal(
+        custom,
+      );
+    });
   });
 
   describe('Menu2 indicator overrides', () => {

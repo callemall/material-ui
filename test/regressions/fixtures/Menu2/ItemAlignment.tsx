@@ -8,7 +8,6 @@ import { StyleSheetManager } from 'styled-components';
 import rtlPlugin from '@mui/stylis-plugin-rtl';
 import FormatPaintIcon from '@mui/icons-material/FormatPaint';
 import Box from '@mui/material/Box';
-import { listItemIconClasses } from '@mui/material/ListItemIcon';
 import Typography from '@mui/material/Typography';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2CheckboxItem from '@mui/material/Unstable_Menu2CheckboxItem';
@@ -123,7 +122,7 @@ function MixedMenu({ direction, dark }: MixedMenuProps) {
   return menu;
 }
 
-const wideIconColumnStyles = { [`& .${listItemIconClasses.root}`]: { minWidth: 56 } };
+const wideIconColumnStyles = { minWidth: 56 };
 
 function WideIconColumnMenu({ direction }: Pick<MixedMenuProps, 'direction'>) {
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
@@ -133,10 +132,10 @@ function WideIconColumnMenu({ direction }: Pick<MixedMenuProps, 'direction'>) {
       createTheme({
         direction,
         components: {
-          MuiMenu2Item: { styleOverrides: { root: wideIconColumnStyles } },
-          MuiMenu2CheckboxItem: { styleOverrides: { root: wideIconColumnStyles } },
-          MuiMenu2RadioItem: { styleOverrides: { root: wideIconColumnStyles } },
-          MuiMenu2SubmenuTrigger: { styleOverrides: { root: wideIconColumnStyles } },
+          // The start adornment styles of MuiMenu2Item also apply to the other item parts.
+          MuiMenu2Item: { styleOverrides: { startAdornment: wideIconColumnStyles } },
+          MuiMenu2CheckboxItem: { styleOverrides: { indicator: wideIconColumnStyles } },
+          MuiMenu2RadioItem: { styleOverrides: { indicator: wideIconColumnStyles } },
         },
       }),
     [direction],

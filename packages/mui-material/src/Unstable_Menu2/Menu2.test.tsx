@@ -9,9 +9,9 @@ import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import { buttonBaseClasses } from '@mui/material/ButtonBase';
-import List, { listClasses } from '@mui/material/List';
+import { listClasses } from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
+import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText, { listItemTextClasses } from '@mui/material/ListItemText';
 import { paperClasses } from '@mui/material/Paper';
 import Tooltip from '@mui/material/Tooltip';
@@ -416,32 +416,24 @@ describe('<Menu2 />', () => {
     );
   });
 
-  it('resets the context of an outer List and ListItem', () => {
+  it.skipIf(isJsdom())('ignores the alignment of an outer ListItem', () => {
     render(
-      <List dense>
-        <ListItem alignItems="flex-start">
-          <Menu2 defaultOpen modal={false}>
-            <Menu2Popup anchor={document.body}>
-              <Menu2Item startAdornment={<span />}>
-                <ListItemText>Profile</ListItemText>
-              </Menu2Item>
-              <Menu2CheckboxItem>Bold</Menu2CheckboxItem>
-            </Menu2Popup>
-          </Menu2>
-        </ListItem>
-      </List>,
+      <ListItem alignItems="flex-start">
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Item startAdornment={<span />}>Profile</Menu2Item>
+            <Menu2CheckboxItem>Bold</Menu2CheckboxItem>
+          </Menu2Popup>
+        </Menu2>
+      </ListItem>,
     );
 
-    const menu = screen.getByRole('menu');
-    expect(menu.querySelector(`.${listItemTextClasses.root}`)!).not.to.have.class(
-      listItemTextClasses.dense,
-    );
-    // The start adornment and the checkbox indicator use ListItemIcon.
-    const icons = menu.querySelectorAll(`.${listItemIconClasses.root}`);
-    expect(icons).to.have.length(2);
-    icons.forEach((icon) => {
-      expect(icon).not.to.have.class(listItemIconClasses.alignItemsFlexStart);
-    });
+    expect(
+      screen.getByRole('menuitem').querySelector(`.${menu2ItemClasses.startAdornment}`)!,
+    ).toHaveComputedStyle({ marginTop: '0px' });
+    expect(
+      screen.getByRole('menuitemcheckbox').querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
+    ).toHaveComputedStyle({ marginTop: '0px' });
   });
 
   it('passes callback list props and the owner state to a submenu list', async () => {
@@ -615,8 +607,10 @@ describe('<Menu2 />', () => {
           <Menu2>
             <Menu2Trigger render={<Button disableRipple>Options</Button>} />
             <Menu2Popup>
-              <Menu2Item endAdornment="⌘P">Profile</Menu2Item>
-              <Menu2CheckboxItem defaultChecked endAdornment="⌘B">
+              <Menu2Item startAdornment={<svg />} endAdornment="⌘P">
+                Profile
+              </Menu2Item>
+              <Menu2CheckboxItem defaultChecked startAdornment={<svg />} endAdornment="⌘B">
                 Bookmarks
               </Menu2CheckboxItem>
               <Menu2Submenu>
@@ -686,22 +680,24 @@ describe('<Menu2 />', () => {
             text.includes('background-color: transparent;'),
         ),
       ).to.equal(true);
-      // Highlighted roots opt out of forced colors, so the end adornment must
-      // inherit HighlightText instead of keeping text.secondary.
+      // Highlighted roots opt out of forced colors, so the adornments must
+      // inherit HighlightText instead of keeping their own colors.
       [
         screen.getByRole('menuitem', { name: /Profile/ }),
         screen.getByRole('menuitemcheckbox', { name: /Bookmarks/ }),
       ].forEach((item) => {
-        const endAdornment = item.querySelector('[class*="-endAdornment"]')!;
-        const endAdornmentStyleClass = Array.from(endAdornment.classList).find(
-          (className) => !className.startsWith('Mui') && className.endsWith('-endAdornment'),
-        )!;
-        expect(endAdornmentStyleClass).not.to.equal(undefined);
-        expect(
-          menu2ForcedColorsRules.some(
-            (text) => text.includes(endAdornmentStyleClass) && text.includes('color: inherit;'),
-          ),
-        ).to.equal(true);
+        ['-startAdornment', '-endAdornment'].forEach((slotSuffix) => {
+          const adornment = item.querySelector(`[class*="${slotSuffix}"]`)!;
+          const adornmentStyleClass = Array.from(adornment.classList).find(
+            (className) => !className.startsWith('Mui') && className.endsWith(slotSuffix),
+          )!;
+          expect(adornmentStyleClass).not.to.equal(undefined);
+          expect(
+            menu2ForcedColorsRules.some(
+              (text) => text.includes(adornmentStyleClass) && text.includes('color: inherit;'),
+            ),
+          ).to.equal(true);
+        });
       });
     },
   );

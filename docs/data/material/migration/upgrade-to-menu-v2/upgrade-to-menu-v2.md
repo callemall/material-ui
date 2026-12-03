@@ -468,6 +468,9 @@ The `menu2PopupClasses` and `menu2SubmenuPopupClasses` exports provide these cla
 The Menu v2 list is a plain `div`, so `MuiList` theme styles and default props do not apply to it.
 To keep these styles on the menu list, copy them to `styleOverrides.list` on `MuiMenu2Popup`.
 For example, to replace a global `disablePadding` default, set `padding: 0` there.
+In the same way, `MuiListItemIcon` theme styles and default props do not apply to the start adornments and the checkbox and radio indicators.
+The `.MuiListItemIcon-root` selectors also do not match them, for example in item styles that you copy from `MuiMenuItem`.
+Copy these styles to `styleOverrides.startAdornment` on `MuiMenu2Item`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
 
 Menu v2 has separate theme keys for behavior and presentation:
 

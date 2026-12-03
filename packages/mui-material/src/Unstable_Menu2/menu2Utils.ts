@@ -156,29 +156,26 @@ interface Menu2SlotRenderRootProps {
   ownerState: object;
   slotProps: Record<string, any>;
   render: Menu2SlotRender<any>;
-  renderKey: 'as' | 'component';
 }
 
 function Menu2SlotRenderRoot(props: Menu2SlotRenderRootProps) {
-  const { baseProps, state, slot, ownerState, slotProps, render, renderKey } = props;
+  const { baseProps, state, slot, ownerState, slotProps, render } = props;
   const ref = useForkRef(baseProps.ref, slotProps.ref);
   return getMenu2RootRender(slot, ownerState, {
     ...mergeProps(baseProps, slotProps),
     ref,
-    [renderKey]: Menu2RenderRoot,
+    as: Menu2RenderRoot,
     internalRender: render,
     internalRenderState: state,
   });
 }
 
 // Base UI gives the part state only to a render function, so `render` goes through one.
-// `renderKey` is the slot prop that sets the rendered element.
 export function getMenu2SlotRender(
   slot: React.ElementType,
   ownerState: object,
   slotProps: Record<string, any>,
   render: Menu2SlotRender<any> | undefined,
-  renderKey: 'as' | 'component' = 'as',
 ) {
   if (!render) {
     return getMenu2RootRender(slot, ownerState, slotProps);
@@ -191,7 +188,6 @@ export function getMenu2SlotRender(
       ownerState,
       slotProps,
       render,
-      renderKey,
     });
   };
 }

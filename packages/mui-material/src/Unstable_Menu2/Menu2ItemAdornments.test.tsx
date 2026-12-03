@@ -155,7 +155,7 @@ describe('Menu2 item adornments', () => {
         const { item, start, end } = getAdornments('Cut ⌘X', part);
 
         expect(start).to.have.length(1);
-        expect(start[0]).to.have.class(listItemIconClasses.root);
+        expect(start[0]).not.to.have.class(listItemIconClasses.root);
         expect(start[0].tagName).to.equal('SPAN');
         expect(end).to.have.length(1);
         expect(end[0].tagName).to.equal('SPAN');
@@ -239,6 +239,10 @@ describe('Menu2 item adornments', () => {
               expect(adorned.width).to.equal(36);
               expect(inset.width).to.equal(36);
               expect(inset.right).to.equal(adorned.right);
+              const style = getComputedStyle(getAdornments('Cut', part).start[0]);
+              // A flex item has a block outer display type.
+              expect(style.display).to.equal('flex');
+              expect(style.flexShrink).to.equal('0');
             });
 
             it('applies a theme start adornment width to the inset slot', () => {

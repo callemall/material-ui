@@ -435,8 +435,7 @@ The separator state contains `orientation`, which is `"horizontal"` or `"vertica
 `MuiMenu2Item.styleOverrides` applies to the default styled item roots, including link, checkbox, and radio items and submenu triggers.
 It also applies to their `startAdornment` and `endAdornment` slots.
 The `divider`, `gutters`, and `inset` overrides apply when the corresponding state matches.
-The start adornment uses `ListItemIcon`, so `MuiListItemIcon` colors and selectors also apply to it.
-Use `styleOverrides.startAdornment` to change its column width.
+Use `styleOverrides.startAdornment` to change the color or the column width of the start adornment.
 The `indicator` slot of checkbox and radio items, and inset group labels and separators, use fixed offsets for the default width.
 Change these offsets too.
 Theme variants are shared too; menu variants apply only to the `root` slot.
@@ -534,8 +533,6 @@ If `slotProps.indicator.children` is neither `null` nor `undefined`, it replaces
 Slot callbacks receive the live checked, disabled, and highlighted state.
 A replacement must forward the supplied props and ref, including the state classes in `className`.
 
-The default indicators use `ListItemIcon`, so its selectors also affect indicators.
-With modular CSS layers, `MuiListItemIcon` theme overrides take precedence over default indicator colors.
 Use `MuiMenu2CheckboxItem.styleOverrides.indicator` or `MuiMenu2RadioItem.styleOverrides.indicator` for the container, and `styleOverrides.indicatorIcon` for the icon.
 The indicator and the icon have no separate theme keys.
 The icon gets the `menu2CheckboxItemClasses.indicatorIcon` or `menu2RadioItemClasses.indicatorIcon` class, and the class from `classes.indicatorIcon`.
