@@ -63,7 +63,7 @@ const NumberField = React.forwardRef(function NumberField(
     render,
     required = false,
     scrubAreaPosition = false,
-    size = 'medium',
+    size: sizeProp,
     slots = {},
     slotProps: slotPropsProp = {},
     smallStep,
@@ -75,6 +75,11 @@ const NumberField = React.forwardRef(function NumberField(
     ...other
   } = props;
 
+  const { size = 'medium' } = useDefaultProps({
+    props: { size: sizeProp },
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name -- Inherit FormControl's size default.
+    name: 'MuiFormControl',
+  });
   const id = useId(idProp);
   const hasHelperText = helperText != null && helperText !== '' && helperText !== false;
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;

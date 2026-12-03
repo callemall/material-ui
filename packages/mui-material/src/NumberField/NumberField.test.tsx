@@ -423,6 +423,46 @@ describe('<NumberField />', () => {
         expect(wrapper).to.have.class('MuiInputBase-colorSecondary');
       });
 
+      it.each([
+        {
+          source: 'FormControl default',
+          fieldDefault: undefined,
+          size: undefined,
+          expected: 'Small',
+        },
+        {
+          source: 'NumberField default',
+          fieldDefault: 'medium',
+          size: undefined,
+          expected: 'Medium',
+        },
+        { source: 'size prop', fieldDefault: 'small', size: 'medium', expected: 'Medium' },
+      ] as const)(
+        'uses the $source to size the input and both steppers',
+        ({ fieldDefault, size, expected }) => {
+          const theme = createTheme({
+            components: {
+              MuiFormControl: { defaultProps: { size: 'small' } },
+              MuiNumberField: { defaultProps: { size: fieldDefault } },
+            },
+          });
+          render(
+            <ThemeProvider theme={theme}>
+              <NumberField size={size} />
+            </ThemeProvider>,
+          );
+
+          expect(screen.getByRole('group').classList.contains('MuiInputBase-sizeSmall')).to.equal(
+            expected === 'Small',
+          );
+          for (const name of ['Increase', 'Decrease']) {
+            expect(screen.getByRole('button', { name })).to.have.class(
+              `MuiIconButton-size${expected}`,
+            );
+          }
+        },
+      );
+
       it('preserves Material error state when Base UI has no validation error', () => {
         render(
           <BaseField.Root invalid={false}>
