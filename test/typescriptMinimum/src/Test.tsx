@@ -25,16 +25,6 @@ const theme = createTheme({
       },
       variants: [{ props: { align: 'start' }, style: { color: 'navy' } }],
     },
-    MuiMenu2Submenu: { defaultProps: { loopFocus: true } },
-    MuiMenu2SubmenuPopup: {
-      defaultProps: { side: 'inline-end' },
-      styleOverrides: { root: { minWidth: 180 } },
-    },
-    MuiMenu2Item: {
-      defaultProps: { divider: true },
-      styleOverrides: { divider: { minHeight: 24 } },
-    },
-    MuiMenu2Trigger: { defaultProps: { openOnHover: true, delay: 200 } },
   },
 });
 
@@ -45,10 +35,6 @@ createTheme({
         // @ts-expect-error Theme defaults must retain the declared prop types.
         modal: 'false',
       },
-    },
-    MuiMenu2Trigger: {
-      // @ts-expect-error The render element owns its styles.
-      styleOverrides: { root: { color: 'red' } },
     },
   },
 });
