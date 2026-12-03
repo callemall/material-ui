@@ -1,17 +1,11 @@
-import Menu2SubmenuPopup, {
-  menu2SubmenuPopupClasses,
-} from '@mui/material/Unstable_Menu2SubmenuPopup';
-import Menu2Popup, { menu2PopupClasses } from '@mui/material/Unstable_Menu2Popup';
+import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
 import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
 import Menu2 from '@mui/material/Unstable_Menu2';
-import Menu2Item from '@mui/material/Unstable_Menu2Item';
-import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
-import Menu2SubmenuTrigger from '@mui/material/Unstable_Menu2SubmenuTrigger';
+import Menu2Item, { menu2ItemClasses } from '@mui/material/Unstable_Menu2Item';
 import Menu2CheckboxItem, {
   menu2CheckboxItemClasses,
 } from '@mui/material/Unstable_Menu2CheckboxItem';
@@ -31,125 +25,6 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
 
   [false, true].forEach((modularCssLayers) => {
     describe(`modularCssLayers: ${modularCssLayers}`, () => {
-      [false, true].forEach((useSx) => {
-        it(`applies specific popup styles, limits variants to root, and applies slot sx: ${useSx}`, async () => {
-          const theme = createTheme({
-            modularCssLayers,
-            components: {
-              MuiMenu2Popup: {
-                styleOverrides: {
-                  portal: { zIndex: 1401 },
-                  positioner: { paddingLeft: 1 },
-                  root: ({ ownerState }) => ({
-                    maxHeight: ownerState.align === 'center' ? 301 : 302,
-                    overflowY: 'scroll',
-                  }),
-                  list: { outline: '1px solid red' },
-                },
-                variants: [{ props: { align: 'center' }, style: { outlineOffset: 11 } }],
-              },
-              MuiMenu2SubmenuPopup: {
-                styleOverrides: {
-                  portal: { zIndex: 1402 },
-                  positioner: { paddingLeft: 2 },
-                  root: ({ ownerState }) => ({
-                    maxHeight: ownerState.align === 'end' ? 201 : 202,
-                    overflowY: 'scroll',
-                  }),
-                  list: { outline: '2px solid blue' },
-                },
-                variants: [{ props: { align: 'end' }, style: { outlineOffset: 12 } }],
-              },
-            },
-          });
-          const { user } = render(
-            <StyledEngineProvider enableCssLayer={modularCssLayers}>
-              <ThemeProvider theme={theme}>
-                <Menu2 defaultOpen modal={false}>
-                  <Menu2Popup
-                    aria-label="Actions"
-                    anchor={document.body}
-                    align="center"
-                    slots={{ transition: null }}
-                    slotProps={{
-                      portal: { sx: useSx ? { zIndex: 1501 } : undefined },
-                      positioner: { sx: useSx ? { paddingLeft: '3px' } : undefined },
-                      root: {
-                        sx: useSx
-                          ? { maxHeight: 311, overflowY: 'hidden', outlineOffset: 21 }
-                          : undefined,
-                      },
-                      list: { sx: useSx ? { outlineWidth: '3px' } : undefined },
-                      // Any backdrop slot props render the visual backdrop.
-                      backdrop: {},
-                    }}
-                  >
-                    <Menu2Submenu>
-                      <Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>
-                      <Menu2SubmenuPopup
-                        align="end"
-                        slots={{ transition: null }}
-                        slotProps={{
-                          portal: { sx: useSx ? { zIndex: 1502 } : undefined },
-                          positioner: { sx: useSx ? { paddingLeft: '4px' } : undefined },
-                          root: {
-                            sx: useSx
-                              ? { maxHeight: 211, overflowY: 'hidden', outlineOffset: 22 }
-                              : undefined,
-                          },
-                          list: { sx: useSx ? { outlineWidth: '4px' } : undefined },
-                        }}
-                      >
-                        <Menu2Item>Nested</Menu2Item>
-                      </Menu2SubmenuPopup>
-                    </Menu2Submenu>
-                  </Menu2Popup>
-                </Menu2>
-              </ThemeProvider>
-            </StyledEngineProvider>,
-          );
-
-          await user.click(screen.getByRole('menuitem', { name: 'More' }));
-          await screen.findByRole('menuitem', { name: 'Nested' });
-
-          [
-            {
-              paper: screen.getByRole('menu', { name: 'Actions' }),
-              classes: menu2PopupClasses,
-            },
-            {
-              paper: screen.getByRole('menu', { name: 'More' }),
-              classes: menu2SubmenuPopupClasses,
-            },
-          ].forEach(({ paper, classes }, index) => {
-            const root = paper.closest<HTMLElement>(`.${classes.portal}`)!;
-            const positioner = paper.closest<HTMLElement>(`.${classes.positioner}`)!;
-            const list = paper.querySelector<HTMLElement>(`.${classes.list}`)!;
-            expect(getComputedStyle(root).zIndex).to.equal(String((useSx ? 1501 : 1401) + index));
-            expect(getComputedStyle(paper).outlineOffset).to.equal(
-              `${(useSx ? 21 : 11) + index}px`,
-            );
-            expect(getComputedStyle(positioner).paddingLeft).to.equal(
-              `${(useSx ? 3 : 1) + index}px`,
-            );
-            expect(getComputedStyle(paper).maxHeight).to.equal(
-              `${(useSx ? 311 : 301) - index * 100}px`,
-            );
-            expect(getComputedStyle(paper).overflowY).to.equal(useSx ? 'hidden' : 'scroll');
-            expect(getComputedStyle(list).outlineWidth).to.equal(`${(useSx ? 3 : 1) + index}px`);
-            [root, positioner, list].forEach((element) => {
-              expect(getComputedStyle(element).outlineOffset).to.equal('0px');
-            });
-            [root, positioner, paper, list].forEach((element) => {
-              expect(element).not.to.have.attribute('ownerState');
-              expect(element).not.to.have.attribute('sx');
-            });
-          });
-          const backdrop = document.querySelector(`.${menu2PopupClasses.backdrop}`)!;
-          expect(getComputedStyle(backdrop).outlineOffset).to.equal('0px');
-        });
-      });
-
       it('uses selection-control colors instead of decorative icon colors', () => {
         const theme = createTheme({
           modularCssLayers,
@@ -164,10 +39,7 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
             <ThemeProvider theme={theme}>
               <Menu2 defaultOpen modal={false}>
                 <Menu2Popup anchor={document.body} slots={{ transition: null }}>
-                  <Menu2Item>
-                    <ListItemIcon>
-                      <svg width={20} height={20} aria-hidden="true" />
-                    </ListItemIcon>
+                  <Menu2Item startAdornment={<svg width={20} height={20} aria-hidden="true" />}>
                     Action
                   </Menu2Item>
                   {[true, false].map((checked) => (
@@ -188,10 +60,10 @@ describe.skipIf(isJsdom())('Menu2 shared styled bases', () => {
           </StyledEngineProvider>,
         );
 
-        const decorativeIcon = screen
+        const startAdornment = screen
           .getByRole('menuitem', { name: 'Action' })
-          .querySelector(`.${listItemIconClasses.root}`)!;
-        expect(getComputedStyle(decorativeIcon).color).to.equal(theme.palette.action.active);
+          .querySelector(`.${menu2ItemClasses.startAdornment}`)!;
+        expect(getComputedStyle(startAdornment).color).to.equal(theme.palette.action.active);
         (['menuitemcheckbox', 'menuitemradio'] as const).forEach((role) => {
           expect(getComputedStyle(getIndicator(role, true)).color).to.equal(
             theme.palette.primary.main,

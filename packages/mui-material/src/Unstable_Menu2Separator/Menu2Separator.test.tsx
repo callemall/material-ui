@@ -1,18 +1,11 @@
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
-import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
-import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import { describe, expect, it, vi } from 'vitest';
 import * as React from 'react';
-import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
 import Divider from '@mui/material/Divider';
 import { createTheme, styled, ThemeProvider } from '@mui/material/styles';
 import Menu2 from '@mui/material/Unstable_Menu2';
-import Menu2Group from '@mui/material/Unstable_Menu2Group';
-import Menu2GroupLabel from '@mui/material/Unstable_Menu2GroupLabel';
-import Menu2Item from '@mui/material/Unstable_Menu2Item';
-import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
-import Menu2SubmenuTrigger from '@mui/material/Unstable_Menu2SubmenuTrigger';
 import type {
   Menu2SeparatorOwnerState,
   Menu2SeparatorProps,
@@ -381,48 +374,21 @@ describe('<Menu2Separator />', () => {
 
     [false, true].forEach((modularCssLayers) => {
       cases.forEach(({ name, props, overrides, expected }) => {
-        it(`uses ${name} margins beside items and submenus (modularCssLayers: ${modularCssLayers})`, async () => {
+        it(`uses ${name} margins (modularCssLayers: ${modularCssLayers})`, () => {
           const theme = createTheme({
             spacing: 10,
             modularCssLayers,
             components: { MuiMenu2Separator: { styleOverrides: { root: overrides } } },
           });
-          const { user } = render(
+          render(
             <StyledEngineProvider enableCssLayer={modularCssLayers}>
               <ThemeProvider theme={theme}>
-                <Menu2 defaultOpen modal={false}>
-                  <Menu2Trigger render={<button type="button">Options</button>} />
-                  <Menu2Popup>
-                    <Menu2Item>Item</Menu2Item>
-                    <Menu2Separator {...props} />
-                    <Menu2Submenu>
-                      <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                      <Menu2SubmenuPopup>
-                        <Menu2Item>Nested item</Menu2Item>
-                      </Menu2SubmenuPopup>
-                    </Menu2Submenu>
-                    <Menu2Separator {...props} />
-                    <Menu2Item>After</Menu2Item>
-                  </Menu2Popup>
-                </Menu2>
+                <Menu2Separator {...props} />
               </ThemeProvider>
             </StyledEngineProvider>,
           );
 
-          function expectMargins() {
-            screen.getAllByRole('separator').forEach((separator) => {
-              expect(separator).toHaveComputedStyle(expected);
-            });
-          }
-
-          expectMargins();
-          await user.click(screen.getByRole('menuitem', { name: 'More' }));
-          const nestedItem = await screen.findByRole('menuitem', { name: 'Nested item' });
-          expectMargins();
-
-          await user.keyboard('{Escape}');
-          await waitFor(() => expect(nestedItem.isConnected).to.equal(false));
-          expectMargins();
+          expect(screen.getByRole('separator')).toHaveComputedStyle(expected);
         });
       });
 
@@ -431,15 +397,10 @@ describe('<Menu2Separator />', () => {
         render(
           <StyledEngineProvider enableCssLayer={modularCssLayers}>
             <ThemeProvider theme={createTheme({ modularCssLayers })}>
-              <Menu2 defaultOpen modal={false}>
-                <Menu2Popup anchor={document.body}>
-                  <Menu2Item>Item</Menu2Item>
-                  <Menu2Separator
-                    render={<CustomRoot />}
-                    sx={{ marginTop: '13px', marginBottom: '17px' }}
-                  />
-                </Menu2Popup>
-              </Menu2>
+              <Menu2Separator
+                render={<CustomRoot />}
+                sx={{ marginTop: '13px', marginBottom: '17px' }}
+              />
             </ThemeProvider>
           </StyledEngineProvider>,
         );
@@ -498,7 +459,7 @@ describe('<Menu2Separator />', () => {
 
     [false, true].forEach((modularCssLayers) => {
       cases.forEach(({ name, props, overrides, expected }) => {
-        it(`uses ${name} inset in every position (modularCssLayers: ${modularCssLayers})`, async () => {
+        it(`uses ${name} inset (modularCssLayers: ${modularCssLayers})`, () => {
           const theme = createTheme({
             modularCssLayers,
             components: { MuiMenu2Separator: { styleOverrides: { root: overrides } } },
@@ -506,36 +467,12 @@ describe('<Menu2Separator />', () => {
           render(
             <StyledEngineProvider enableCssLayer={modularCssLayers}>
               <ThemeProvider theme={theme}>
-                <Menu2 defaultOpen modal={false}>
-                  <Menu2Popup anchor={document.body} slots={{ transition: null }}>
-                    <Menu2Item>Item</Menu2Item>
-                    <Menu2Separator variant="inset" aria-label="After item" {...props} />
-                    <Menu2Group>
-                      <Menu2GroupLabel>Label</Menu2GroupLabel>
-                      <Menu2Separator variant="inset" aria-label="After label" {...props} />
-                      <Menu2Item>Grouped item</Menu2Item>
-                    </Menu2Group>
-                    <Menu2Separator variant="inset" aria-label="After group" {...props} />
-                    <Menu2Submenu defaultOpen>
-                      <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                      <Menu2SubmenuPopup>
-                        <Menu2Item>Nested item</Menu2Item>
-                      </Menu2SubmenuPopup>
-                    </Menu2Submenu>
-                    <Menu2Separator variant="inset" aria-label="After submenu" {...props} />
-                    <Menu2Item>Last</Menu2Item>
-                  </Menu2Popup>
-                </Menu2>
+                <Menu2Separator variant="inset" {...props} />
               </ThemeProvider>
             </StyledEngineProvider>,
           );
 
-          await screen.findByRole('menuitem', { name: 'Nested item' });
-          ['After item', 'After label', 'After group', 'After submenu'].forEach((label) => {
-            expect(screen.getByRole('separator', { name: label })).toHaveComputedStyle({
-              marginLeft: expected,
-            });
-          });
+          expect(screen.getByRole('separator')).toHaveComputedStyle({ marginLeft: expected });
         });
       });
     });

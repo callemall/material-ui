@@ -21,10 +21,11 @@ const CustomIndicator = styled('span')({});
 
 const renderCases: {
   name: string;
-  render: Menu2SubmenuTriggerProps['render'];
+  render?: Menu2SubmenuTriggerProps['render'];
   slots?: Menu2SubmenuTriggerProps['slots'];
   nativeButton?: boolean;
 }[] = [
+  { name: 'default root' },
   { name: 'render element', render: <div /> },
   { name: 'render callback', render: (props) => <div {...props} /> },
   { name: 'native button', render: <button type="button" /> },
@@ -252,8 +253,10 @@ describe('<Menu2SubmenuTrigger />', () => {
           await user.keyboard(`[${activation}]`);
         }
         expect(await screen.findByRole('menuitem', { name: 'Nested' })).not.to.equal(null);
-        expect(onOpenChange).toHaveBeenCalledTimes(1);
-        expect(onOpenChange.mock.calls[0][0]).to.equal(true);
+        expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(
+          true,
+          expect.objectContaining({ reason: 'trigger-press' }),
+        );
         expect(onClick).toHaveBeenCalledTimes(1);
         expect(trigger).to.have.class(classes.open);
         expect(screen.getAllByRole('menu')).to.have.length(2);

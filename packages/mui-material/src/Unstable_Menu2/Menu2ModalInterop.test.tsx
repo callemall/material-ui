@@ -598,6 +598,8 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
       const menu = await screen.findByRole('menu');
       expect(trigger).to.have.attribute('aria-expanded', 'true');
       expect(document.body.style.overflow).to.equal('hidden');
+      // Unlike the classic Menu, the modal menu leaves outside content in the accessibility tree.
+      expect(outside.closest('[aria-hidden="true"]')).to.equal(null);
       const blocker = getBlocker(outside);
       expect(blocker).not.to.equal(null);
 

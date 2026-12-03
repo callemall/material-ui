@@ -415,11 +415,10 @@ describe('Menu2 live checked ownerState', () => {
         const Indicator = React.forwardRef<
           HTMLElement,
           React.HTMLAttributes<HTMLElement> & {
-            as?: React.ElementType;
             ownerState: { checked: boolean };
           }
-        >(function Indicator({ as: Component = 'span', ownerState, ...props }, ref) {
-          return <Component {...props} ref={ref} data-owner-checked={String(ownerState.checked)} />;
+        >(function Indicator({ ownerState, ...props }, ref) {
+          return <span {...props} ref={ref} data-owner-checked={String(ownerState.checked)} />;
         });
         const itemProps = {
           slots: { indicator: Indicator },
@@ -448,7 +447,6 @@ describe('Menu2 live checked ownerState', () => {
         );
 
         const indicator = queryIndicator()!;
-        expect(indicator.tagName).to.equal('SPAN');
         expect(indicator).to.have.class('custom-indicator');
         expect(indicator.style.marginLeft).to.equal('7px');
         expect(indicator).not.to.have.attribute('keepMounted');

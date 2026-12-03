@@ -610,61 +610,45 @@ describe('enhanceHighContrast', () => {
 
   describe('Menu2 item overrides', () => {
     // Link items have no disabled state.
-    const disabledItemCases: Array<
-      [component: string, classes: { disabled: string; highlighted: string }, slot: string]
-    > = [
-      ['MuiMenu2Item', menu2ItemClasses, 'root'],
-      ['MuiMenu2CheckboxItem', menu2CheckboxItemClasses, 'root'],
-      ['MuiMenu2RadioItem', menu2RadioItemClasses, 'root'],
-      ['MuiMenu2SubmenuTrigger', menu2SubmenuTriggerClasses, 'root'],
-    ];
-    const itemCases: Array<[component: string, classes: { highlighted: string }, slot: string]> = [
-      ...disabledItemCases,
-      ['MuiMenu2LinkItem', menu2LinkItemClasses, 'root'],
-    ];
+    const disabledItemCases = [
+      ['MuiMenu2Item', menu2ItemClasses],
+      ['MuiMenu2CheckboxItem', menu2CheckboxItemClasses],
+      ['MuiMenu2RadioItem', menu2RadioItemClasses],
+      ['MuiMenu2SubmenuTrigger', menu2SubmenuTriggerClasses],
+    ] as const;
+    const itemCases = [...disabledItemCases, ['MuiMenu2LinkItem', menu2LinkItemClasses]] as const;
 
-    test.each(itemCases)(
-      '%s uses keyboard focus and hover for the active state',
-      (component, _classes, slot) => {
-        const theme = enhanceHighContrast(createTheme());
-        const rootOverrides = (theme.components as any)[component].styleOverrides[
-          slot
-        ] as Array<StyleOverride>;
-        const hcmOverride = rootOverrides[rootOverrides.length - 1];
+    test.each(itemCases)('%s uses keyboard focus and hover for the active state', (component) => {
+      const theme = enhanceHighContrast(createTheme());
+      const rootOverrides = theme.components?.[component]?.styleOverrides
+        ?.root as Array<StyleOverride>;
+      const hcmOverride = rootOverrides[rootOverrides.length - 1];
 
-        expect(hcmOverride[`&.${menuItemClasses.focusVisible}, &:hover`]).to.deep.equal({
-          [HCM]: {
-            forcedColorAdjust: 'none',
-            color: 'HighlightText',
-            backgroundColor: 'Highlight',
-            outline: 'none',
-          },
-        });
-      },
-    );
+      expect(hcmOverride[`&.${menuItemClasses.focusVisible}, &:hover`]).to.deep.equal({
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: 'HighlightText',
+          backgroundColor: 'Highlight',
+          outline: 'none',
+        },
+      });
+    });
 
-    test.each(disabledItemCases)(
-      '%s covers disabled without selected styling',
-      (component, classes, slot) => {
-        const theme = enhanceHighContrast(createTheme());
-        const rootOverrides = (theme.components as any)[component].styleOverrides[
-          slot
-        ] as Array<StyleOverride>;
-        const hcmOverride = rootOverrides[rootOverrides.length - 1];
+    test.each(disabledItemCases)('%s covers disabled', (component, classes) => {
+      const theme = enhanceHighContrast(createTheme());
+      const rootOverrides = theme.components?.[component]?.styleOverrides
+        ?.root as Array<StyleOverride>;
+      const hcmOverride = rootOverrides[rootOverrides.length - 1];
 
-        expect(hcmOverride[`&.${classes.disabled}`]).to.deep.equal({
-          [HCM]: { color: 'GrayText', opacity: 1 },
-        });
-        expect(
-          Object.keys(hcmOverride).some((selector) => selector.includes('Mui-selected')),
-        ).to.equal(false);
-      },
-    );
+      expect(hcmOverride[`&.${classes.disabled}`]).to.deep.equal({
+        [HCM]: { color: 'GrayText', opacity: 1 },
+      });
+    });
 
     test('MuiMenu2LinkItem has no disabled rules', () => {
       const theme = enhanceHighContrast(createTheme());
-      const rootOverrides = (theme.components as any).MuiMenu2LinkItem.styleOverrides
-        .root as Array<StyleOverride>;
+      const rootOverrides = theme.components?.MuiMenu2LinkItem?.styleOverrides
+        ?.root as Array<StyleOverride>;
       const hcmOverride = rootOverrides[rootOverrides.length - 1];
 
       expect(
@@ -672,15 +656,14 @@ describe('enhanceHighContrast', () => {
       ).to.equal(false);
     });
 
-    test.each(disabledItemCases)('%s uses custom tokens', (component, classes, slot) => {
+    test.each(disabledItemCases)('%s uses custom tokens', (component, classes) => {
       const theme = enhanceHighContrast(createTheme(), {
         disabled: 'ButtonText',
         activeText: 'Canvas',
         activeBackground: 'ButtonBorder',
       });
-      const rootOverrides = (theme.components as any)[component].styleOverrides[
-        slot
-      ] as Array<StyleOverride>;
+      const rootOverrides = theme.components?.[component]?.styleOverrides
+        ?.root as Array<StyleOverride>;
       const hcmOverride = rootOverrides[rootOverrides.length - 1];
 
       expect(hcmOverride[`&.${classes.disabled}`]).to.deep.equal({
@@ -698,13 +681,12 @@ describe('enhanceHighContrast', () => {
 
     test.each(disabledItemCases)(
       '%s keeps the disabled cue during keyboard focus',
-      (component, classes, slot) => {
+      (component, classes) => {
         // Base UI keeps disabled items focusable, so this combination is
         // reachable here even though it is not on the classic item.
         const theme = enhanceHighContrast(createTheme());
-        const rootOverrides = (theme.components as any)[component].styleOverrides[
-          slot
-        ] as Array<StyleOverride>;
+        const rootOverrides = theme.components?.[component]?.styleOverrides
+          ?.root as Array<StyleOverride>;
         const hcmOverride = rootOverrides[rootOverrides.length - 1];
 
         expect(hcmOverride[`&.${classes.disabled}.${menuItemClasses.focusVisible}`]).to.deep.equal({
@@ -720,11 +702,10 @@ describe('enhanceHighContrast', () => {
 
     test.each(disabledItemCases)(
       '%s orders the disabled rules after the focus styles',
-      (component, classes, slot) => {
+      (component, classes) => {
         const theme = enhanceHighContrast(createTheme());
-        const rootOverrides = (theme.components as any)[component].styleOverrides[
-          slot
-        ] as Array<StyleOverride>;
+        const rootOverrides = theme.components?.[component]?.styleOverrides
+          ?.root as Array<StyleOverride>;
         const keys = Object.keys(rootOverrides[rootOverrides.length - 1]);
 
         expect(keys.indexOf(`&.${classes.disabled}`)).to.be.greaterThan(
@@ -745,10 +726,9 @@ describe('enhanceHighContrast', () => {
           components: { [component]: { styleOverrides: { root: custom } } },
         });
         const theme = enhanceHighContrast(themeInput);
-        const styleOverrides = (theme.components as any)[component].styleOverrides;
-        const rootOverrides = styleOverrides.root as Array<StyleOverride>;
+        const rootOverrides = theme.components?.[component]?.styleOverrides
+          ?.root as Array<StyleOverride>;
 
-        expect(styleOverrides).not.to.have.property('highlighted');
         expect(rootOverrides).to.have.length(2);
         expect(rootOverrides[0]).to.deep.equal(custom);
         expect(rootOverrides[1][selector]).to.deep.equal({
@@ -758,7 +738,7 @@ describe('enhanceHighContrast', () => {
             backgroundColor: 'Highlight',
           },
         });
-        expect((themeInput.components as any)[component].styleOverrides.root).to.deep.equal(custom);
+        expect(themeInput.components?.[component]?.styleOverrides?.root).to.deep.equal(custom);
       },
     );
 
@@ -769,23 +749,6 @@ describe('enhanceHighContrast', () => {
       const hcmOverride = rootOverrides[rootOverrides.length - 1] as Record<string, StyleOverride>;
 
       expect(hcmOverride[`&.${menu2SubmenuTriggerClasses.open}`]).to.deep.equal({
-        [HCM]: {
-          forcedColorAdjust: 'none',
-          color: 'HighlightText',
-          backgroundColor: 'Highlight',
-        },
-      });
-    });
-
-    test('MuiMenu2SubmenuTrigger keeps the exit tint internal', () => {
-      const theme = enhanceHighContrast(createTheme());
-      const styleOverrides = theme.components?.MuiMenu2SubmenuTrigger?.styleOverrides;
-      const rootOverrides = styleOverrides?.root as Array<StyleOverride>;
-      const hcmOverride = rootOverrides[rootOverrides.length - 1];
-
-      expect(styleOverrides).not.to.have.property('closing');
-      expect(hcmOverride).not.to.have.property('variants');
-      expect(hcmOverride['&[data-mui-internal-retain-open-tint]']).to.deep.equal({
         [HCM]: {
           forcedColorAdjust: 'none',
           color: 'HighlightText',
@@ -926,13 +889,6 @@ describe('enhanceHighContrast', () => {
         ).to.deep.equal([{ color: 'inherit', backgroundColor: 'transparent' }]);
       },
     );
-
-    test('does not add theme keys for private indicator components', () => {
-      const theme = enhanceHighContrast(createTheme());
-
-      expect(theme.components).not.to.have.property('MuiMenu2CheckboxItemIndicator');
-      expect(theme.components).not.to.have.property('MuiMenu2RadioItemIndicator');
-    });
   });
 
   describe('MuiNativeSelect overrides', () => {

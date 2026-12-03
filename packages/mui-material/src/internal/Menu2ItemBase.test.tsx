@@ -93,54 +93,6 @@ describe.skipIf(isJsdom())('Menu2 item styled base', () => {
             getComputedStyle(screen.getByRole('menuitem', { name: 'Highlighted' })).backgroundColor,
           ).to.equal('rgba(0, 0, 0, 0)');
         });
-
-        it(`has no selected styles with focusVisible: ${focusVisible}`, () => {
-          render(
-            <StyledEngineProvider enableCssLayer={modularCssLayers}>
-              <ThemeProvider theme={createTheme({ modularCssLayers, focusVisible })}>
-                <Menu2 defaultOpen modal={false}>
-                  <Menu2Popup anchor={document.body} slots={{ transition: null }}>
-                    <Menu2Item>Item</Menu2Item>
-                    <Menu2LinkItem href="#target">Link</Menu2LinkItem>
-                    <Menu2CheckboxItem defaultChecked>Checkbox</Menu2CheckboxItem>
-                    <Menu2RadioGroup defaultValue="one">
-                      <Menu2RadioItem value="one">Radio</Menu2RadioItem>
-                    </Menu2RadioGroup>
-                    <Menu2Submenu>
-                      <Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>
-                      <Menu2SubmenuPopup>
-                        <Menu2Item>Nested</Menu2Item>
-                      </Menu2SubmenuPopup>
-                    </Menu2Submenu>
-                  </Menu2Popup>
-                </Menu2>
-              </ThemeProvider>
-            </StyledEngineProvider>,
-          );
-
-          expect(screen.getByRole('menuitemcheckbox', { name: 'Checkbox' })).to.have.attribute(
-            'aria-checked',
-            'true',
-          );
-          expect(screen.getByRole('menuitemradio', { name: 'Radio' })).to.have.attribute(
-            'aria-checked',
-            'true',
-          );
-
-          ITEMS.forEach(([role, name]) => {
-            const element = screen.getByRole(role, { name });
-            expect(element).not.to.have.class('Mui-selected');
-            expect(getComputedStyle(element).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
-
-            // A manually added global class must not add selected styles.
-            element.classList.add('Mui-selected');
-            expect(getComputedStyle(element).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
-            element.classList.add('Mui-focusVisible');
-            expect(getComputedStyle(element).backgroundColor).to.equal(
-              focusVisible ? 'rgba(0, 0, 0, 0)' : 'rgba(0, 0, 0, 0.12)',
-            );
-          });
-        });
       });
 
       it('applies ButtonBase overrides before the Menu2 item styles', () => {

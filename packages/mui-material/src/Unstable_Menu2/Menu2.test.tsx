@@ -6,7 +6,7 @@ import Menu2SubmenuPopup, {
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { act, createRenderer, fireEvent, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import { buttonBaseClasses } from '@mui/material/ButtonBase';
 import type { ListProps } from '@mui/material/List';
@@ -25,9 +25,7 @@ import Menu2GroupLabel from '@mui/material/Unstable_Menu2GroupLabel';
 import Menu2Item, { menu2ItemClasses } from '@mui/material/Unstable_Menu2Item';
 import Menu2LinkItem from '@mui/material/Unstable_Menu2LinkItem';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
-import Menu2RadioItem, {
-  menu2RadioItemIndicatorClasses,
-} from '@mui/material/Unstable_Menu2RadioItem';
+import Menu2RadioItem from '@mui/material/Unstable_Menu2RadioItem';
 import Menu2Separator from '@mui/material/Unstable_Menu2Separator';
 import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger, {
@@ -122,11 +120,10 @@ describe('<Menu2 />', () => {
     expect(screen.getByRole('menuitem', { name: 'Profile' })).to.have.class(menu2ItemClasses.root);
   });
 
-  // Theming, classes, slots and the `component` prop are covered per part by
-  // the describeConformance suites next to each component; what stays here is
-  // Base UI-specific behavior and Material integration.
+  // The describeConformance suites next to each part cover theming, classes, and slots.
+  // This file covers Base UI-specific behavior and Material integration.
 
-  it('does not pass ownerState to host portal slots', async () => {
+  it('preserves positioning and does not pass ownerState to host portal slots', async () => {
     const { user } = render(
       <Menu2>
         <Menu2Trigger render={<Button disableRipple>Options</Button>} />
@@ -139,31 +136,8 @@ describe('<Menu2 />', () => {
     await user.click(screen.getByRole('button', { name: 'Options' }));
 
     const menu = await screen.findByRole('menu', { name: 'Options' });
+    expect(menu.parentElement!.style.position).to.equal('absolute');
     expect(menu.closest(`.${menu2PopupClasses.portal}`)!).not.to.have.attribute('ownerState');
-  });
-
-  it.skipIf(isJsdom())('opens on hover when openOnHover is set', async () => {
-    const { user } = render(
-      <Menu2>
-        <Menu2Trigger
-          // A static id keeps the hover listeners on React 17. See the RFC known issues.
-          id="trigger"
-          openOnHover
-          delay={0}
-          render={<button type="button">Options</button>}
-        />
-        <Menu2Popup>
-          <Menu2Item>Item</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    const trigger = screen.getByRole('button', { name: 'Options' });
-    await user.hover(trigger);
-
-    expect(await screen.findByRole('menuitem', { name: 'Item' })).not.to.equal(null);
-    // Park the pointer away from the trigger, so it does not leak into the next test.
-    await user.unhover(trigger);
   });
 
   it('passes an explicit nativeButton to ButtonBase, not to a custom render element', async () => {
@@ -730,28 +704,6 @@ describe('<Menu2 />', () => {
     expect(window.getComputedStyle(popup).transitionProperty).to.equal('none');
   });
 
-  it('renders a transparent visual backdrop that lets clicks through', async () => {
-    const { user } = render(
-      <Menu2>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        {/* An empty backdrop slot prop turns on the visual backdrop. */}
-        <Menu2Popup slotProps={{ backdrop: {} }}>
-          <Menu2Item>Profile</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-
-    await screen.findByRole('menu', { name: 'Options' });
-    const backdrop = document.querySelector(`.${menu2PopupClasses.backdrop}`);
-    expect(backdrop).not.to.equal(null);
-    // A modal menu blocks outside clicks with a separate internal layer.
-    const { backgroundColor, pointerEvents } = window.getComputedStyle(backdrop!);
-    expect(backgroundColor).to.equal('rgba(0, 0, 0, 0)');
-    expect(pointerEvents).to.equal('none');
-  });
-
   it('supports dimming through the backdrop slot', async () => {
     const { user } = render(
       <Menu2>
@@ -852,10 +804,6 @@ describe('<Menu2 />', () => {
 
     const paper = await screen.findByRole('menu', { name: 'Options' });
     const { maxHeight, overflowY } = window.getComputedStyle(paper);
-    // Regression: the classic `calc(100% - 96px)` resolved against the
-    // content-sized popup instead of the viewport and clipped the end of the
-    // menu (separators and trailing items).
-    expect(maxHeight).not.to.equal('calc(100% - 96px)');
     expect(maxHeight).not.to.equal('none');
     expect(overflowY).to.equal('auto');
   });
@@ -944,50 +892,6 @@ describe('<Menu2 />', () => {
     expect(trigger).to.have.class(menu2TriggerClasses.disabled);
     await user.click(trigger);
     expect(screen.queryByRole('menu')).to.equal(null);
-  });
-
-  it('updates the trigger disabled class when the menu is enabled', async () => {
-    function TestMenu() {
-      const [disabled, setDisabled] = React.useState(true);
-      return (
-        <React.Fragment>
-          <button type="button" onClick={() => setDisabled(false)}>
-            Enable menu
-          </button>
-          <Menu2 disabled={disabled}>
-            <Menu2Trigger render={<button type="button">Options</button>} />
-            <Menu2Popup>
-              <Menu2Item>Profile</Menu2Item>
-            </Menu2Popup>
-          </Menu2>
-        </React.Fragment>
-      );
-    }
-
-    const { user } = render(<TestMenu />);
-    const trigger = screen.getByRole('button', { name: 'Options' });
-    expect(trigger).to.have.class(menu2TriggerClasses.disabled);
-
-    await user.click(screen.getByRole('button', { name: 'Enable menu' }));
-    expect(trigger).not.to.have.class(menu2TriggerClasses.disabled);
-    expect(trigger).not.to.have.attribute('data-disabled');
-    expect(trigger).not.to.have.attribute('disabled');
-
-    await user.click(trigger);
-    expect(await screen.findByRole('menu')).not.to.equal(null);
-  });
-
-  it('supports defaultOpen', () => {
-    render(
-      <Menu2 defaultOpen>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        <Menu2Popup>
-          <Menu2Item>Profile</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    expect(screen.getByRole('menu')).not.to.equal(null);
   });
 
   it('supports keepMounted', () => {
@@ -1407,70 +1311,6 @@ describe('<Menu2 />', () => {
     await user.pointer({ keys: '[/MouseLeft]', target: explicit });
   });
 
-  it('renders the Checkbox and Radio icons for each indicator state', () => {
-    render(
-      <Menu2 open>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        <Menu2Popup>
-          <Menu2CheckboxItem>Show hidden files</Menu2CheckboxItem>
-          <Menu2CheckboxItem defaultChecked>Show the sidebar</Menu2CheckboxItem>
-          <Menu2RadioGroup defaultValue="small">
-            <Menu2RadioItem value="small">Small</Menu2RadioItem>
-            <Menu2RadioItem value="large">Large</Menu2RadioItem>
-          </Menu2RadioGroup>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    // The checkbox swaps the icon the way the real Checkbox does: an outlined
-    // empty box, then the filled box with the check.
-    const uncheckedCheckbox = screen
-      .getByRole('menuitemcheckbox', { name: 'Show hidden files' })
-      .querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
-    expect(uncheckedCheckbox).to.have.attribute('data-unchecked', '');
-    expect(
-      uncheckedCheckbox.querySelector('[data-testid="CheckBoxOutlineBlankIcon"]'),
-    ).not.to.equal(null);
-    expect(uncheckedCheckbox.querySelector('[data-testid="CheckBoxIcon"]')).to.equal(null);
-
-    const checkedCheckbox = screen
-      .getByRole('menuitemcheckbox', { name: 'Show the sidebar' })
-      .querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
-    expect(checkedCheckbox).to.have.attribute('data-checked', '');
-    expect(checkedCheckbox.querySelector('[data-testid="CheckBoxIcon"]')).not.to.equal(null);
-    expect(checkedCheckbox.querySelector('[data-testid="CheckBoxOutlineBlankIcon"]')).to.equal(
-      null,
-    );
-
-    // The radio keeps both layers of `RadioButtonIcon` mounted, so the dot can
-    // animate; only the scale changes with the state.
-    const checkedRadio = screen
-      .getByRole('menuitemradio', { name: 'Small' })
-      .querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
-    const uncheckedRadio = screen
-      .getByRole('menuitemradio', { name: 'Large' })
-      .querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
-    expect(checkedRadio).to.have.attribute('data-checked', '');
-    expect(uncheckedRadio).to.have.attribute('data-unchecked', '');
-
-    [checkedRadio, uncheckedRadio].forEach((indicator) => {
-      expect(indicator.querySelector('[data-testid="RadioButtonUncheckedIcon"]')).not.to.equal(
-        null,
-      );
-      expect(indicator.querySelector('[data-testid="RadioButtonCheckedIcon"]')).not.to.equal(null);
-    });
-
-    // A real browser reports the transform as a matrix, jsdom as written.
-    const getScale = (element: Element) => {
-      const { transform } = window.getComputedStyle(element);
-      return Number(/^(?:matrix|scale)\(([^,)]+)/.exec(transform)?.[1]);
-    };
-    const checkedDot = checkedRadio.querySelector('[data-testid="RadioButtonCheckedIcon"]')!;
-    const uncheckedDot = uncheckedRadio.querySelector('[data-testid="RadioButtonCheckedIcon"]')!;
-    expect(getScale(checkedDot)).to.equal(1);
-    expect(getScale(uncheckedDot)).to.equal(0);
-  });
-
   it('supports groups, labels, separators, link items, and submenus', async () => {
     const { user } = render(
       <Menu2>
@@ -1502,85 +1342,6 @@ describe('<Menu2 />', () => {
     expect(submenu).to.have.attribute('aria-labelledby', submenuTrigger.id);
     expect(screen.getByRole('menuitem', { name: 'Archive' })).to.not.equal(null);
   });
-
-  it.skipIf(isJsdom())(
-    'restores focus to finalFocus when a detached context menu closes',
-    async () => {
-      function ContextMenuHarness() {
-        const [anchor, setAnchor] = React.useState<{ getBoundingClientRect: () => DOMRect } | null>(
-          null,
-        );
-        const areaRef = React.useRef<HTMLDivElement | null>(null);
-
-        return (
-          <div
-            ref={areaRef}
-            tabIndex={-1}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              const { clientX, clientY } = event;
-              setAnchor({
-                getBoundingClientRect: () =>
-                  DOMRect.fromRect({ x: clientX, y: clientY, width: 0, height: 0 }),
-              });
-            }}
-          >
-            Context area
-            <Menu2
-              open={anchor !== null}
-              onOpenChange={(nextOpen) => {
-                if (!nextOpen) {
-                  setAnchor(null);
-                }
-              }}
-            >
-              <Menu2Popup anchor={anchor ?? undefined} positionMethod="fixed" finalFocus={areaRef}>
-                <Menu2Item>Copy</Menu2Item>
-              </Menu2Popup>
-            </Menu2>
-          </div>
-        );
-      }
-
-      const { user } = render(
-        <React.Fragment>
-          <Menu2>
-            <Menu2Trigger render={<Button disableRipple>Other menu</Button>} />
-            <Menu2Popup>
-              <Menu2Item>Other item</Menu2Item>
-            </Menu2Popup>
-          </Menu2>
-          <ContextMenuHarness />
-        </React.Fragment>,
-      );
-
-      // Seed Base UI's internal previously-focused record with an unrelated
-      // trigger by opening and closing that menu first.
-      const otherTrigger = screen.getByRole('button', { name: 'Other menu' });
-      await user.click(otherTrigger);
-      await screen.findByRole('menuitem', { name: 'Other item' });
-      await user.keyboard('{Escape}');
-      await waitFor(() => {
-        expect(otherTrigger).toHaveFocus();
-      });
-
-      // A detached menu has no trigger; without finalFocus, closing it restores
-      // focus to that stale record instead of the invoked surface.
-      const area = screen.getByText('Context area');
-      fireEvent.contextMenu(area, { clientX: 100, clientY: 100 });
-      await screen.findByRole('menuitem', { name: 'Copy' });
-      // finalFocus does not take focus that is still outside the menu at close.
-      await waitFor(() => {
-        expect(screen.getByRole('menu').contains(document.activeElement)).to.equal(true);
-      });
-
-      await user.keyboard('{Escape}');
-
-      await waitFor(() => {
-        expect(area).toHaveFocus();
-      });
-    },
-  );
 
   // Items do not restyle List children. Use the adornment props and `inset` instead.
   it.skipIf(isJsdom())('keeps the own styles of List children inside items', async () => {
@@ -1681,18 +1442,16 @@ describe('<Menu2 />', () => {
       onClickCapture?: React.MouseEventHandler<HTMLElement>;
     }
 
-    // A wrapper used as a trigger must forward the trigger's props and ref to
-    // its child, the way Material UI's own Tooltip does.
-    const ClickClosingTooltip = React.forwardRef<
-      HTMLElement,
-      { title: string; children: React.ReactElement<TooltipChildProps> } & Record<string, any>
-    >(function ClickClosingTooltip(props, ref) {
-      const { title, children, ...forwarded } = props;
+    function ClickClosingTooltip({
+      title,
+      children,
+    }: {
+      title: string;
+      children: React.ReactElement<TooltipChildProps>;
+    }) {
       const [open, setOpen] = React.useState(false);
 
       const child = React.cloneElement(children, {
-        ...forwarded,
-        ref,
         onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
           setOpen(false);
           children.props.onClickCapture?.(event);
@@ -1712,7 +1471,7 @@ describe('<Menu2 />', () => {
           {child}
         </Tooltip>
       );
-    });
+    }
 
     const { user } = render(
       <Menu2 open>

@@ -1,11 +1,10 @@
 import Menu2SubmenuPopup, {
   menu2SubmenuPopupClasses,
 } from '@mui/material/Unstable_Menu2SubmenuPopup';
-import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
-import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
+import Menu2Popup, { menu2PopupClasses } from '@mui/material/Unstable_Menu2Popup';
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
-import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
 import type { ThemeOptions } from '@mui/material/styles';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -57,6 +56,16 @@ const itemCases = [
   },
 ] as const;
 
+// Menu2Item reads the common MuiMenu2Item key as its own.
+const commonItemCases = [
+  {
+    name: 'MuiMenu2Item',
+    role: 'menuitem',
+    renderItem: (props: ItemTestProps) => <Menu2Item {...props} />,
+  },
+  ...itemCases,
+] as const;
+
 describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
   const { render } = createRenderer();
 
@@ -78,7 +87,14 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
           const useSx = source === 'sx';
           const { user } = renderWithTheme(
             <Menu2 defaultOpen modal={false}>
-              <Menu2Popup anchor={document.body} align="center" slots={{ transition: null }}>
+              <Menu2Popup
+                aria-label="Actions"
+                anchor={document.body}
+                align="center"
+                slots={{ transition: null }}
+                // Any backdrop slot props render the visual backdrop.
+                slotProps={{ backdrop: {} }}
+              >
                 <Menu2Submenu>
                   <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
                   <Menu2SubmenuPopup
@@ -106,7 +122,10 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
                   }),
                   list: { outline: '1px solid red' },
                 },
-                variants: [{ props: { align: 'end' }, style: { outlineOffset: 11 } }],
+                variants: [
+                  { props: { align: 'center' }, style: { outlineOffset: 10 } },
+                  { props: { align: 'end' }, style: { outlineOffset: 11 } },
+                ],
               },
               MuiMenu2SubmenuPopup: useSpecific
                 ? {
@@ -141,65 +160,25 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
           [root, positioner, list].forEach((element) => {
             expect(getComputedStyle(element).outlineOffset).to.equal('0px');
           });
+
+          // The parent popup keeps the common styles. Its variant applies only to the root slot.
+          const parentPaper = screen.getByRole('menu', { name: 'Actions' });
+          const parentPortal = parentPaper.closest(`.${menu2PopupClasses.portal}`)!;
+          const parentPositioner = parentPaper.closest(`.${menu2PopupClasses.positioner}`)!;
+          const parentList = parentPaper.querySelector(`.${menu2PopupClasses.list}`)!;
+          const backdrop = document.querySelector(`.${menu2PopupClasses.backdrop}`)!;
+          expect(getComputedStyle(parentPortal).zIndex).to.equal('1401');
+          expect(getComputedStyle(parentPaper).outlineOffset).to.equal('10px');
+          expect(getComputedStyle(parentPositioner).paddingLeft).to.equal('1px');
+          expect(getComputedStyle(parentPaper).maxHeight).to.equal('300px');
+          expect(getComputedStyle(parentList).outlineWidth).to.equal('1px');
+          [parentPortal, parentPositioner, parentList, backdrop].forEach((element) => {
+            expect(getComputedStyle(element).outlineOffset).to.equal('0px');
+          });
         });
       });
 
-      itemCases.forEach(({ name, role, renderItem }) => {
-        it(`updates common highlighted overrides and variants during keyboard navigation in ${name}`, async () => {
-          const { user } = renderWithTheme(
-            <Menu2>
-              <Menu2Trigger render={<button type="button">Options</button>} />
-              <Menu2Popup slots={{ transition: null }}>
-                <Menu2Item>Before</Menu2Item>
-                {renderItem({ children: 'Target' })}
-                <Menu2Item>After</Menu2Item>
-              </Menu2Popup>
-            </Menu2>,
-            {
-              MuiMenu2Item: {
-                styleOverrides: {
-                  root: ({ ownerState }) => ({ outlineOffset: ownerState.highlighted ? 3 : 1 }),
-                },
-                variants: [
-                  {
-                    props: { highlighted: true },
-                    style: { '--menu2-highlight-variant': 'active' },
-                  },
-                ],
-              },
-            },
-          );
-
-          await user.click(screen.getByRole('button', { name: 'Options' }));
-          const target = await screen.findByRole(role, { name: 'Target' });
-          await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
-          expect(getComputedStyle(target).outlineOffset).to.equal('1px');
-          expect(getComputedStyle(target).getPropertyValue('--menu2-highlight-variant')).to.equal(
-            '',
-          );
-
-          await user.keyboard('{ArrowDown}');
-          await waitFor(() =>
-            expect(screen.getByRole('menuitem', { name: 'Before' })).toHaveFocus(),
-          );
-          await user.keyboard('{ArrowDown}');
-          await waitFor(() => expect(target).to.have.attribute('data-highlighted'));
-          expect(getComputedStyle(target).outlineOffset).to.equal('3px');
-          expect(
-            getComputedStyle(target).getPropertyValue('--menu2-highlight-variant').trim(),
-          ).to.equal('active');
-
-          await user.keyboard('{ArrowDown}');
-          await waitFor(() =>
-            expect(screen.getByRole('menuitem', { name: 'After' })).toHaveFocus(),
-          );
-          expect(target).not.to.have.attribute('data-highlighted');
-          expect(getComputedStyle(target).outlineOffset).to.equal('1px');
-          expect(getComputedStyle(target).getPropertyValue('--menu2-highlight-variant')).to.equal(
-            '',
-          );
-        });
-
+      commonItemCases.forEach(({ name, role, renderItem }) => {
         it(`applies common item overrides and variants to ${name}`, async () => {
           renderWithTheme(
             <Menu2 defaultOpen modal={false}>
@@ -236,7 +215,9 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
           expect(stateStyle.marginBottom).to.equal('15px');
           expect(noGuttersStyle.paddingLeft).to.equal('0px');
         });
+      });
 
+      itemCases.forEach(({ name, role, renderItem }) => {
         it(`applies ${name} overrides after common item styles, with sx last`, async () => {
           renderWithTheme(
             <Menu2 defaultOpen modal={false}>

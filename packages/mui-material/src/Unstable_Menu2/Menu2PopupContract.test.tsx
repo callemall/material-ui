@@ -19,7 +19,10 @@ import { createTheme, ThemeProvider } from '../styles';
 interface TestMenuProps
   extends
     Omit<Menu2SubmenuPopupProps, 'slotProps'>,
-    Pick<Menu2SubmenuProps, 'open' | 'onOpenChange' | 'onOpenChangeComplete'> {
+    Pick<
+      Menu2SubmenuProps,
+      'open' | 'onOpenChange' | 'onOpenChangeComplete' | 'loopFocus' | 'highlightItemOnHover'
+    > {
   slotProps?: Menu2PopupSharedSlotProps<Menu2PopupProps | Menu2SubmenuPopupProps> &
     Menu2SubmenuPopupProps['slotProps'];
 }
@@ -37,7 +40,7 @@ const CustomPaper = React.forwardRef<HTMLDivElement, PaperProps & { ownerState?:
   },
 );
 
-describe.skipIf(isJsdom())('Menu2 popup contract', () => {
+describe('Menu2 popup contract', () => {
   const { render } = createRenderer();
 
   [false, true].forEach((submenu) => {
@@ -49,6 +52,8 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
           open,
           onOpenChange,
           onOpenChangeComplete,
+          loopFocus,
+          highlightItemOnHover,
           ...props
         },
         ref,
@@ -67,6 +72,8 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
                     open={open}
                     onOpenChange={onOpenChange}
                     onOpenChangeComplete={onOpenChangeComplete}
+                    loopFocus={loopFocus}
+                    highlightItemOnHover={highlightItemOnHover}
                   >
                     <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
                     <Menu2SubmenuPopup ref={ref} transitionDuration={0} {...props}>
@@ -81,6 +88,8 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
                 open={open}
                 onOpenChange={onOpenChange}
                 onOpenChangeComplete={onOpenChangeComplete}
+                loopFocus={loopFocus}
+                highlightItemOnHover={highlightItemOnHover}
               >
                 <Menu2Trigger render={<button type="button">Options</button>} />
                 <Menu2Popup ref={ref} transitionDuration={0} {...props}>
@@ -201,6 +210,197 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
             });
           });
         });
+      });
+
+      it('uses popup props for variants and slot callbacks without copying root behavior props', async () => {
+        const theme = createTheme({
+          components: {
+            [submenu ? 'MuiMenu2SubmenuPopup' : 'MuiMenu2Popup']: {
+              variants: [
+                { props: { align: 'end' }, style: { paddingLeft: '17px' } },
+                { props: { align: 'start' }, style: { paddingLeft: '19px' } },
+              ],
+            },
+          },
+        });
+
+        function ControlledMenu() {
+          const [open, setOpen] = React.useState(true);
+          return (
+            <TestMenu
+              open={open}
+              onOpenChange={setOpen}
+              align={open ? 'end' : 'start'}
+              loopFocus={false}
+              highlightItemOnHover={false}
+              keepMounted
+              slotProps={{
+                portal: (state: Menu2PopupProps | Menu2SubmenuPopupProps) => ({
+                  'data-align-prop': state.align,
+                }),
+                root: (state: Menu2PopupProps | Menu2SubmenuPopupProps) => ({
+                  'data-has-root-behavior': String(
+                    'open' in state || 'loopFocus' in state || 'highlightItemOnHover' in state,
+                  ),
+                  style: { transition: 'none' },
+                }),
+                list: (state: Menu2PopupProps | Menu2SubmenuPopupProps) => ({
+                  'data-align-prop': state.align,
+                }),
+              }}
+            >
+              <Menu2Item closeOnClick={false} onClick={() => setOpen(false)}>
+                Alpha
+              </Menu2Item>
+            </TestMenu>
+          );
+        }
+
+        const { user } = render(
+          <ThemeProvider theme={theme}>
+            <ControlledMenu />
+          </ThemeProvider>,
+        );
+        if (submenu) {
+          await user.click(screen.getByRole('button', { name: 'Options' }));
+        }
+        const item = await screen.findByRole('menuitem', { name: 'Alpha' });
+        const popup = screen.getByRole('menu', { name: submenu ? 'More' : 'Options' });
+        const root = popup.closest(`.${popupClasses.portal}`)!;
+        const list = item.parentElement!;
+        expect(getComputedStyle(popup).paddingLeft).to.equal('17px');
+        expect(root).to.have.attribute('data-align-prop', 'end');
+        expect(popup).to.have.attribute('data-has-root-behavior', 'false');
+        expect(list).to.have.attribute('data-align-prop', 'end');
+        expect(root).not.to.have.attribute('open');
+        expect(root).not.to.have.attribute('loopFocus');
+        expect(popup).not.to.have.attribute('open');
+
+        await user.click(item);
+
+        await waitFor(() => {
+          expect(root).to.have.attribute('data-align-prop', 'start');
+          expect(list).to.have.attribute('data-align-prop', 'start');
+          expect(getComputedStyle(popup).paddingLeft).to.equal('19px');
+        });
+      });
+
+      it('merges the root slot props and keeps the other slot props separate', async () => {
+        const { user } = render(
+          <TestMenu
+            className="custom-root"
+            classes={{
+              portal: 'root-class',
+              positioner: 'positioner-class',
+              root: 'paper-class',
+              list: 'list-class',
+            }}
+            style={{ paddingLeft: '3px' }}
+            sx={[{ paddingBottom: '7px' }, (theme) => ({ paddingTop: theme.spacing(1) })]}
+            slotProps={{
+              portal: {
+                className: 'root-slot',
+                style: { paddingRight: '5px' },
+                sx: [{ paddingBottom: '9px' }],
+              },
+              positioner: {
+                className: 'positioner-slot',
+                sx: { paddingTop: '5px' },
+              },
+              root: {
+                className: 'paper-slot',
+                style: { paddingRight: '4px' },
+                sx: { paddingTop: '11px' },
+              },
+              list: {
+                className: 'list-slot',
+                sx: { paddingTop: '13px' },
+              },
+            }}
+          />,
+        );
+
+        const paper = await openMenu(user);
+        const root = paper.closest<HTMLElement>(`.${popupClasses.portal}`)!;
+        const positioner = paper.parentElement!;
+        const list = paper.querySelector<HTMLElement>(`.${popupClasses.list}`)!;
+        expect(paper).to.have.class(popupClasses.root);
+        expect(positioner).to.have.class(popupClasses.positioner);
+        expect(paper).to.have.class('custom-root');
+        expect(root).not.to.have.class('custom-root');
+        expect(positioner).not.to.have.class('custom-root');
+        expect(root).to.have.class('root-class');
+        expect(root).to.have.class('root-slot');
+        expect(positioner).to.have.class('positioner-class');
+        expect(positioner).to.have.class('positioner-slot');
+        expect(positioner.parentElement).to.equal(root);
+        expect(paper).to.have.class('paper-class');
+        expect(paper).to.have.class('paper-slot');
+        expect(list).to.have.class('list-class');
+        expect(list).to.have.class('list-slot');
+        expect(root.style.paddingLeft).to.equal('');
+        expect(root.style.paddingRight).to.equal('5px');
+        expect(parseFloat(getComputedStyle(root).paddingTop)).to.equal(0);
+        expect(getComputedStyle(root).paddingBottom).to.equal('9px');
+        expect(getComputedStyle(positioner).paddingTop).to.equal('5px');
+        expect(paper.style.paddingRight).to.equal('4px');
+        expect(paper.style.paddingLeft).to.equal('3px');
+        expect(getComputedStyle(paper).paddingBottom).to.equal('7px');
+        expect(getComputedStyle(paper).paddingTop).to.equal('11px');
+        expect(getComputedStyle(list).paddingTop).to.equal('13px');
+      });
+
+      it('forwards a portal slot ref without a public ref, including a custom portal slot', async () => {
+        const slotRef = React.createRef<HTMLDivElement>();
+        const { user, unmount } = render(
+          <TestMenu slots={{ portal: 'div' }} slotProps={{ portal: () => ({ ref: slotRef }) }} />,
+        );
+
+        const popup = await openMenu(user);
+        expect(slotRef.current).to.equal(popup.closest(`.${popupClasses.portal}`));
+        expect(slotRef.current).to.contain(popup);
+
+        unmount();
+        expect(slotRef.current).to.equal(null);
+      });
+
+      it('updates public and slot refs without replacing the popup', async () => {
+        const firstRef = React.createRef<HTMLDivElement>();
+        const nextRef = React.createRef<HTMLDivElement>();
+        const firstSlotRef = vi.fn();
+        const nextSlotRef = vi.fn();
+
+        function ChangeRefs() {
+          const [changed, setChanged] = React.useState(false);
+          return (
+            <TestMenu
+              ref={changed ? nextRef : firstRef}
+              slotProps={{ root: () => ({ ref: changed ? nextSlotRef : firstSlotRef }) }}
+            >
+              <Menu2Item closeOnClick={false} onClick={() => setChanged(true)}>
+                Alpha
+              </Menu2Item>
+            </TestMenu>
+          );
+        }
+
+        const { user, unmount } = render(<ChangeRefs />);
+        const popup = await openMenu(user);
+        const root = popup.closest(`.${popupClasses.portal}`);
+        expect(firstRef.current).to.equal(popup);
+        expect(firstSlotRef).toHaveBeenLastCalledWith(popup);
+
+        await user.click(screen.getByRole('menuitem', { name: 'Alpha' }));
+        expect(screen.getByRole('menu', { name: submenu ? 'More' : 'Options' })).to.equal(popup);
+        expect(document.querySelector(`.${popupClasses.portal}`)).to.equal(root);
+        expect(firstRef.current).to.equal(null);
+        expect(firstSlotRef).toHaveBeenLastCalledWith(null);
+        expect(nextRef.current).to.equal(popup);
+        expect(nextSlotRef).toHaveBeenLastCalledWith(popup);
+
+        unmount();
+        expect(nextRef.current).to.equal(null);
+        expect(nextSlotRef).toHaveBeenLastCalledWith(null);
       });
 
       it('keeps the Material surface when render changes the element', async () => {
@@ -368,139 +568,146 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
       });
 
       [false, true].forEach((rendered) => {
-        it(`hides a retained portal only after its popup exit transition, render=${rendered}`, async () => {
-          const completed = vi.fn();
-          function RetainedMenu() {
-            const [open, setOpen] = React.useState(false);
-            return (
-              <TestMenu
-                open={open}
-                onOpenChange={setOpen}
-                onOpenChangeComplete={completed}
-                keepMounted
-                transitionDuration={{ enter: 0, exit: 200 }}
-                slotProps={{
-                  portal: {
-                    render: rendered ? <section /> : undefined,
-                    sx: {
-                      position: 'fixed',
-                      inset: 0,
-                      padding: 1,
-                      backgroundColor: 'rgb(1, 2, 3)',
+        it.skipIf(isJsdom())(
+          `hides a retained portal only after its popup exit transition, render=${rendered}`,
+          async () => {
+            const completed = vi.fn();
+            function RetainedMenu() {
+              const [open, setOpen] = React.useState(false);
+              return (
+                <TestMenu
+                  open={open}
+                  onOpenChange={setOpen}
+                  onOpenChangeComplete={completed}
+                  keepMounted
+                  transitionDuration={{ enter: 0, exit: 200 }}
+                  slotProps={{
+                    portal: {
+                      render: rendered ? <section /> : undefined,
+                      sx: {
+                        position: 'fixed',
+                        inset: 0,
+                        padding: 1,
+                        backgroundColor: 'rgb(1, 2, 3)',
+                      },
                     },
-                  },
-                  positioner: { render: rendered ? <aside /> : undefined },
-                }}
-              >
-                <Menu2Item closeOnClick={false} onClick={() => setOpen(false)}>
-                  Alpha
-                </Menu2Item>
-              </TestMenu>
-            );
-          }
-          const { user } = render(<RetainedMenu />);
-          if (submenu) {
-            await user.click(screen.getByRole('button', { name: 'Options' }));
-            await screen.findByRole('menuitem', { name: 'More' });
-          }
-          // The closed retained popup has no accessible name, so start from its portal.
-          const root = document.querySelector<HTMLElement>(`.${popupClasses.portal}`)!;
-          const popup = within(root).getByRole('menu', { hidden: true });
-          const positioner = popup.parentElement!;
-          const list = popup.querySelector(`.${popupClasses.list}`)!;
-          expect(root.tagName).to.equal(rendered ? 'SECTION' : 'DIV');
-          expect(positioner.tagName).to.equal(rendered ? 'ASIDE' : 'DIV');
-          function expectOpenState(open: boolean) {
-            [popup, positioner].forEach((element) => {
-              expect(element).to.have.attribute(open ? 'data-open' : 'data-closed', '');
-              expect(element).not.to.have.attribute(open ? 'data-closed' : 'data-open');
-            });
-            [root, list].forEach((element) => {
-              ['data-open', 'data-closed', 'data-starting-style', 'data-ending-style'].forEach(
-                (attribute) => expect(element).not.to.have.attribute(attribute),
+                    positioner: { render: rendered ? <aside /> : undefined },
+                  }}
+                >
+                  <Menu2Item closeOnClick={false} onClick={() => setOpen(false)}>
+                    Alpha
+                  </Menu2Item>
+                </TestMenu>
               );
-            });
-          }
-          const getOutsideTarget = () =>
-            document.elementFromPoint(window.innerWidth - 8, window.innerHeight - 8);
-          expectOpenState(false);
-          expect(getComputedStyle(root).display).to.equal('none');
-          expect(root).not.toBeVisible();
-          expect(getOutsideTarget()).not.to.equal(root);
-
-          await user.click(
-            submenu
-              ? screen.getByRole('menuitem', { name: 'More' })
-              : screen.getByRole('button', { name: 'Options' }),
-          );
-          const item = await screen.findByRole('menuitem', { name: 'Alpha' });
-          expect(item.closest('[role="menu"]')).to.equal(popup);
-          await waitFor(() => expect(completed).toHaveBeenCalledWith(true));
-          expectOpenState(true);
-          expect(popup.getAttribute('data-side')).to.equal(positioner.getAttribute('data-side'));
-          expect(popup.getAttribute('data-align')).to.equal(positioner.getAttribute('data-align'));
-          expect(popup).not.to.have.attribute('data-starting-style');
-          expect(root).toBeVisible();
-          expect(getComputedStyle(root).backgroundColor).to.equal('rgb(1, 2, 3)');
-          expect(getOutsideTarget()).to.equal(root);
-          completed.mockClear();
-
-          // Browser clicks can return after a short exit transition completes.
-          // Capture the intermediate state when Base UI starts the exit.
-          const exitStates: object[] = [];
-          const observer = new MutationObserver(() => {
-            if (popup.hasAttribute('data-ending-style')) {
-              exitStates.push({
-                popupClosed: popup.hasAttribute('data-closed'),
-                positionerClosed: positioner.hasAttribute('data-closed'),
-                positionerEnding: positioner.hasAttribute('data-ending-style'),
-                portalVisible: getComputedStyle(root).display !== 'none',
-                outsideTargetIsPortal: getOutsideTarget() === root,
-                completedCalls: completed.mock.calls.length,
+            }
+            const { user } = render(<RetainedMenu />);
+            if (submenu) {
+              await user.click(screen.getByRole('button', { name: 'Options' }));
+              await screen.findByRole('menuitem', { name: 'More' });
+            }
+            // The closed retained popup has no accessible name, so start from its portal.
+            const root = document.querySelector<HTMLElement>(`.${popupClasses.portal}`)!;
+            const popup = within(root).getByRole('menu', { hidden: true });
+            const positioner = popup.parentElement!;
+            const list = popup.querySelector(`.${popupClasses.list}`)!;
+            expect(root.tagName).to.equal(rendered ? 'SECTION' : 'DIV');
+            expect(positioner.tagName).to.equal(rendered ? 'ASIDE' : 'DIV');
+            function expectOpenState(open: boolean) {
+              [popup, positioner].forEach((element) => {
+                expect(element).to.have.attribute(open ? 'data-open' : 'data-closed', '');
+                expect(element).not.to.have.attribute(open ? 'data-closed' : 'data-open');
+              });
+              [root, list].forEach((element) => {
+                ['data-open', 'data-closed', 'data-starting-style', 'data-ending-style'].forEach(
+                  (attribute) => expect(element).not.to.have.attribute(attribute),
+                );
               });
             }
-          });
-          observer.observe(popup, { attributes: true, attributeFilter: ['data-ending-style'] });
-          try {
-            await user.click(item);
-            expect(exitStates).to.deep.equal([
-              {
-                popupClosed: true,
-                positionerClosed: true,
-                positionerEnding: false,
-                portalVisible: true,
-                outsideTargetIsPortal: true,
-                completedCalls: 0,
-              },
-            ]);
-          } finally {
-            observer.disconnect();
-          }
+            const getOutsideTarget = () =>
+              document.elementFromPoint(window.innerWidth - 8, window.innerHeight - 8);
+            expectOpenState(false);
+            expect(getComputedStyle(root).display).to.equal('none');
+            expect(root).not.toBeVisible();
+            expect(getOutsideTarget()).not.to.equal(root);
 
-          await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
-          expectOpenState(false);
-          expect(popup).not.to.have.attribute('data-ending-style');
-          expect(root.isConnected).to.equal(true);
-          expect(popup.isConnected).to.equal(true);
-          expect(getComputedStyle(root).display).to.equal('none');
-          expect(root).not.toBeVisible();
-          expect(getOutsideTarget()).not.to.equal(root);
+            await user.click(
+              submenu
+                ? screen.getByRole('menuitem', { name: 'More' })
+                : screen.getByRole('button', { name: 'Options' }),
+            );
+            const item = await screen.findByRole('menuitem', { name: 'Alpha' });
+            expect(item.closest('[role="menu"]')).to.equal(popup);
+            await waitFor(() => expect(completed).toHaveBeenCalledWith(true));
+            expectOpenState(true);
+            expect(popup.getAttribute('data-side')).to.equal(positioner.getAttribute('data-side'));
+            expect(popup.getAttribute('data-align')).to.equal(
+              positioner.getAttribute('data-align'),
+            );
+            expect(popup).not.to.have.attribute('data-starting-style');
+            expect(root).toBeVisible();
+            expect(getComputedStyle(root).backgroundColor).to.equal('rgb(1, 2, 3)');
+            expect(getOutsideTarget()).to.equal(root);
+            completed.mockClear();
 
-          completed.mockClear();
-          await user.click(
-            submenu
-              ? screen.getByRole('menuitem', { name: 'More' })
-              : screen.getByRole('button', { name: 'Options' }),
-          );
-          await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
-          expect(screen.getByRole('menu', { name: submenu ? 'More' : 'Options' })).to.equal(popup);
-          expectOpenState(true);
-          expect(popup).not.to.have.attribute('data-ending-style');
-          expect(root).toBeVisible();
-        });
+            // Browser clicks can return after a short exit transition completes.
+            // Capture the intermediate state when Base UI starts the exit.
+            const exitStates: object[] = [];
+            const observer = new MutationObserver(() => {
+              if (popup.hasAttribute('data-ending-style')) {
+                exitStates.push({
+                  popupClosed: popup.hasAttribute('data-closed'),
+                  positionerClosed: positioner.hasAttribute('data-closed'),
+                  positionerEnding: positioner.hasAttribute('data-ending-style'),
+                  portalVisible: getComputedStyle(root).display !== 'none',
+                  outsideTargetIsPortal: getOutsideTarget() === root,
+                  completedCalls: completed.mock.calls.length,
+                });
+              }
+            });
+            observer.observe(popup, { attributes: true, attributeFilter: ['data-ending-style'] });
+            try {
+              await user.click(item);
+              expect(exitStates).to.deep.equal([
+                {
+                  popupClosed: true,
+                  positionerClosed: true,
+                  positionerEnding: false,
+                  portalVisible: true,
+                  outsideTargetIsPortal: true,
+                  completedCalls: 0,
+                },
+              ]);
+            } finally {
+              observer.disconnect();
+            }
+
+            await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
+            expectOpenState(false);
+            expect(popup).not.to.have.attribute('data-ending-style');
+            expect(root.isConnected).to.equal(true);
+            expect(popup.isConnected).to.equal(true);
+            expect(getComputedStyle(root).display).to.equal('none');
+            expect(root).not.toBeVisible();
+            expect(getOutsideTarget()).not.to.equal(root);
+
+            completed.mockClear();
+            await user.click(
+              submenu
+                ? screen.getByRole('menuitem', { name: 'More' })
+                : screen.getByRole('button', { name: 'Options' }),
+            );
+            await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+            expect(screen.getByRole('menu', { name: submenu ? 'More' : 'Options' })).to.equal(
+              popup,
+            );
+            expectOpenState(true);
+            expect(popup).not.to.have.attribute('data-ending-style');
+            expect(root).toBeVisible();
+          },
+        );
       });
 
-      it('preserves placement inside a positioned portal container', async () => {
+      it.skipIf(isJsdom())('preserves placement inside a positioned portal container', async () => {
         const containerRef = React.createRef<HTMLDivElement>();
         const { user } = render(
           <div
@@ -663,7 +870,7 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
           },
         );
         const { user } = render(
-          <TestMenu onKeyDown={onKeyDown} onOpenChange={onOpenChange}>
+          <TestMenu loopFocus={false} onKeyDown={onKeyDown} onOpenChange={onOpenChange}>
             <Menu2Item>Alpha</Menu2Item>
             <Menu2Item>Beta</Menu2Item>
           </TestMenu>,
@@ -679,16 +886,28 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
 
         expect(document.activeElement).to.equal(alpha);
 
+        // loopFocus={false} keeps the focus on the first item.
+        await user.keyboard('{ArrowUp}');
+
+        expect(document.activeElement).to.equal(alpha);
+
         await user.keyboard('{Escape}');
 
-        expect(onKeyDown).toHaveBeenCalledTimes(2);
-        expect(currentTargets).to.deep.equal([popup, popup]);
+        expect(onKeyDown).toHaveBeenCalledTimes(3);
+        expect(currentTargets).to.deep.equal([popup, popup, popup]);
         expect(document.activeElement).to.equal(alpha);
         expect(popup).to.have.attribute('data-open');
+        expect(popup).not.to.have.attribute('loopfocus');
         expect(onOpenChange).toHaveBeenCalledWith(
           false,
           expect.objectContaining({ reason: 'escape-key' }),
         );
+
+        // Keys that the handler does not cancel still navigate.
+        await act(async () => screen.getByRole('menuitem', { name: 'Beta' }).focus());
+        await user.keyboard('{ArrowUp}');
+
+        await waitFor(() => expect(alpha).toHaveFocus());
       });
 
       it('lets a root slot handler cancel Base UI keyboard navigation', async () => {
@@ -715,7 +934,7 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
         expect(document.activeElement).to.equal(alpha);
       });
 
-      it('uses the portal slot z-index for hit testing', async () => {
+      it.skipIf(isJsdom())('uses the portal slot z-index for hit testing', async () => {
         const { user } = render(
           <React.Fragment>
             <div
@@ -739,7 +958,7 @@ describe.skipIf(isJsdom())('Menu2 popup contract', () => {
     });
   });
 
-  it('uses the portal slot z-index for the modal click blocker', async () => {
+  it.skipIf(isJsdom())('uses the portal slot z-index for the modal click blocker', async () => {
     const { user } = render(
       <React.Fragment>
         <div

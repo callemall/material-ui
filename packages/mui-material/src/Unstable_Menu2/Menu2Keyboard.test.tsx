@@ -6,6 +6,8 @@ import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-tes
 import Button from '@mui/material/Button';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2Item from '@mui/material/Unstable_Menu2Item';
+import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
+import Menu2RadioItem from '@mui/material/Unstable_Menu2RadioItem';
 
 describe('Menu2 keyboard accessibility', () => {
   const { render } = createRenderer();
@@ -50,6 +52,32 @@ describe('Menu2 keyboard accessibility', () => {
       expect(trigger).to.have.attribute('aria-expanded', 'false');
       expect(trigger).not.to.have.class(menu2TriggerClasses.open);
     });
+  });
+
+  it('opens on the first enabled item, not on the checked radio item', async () => {
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger render={<Button disableRipple>Zoom</Button>} />
+        <Menu2Popup transitionDuration={0}>
+          <Menu2RadioGroup defaultValue="200">
+            <Menu2RadioItem disabled value="50">
+              50%
+            </Menu2RadioItem>
+            <Menu2RadioItem value="100">100%</Menu2RadioItem>
+            <Menu2RadioItem value="200">200%</Menu2RadioItem>
+          </Menu2RadioGroup>
+        </Menu2Popup>
+      </Menu2>,
+    );
+    await act(async () => screen.getByRole('button', { name: 'Zoom' }).focus());
+    await user.keyboard('{ArrowDown}');
+
+    // Base UI has no public API to open on the checked item, as `variant="selectedMenu"` did.
+    await waitFor(() => expect(screen.getByRole('menuitemradio', { name: '100%' })).toHaveFocus());
+    expect(screen.getByRole('menuitemradio', { name: '200%' })).to.have.attribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   [false, true].forEach((shift) => {

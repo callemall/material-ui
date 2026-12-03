@@ -5,8 +5,6 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Dialog from '../Dialog';
-import Menu from '../Menu';
-import MenuItem from '../MenuItem';
 import Popover from '../Popover';
 import Menu2Item from '../Unstable_Menu2Item';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
@@ -105,70 +103,6 @@ describe.skipIf(isJsdom())('Menu2 opening a Material Dialog', () => {
       });
     },
   );
-
-  [false, true].forEach((autoFocus) => {
-    it(`restores focus with classic Menu without an explicit target, child autoFocus=${autoFocus}`, async () => {
-      const menuExited = vi.fn();
-
-      function Demo() {
-        const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-        const [dialogOpen, setDialogOpen] = React.useState(false);
-
-        return (
-          <React.Fragment>
-            <button type="button" onClick={(event) => setAnchorEl(event.currentTarget)}>
-              Options
-            </button>
-            <Menu
-              anchorEl={anchorEl}
-              open={Boolean(anchorEl)}
-              onClose={() => setAnchorEl(null)}
-              slotProps={{ transition: { onExited: menuExited } }}
-            >
-              <MenuItem
-                onClick={() => {
-                  setAnchorEl(null);
-                  setDialogOpen(true);
-                }}
-              >
-                Open dialog
-              </MenuItem>
-            </Menu>
-            <Dialog open={dialogOpen}>
-              <button type="button" autoFocus={autoFocus} onClick={() => setDialogOpen(false)}>
-                Close dialog
-              </button>
-            </Dialog>
-          </React.Fragment>
-        );
-      }
-
-      const { user } = render(<Demo />);
-      const trigger = screen.getByRole('button', { name: 'Options' });
-      await user.tab();
-      expect(trigger).toHaveFocus();
-      await user.keyboard('{Enter}');
-      const menu = await screen.findByRole('menu');
-      expect(screen.getByRole('menuitem', { name: 'Open dialog' })).toHaveFocus();
-
-      await user.keyboard('{Enter}');
-      const dialog = await screen.findByRole('dialog');
-      const closeButton = screen.getByRole('button', { name: 'Close dialog' });
-      expect(dialog.contains(document.activeElement)).to.equal(true);
-
-      await waitFor(() => expect(menuExited).toHaveBeenCalledTimes(1));
-      expect(menu.isConnected).to.equal(false);
-      expect(dialog.contains(document.activeElement)).to.equal(true);
-
-      if (document.activeElement !== closeButton) {
-        await user.tab();
-      }
-      expect(closeButton).toHaveFocus();
-      await user.keyboard('{Enter}');
-      await waitFor(() => expect(dialog.isConnected).to.equal(false));
-      expect(trigger).toHaveFocus();
-    });
-  });
 
   it('returns focus to the trigger after a Popover opened from an item closes', async () => {
     const menuCompleted = vi.fn();

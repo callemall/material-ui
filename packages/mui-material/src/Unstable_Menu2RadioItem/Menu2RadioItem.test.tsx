@@ -2,7 +2,7 @@ import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { act, createRenderer, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
 import type { Menu2RadioItemProps } from '@mui/material/Unstable_Menu2RadioItem';
@@ -152,5 +152,73 @@ describe('<Menu2RadioItem />', () => {
       expect(onOpenChange.callCount).to.equal(0);
       expect(screen.getByRole('menu')).not.to.equal(null);
     });
+  });
+
+  // A real browser reports the transform as a matrix, jsdom as written.
+  function getScale(element: Element) {
+    const { transform } = window.getComputedStyle(element);
+    return Number(/^(?:matrix|scale)\(([^,)]+)/.exec(transform)?.[1]);
+  }
+
+  function renderGroup() {
+    return render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Popup anchor={document.body}>
+          <Menu2RadioGroup defaultValue="one">
+            <Menu2RadioItem value="one">One</Menu2RadioItem>
+            <Menu2RadioItem value="two">Two</Menu2RadioItem>
+          </Menu2RadioGroup>
+        </Menu2Popup>
+      </Menu2>,
+    );
+  }
+
+  // The indicator is aria-hidden, so find it by its utility class.
+  function getIndicator(name: string) {
+    return screen
+      .getByRole('menuitemradio', { name })
+      .querySelector(`.${menu2RadioItemIndicatorClasses.root}`)!;
+  }
+
+  it('renders both Radio layers and scales the dot with the state', () => {
+    renderGroup();
+
+    const checked = getIndicator('One');
+    const unchecked = getIndicator('Two');
+    [checked, unchecked].forEach((indicator) => {
+      expect(indicator.querySelector('[data-testid="RadioButtonUncheckedIcon"]')).not.to.equal(
+        null,
+      );
+      expect(indicator.querySelector('[data-testid="RadioButtonCheckedIcon"]')).not.to.equal(null);
+    });
+    expect(getScale(checked.querySelector('[data-testid="RadioButtonCheckedIcon"]')!)).to.equal(1);
+    expect(getScale(unchecked.querySelector('[data-testid="RadioButtonCheckedIcon"]')!)).to.equal(
+      0,
+    );
+  });
+
+  it.skipIf(isJsdom())('keeps the transition the real Radio animates the dot with', () => {
+    renderGroup();
+
+    const dot = getIndicator('One').querySelector('[data-testid="RadioButtonCheckedIcon"]')!;
+    expect(window.getComputedStyle(dot).transitionProperty).to.contain('transform');
+  });
+
+  it('keeps the icon and dot mounted when selection changes', async () => {
+    const { user } = renderGroup();
+    const indicator = getIndicator('Two');
+    const icon = indicator.firstElementChild;
+    const dot = indicator.querySelector('[data-testid="RadioButtonCheckedIcon"]')!;
+    expect(getScale(dot)).to.equal(0);
+
+    await user.click(screen.getByRole('menuitemradio', { name: 'Two' }));
+    expect(indicator.firstElementChild).to.equal(icon);
+    expect(indicator.querySelector('[data-testid="RadioButtonCheckedIcon"]')).to.equal(dot);
+    await waitFor(() => expect(getScale(dot)).to.equal(1));
+
+    await user.click(screen.getByRole('menuitemradio', { name: 'One' }));
+    expect(indicator.firstElementChild).to.equal(icon);
+    expect(indicator.querySelector('[data-testid="RadioButtonCheckedIcon"]')).to.equal(dot);
+    await waitFor(() => expect(getScale(dot)).to.equal(0));
   });
 });

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
 import { createTheme, styled, ThemeProvider } from '@mui/material/styles';
-import ListItemIcon, { listItemIconClasses } from '@mui/material/ListItemIcon';
+import { listItemIconClasses } from '@mui/material/ListItemIcon';
 import SvgIcon, { svgIconClasses } from '@mui/material/SvgIcon';
 import type { Menu2CheckboxItemSlotProps } from '@mui/material/Unstable_Menu2CheckboxItem';
 import Menu2CheckboxItem, {
@@ -225,18 +225,16 @@ describe('Menu2 indicator slots', () => {
         it.skipIf(isJsdom())(
           `shares ListItemIcon styling (modularCssLayers: ${modularCssLayers})`,
           () => {
-            const iconColumnStyles = { [`& .${listItemIconClasses.root}`]: { minWidth: 48 } };
             const theme = createTheme({
               modularCssLayers,
               components: {
                 MuiListItemIcon: {
                   styleOverrides: { root: { paddingRight: 11 } },
                 },
-                MuiMenu2Item: {
-                  styleOverrides: { root: iconColumnStyles },
-                },
                 [name]: {
-                  styleOverrides: { root: iconColumnStyles },
+                  styleOverrides: {
+                    root: { [`& .${listItemIconClasses.root}`]: { minWidth: 48 } },
+                  },
                 },
               },
             });
@@ -245,12 +243,6 @@ describe('Menu2 indicator slots', () => {
                 <ThemeProvider theme={theme}>
                   <Menu2 defaultOpen modal={false}>
                     <Menu2Popup anchor={document.body} slots={{ transition: null }}>
-                      <Menu2Item>
-                        <ListItemIcon>
-                          <svg width={20} height={20} aria-hidden="true" />
-                        </ListItemIcon>
-                        Action
-                      </Menu2Item>
                       {createItem({})}
                     </Menu2Popup>
                   </Menu2>
@@ -258,14 +250,10 @@ describe('Menu2 indicator slots', () => {
               </StyledEngineProvider>,
             );
 
-            const decorativeIcon = screen
-              .getByRole('menuitem', { name: 'Action' })
-              .querySelector(`.${listItemIconClasses.root}`)!;
-            [decorativeIcon, queryIndicator()!].forEach((icon) => {
-              expect(icon).to.have.class(listItemIconClasses.root);
-              expect(getComputedStyle(icon).minWidth).to.equal('48px');
-              expect(getComputedStyle(icon).paddingRight).to.equal('11px');
-            });
+            const indicator = queryIndicator()!;
+            expect(indicator).to.have.class(listItemIconClasses.root);
+            expect(getComputedStyle(indicator).minWidth).to.equal('48px');
+            expect(getComputedStyle(indicator).paddingRight).to.equal('11px');
           },
         );
       });

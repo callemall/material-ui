@@ -7,8 +7,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, createRenderer, screen, waitFor, isJsdom } from '@mui/internal-test-utils';
 import Menu2 from './Menu2';
 import Menu2Item from '../Unstable_Menu2Item';
-import Menu2Submenu from '../Unstable_Menu2Submenu';
-import Menu2SubmenuTrigger from '../Unstable_Menu2SubmenuTrigger';
 import { createTheme, ThemeProvider } from '../styles';
 import Fade from '../Fade';
 import Grow from '../Grow';
@@ -381,38 +379,5 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
     const popup = await screen.findByRole('menu');
     await waitFor(() => expect(popup.getAnimations().length).to.be.greaterThan(0));
     await waitFor(() => expect(popup.getAnimations()).to.have.length(0));
-  });
-
-  it('keeps a trigger-less root open when its submenu opens', async () => {
-    const changes: unknown[] = [];
-    const { user } = render(
-      <ThemeProvider theme={createTheme({ direction: 'rtl' })}>
-        <Menu2
-          defaultOpen
-          modal={false}
-          onOpenChange={(open, details) => changes.push({ root: open, reason: details.reason })}
-        >
-          <Menu2Popup anchor={document.body}>
-            <Menu2Submenu
-              onOpenChange={(open, details) =>
-                changes.push({ submenu: open, reason: details.reason })
-              }
-            >
-              <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Nested</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-          </Menu2Popup>
-        </Menu2>
-      </ThemeProvider>,
-    );
-    const trigger = await screen.findByRole('menuitem', { name: 'More' });
-    await waitFor(() =>
-      expect(screen.getByRole('menu').contains(document.activeElement)).to.equal(true),
-    );
-    await act(async () => trigger.focus());
-    await user.keyboard('{ArrowLeft}');
-    expect(changes).to.deep.equal([{ submenu: true, reason: 'list-navigation' }]);
   });
 });

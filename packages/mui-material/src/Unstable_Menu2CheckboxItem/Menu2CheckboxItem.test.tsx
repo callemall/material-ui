@@ -162,4 +162,28 @@ describe('<Menu2CheckboxItem />', () => {
       expect(screen.getByRole('menu')).not.to.equal(null);
     });
   });
+
+  it('renders the outlined box when unchecked and the filled box when checked', () => {
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Popup anchor={document.body}>
+          <Menu2CheckboxItem>Ruler</Menu2CheckboxItem>
+          <Menu2CheckboxItem defaultChecked>Grid</Menu2CheckboxItem>
+        </Menu2Popup>
+      </Menu2>,
+    );
+    // The indicator is aria-hidden, so find it by its utility class.
+    const getIndicator = (name: string) =>
+      screen
+        .getByRole('menuitemcheckbox', { name })
+        .querySelector(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+
+    const unchecked = getIndicator('Ruler');
+    expect(unchecked.querySelector('[data-testid="CheckBoxOutlineBlankIcon"]')).not.to.equal(null);
+    expect(unchecked.querySelector('[data-testid="CheckBoxIcon"]')).to.equal(null);
+
+    const checked = getIndicator('Grid');
+    expect(checked.querySelector('[data-testid="CheckBoxIcon"]')).not.to.equal(null);
+    expect(checked.querySelector('[data-testid="CheckBoxOutlineBlankIcon"]')).to.equal(null);
+  });
 });

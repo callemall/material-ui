@@ -182,7 +182,7 @@ Popup event handlers observe navigation keys that Base UI stops before they rea
 
 #### Benchmark results
 
-`Menu2Benchmark.test.tsx` compares the classic Menu and successor in a browser. These results describe the tested desktop configuration, not every device or assistive technology.
+A browser benchmark compared the classic Menu and the successor. The Menu2 tests check the successor column. These results describe the tested desktop configuration, not every device or assistive technology.
 
 | Dimension              | Classic `Menu`                      | Successor                                          |
 | :--------------------- | :---------------------------------- | :------------------------------------------------- |
@@ -204,7 +204,7 @@ Keep these differences and document them:
 - **Page treatment:** Menu2 does not use Material's modal stack. It shares only the page scroll lock with Modal and does not set `aria-hidden` on siblings. The absence of sibling `aria-hidden` is a DOM observation, not a complete screen-reader accessibility test.
 - **Modality:** `modal` defaults to `true`. A modal menu locks page scroll for mouse, keyboard, and touch input, and an internal layer blocks outside clicks. Menus opened by hover are non-modal.
 
-`variant="selectedMenu"` has no direct replacement. It makes the selected item the initial focus target in the classic Menu. A checked radio item records a value, but does not control initial focus in Menu2. The benchmark verifies that distinction. See the [upstream discussion of initial focus](https://github.com/mui/base-ui/issues/2143).
+`variant="selectedMenu"` has no direct replacement. It makes the selected item the initial focus target in the classic Menu. A checked radio item records a value, but does not control initial focus in Menu2. A Menu2 keyboard test checks this behavior. See the [upstream discussion of initial focus](https://github.com/mui/base-ui/issues/2143).
 
 Other behavior and caveats:
 
@@ -329,7 +329,7 @@ These need a maintainer decision before the API is stable.
 
 ### Rollout plan
 
-1. **Review the proposal:** the benchmark and API experiment are ready for maintainer feedback.
+1. **Review the proposal:** the benchmark results and the API experiment are ready for maintainer feedback.
 2. **Prepare an unstable release:** target a v9 minor release after review.
    - Review the explicit root, trigger, and popup API. Keep detached triggers outside this release.
    - Verify the built package with the supported TypeScript versions, including Menu2 and its theme types.

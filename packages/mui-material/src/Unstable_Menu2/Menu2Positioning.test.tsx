@@ -1,4 +1,5 @@
 import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
+import type { Menu2PopupProps } from '@mui/material/Unstable_Menu2Popup';
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import * as React from 'react';
 import { describe, it, expect, vi } from 'vitest';
@@ -85,6 +86,72 @@ describe.skipIf(isJsdom())('Menu2 animation origin', () => {
           await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
         });
       }
+    }
+  }
+});
+
+describe.skipIf(isJsdom())('Menu2 placement', () => {
+  const { render } = createRenderer();
+
+  async function openAndMeasure(
+    popupProps: Partial<Menu2PopupProps>,
+    {
+      direction = 'ltr',
+      triggerHeight,
+    }: { direction?: 'ltr' | 'rtl'; triggerHeight?: number } = {},
+  ) {
+    const completed = vi.fn();
+    const { user } = render(
+      <ThemeProvider theme={createTheme({ direction })}>
+        {/* Keep the trigger away from the viewport edges, so collision handling does not move the popup. */}
+        <div style={{ marginLeft: 200, marginTop: 200 }}>
+          <Menu2 onOpenChangeComplete={completed}>
+            <Menu2Trigger
+              render={
+                <button type="button" style={{ height: triggerHeight }}>
+                  Options
+                </button>
+              }
+            />
+            <Menu2Popup {...popupProps}>
+              <Menu2Item>Profile</Menu2Item>
+            </Menu2Popup>
+          </Menu2>
+        </div>
+      </ThemeProvider>,
+    );
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    await user.click(trigger);
+    const popup = await screen.findByRole('menu');
+    // Grow scales the surface, so measure it after the open transition.
+    await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+    return {
+      anchorRect: trigger.getBoundingClientRect(),
+      surfaceRect: popup.getBoundingClientRect(),
+    };
+  }
+
+  it('puts the surface flush below the trigger at its start edge by default', async () => {
+    const { anchorRect, surfaceRect } = await openAndMeasure({});
+    expect(surfaceRect.left).to.be.closeTo(anchorRect.left, 1);
+    expect(surfaceRect.top).to.be.closeTo(anchorRect.bottom, 1);
+  });
+
+  for (const direction of ['ltr', 'rtl'] as const) {
+    for (const triggerHeight of [36, 64]) {
+      it(`covers a ${triggerHeight}px trigger with a negative sideOffset in ${direction}`, async () => {
+        const { anchorRect, surfaceRect } = await openAndMeasure(
+          {
+            side: 'bottom',
+            // `end` keeps the physical left alignment in RTL.
+            align: direction === 'rtl' ? 'end' : 'start',
+            sideOffset: ({ anchor }) => -anchor.height,
+          },
+          { direction, triggerHeight },
+        );
+        expect(surfaceRect.left).to.be.closeTo(anchorRect.left, 1);
+        expect(surfaceRect.top).to.be.closeTo(anchorRect.top, 1);
+      });
     }
   }
 });

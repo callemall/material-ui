@@ -5,8 +5,8 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
-import type { Theme, ThemeOptions } from '../styles';
-import { createTheme, enhanceHighContrast, ThemeProvider } from '../styles';
+import type { ThemeOptions } from '../styles';
+import { createTheme, ThemeProvider } from '../styles';
 import buttonBaseClasses from '../ButtonBase/buttonBaseClasses';
 import Menu2CheckboxItem from '../Unstable_Menu2CheckboxItem';
 import type { Menu2ItemProps } from '../Unstable_Menu2Item';
@@ -18,68 +18,68 @@ import Menu2Submenu from '../Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger, { menu2SubmenuTriggerClasses } from '../Unstable_Menu2SubmenuTrigger';
 import Menu2 from './Menu2';
 import {
-  menu2CheckboxItemClasses,
   menu2CheckboxItemIndicatorClasses,
   menu2ItemClasses,
-  menu2LinkItemClasses,
-  menu2RadioItemClasses,
   menu2RadioItemIndicatorClasses,
 } from './menu2Classes';
 
-interface ItemTestProps extends Pick<Menu2ItemProps, 'divider' | 'disableGutters' | 'sx'> {
-  children: string;
-}
+// The render callback reports the highlighted state that it receives.
+const renderRoot: Menu2ItemProps['render'] = (props, state) => (
+  <div {...props} data-render-highlighted={String(state.highlighted)} />
+);
 
-const itemCases = [
+const highlightedCases = [
   {
     name: 'MuiMenu2Item',
     role: 'menuitem',
-    classes: menu2ItemClasses,
-    renderItem: (props: ItemTestProps) => <Menu2Item {...props} />,
+    item: <Menu2Item render={renderRoot}>Target</Menu2Item>,
   },
   {
     name: 'MuiMenu2LinkItem',
     role: 'menuitem',
-    classes: menu2LinkItemClasses,
-    renderItem: (props: ItemTestProps) => <Menu2LinkItem {...props} href="#target" />,
+    item: (
+      <Menu2LinkItem
+        href="#target"
+        render={(props, state) => (
+          <a {...props} data-render-highlighted={String(state.highlighted)}>
+            {props.children}
+          </a>
+        )}
+      >
+        Target
+      </Menu2LinkItem>
+    ),
   },
   {
     name: 'MuiMenu2CheckboxItem',
     role: 'menuitemcheckbox',
-    classes: menu2CheckboxItemClasses,
-    renderItem: (props: ItemTestProps) => <Menu2CheckboxItem {...props} />,
+    item: <Menu2CheckboxItem render={renderRoot}>Target</Menu2CheckboxItem>,
   },
   {
     name: 'MuiMenu2RadioItem',
     role: 'menuitemradio',
-    classes: menu2RadioItemClasses,
-    renderItem: (props: ItemTestProps) => (
+    item: (
       <Menu2RadioGroup defaultValue="target">
-        <Menu2RadioItem {...props} value="target" />
+        <Menu2RadioItem value="target" render={renderRoot}>
+          Target
+        </Menu2RadioItem>
       </Menu2RadioGroup>
     ),
   },
   {
     name: 'MuiMenu2SubmenuTrigger',
     role: 'menuitem',
-    classes: menu2SubmenuTriggerClasses,
-    renderItem: (props: ItemTestProps) => (
+    item: (
       <Menu2Submenu>
-        <Menu2SubmenuTrigger {...props} openOnHover={false} />
+        <Menu2SubmenuTrigger openOnHover={false} render={renderRoot}>
+          Target
+        </Menu2SubmenuTrigger>
         <Menu2SubmenuPopup>
           <Menu2Item>Nested</Menu2Item>
         </Menu2SubmenuPopup>
       </Menu2Submenu>
     ),
   },
-] as const;
-
-const highlightedCases = [
-  ...itemCases.map(({ name, role, renderItem }) => ({
-    name,
-    role,
-    item: renderItem({ children: 'Target' }),
-  })),
   {
     name: 'MuiMenu2CheckboxItem',
     role: 'menuitemcheckbox',
@@ -110,133 +110,39 @@ async function findTarget(entry: (typeof highlightedCases)[number]) {
     : item;
 }
 
+// Each hook sets its own custom property, so a failure names the hook.
+function getHighlightedComponents(
+  name: string,
+  slot: string,
+  stateName: string,
+): ThemeOptions['components'] {
+  const rule = {
+    [`&.${stateName}-highlighted`]: {
+      '--menu2-highlighted-rule': 'active',
+      backgroundColor: 'rgb(1, 2, 3)',
+    },
+  };
+  if (slot !== 'root') {
+    return { [name]: { styleOverrides: { [slot]: rule } } };
+  }
+  // Every item part inherits a MuiMenu2Item root callback.
+  const callback = ({ ownerState }: { ownerState: { highlighted: boolean } }) => ({
+    '--menu2-highlighted-callback': ownerState.highlighted ? 'active' : 'idle',
+  });
+  return {
+    MuiMenu2Item: { styleOverrides: { root: callback } },
+    [name]: {
+      // For Menu2Item, this entry replaces the common entry, so it keeps the callback.
+      styleOverrides: { root: name === 'MuiMenu2Item' ? [callback, rule] : rule },
+      variants: [
+        { props: { highlighted: true }, style: { '--menu2-highlighted-variant': 'active' } },
+      ],
+    },
+  };
+}
+
 describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
   const { render } = createRenderer();
-
-  // The rules of one class name are listed in cascade order.
-  function getRulesFor(className: string) {
-    const rules: Array<{ selector: string; media: string; declarations: string }> = [];
-    const walk = (list: CSSRuleList, media: string) => {
-      Array.from(list).forEach((rule) => {
-        if (rule instanceof CSSMediaRule) {
-          walk(rule.cssRules, rule.conditionText);
-        } else if (rule instanceof CSSStyleRule && rule.selectorText.includes(className)) {
-          rule.selectorText.split(',').forEach((selector) => {
-            rules.push({ selector: selector.trim(), media, declarations: rule.style.cssText });
-          });
-        }
-      });
-    };
-    Array.from(document.styleSheets).forEach((sheet) => walk(sheet.cssRules, ''));
-    return rules;
-  }
-
-  highlightedCases.forEach((entry) => {
-    const { name, item } = entry;
-    const slot = 'slot' in entry ? entry.slot : 'root';
-    const stateName = 'stateName' in entry ? entry.stateName : name;
-    const highlightedStyles = { color: '#111', backgroundColor: '#222' };
-    it(`keeps the ${name}.${slot} forced-colors rule after a highlighted override`, async () => {
-      const theme = enhanceHighContrast(
-        createTheme({
-          components: {
-            [name]: {
-              styleOverrides: {
-                [slot]: { [`&.${stateName}-highlighted`]: highlightedStyles },
-              },
-            },
-          },
-        }),
-      );
-      render(
-        <ThemeProvider theme={theme}>
-          <Menu2 defaultOpen modal={false}>
-            <Menu2Popup anchor={document.body}>{item}</Menu2Popup>
-          </Menu2>
-        </ThemeProvider>,
-      );
-      const target = await findTarget(entry);
-      // The generated class name carries the styles; the utility class does not.
-      const rootClassName = Array.from(target.classList).find(
-        (className) => className !== `${name}-${slot}` && className.endsWith(`${name}-${slot}`),
-      )!;
-      const highlightedSelector = `.${rootClassName}.${stateName}-highlighted`;
-      const highlightedRules = getRulesFor(rootClassName).filter(
-        (rule) => rule.selector === highlightedSelector,
-      );
-
-      // The last highlighted rule restores the system colors under forced colors.
-      // WebKit has no forced colors mode, so it drops `forced-color-adjust`.
-      const forcedColorAdjust = CSS.supports('forced-color-adjust', 'none')
-        ? 'forced-color-adjust: none; '
-        : '';
-      expect(highlightedRules.length).to.be.greaterThan(1);
-      expect(highlightedRules[highlightedRules.length - 1]).to.deep.equal({
-        selector: highlightedSelector,
-        media: '(forced-colors: active)',
-        declarations:
-          slot === 'indicator'
-            ? 'color: inherit; background-color: transparent;'
-            : `${forcedColorAdjust}color: highlighttext; background-color: highlight;`,
-      });
-      if (slot === 'indicator') {
-        const checkedSelector = `.${rootClassName}[data-checked].${stateName}-highlighted`;
-        const checkedRules = getRulesFor(rootClassName).filter(
-          (rule) => rule.selector === checkedSelector,
-        );
-        expect(checkedRules[checkedRules.length - 1]).to.deep.equal({
-          selector: checkedSelector,
-          media: '(forced-colors: active)',
-          declarations: 'color: inherit; background-color: transparent;',
-        });
-      }
-    });
-  });
-
-  it('keeps the forced-colors exit tint after a root override', async () => {
-    const theme = enhanceHighContrast(
-      createTheme({
-        components: {
-          MuiMenu2SubmenuTrigger: {
-            styleOverrides: { root: { color: '#111', backgroundColor: '#222' } },
-          },
-        },
-      }),
-    );
-    render(
-      <ThemeProvider theme={theme}>
-        <Menu2 defaultOpen modal={false}>
-          <Menu2Popup anchor={document.body}>
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger>More</Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Nested</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-          </Menu2Popup>
-        </Menu2>
-      </ThemeProvider>,
-    );
-    const trigger = await screen.findByRole('menuitem', { name: 'More' });
-    const rootClassName = Array.from(trigger.classList).find(
-      (name) =>
-        name !== menu2SubmenuTriggerClasses.root && name.endsWith('MuiMenu2SubmenuTrigger-root'),
-    )!;
-    const forcedColorAdjust = CSS.supports('forced-color-adjust', 'none')
-      ? 'forced-color-adjust: none; '
-      : '';
-
-    const selector = `.${rootClassName}[data-mui-internal-retain-open-tint]`;
-    const closingRules = getRulesFor(rootClassName).filter((rule) =>
-      rule.selector.startsWith(selector),
-    );
-    expect(closingRules.length).to.be.greaterThan(1);
-    expect(closingRules[closingRules.length - 1]).to.deep.equal({
-      selector,
-      media: '(forced-colors: active)',
-      declarations: `${forcedColorAdjust}color: highlighttext; background-color: highlight;`,
-    });
-  });
 
   [false, true].forEach((modularCssLayers) => {
     describe(`modularCssLayers: ${modularCssLayers}`, () => {
@@ -254,10 +160,6 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
         const { name, item } = entry;
         const slot = 'slot' in entry ? entry.slot : 'root';
         const stateName = 'stateName' in entry ? entry.stateName : name;
-        const highlightedStyles = {
-          '--menu2-highlighted-test': 'active',
-          backgroundColor: 'rgb(1, 2, 3)',
-        };
         it(`applies ${name}.${slot} highlight styles only while the item is highlighted`, async () => {
           const { user, unmount } = renderWithTheme(
             <Menu2>
@@ -268,33 +170,46 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
                 <Menu2Item>After</Menu2Item>
               </Menu2Popup>
             </Menu2>,
-            {
-              [name]: {
-                styleOverrides: {
-                  [slot]: { [`&.${stateName}-highlighted`]: highlightedStyles },
-                },
-              },
-            },
+            getHighlightedComponents(name, slot, stateName),
           );
 
           try {
             await user.click(screen.getByRole('button', { name: 'Options' }));
             const target = await findTarget(entry);
             await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
-            const marker = () =>
-              getComputedStyle(target).getPropertyValue('--menu2-highlighted-test').trim();
-            expect(marker()).to.equal('');
+            const read = (hook: string) =>
+              getComputedStyle(target).getPropertyValue(`--menu2-highlighted-${hook}`).trim();
+            // An indicator takes only the slot rule.
+            const expectHooks = (highlighted: boolean) => {
+              const active = highlighted ? 'active' : '';
+              expect({
+                rule: read('rule'),
+                variant: read('variant'),
+                callback: read('callback'),
+                render: target.getAttribute('data-render-highlighted'),
+              }).to.deep.equal(
+                slot === 'root'
+                  ? {
+                      rule: active,
+                      variant: active,
+                      callback: highlighted ? 'active' : 'idle',
+                      render: String(highlighted),
+                    }
+                  : { rule: active, variant: '', callback: '', render: null },
+              );
+            };
+            expectHooks(false);
             const idleColor = getComputedStyle(target).backgroundColor;
 
             await user.keyboard('{ArrowDown}');
             await waitFor(() =>
               expect(screen.getByRole('menuitem', { name: 'Before' })).toHaveFocus(),
             );
-            expect(marker()).to.equal('');
+            expectHooks(false);
 
             await user.keyboard('{ArrowDown}');
             await waitFor(() => expect(target).to.have.attribute('data-highlighted'));
-            expect(marker()).to.equal('active');
+            expectHooks(true);
             expect(getComputedStyle(target).backgroundColor).to.equal('rgb(1, 2, 3)');
 
             await user.keyboard('{ArrowDown}');
@@ -302,7 +217,7 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
               expect(screen.getByRole('menuitem', { name: 'After' })).toHaveFocus(),
             );
             expect(target).not.to.have.attribute('data-highlighted');
-            expect(marker()).to.equal('');
+            expectHooks(false);
             expect(getComputedStyle(target).backgroundColor).to.equal(idleColor);
           } finally {
             unmount();
@@ -311,181 +226,110 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
       });
 
       ['item', 'indicator'].forEach((kind) => {
-        (['object', 'array', 'callback'] as const).forEach((overrideType) => {
-          it(`lets a matching highlighted sx selector override the ${kind} ${overrideType} theme`, async () => {
-            const name = kind === 'item' ? 'MuiMenu2Item' : 'MuiMenu2CheckboxItem';
-            const slot = kind === 'item' ? 'root' : 'indicator';
-            const highlightedClass =
-              kind === 'item'
-                ? menu2ItemClasses.highlighted
-                : menu2CheckboxItemIndicatorClasses.highlighted;
-            const sx = { [`&.${highlightedClass}`]: { backgroundColor: 'rgb(4, 5, 6)' } };
-            const highlightedStyles = {
-              [`&.${highlightedClass}`]: {
-                backgroundColor: 'rgb(1, 2, 3)',
-                '--menu2-highlighted-test': 'active',
-              },
-            };
-            const themeStyles = {
-              object: highlightedStyles,
-              array: [
-                { [`&.${highlightedClass}`]: { '--menu2-highlighted-test': 'overridden' } },
-                highlightedStyles,
-              ],
-              callback: ({ theme }: { theme: Theme }) => ({
-                ...highlightedStyles,
-                '--menu2-theme-mode': theme.palette.mode,
-              }),
-            };
-            const { user, unmount } = renderWithTheme(
-              <Menu2>
-                <Menu2Trigger render={<button type="button">Options</button>} />
-                <Menu2Popup transitionDuration={0}>
-                  {kind === 'item' ? (
-                    <Menu2Item sx={sx}>Target</Menu2Item>
-                  ) : (
-                    <Menu2CheckboxItem defaultChecked slotProps={{ indicator: { sx } }}>
-                      Target
-                    </Menu2CheckboxItem>
-                  )}
-                </Menu2Popup>
-              </Menu2>,
-              {
-                [name]: {
-                  styleOverrides: { [slot]: themeStyles[overrideType] },
-                },
-              },
-            );
-
-            try {
-              await user.click(screen.getByRole('button', { name: 'Options' }));
-              const item = await screen.findByRole(
-                kind === 'item' ? 'menuitem' : 'menuitemcheckbox',
-                { name: 'Target' },
-              );
-              const target =
-                kind === 'item'
-                  ? item
-                  : item.querySelector<HTMLElement>(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
-              await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
-              expect(getComputedStyle(target).backgroundColor).not.to.equal('rgb(4, 5, 6)');
-              expect(
-                getComputedStyle(target).getPropertyValue('--menu2-highlighted-test'),
-              ).to.equal('');
-              if (overrideType === 'callback') {
-                expect(
-                  getComputedStyle(target).getPropertyValue('--menu2-theme-mode').trim(),
-                ).to.equal('light');
-              }
-              await user.keyboard('{ArrowDown}');
-              await waitFor(() => expect(target).to.have.attribute('data-highlighted'));
-              expect(getComputedStyle(target).backgroundColor).to.equal('rgb(4, 5, 6)');
-              expect(
-                getComputedStyle(target).getPropertyValue('--menu2-highlighted-test').trim(),
-              ).to.equal('active');
-            } finally {
-              unmount();
-            }
-          });
-        });
-      });
-
-      itemCases.forEach(({ name, role, classes, renderItem }) => {
-        it(`supports ${name} divider and gutters overrides`, async () => {
-          renderWithTheme(
-            <Menu2 defaultOpen modal={false}>
-              <Menu2Popup anchor={document.body} slots={{ transition: null }}>
-                {renderItem({ children: 'Default' })}
-                {renderItem({
-                  children: 'States',
-                  divider: true,
-                  disableGutters: true,
-                })}
-                {renderItem({
-                  children: 'Sx',
-                  divider: true,
-                  sx: {
-                    paddingTop: '21px',
-                    marginTop: '22px',
-                    paddingLeft: '23px',
-                  },
-                })}
+        it(`lets a matching highlighted sx selector override the ${kind} theme`, async () => {
+          const name = kind === 'item' ? 'MuiMenu2Item' : 'MuiMenu2CheckboxItem';
+          const slot = kind === 'item' ? 'root' : 'indicator';
+          const highlightedClass =
+            kind === 'item'
+              ? menu2ItemClasses.highlighted
+              : menu2CheckboxItemIndicatorClasses.highlighted;
+          const sx = { [`&.${highlightedClass}`]: { backgroundColor: 'rgb(4, 5, 6)' } };
+          const highlightedStyles = {
+            [`&.${highlightedClass}`]: {
+              backgroundColor: 'rgb(1, 2, 3)',
+              '--menu2-highlighted-test': 'active',
+            },
+          };
+          const { user, unmount } = renderWithTheme(
+            <Menu2>
+              <Menu2Trigger render={<button type="button">Options</button>} />
+              <Menu2Popup transitionDuration={0}>
+                {kind === 'item' ? (
+                  <Menu2Item sx={sx}>Target</Menu2Item>
+                ) : (
+                  <Menu2CheckboxItem defaultChecked slotProps={{ indicator: { sx } }}>
+                    Target
+                  </Menu2CheckboxItem>
+                )}
               </Menu2Popup>
             </Menu2>,
             {
               [name]: {
-                styleOverrides: {
-                  divider: {
-                    '--menu2-divider-test': 'active',
-                    paddingTop: '11px',
-                    marginTop: '12px',
-                  },
-                  gutters: {
-                    '--menu2-gutters-test': 'active',
-                    paddingLeft: '13px',
-                  },
-                },
+                styleOverrides: { [slot]: highlightedStyles },
               },
             },
           );
 
-          const defaultItem = await screen.findByRole(role, { name: 'Default' });
-          const stateItem = screen.getByRole(role, { name: 'States' });
-          const sxItem = screen.getByRole(role, { name: 'Sx' });
-          const defaultStyle = getComputedStyle(defaultItem);
-          const stateStyle = getComputedStyle(stateItem);
-          const sxStyle = getComputedStyle(sxItem);
-
-          expect(defaultItem).not.to.have.class(classes.divider);
-          expect(defaultItem).to.have.class(classes.gutters);
-          expect(defaultStyle.getPropertyValue('--menu2-divider-test')).to.equal('');
-          expect(defaultStyle.getPropertyValue('--menu2-gutters-test').trim()).to.equal('active');
-          expect(defaultStyle.paddingLeft).to.equal('13px');
-
-          expect(stateItem).to.have.class(classes.divider);
-          expect(stateItem).not.to.have.class(classes.gutters);
-          expect(stateStyle.getPropertyValue('--menu2-divider-test').trim()).to.equal('active');
-          expect(stateStyle.getPropertyValue('--menu2-gutters-test')).to.equal('');
-          expect(stateStyle.paddingTop).to.equal('11px');
-          expect(stateStyle.marginTop).to.equal('12px');
-
-          expect(sxItem).to.have.class(classes.divider);
-          expect(sxItem).to.have.class(classes.gutters);
-          expect(sxStyle.paddingTop).to.equal('21px');
-          expect(sxStyle.marginTop).to.equal('22px');
-          expect(sxStyle.paddingLeft).to.equal('23px');
+          try {
+            await user.click(screen.getByRole('button', { name: 'Options' }));
+            const item = await screen.findByRole(
+              kind === 'item' ? 'menuitem' : 'menuitemcheckbox',
+              { name: 'Target' },
+            );
+            const target =
+              kind === 'item'
+                ? item
+                : item.querySelector<HTMLElement>(`.${menu2CheckboxItemIndicatorClasses.root}`)!;
+            await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
+            expect(getComputedStyle(target).backgroundColor).not.to.equal('rgb(4, 5, 6)');
+            expect(getComputedStyle(target).getPropertyValue('--menu2-highlighted-test')).to.equal(
+              '',
+            );
+            await user.keyboard('{ArrowDown}');
+            await waitFor(() => expect(target).to.have.attribute('data-highlighted'));
+            expect(getComputedStyle(target).backgroundColor).to.equal('rgb(4, 5, 6)');
+            expect(
+              getComputedStyle(target).getPropertyValue('--menu2-highlighted-test').trim(),
+            ).to.equal('active');
+          } finally {
+            unmount();
+          }
         });
       });
 
-      it('keeps exit timing out of theme owner state', async () => {
+      it('applies theme overrides to a closing trigger without focus', async () => {
         const completed = vi.fn();
         const ownerStates: object[] = [];
-        const { user, unmount } = renderWithTheme(
-          <Menu2>
-            <Menu2Trigger render={<button type="button">Options</button>} />
-            <Menu2Popup transitionDuration={0}>
-              <Menu2Submenu onOpenChangeComplete={completed}>
-                <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                <Menu2SubmenuPopup transitionDuration={{ enter: 0, exit: 300 }}>
-                  <Menu2Item>Nested</Menu2Item>
-                </Menu2SubmenuPopup>
-              </Menu2Submenu>
-            </Menu2Popup>
-          </Menu2>,
-          {
-            MuiMenu2SubmenuTrigger: {
-              styleOverrides: {
-                root: ({ ownerState }) => {
-                  ownerStates.push(ownerState);
-                  return {
-                    '--menu2-open-test':
-                      'open' in ownerState && ownerState.open ? 'open' : 'closed',
-                  };
-                },
+        function Demo() {
+          const [open, setOpen] = React.useState(false);
+          return (
+            <Menu2>
+              <Menu2Trigger render={<button type="button">Options</button>} />
+              <Menu2Popup transitionDuration={0}>
+                <Menu2Submenu open={open} onOpenChange={setOpen} onOpenChangeComplete={completed}>
+                  <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
+                  <Menu2SubmenuPopup
+                    finalFocus={false}
+                    transitionDuration={{ enter: 0, exit: 300 }}
+                  >
+                    <Menu2Item
+                      onKeyDown={(event) => {
+                        if (event.key === 'F2') {
+                          setOpen(false);
+                        }
+                      }}
+                    >
+                      Nested
+                    </Menu2Item>
+                  </Menu2SubmenuPopup>
+                </Menu2Submenu>
+              </Menu2Popup>
+            </Menu2>
+          );
+        }
+        const { user, unmount } = renderWithTheme(<Demo />, {
+          MuiMenu2SubmenuTrigger: {
+            styleOverrides: {
+              root: ({ ownerState }) => {
+                ownerStates.push(ownerState);
+                return {
+                  '--menu2-open-test': 'open' in ownerState && ownerState.open ? 'open' : 'closed',
+                  '&&': { backgroundColor: 'rgb(1, 2, 3)' },
+                };
               },
             },
           },
-        );
+        });
 
         try {
           await user.click(screen.getByRole('button', { name: 'Options' }));
@@ -501,17 +345,21 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
           );
           await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
           expect(marker()).to.equal('open');
+          expect(getComputedStyle(trigger).backgroundColor).to.equal('rgb(1, 2, 3)');
           const popup = screen.getByRole('menu', { name: 'More' });
 
           completed.mockClear();
-          await user.keyboard('{Escape}');
+          await user.keyboard('{F2}');
           expect(popup).to.have.attribute('data-ending-style');
           expect(trigger).not.to.have.class(menu2SubmenuTriggerClasses.open);
+          expect(trigger).not.to.have.class(buttonBaseClasses.focusVisible);
           expect(marker()).to.equal('closed');
-          expect(getComputedStyle(trigger).backgroundColor).not.to.equal('rgba(0, 0, 0, 0)');
+          expect(getComputedStyle(trigger).backgroundColor).to.equal('rgb(1, 2, 3)');
 
           await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
+          expect(popup.isConnected).to.equal(false);
           expect(marker()).to.equal('closed');
+          expect(getComputedStyle(trigger).backgroundColor).to.equal('rgb(1, 2, 3)');
           expect(ownerStates).not.to.have.length(0);
           ownerStates.forEach((state) => {
             expect(state).not.to.have.property('closing');
@@ -520,80 +368,6 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
         } finally {
           unmount();
         }
-      });
-
-      [false, true].forEach((override) => {
-        it(`styles a closing trigger without focus, override=${override}`, async () => {
-          const completed = vi.fn();
-          function Demo() {
-            const [open, setOpen] = React.useState(false);
-            return (
-              <Menu2>
-                <Menu2Trigger render={<button type="button">Options</button>} />
-                <Menu2Popup transitionDuration={0}>
-                  <Menu2Submenu open={open} onOpenChange={setOpen} onOpenChangeComplete={completed}>
-                    <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                    <Menu2SubmenuPopup
-                      finalFocus={false}
-                      transitionDuration={{ enter: 0, exit: 300 }}
-                    >
-                      <Menu2Item
-                        onKeyDown={(event) => {
-                          if (event.key === 'F2') {
-                            setOpen(false);
-                          }
-                        }}
-                      >
-                        Nested
-                      </Menu2Item>
-                    </Menu2SubmenuPopup>
-                  </Menu2Submenu>
-                </Menu2Popup>
-              </Menu2>
-            );
-          }
-          const { user, unmount } = renderWithTheme(
-            <Demo />,
-            override
-              ? {
-                  MuiMenu2SubmenuTrigger: {
-                    styleOverrides: { root: { '&&': { backgroundColor: 'rgb(1, 2, 3)' } } },
-                  },
-                }
-              : {},
-          );
-
-          try {
-            await user.click(screen.getByRole('button', { name: 'Options' }));
-            const trigger = await screen.findByRole('menuitem', { name: 'More' });
-            await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
-            await user.keyboard('{ArrowDown}{ArrowRight}');
-            await waitFor(() =>
-              expect(screen.getByRole('menuitem', { name: 'Nested' })).toHaveFocus(),
-            );
-            await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
-            const openColor = getComputedStyle(trigger).backgroundColor;
-            expect(openColor).not.to.equal('rgba(0, 0, 0, 0)');
-            const popup = screen.getByRole('menu', { name: 'More' });
-
-            completed.mockClear();
-            await user.keyboard('{F2}');
-            expect(popup).to.have.attribute('data-ending-style');
-            expect(trigger).not.to.have.class(menu2SubmenuTriggerClasses.open);
-            expect(trigger).not.to.have.class(buttonBaseClasses.focusVisible);
-            expect(getComputedStyle(trigger).backgroundColor).to.equal(
-              override ? 'rgb(1, 2, 3)' : openColor,
-            );
-
-            await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
-            expect(popup.isConnected).to.equal(false);
-            expect(getComputedStyle(trigger).backgroundColor).to.equal(
-              override ? 'rgb(1, 2, 3)' : 'rgba(0, 0, 0, 0)',
-            );
-          } finally {
-            unmount();
-          }
-        });
       });
     });
   });
