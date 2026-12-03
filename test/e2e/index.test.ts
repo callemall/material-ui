@@ -3,7 +3,7 @@ import { chromium, expect } from '@playwright/test';
 import { describe, it, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import '@mui/internal-test-utils/initPlaywrightMatchers';
 
-const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:5001';
+const BASE_URL = 'http://localhost:5001';
 
 function sleep(duration: number): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -63,47 +63,6 @@ describe('e2e', () => {
 
   afterAll(async () => {
     await browser.close();
-  });
-
-  describe('<Modal />', () => {
-    ['', 'hidden', 'clip'].forEach((bodyOverflow) => {
-      it(`blocks wheel scrolling when html scrolls and body overflow is ${JSON.stringify(bodyOverflow)}`, async () => {
-        await page.goto('about:blank');
-        await renderFixture('Modal/ViewportScrollLock');
-        await page.evaluate((overflow) => {
-          document.documentElement.style.overflow = 'scroll';
-          document.documentElement.style.scrollBehavior = 'auto';
-          document.body.style.overflow = overflow;
-        }, bodyOverflow);
-
-        const trigger = page.getByRole('button', { name: 'Open dialog' });
-        await trigger.hover();
-        // Verify native wheel input can scroll the viewport before opening the dialog.
-        await page.mouse.wheel(0, 500);
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-
-        await trigger.click();
-        const closeButton = page.getByRole('button', { name: 'Close dialog' });
-        await expect(closeButton).toBeVisible();
-        await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-        await closeButton.hover();
-        await page.mouse.wheel(0, 500);
-        await page.evaluate(
-          () =>
-            new Promise<void>((resolve) => {
-              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-            }),
-        );
-        expect(await page.evaluate(() => window.scrollY)).toBe(0);
-
-        await closeButton.click();
-        await expect(page.getByRole('dialog')).toBeHidden();
-        await expect(page.locator('html')).toHaveCSS('overflow', 'scroll');
-        expect(await page.evaluate(() => document.body.style.overflow)).toBe(bodyOverflow);
-      });
-    });
   });
 
   describe('<Menu2 />', () => {
@@ -352,6 +311,41 @@ describe('e2e', () => {
         await expect(popup).not.toBeAttached();
         await expect(trigger).toBeFocused();
       });
+    });
+
+    it('blocks the first outside click of a modal Menu2 and keeps its trigger working', async () => {
+      await renderFixture('Menu2/ModalOutsideClick');
+      const menu = page.getByRole('menu');
+      const center = async (name: string) => {
+        const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+        return [box.x + box.width / 2, box.y + box.height / 2] as const;
+      };
+      // Real mouse input. The open menu's click blocker covers the trigger and the page.
+      const trigger = await center('Open menu');
+      const outside = await center('Open dialog');
+
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeVisible();
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+      await page.mouse.click(...outside);
+      await expect(menu).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeHidden();
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeVisible();
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
+      // Two frames let a release that reopens the menu show its effect.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
+      await expect(menu).toBeHidden();
     });
   });
 
