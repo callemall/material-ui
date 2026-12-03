@@ -47,6 +47,7 @@ const NumberFieldControls = styled(InputAdornment, {
  */
 export default function NumberFieldControlsSlot(props: NumberFieldControlsSlotProps) {
   const { position, children, className, baseState, materialProps, externalForwardedProps } = props;
+  // Split controls share one slot, so its callback needs the position of each button group.
   const ownerState = { ...materialProps, position };
   const [ControlsSlot, controlsSlotProps] = useSlot('controls', {
     elementType: NumberFieldControls,

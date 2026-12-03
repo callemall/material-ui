@@ -162,6 +162,7 @@ const NumberFieldDecrementButton = styled(IconButton, {
 });
 
 /**
+ * The Material input root is Base UI's Group. The native input receives Base UI's editing props.
  * @ignore - internal component.
  */
 function NumberFieldInputSlot(props: NumberFieldInputProps) {
@@ -175,6 +176,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const inputLabelSlotProps = externalForwardedProps.slotProps.inputLabel;
   const inputAdditionalProps: Pick<OutlinedInputProps, 'label' | 'notched'> = {};
 
+  // The notch takes its width from the label and follows any explicit shrink setting.
   if (variant === 'outlined') {
     if (
       inputLabelSlotProps &&
@@ -196,17 +198,19 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
 
   const customInput = externalForwardedProps.slots.input;
   const groupRender = customInput ? undefined : inputRender;
-  // A local render clears the variant's themed root. An explicit root slot still wins.
+  // Clear the themed root so Group can use input.render. A root supplied in slot props still wins.
   const inputSlots = groupRender
     ? { root: undefined, ...materialInputProps.slots }
     : materialInputProps.slots;
   const { slots: materialSlots } = useDefaultProps({
     props: { slots: inputSlots },
-    // Read defaults for the selected Material input, rather than NumberField.
+    // The selected variant can supply its root through theme defaults.
     // eslint-disable-next-line mui/material-ui-name-matches-component-name
     name: variantName[variant],
   });
   const materialRootComponent = customInput ? undefined : materialSlots?.root;
+  // Use `as` to apply the variant's root styles to Group. When a root slot is supplied,
+  // Group renders it directly and forwards its props and ref.
   const materialSlotProps = customInput
     ? materialInputProps.slotProps
     : {
@@ -230,7 +234,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       // An unspecified Base UI validation state must not clear Material's aria-invalid.
       const { 'aria-invalid': ariaInvalid, ...restBaseProps } = baseProps;
 
-      // Compose the selected consumer handlers with Base UI; useSlot merges their refs.
+      // Run consumer handlers first so they can cancel Base UI's action. useSlot merges the refs.
       return mergeProps(ariaInvalid === undefined ? restBaseProps : baseProps, externalHandlers);
     },
   });
@@ -258,6 +262,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     },
   });
 
+  // Base UI checks disabled before stepping. The render prop customizes the Material button.
   const {
     disabled: decrementButtonDisabled,
     render: decrementButtonRender,
@@ -279,6 +284,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     />
   );
 
+  // Both steppers must target the visible input, whose slot can override the field ID.
   const incrementButton = (
     <BaseNumberField.Increment
       aria-controls={baseProps.id}
@@ -347,7 +353,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const startScrubArea = ownerState.scrubAreaPosition === 'start' && scrubArea;
   const endScrubArea = ownerState.scrubAreaPosition === 'end' && scrubArea;
 
-  // Keep the consumer adornment mounted when controls move. An empty fragment would shrink the label.
+  // Fixed child positions keep consumer adornments mounted when controls move.
+  // An empty start fragment would still count as an adornment and shrink the label.
   const startAdornment =
     startControls || startScrubArea || consumerStartAdornment ? (
       <React.Fragment>
@@ -396,13 +403,12 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
         ...(materialRootComponent && { root: NumberFieldInputRootSlot }),
       }}
       slotProps={materialSlotProps}
-      // InputBase receives render/state through inputProps; its leaf override
-      // preserves the styled input layer for every variant.
+      // Use inputComponent so htmlInput.render keeps the variant's input styles.
       {...(htmlInputRender && { inputComponent: RenderElement })}
       startAdornment={startAdornment}
       endAdornment={endAdornment}
       {...inputStateProps}
-      // Replacement inputs inherit required from FormControl and supply their own group host.
+      // A replacement input inherits required from FormControl to keep it off the group element.
       required={customInput ? undefined : ownerState.required}
       inputProps={finalHtmlInputProps}
     />

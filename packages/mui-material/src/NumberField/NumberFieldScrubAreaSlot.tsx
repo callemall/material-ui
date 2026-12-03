@@ -48,6 +48,7 @@ const NumberFieldScrubArea = styled('span', {
       color: (theme.vars || theme).palette.action.active,
       cursor: 'ew-resize',
       variants: [
+        // Offset the handle's padding when it sits at the outer edge of the input.
         {
           props: ({ ownerState }) =>
             ownerState.scrubAreaPosition === 'start' && ownerState.controlsPosition !== 'split',

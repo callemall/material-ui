@@ -84,8 +84,8 @@ const NumberField = React.forwardRef(function NumberField(
   const hasHelperText = helperText != null && helperText !== '' && helperText !== false;
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
 
-  // Resolve at each slot so callbacks retain that slot's owner state, including
-  // position for adornments. useSlot consumes the cleared component prop.
+  // Defer callbacks so split controls receive their own position in ownerState.
+  // Clear `component` so useSlot preserves the element chosen through `render`.
   const slotProps: NonNullable<NumberFieldProps['slotProps']> = Object.fromEntries(
     Object.entries(slotPropsProp).map(([slotName, slotProp]) => [
       slotName,
@@ -138,6 +138,8 @@ const NumberField = React.forwardRef(function NumberField(
       readOnly={readOnly}
       required={required}
       render={(baseProps, baseState) => {
+        // Base UI tracks scrubbing and can inherit disabled from Field.Root. Copy its flags
+        // while keeping the original value and defaultValue props available to slot callbacks.
         const resolvedOwnerState = {
           ...ownerState,
           disabled: baseState.disabled,
@@ -147,6 +149,7 @@ const NumberField = React.forwardRef(function NumberField(
         };
         const classes = getUtilityClasses(resolvedOwnerState);
 
+        // Use the IDs from rendered slots so aria-describedby and htmlFor still point to them.
         const helperTextProps = resolveRenderedSlotProps(
           resolveComponentProps(slotProps.formHelperText, resolvedOwnerState) ?? {},
           slots.formHelperText,
@@ -192,6 +195,7 @@ const NumberField = React.forwardRef(function NumberField(
             externalForwardedProps={externalForwardedProps}
           >
             <BaseNumberField.Input
+              // External forms need the visible input for native validation and Enter submission.
               form={form}
               {...(nativeInputId != null && { id: nativeInputId })}
               render={(inputBaseProps, inputBaseState) => (

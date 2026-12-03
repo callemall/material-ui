@@ -41,7 +41,8 @@ const NumberFieldFormHelperText = styled(FormHelperText, {
   slot: 'formHelperText',
 })({});
 
-// This component is a placeholder for FormControl to correctly set the shrink label state on SSR.
+// FormControl inspects its direct Input children to initialize label shrink during SSR.
+// The actual input is nested, so this marker exposes its value and start adornment.
 function SSRInitialFilled(_: { value: string; startAdornment?: React.ReactNode }) {
   return null;
 }
@@ -104,7 +105,7 @@ const NumberFieldRootSlot = React.forwardRef(
     const { render: inputLabelRender, ...inputLabelProps } = inputLabelSlotProps;
     const { render: formHelperTextRender, ...formHelperTextProps } = formHelperTextSlotProps;
 
-    // FormControl needs the adornment before effects run to initialize label shrink.
+    // A split stepper or a start scrub handle also occupies the label's space.
     const adornedStart =
       ownerState.controlsPosition === 'split' ||
       ownerState.scrubAreaPosition === 'start' ||

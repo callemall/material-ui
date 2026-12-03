@@ -41,6 +41,8 @@ export function getRenderElementProps<State extends BaseNumberField.Root.State>(
   renderState: State,
   replacementSlot?: React.ElementType,
 ) {
+  // A replacement slot owns its element. For a default slot, pass RenderElement through
+  // its `component` or `as` prop so the consumer's render keeps the slot's styles.
   if (!render || replacementSlot) {
     return undefined;
   }

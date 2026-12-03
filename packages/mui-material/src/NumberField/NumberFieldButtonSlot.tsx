@@ -37,7 +37,7 @@ function NumberFieldButtonSlot(props: NumberFieldButtonProps) {
   // mergeProps composes handlers, classes, and styles, but not refs.
   const ref = useForkRef(baseProps.ref, buttonProps.ref);
 
-  // Material should also display read-only controls as unavailable.
+  // Base UI includes min/max bounds in each button's disabled state. Read-only disables both.
   const disabled = baseState.disabled || baseState.readOnly;
   const size = buttonProps.size ?? materialProps.size;
 
@@ -80,7 +80,7 @@ function NumberFieldButtonSlot(props: NumberFieldButtonProps) {
         nativeButton: buttonProps.nativeButton ?? true,
       })}
       {...(buttonProps.nativeButton === false && {
-        // Base UI owns keyboard activation for non-native steppers.
+        // Base UI handles Enter and Space. A second click from ButtonBase would step twice.
         onKeyDown(event: StepperKeyboardEvent) {
           mergedProps.onKeyDown?.(event);
           if (

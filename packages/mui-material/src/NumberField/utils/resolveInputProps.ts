@@ -56,6 +56,7 @@ export default function resolveInputProps(
       ...materialInputProps,
       slotProps: materialSlotProps,
     },
+    // Base UI formats the visible text and uses a separate named input to submit the raw number.
     nativeSlotProps: omitNullishEventHandlers(
       nativeSlotProps,
       ([key]) => key !== 'value' && key !== 'defaultValue' && key !== 'type' && key !== 'name',

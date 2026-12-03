@@ -26,6 +26,7 @@ const NumberFieldInputRootSlot = React.forwardRef(function NumberFieldInputRootS
     <BaseNumberField.Group
       {...other}
       ref={ref}
+      // Custom roots receive ownerState for styling. Keep it off native elements.
       render={Root ? <Root {...(typeof Root !== 'string' && { ownerState })} /> : render}
     />
   );
