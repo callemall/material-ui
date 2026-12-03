@@ -56,9 +56,8 @@ describe('parseSlotsAndClasses', () => {
     { generic: true, overridable: false },
     { generic: true, overridable: true },
     { generic: false, overridable: false },
-    { generic: true, overridable: false, subpathOnly: true },
-  ].forEach(({ generic, overridable, subpathOnly = false }) => {
-    it(`extracts ${generic ? 'inherited generic' : 'local'} classes from ${overridable ? 'OverridableComponent' : 'forwardRef'} props${subpathOnly ? ' without a root export' : ''}`, () => {
+  ].forEach(({ generic, overridable }) => {
+    it(`extracts ${generic ? 'inherited generic' : 'local'} classes from ${overridable ? 'OverridableComponent' : 'forwardRef'} props`, () => {
       fs.writeFileSync(
         path.join(directory, 'Menu2.tsx'),
         `import * as React from 'react';
@@ -97,7 +96,7 @@ describe('parseSlotsAndClasses', () => {
       const typescriptProject = createTypeScriptProject({
         name: 'fixture',
         rootPath: directory,
-        entryPointPath: subpathOnly ? 'index.ts' : 'Menu2.tsx',
+        entryPointPath: 'index.ts',
       });
       const { slots, classes } = parseSlotsAndClasses({
         typescriptProject: getComponentTypeScriptProject(

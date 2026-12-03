@@ -13,9 +13,7 @@ export default function getComponentTypeScriptProject(
     return project;
   }
 
-  const sourceFile =
-    project.program.getSourceFile(filename.replace(/\.jsx?$/, '.d.ts')) ??
-    project.program.getSourceFile(filename);
+  const sourceFile = project.program.getSourceFile(filename);
   const moduleSymbol = sourceFile && project.checker.getSymbolAtLocation(sourceFile);
   if (!moduleSymbol) {
     return project;

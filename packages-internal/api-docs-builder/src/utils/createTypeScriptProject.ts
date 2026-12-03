@@ -31,8 +31,6 @@ export interface CreateTypeScriptProjectOptions {
    * Use an array to target more than one entrypoint.
    *
    * @example 'src/index.d.ts'
-   * @example ['src/index.d.ts', 'src/PigmentStack/PigmentStack.tsx']
-   *          `PigmentStack` cannot be included in the `index.d.ts` file because it is using Pigment CSS specific API.
    */
   entryPointPath?: string | string[];
   /**
@@ -97,17 +95,18 @@ export const createTypeScriptProject = (
       const sourceFile = program.getSourceFile(entryPointPath);
 
       const pathData = path.parse(entryPointPath);
-      const entryExports = checker.getExportsOfModule(checker.getSymbolAtLocation(sourceFile!)!);
-      const defaultExport = entryExports.find((symbol) => symbol.name === 'default');
 
       exports = {
         ...exports,
-        ...Object.fromEntries(entryExports.map((symbol) => [symbol.name, symbol])),
-        ...(pathData.name !== 'index' &&
-          defaultExport && {
-            // use the default export when the entrypoint is not `index`.
-            [pathData.name]: defaultExport,
+        ...Object.fromEntries(
+          checker.getExportsOfModule(checker.getSymbolAtLocation(sourceFile!)!).map((symbol) => {
+            return [symbol.name, symbol];
           }),
+        ),
+        ...(pathData.name !== 'index' && {
+          // use the default export when the entrypoint is not `index`.
+          [pathData.name]: checker.getSymbolAtLocation(sourceFile!)!,
+        }),
       };
     });
   } else {

@@ -13,7 +13,7 @@ describe('getComponentTypeScriptProject', () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mui-component-project-'));
     fs.writeFileSync(
       path.join(directory, 'tsconfig.build.json'),
-      JSON.stringify({ compilerOptions: { strict: true, types: [], noLib: true, allowJs: true } }),
+      JSON.stringify({ compilerOptions: { strict: true, types: [], noLib: true } }),
     );
     fs.writeFileSync(path.join(directory, 'index.ts'), 'export const Existing = {};');
   });
@@ -72,39 +72,6 @@ describe('getComponentTypeScriptProject', () => {
 
     expect(project.exports.Menu2.valueDeclaration!.getText()).to.equal(
       'export function Menu2() {}',
-    );
-  });
-
-  it('resolves a JavaScript component from its companion declaration file', () => {
-    const declarationFilename = path.join(directory, 'Menu2.d.ts');
-    fs.writeFileSync(declarationFilename, 'export default function Menu2(): void;');
-    const project = getComponentTypeScriptProject(
-      createProject(),
-      path.join(directory, 'Menu2.js'),
-      'Menu2',
-    );
-
-    expect(project.exports.Menu2.valueDeclaration!.getSourceFile().fileName).to.equal(
-      declarationFilename,
-    );
-  });
-
-  it('prefers the companion declaration when both files are in the program', () => {
-    const filename = path.join(directory, 'Menu2.js');
-    const declarationFilename = path.join(directory, 'Menu2.d.ts');
-    fs.writeFileSync(filename, 'export default function Menu2() {}');
-    fs.writeFileSync(declarationFilename, 'export default function Menu2(): void;');
-    const project = createTypeScriptProject({
-      name: 'fixture',
-      rootPath: directory,
-      entryPointPath: 'index.ts',
-      files: [path.join(directory, 'index.ts'), filename, declarationFilename],
-    });
-    expect(project.program.getSourceFile(filename)).not.to.equal(undefined);
-
-    const componentProject = getComponentTypeScriptProject(project, filename, 'Menu2');
-    expect(componentProject.exports.Menu2.valueDeclaration!.getSourceFile().fileName).to.equal(
-      declarationFilename,
     );
   });
 
