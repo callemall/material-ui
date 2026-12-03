@@ -145,6 +145,21 @@ describe('the changelog', () => {
       ]);
     });
 
+    it('lists a pull request that a bot opened and someone marked for a cherry-pick', () => {
+      const changelog = generate({
+        changes: [
+          change(49570, '[docs][autocomplete] Bump react-window and fix the demos', {
+            labels: ['docs', 'dependencies', 'needs cherry-pick', 'v9.x'],
+            author: bot('code-infra-renovate[bot]'),
+          }),
+        ],
+      });
+
+      expect(getSection(changelog, '### Docs')).toEqual([
+        '- [autocomplete] Bump react-window and fix the demos (#49570) @code-infra-renovate[bot]',
+      ]);
+    });
+
     it('leaves out other pull requests that a bot opened', () => {
       const changelog = generate({
         changes: [

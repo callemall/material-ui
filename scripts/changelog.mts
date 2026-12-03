@@ -23,6 +23,7 @@ const CORE = 'Core';
 
 const RELEASE_LABEL = 'release';
 const CHERRY_PICK_LABEL = 'cherry-pick';
+const NEEDS_CHERRY_PICK_LABEL = 'needs cherry-pick';
 const BREAKING_LABEL = 'breaking change';
 const DOCS_LABEL = 'docs';
 const PACKAGE_LABEL = 'package';
@@ -121,14 +122,19 @@ function getGroup({ title, labels }: ChangelogChange) {
   return getPackagePrefix(first) ?? getComponentPackage(first) ?? MATERIAL;
 }
 
-/** Without bot pull requests, but with the cherry-picks that bots open. */
+/**
+ * Without pull requests opened by bots, like the auditor's, which the collector keeps. Cherry-picks
+ * and pull requests marked for one stay, as in the collector.
+ */
 function isListed({ title, labels, pullRequest }: ChangelogChange) {
   const [first] = parseTitle(title).prefixes;
+  const isBackported =
+    labels.includes(CHERRY_PICK_LABEL) || labels.includes(NEEDS_CHERRY_PICK_LABEL);
 
   return (
     !labels.includes(RELEASE_LABEL) &&
     !(first && matchPrefix(first, [WEBSITE_PREFIX])) &&
-    (labels.includes(CHERRY_PICK_LABEL) || !pullRequest?.openedBy?.isBot)
+    (isBackported || !pullRequest?.openedBy?.isBot)
   );
 }
 

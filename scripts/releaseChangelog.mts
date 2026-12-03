@@ -33,8 +33,6 @@ if (values.help) {
   try {
     const data = await fetchChangelogData({
       repo: REPO,
-      // The renderer leaves bots out itself, to keep the cherry-picks they open.
-      excludeBots: [],
       lastRelease: values.lastRelease,
       release: values.release,
     });
