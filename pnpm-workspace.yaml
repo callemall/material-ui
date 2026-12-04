@@ -43,7 +43,7 @@ overrides:
   # Bundled twice in the docs build
   'docs>react-is': '19.3.1'
   # Migrated from package.json "resolutions" (pnpm 11 ignores that field).
-  caniuse-lite: '^1.0.30001826'
+  caniuse-lite: '^1.0.30001829'
   '@types/node': '22.20.7'
   cross-fetch: '^4.1.0'
   '@pigment-css/react': '0.0.31'
