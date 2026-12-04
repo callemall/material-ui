@@ -15,6 +15,7 @@ export {
   resolveBreakpointValues as unstable_resolveBreakpointValues,
 } from './breakpoints';
 export { default as compose } from './compose';
+export type { ComposedStyleFunction } from './compose';
 export { default as display } from './display';
 export type * from './display';
 export { default as flexbox } from './flexbox';
@@ -81,6 +82,7 @@ export type {
 export { default as shape } from './createTheme/shape';
 export type * from './createTheme/shape';
 export { default as useThemeProps, getThemeProps } from './useThemeProps';
+export type { ThemeWithProps, ThemedProps } from './useThemeProps';
 export { default as useTheme } from './useTheme';
 export { default as useThemeWithoutDefault } from './useThemeWithoutDefault';
 export type * from './useThemeWithoutDefault';
