@@ -1,0 +1,590 @@
+{
+  "DialogA11yFullScreen": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "pass",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "duplicate-id-aria": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  },
+  "DialogA11yKnownGaps": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "incomplete",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "incomplete",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "pass",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  },
+  "DialogA11yOpen": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "pass",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "duplicate-id-aria": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  },
+  "DialogA11yScroll": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "incomplete",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "duplicate-id-aria": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "link-in-text-block": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "link-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "scrollable-region-focusable": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  },
+  "DialogA11yScrollBody": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "pass",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "duplicate-id-aria": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "scrollable-region-focusable": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  },
+  "DialogA11yScrollText": {
+    "rules": {
+      "aria-allowed-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-conditional-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-deprecated-role": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-hidden-focus": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-prohibited-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-required-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-roles": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "aria-valid-attr-value": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "avoid-inline-spacing": {
+        "status": "pass",
+        "tags": [
+          "wcag21aa"
+        ]
+      },
+      "button-name": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "color-contrast": {
+        "status": "incomplete",
+        "tags": [
+          "wcag2aa"
+        ]
+      },
+      "duplicate-id-aria": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "nested-interactive": {
+        "status": "pass",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "scrollable-region-focusable": {
+        "status": "fail",
+        "tags": [
+          "wcag2a"
+        ]
+      },
+      "target-size": {
+        "status": "pass",
+        "tags": [
+          "wcag22aa"
+        ]
+      }
+    }
+  }
+}
