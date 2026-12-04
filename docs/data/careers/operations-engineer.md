@@ -29,7 +29,7 @@ The majority of our work is asynchronous, and we rely on written communication t
 We're radically transparent: a lot of our work happens in public.
 Each contributor has the freedom to decide how and when they work, and that work is primarily self-directed: it's your responsibility to define and complete your own tasks in a timely manner.
 
-For additional details about the culture, you can check our [careers](https://mui.com/careers/) and [about](https://mui.com/about/) pages and also our [public Handbook](https://mui-org.notion.site).
+For additional details about the culture, you can check our [careers](https://mui.com/careers/) and [about](https://mui.com/about/) pages and also our [public Handbook](https://mui-org.notion.site/).
 
 ## Why we're hiring
 
@@ -70,7 +70,8 @@ Depending on the day, you'll:
 
 ### Required
 
-- **High-agency & Cross-functional judgment:** Self-directed problem solver who thrives in ambiguity and can prioritize among many opportunities. See [Manager of one](https://mui-org.notion.site/Managers-of-one-00432bb0f6cf4667ae4ce9dd4cca23d3).
+- **High-agency & Cross-functional judgment:** Self-directed problem solver who thrives in ambiguity and can prioritize among many opportunities.
+  See [Manager of one](https://mui-org.notion.site/Managers-of-one-00432bb0f6cf4667ae4ce9dd4cca23d3).
 - **High conscientiousness & Detail rigor:** Strong commitment to eventually reach no-defect execution; double-checks everything, maintains clean documentation, focuses on friction-free user experiences.
 - **Modern business Tech Stack management (CIO/RevOps):** Technical mastery over core SaaS ecosystems (Salesforce/HubSpot, Stripe, NetSuite/Xero, Segment, GitHub/npm APIs).
 - **Systems & Process engineering (Lean/Systems thinking):** Ability to map cross-functional workflows, spot operational bottlenecks, and apply Lean principles to eliminate non-value-added steps.
