@@ -46,6 +46,7 @@ export default function FullScreenDialog() {
         slots={{
           transition: Transition,
         }}
+        aria-labelledby="full-screen-dialog-title"
       >
         <AppBar sx={{ position: 'relative' }}>
           <Toolbar>
@@ -57,7 +58,12 @@ export default function FullScreenDialog() {
             >
               <CloseIcon />
             </IconButton>
-            <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
+            <Typography
+              id="full-screen-dialog-title"
+              sx={{ ml: 2, flex: 1 }}
+              variant="h6"
+              component="h2"
+            >
               Sound
             </Typography>
             <Button autoFocus color="inherit" onClick={handleClose}>
