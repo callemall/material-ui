@@ -241,7 +241,7 @@ Without such an `id`, the menu does not open on hover.
 ## Controlled menu
 
 Pass `open` and `onOpenChange` to `Menu` to control the open state.
-The trigger still sets the ARIA attributes and receives focus when the menu closes.
+Keep `MenuTrigger` to connect the button to the popup and preserve keyboard navigation.
 
 {{"component": "file://./demos/controlled/index.ts"}}
 
@@ -267,22 +267,26 @@ On a modal menu, a second trigger click also reports `outside-press`, so the exa
 
 ### Without a trigger
 
-Omit `MenuTrigger` and pass `anchor` to `MenuPopup` to position it against an element that you control, the same as `anchorEl` in the current Menu.
-The menu can't connect to that element, so you do the wiring:
+Use `MenuTrigger` for the button that opens the menu. It can be anywhere inside the same `Menu` in the React tree, not just next to `MenuPopup`.
+If you cannot use a trigger, pass `anchor` to `MenuPopup` to set its position, as with `anchorEl` in the classic Menu.
+In that case, connect the element to the popup yourself:
 
 - Add `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` to the element. Set the matching `id` on `MenuPopup`.
 - Give `MenuPopup` an accessible name with `aria-label` or `aria-labelledby`.
 - Pass `finalFocus` to `MenuPopup` to return focus to the element when the menu closes. Otherwise, focus can move to an unrelated element. `finalFocus` does not move focus from an element outside the menu, for example from a field in a Dialog that an item opens.
 
-This wiring does not provide the keyboard behavior of `MenuTrigger`.
 If the external button only uses `onClick` to open the menu, Enter focuses the menu container, not the first item.
 ArrowDown and ArrowUp do not open the menu.
-Use `MenuTrigger` for keyboard opening and initial item focus; `finalFocus` only controls focus on close.
+Without `MenuTrigger`, pressing Tab can move focus out of the menu without closing it.
+`finalFocus` does not change this behavior: it only controls where focus goes when the menu closes.
 
 ## Max height menu
 
 The menu limits its height to the viewport and to the space available at the anchor, and scrolls its content.
 To set a smaller limit with the `sx` prop on `MenuPopup`, use `min(320px, var(--available-height))` to keep it within short screens.
+
+Set the `--Menu2-listPadding` CSS variable on `MenuPopup` to change the padding above and below the items. The default is 8px.
+Press End, then Home in this example. The 16px padding stays visible at both ends.
 
 {{"component": "file://./demos/long/index.ts"}}
 

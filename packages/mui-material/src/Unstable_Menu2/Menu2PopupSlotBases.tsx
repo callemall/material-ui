@@ -4,6 +4,9 @@ import memoTheme from '../utils/memoTheme';
 import Paper from '../Paper';
 import { menu2PopupClasses, menu2SubmenuPopupClasses } from './menu2Classes';
 
+// Keep the list padding visible when keyboard navigation scrolls an item into view.
+const listPadding = 'var(--Menu2-listPadding, 8px)';
+
 // The bases apply the MuiMenu2Popup theme styles. The submenu wrappers add the
 // MuiMenu2SubmenuPopup styles after them, and sx runs on the outermost component.
 /**
@@ -39,6 +42,7 @@ export const Menu2RootBase = styled(Paper, { name: 'MuiMenu2Popup', slot: 'root'
   // and the space available at the anchor, not to its parent's height.
   maxHeight: 'min(calc(100vh - 96px), var(--available-height))',
   overflowY: 'auto',
+  scrollPaddingBlock: listPadding,
   // Grow uses the origin that Base UI sets on the positioner.
   transformOrigin: 'var(--transform-origin)',
 });
@@ -47,7 +51,8 @@ export const Menu2ListBase = styled('div', { name: 'MuiMenu2Popup', slot: 'list'
   position: 'relative',
   // The margin and list style also reset a `ul` from `slotProps.list.render`.
   margin: 0,
-  padding: '8px 0',
+  paddingBlock: listPadding,
+  paddingInline: 0,
   listStyle: 'none',
   // The items, not the list, show focus.
   outline: 0,

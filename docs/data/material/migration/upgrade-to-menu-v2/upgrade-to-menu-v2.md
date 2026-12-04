@@ -386,7 +386,7 @@ These item props work as before:
 These `MenuList` props move or change:
 
 - `MenuList.disableListWrap` becomes `loopFocus` on `Menu` (default `true`), with the value inverted.
-- `MenuList.disablePadding` becomes `slotProps.list.sx` on `MenuPopup`, for example `sx: { py: 0 }`.
+- To replace `MenuList.disablePadding`, set `sx={{ '--Menu2-listPadding': '0px' }}` on `MenuPopup`.
   The `list` slot is a plain `div`, so it has no `disablePadding` prop.
 - `slotProps.list.component` becomes `slotProps.list.render`, for example `render: <section />`.
 - Naming attributes on `slotProps.list` move to `MenuPopup`.
@@ -467,7 +467,7 @@ The `menu2PopupClasses` and `menu2SubmenuPopupClasses` exports provide these cla
 
 The Menu v2 list is a plain `div`, so `MuiList` theme styles and default props do not apply to it.
 To keep these styles on the menu list, copy them to `styleOverrides.list` on `MuiMenu2Popup`.
-For example, to replace a global `disablePadding` default, set `padding: 0` there.
+To replace a global `disablePadding` default, set `'--Menu2-listPadding': '0px'` on `MuiMenu2Popup.styleOverrides.root`.
 In the same way, `MuiListItemIcon` theme styles and default props do not apply to the start adornments and the checkbox and radio indicators.
 The `.MuiListItemIcon-root` selectors also do not match them, for example in item styles that you copy from `MuiMenuItem`.
 Copy these styles to `styleOverrides.startAdornment` on `MuiMenu2Item`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
@@ -581,8 +581,8 @@ These changes are intentional and mostly bring the menu in line with the [WAI-AR
   A modal menu blocks outside clicks with an internal layer.
   See [Backdrop](#backdrop).
 - **Tab while open:** Menu closes, and focus returns to the trigger.
-  Menu v2 closes, and focus moves to the next element.
-  Shift+Tab also closes Menu v2, and focus returns to the trigger.
+  With `MenuTrigger`, Tab closes Menu v2 and moves focus to the next element. Shift+Tab closes it and returns focus to the trigger.
+  [Without a trigger](/material-ui/react-menu2/#without-a-trigger), Tab can move focus out of the menu without closing it.
 - **Submenus:** Menu doesn't support them.
   Menu v2 opens them on mouse hover after 100 ms, touch tap, or keyboard activation.
 

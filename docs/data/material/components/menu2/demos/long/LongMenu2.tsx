@@ -46,7 +46,11 @@ export default function LongMenu2() {
     <Menu>
       <MenuTrigger render={<Button>Country</Button>} />
       <MenuPopup
-        sx={{ maxHeight: 'min(320px, var(--available-height))', width: 240 }}
+        sx={{
+          maxHeight: 'min(320px, var(--available-height))',
+          width: 240,
+          '--Menu2-listPadding': '16px',
+        }}
       >
         {countries.map((country) => (
           <MenuItem key={country}>{country}</MenuItem>

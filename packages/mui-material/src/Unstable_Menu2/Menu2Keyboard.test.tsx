@@ -80,6 +80,49 @@ describe('Menu2 keyboard accessibility', () => {
     );
   });
 
+  [undefined, '16px', '0px'].forEach((padding) => {
+    it.skipIf(isJsdom())(
+      `keeps the ${padding ?? 'default'} list padding visible with Home and End`,
+      async () => {
+        const { user } = render(
+          <Menu2>
+            <Menu2Trigger render={<Button disableRipple>Actions</Button>} />
+            <Menu2Popup
+              slots={{ transition: null }}
+              sx={{ maxHeight: 100, '--Menu2-listPadding': padding }}
+            >
+              {['Cut', 'Copy', 'Paste', 'Rename', 'Archive', 'Delete'].map((name) => (
+                <Menu2Item key={name}>{name}</Menu2Item>
+              ))}
+            </Menu2Popup>
+          </Menu2>,
+        );
+        await act(async () => screen.getByRole('button', { name: 'Actions' }).focus());
+        await user.keyboard('{ArrowDown}');
+        const popup = await screen.findByRole('menu', { name: 'Actions' });
+        const first = screen.getByRole('menuitem', { name: 'Cut' });
+        const last = screen.getByRole('menuitem', { name: 'Delete' });
+        await waitFor(() => expect(first).toHaveFocus());
+        expect(popup.scrollHeight).to.be.greaterThan(popup.clientHeight);
+        const expectedGap = parseFloat(padding ?? '8px');
+
+        await user.keyboard('{End}');
+        await waitFor(() => {
+          expect(last).toHaveFocus();
+          const gap = popup.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+          expect(gap).to.be.closeTo(expectedGap, 1);
+        });
+
+        await user.keyboard('{Home}');
+        await waitFor(() => {
+          expect(first).toHaveFocus();
+          const gap = first.getBoundingClientRect().top - popup.getBoundingClientRect().top;
+          expect(gap).to.be.closeTo(expectedGap, 1);
+        });
+      },
+    );
+  });
+
   [false, true].forEach((shift) => {
     it.skipIf(isJsdom())(
       `moves focus past the popup guards with ${shift ? 'Shift+Tab' : 'Tab'}`,

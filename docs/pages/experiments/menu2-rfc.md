@@ -200,7 +200,7 @@ A browser benchmark compared the classic Menu and the successor. The Menu2 tests
 Keep these differences and document them:
 
 - **Initial focus:** keep Base UI's pointer-open behavior. No item is ready for accidental Enter activation. This differs from the [APG menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/), which places focus on an item when a menu opens. Menu has no public `initialFocus` prop, so matching the classic behavior would require a local focus override.
-- **Disabled items and Tab:** focusable disabled items and Tab leaving the menu follow the APG pattern.
+- **Disabled items and Tab:** disabled items remain focusable. With `Menu2Trigger`, Tab closes the menu and moves focus out, as in the APG pattern. See [Without a trigger](/material-ui/react-menu2/#without-a-trigger) for the keyboard differences with an external anchor.
 - **Page treatment:** Menu2 does not use Material's modal stack. It shares only the page scroll lock with Modal and does not set `aria-hidden` on siblings. The absence of sibling `aria-hidden` is a DOM observation, not a complete screen-reader accessibility test.
 - **Modality:** `modal` defaults to `true`. A modal menu locks page scroll for mouse, keyboard, and touch input, and an internal layer blocks outside clicks. Menus opened by hover are non-modal.
 
@@ -463,7 +463,7 @@ This example follows the system preference. The playground also shows the theme 
 | `focusVisibleClassName`, `onFocusVisible`, `action.focusVisible()` | No dedicated Menu2 equivalents          | Use `.Mui-focusVisible` for the keyboard focus indicator. The highlighted state also includes pointer navigation.                                 |
 | `MenuList.disableListWrap`                                         | `loopFocus`, default `true`             | Inverse boolean.                                                                                                                                  |
 | `MenuList.autoFocus` / `autoFocusItem` / `variant`                 | No direct equivalent                    | Initial focus follows Base UI behavior.                                                                                                           |
-| `MenuList.disablePadding`, `subheader`                             | `slotProps.list`, group and label parts | For `disablePadding`, set `sx: { py: 0 }` on the list. Use semantic groups for labeled sections.                                                  |
+| `MenuList.disablePadding`, `subheader`                             | `Menu2Popup` styles, groups, and labels | For `disablePadding`, set `--Menu2-listPadding` to `0px` on the popup. Use semantic groups for labeled sections.                                  |
 
 </details>
 
