@@ -12,7 +12,7 @@ const pages: MuiPage[] = [
       {
         pathname: '/material-ui/getting-started/coding-agents',
         newFeature: true,
-        title: 'Coding Agents',
+        title: 'Coding agents',
       },
       { pathname: '/material-ui/getting-started/usage' },
       { pathname: '/material-ui/getting-started/mcp', newFeature: true, title: 'MCP' },
