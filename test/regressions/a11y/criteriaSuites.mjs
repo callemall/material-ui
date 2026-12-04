@@ -19,6 +19,7 @@ export const CSS_LAYOUT_SUITES = [
   },
   { component: 'Button', route: '/docs-components-buttons/BasicButtons' },
   { component: 'ButtonGroup', route: '/docs-components-button-group/VariantButtonGroup' },
+  { component: 'Card', route: '/a11y-cards/CardA11yStates' },
   { component: 'Checkbox', route: '/docs-components-checkboxes/Checkboxes' },
   { component: 'Chip', route: '/docs-components-chips/ChipsArray' },
   {

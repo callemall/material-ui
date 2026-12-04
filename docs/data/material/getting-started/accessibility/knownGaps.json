@@ -138,5 +138,11 @@
       { "component": "IconButton", "note": "`loading`" }
     ],
     "workaround": "Move focus to a nearby element before you set `loading`, and back when it ends"
+  },
+  {
+    "gap": "The default outlined Card boundary is below 3:1 when used as a necessary visual cue",
+    "criteria": ["1.4.11"],
+    "affected": ["Card"],
+    "workaround": "Use a contrasting border or another visible cue when the boundary is needed to identify the Card."
   }
 ]
