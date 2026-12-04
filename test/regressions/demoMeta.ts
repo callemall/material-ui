@@ -622,6 +622,43 @@ export const A11Y_RULES: A11yRule[] = [
     assertions: 'all',
     skipAssertions: ['color-contrast'],
   },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/dialogs/`. The docs demos
+  // render a closed Dialog, so the fixtures render open Dialogs, and their results go
+  // into `dialogs.a11y.json`. `DialogA11yInteraction` is not enrolled: it starts closed,
+  // and it exists for the Playwright keyboard tests.
+  {
+    test: 'test/regressions/a11y/fixtures/dialogs/{DialogA11yOpen,DialogA11yFullScreen,DialogA11yScrollBody}',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `color-contrast` is recorded but not asserted. The scroll container clips the last
+  // visible lines, so axe cannot resolve their background and returns `incomplete`.
+  // No fixture renders dark mode: there, the paper has a gradient overlay that axe cannot
+  // resolve. `Dialog.test.js` computes the dark-mode ratios.
+  {
+    test: 'test/regressions/a11y/fixtures/dialogs/DialogA11yScroll',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  // `scrollable-region-focusable` is a documented gap (2.1.1) in
+  // `packages/mui-material/src/Dialog/accessibility.md`: with `scroll="paper"`,
+  // DialogContent is the scroll container, and it is not focusable.
+  {
+    test: 'test/regressions/a11y/fixtures/dialogs/DialogA11yScrollText',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast', 'scrollable-region-focusable'],
+  },
+  // A documented gap (4.1.2): a Dialog without a DialogTitle keeps an `aria-labelledby`
+  // that points to no element, and `aria-label` on Dialog goes to the root element.
+  // axe returns `incomplete` for both rules.
+  {
+    test: 'test/regressions/a11y/fixtures/dialogs/DialogA11yKnownGaps',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['aria-prohibited-attr', 'aria-valid-attr-value'],
+  },
   {
     test: `docs/data/material/components/links/{${LINK_A11Y_DEMOS.join(',')}}`,
     enabled: true,

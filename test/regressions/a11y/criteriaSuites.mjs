@@ -27,6 +27,12 @@ export const CSS_LAYOUT_SUITES = [
     // The spinner renders no text, so the report rates 1.4.4 and 1.4.12 not applicable.
     skipCriteria: ['1.4.4', '1.4.12'],
   },
+  {
+    // The docs demos render a closed Dialog, so the layout suite runs on the fixture
+    // with an open Dialog.
+    component: 'Dialog',
+    route: '/a11y-dialogs/DialogA11yOpen',
+  },
   // The badge count is the only documented text inside an IconButton.
   { component: 'IconButton', route: '/docs-components-buttons/IconButtonWithBadge' },
   {
