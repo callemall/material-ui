@@ -261,10 +261,16 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       // https://github.com/mui/material-ui/issues/13485#issuecomment-676048492
       // Clone the event to not override `target` of the original event.
       const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event;
-      const clonedEvent = new (nativeEvent.constructor as typeof Event)(
-        nativeEvent.type,
-        nativeEvent as EventInit,
-      );
+      let clonedEvent: Event;
+      try {
+        clonedEvent = new (nativeEvent.constructor as typeof Event)(
+          nativeEvent.type,
+          nativeEvent as EventInit,
+        );
+      } catch {
+        // Some event types, e.g. TextEvent, can't be constructed.
+        clonedEvent = new Event(nativeEvent.type, nativeEvent as EventInit);
+      }
 
       Object.defineProperty(clonedEvent, 'target', {
         writable: true,

@@ -1483,6 +1483,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     });
   });
 
+  it('should call onChange when the native event cannot be cloned', () => {
+    const handleChange = stub().callsFake((event) => event.target);
+
+    render(<Slider onChange={handleChange} name="change-testing" value={3} />);
+
+    const slider = screen.getByRole('slider');
+    const event = new Event('change', { bubbles: true });
+    Object.defineProperty(event, 'constructor', {
+      value: function IllegalEvent() {
+        throw new TypeError('Illegal constructor');
+      },
+    });
+
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, 4);
+    fireEvent(slider, event);
+
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChange.firstCall.returnValue).to.deep.equal({
+      name: 'change-testing',
+      value: 4,
+    });
+  });
+
   describe('prop: ValueLabelComponent', () => {
     it('receives the formatted value', () => {
       function ValueLabelComponent(props) {
