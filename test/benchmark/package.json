@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "@mui/internal-benchmark": "0.1.1-canary.23",
-    "@playwright/test": "1.65.1",
-    "@types/react": "19.3.0",
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "vite": "^8.3.6"
   }
