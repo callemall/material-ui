@@ -1,4 +1,4 @@
-# Coding Agents
+# Coding agents
 
 <p class="description">Install Material UI agent skills in your coding agent.</p>
 
