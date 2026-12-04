@@ -1,0 +1,147 @@
+{
+  "componentDescription": "Number fields let users enter, format, and adjust numeric values.",
+  "propDescriptions": {
+    "allowOutOfRange": {
+      "description": "If <code>true</code>, values entered by typing or pasting are not clamped to <code>min</code> and <code>max</code>. Stepping with the buttons, keyboard, mouse wheel, or scrub area still respects the bounds."
+    },
+    "allowWheelScrub": {
+      "description": "If <code>true</code>, the mouse wheel adjusts the value while the input is focused and hovered."
+    },
+    "autoFocus": {
+      "description": "If <code>true</code>, the <code>input</code> element is focused during the first mount."
+    },
+    "classes": { "description": "Override or extend the styles applied to the component." },
+    "color": {
+      "description": "The color of the component. It supports both default and custom theme colors, which can be added as shown in the <a href=\"https://mui.com/material-ui/customization/palette/#custom-colors\">palette customization guide</a>."
+    },
+    "controlsPosition": {
+      "description": "The arrangement of the control buttons. Use <code>&#39;end&#39;</code> for horizontal minus/plus buttons at the end, <code>&#39;split&#39;</code> for a minus button at the start and a plus button at the end, <code>&#39;stacked&#39;</code> for up/down chevrons at the end, or <code>false</code> for no control buttons."
+    },
+    "defaultValue": {
+      "description": "The initial numeric value for an uncontrolled field. Omit this prop to start with an empty field. Use <code>value</code> for a controlled field."
+    },
+    "disabled": { "description": "If <code>true</code>, the component is disabled." },
+    "endAdornment": {
+      "description": "Content displayed immediately after the input, such as a unit or a clear button."
+    },
+    "error": { "description": "If <code>true</code>, the field is displayed in an error state." },
+    "form": {
+      "description": "The <code>id</code> of the form that owns the field. Use this prop when the field is rendered outside the form."
+    },
+    "format": {
+      "description": "The <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options\"><code>Intl.NumberFormat</code> options</a> used to format the displayed value. The <code>value</code> prop and value callbacks use numbers or <code>null</code>, regardless of the display format."
+    },
+    "fullWidth": {
+      "description": "If <code>true</code>, the input will take up the full width of its container."
+    },
+    "helperText": { "description": "The helper text content." },
+    "id": {
+      "description": "The <code>id</code> of the visible input, used to associate its label and helper text. If omitted, an ID is generated."
+    },
+    "inputRef": { "description": "A ref to the visible <code>&lt;input&gt;</code> element." },
+    "label": { "description": "The label content." },
+    "largeStep": {
+      "description": "The amount to increment or decrement while holding the Shift key."
+    },
+    "locale": {
+      "description": "The locale or locales used to format and parse the value. Defaults to the runtime&#39;s locale.<br>See <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat\">Intl.NumberFormat</a>."
+    },
+    "margin": {
+      "description": "If <code>dense</code> or <code>normal</code>, will adjust vertical spacing of this and contained components."
+    },
+    "max": {
+      "description": "The upper bound for the numeric value. The increment button is disabled at or above this value."
+    },
+    "min": {
+      "description": "The lower bound for the numeric value. The decrement button is disabled at or below this value."
+    },
+    "name": {
+      "description": "Identifies the field when a form is submitted. The submitted value is the unformatted number."
+    },
+    "onBlur": { "description": "Callback fired when the input loses focus." },
+    "onFocus": { "description": "Callback fired when the input receives focus." },
+    "onValueChange": {
+      "description": "Callback fired when the numeric value changes. Call <code>eventDetails.cancel()</code> to reject the proposed change.",
+      "typeDescriptions": {
+        "value": {
+          "name": "value",
+          "description": "The new numeric value, or <code>null</code> when the input is empty."
+        },
+        "eventDetails": {
+          "name": "eventDetails",
+          "description": "The native <code>event</code> and the <code>reason</code> for the change. Typing a number reports <code>&quot;input-change&quot;</code>, clearing the input reports <code>&quot;input-clear&quot;</code>, and stepping with Arrow Up or Arrow Down reports <code>&quot;keyboard&quot;</code>. Other reasons are <code>&quot;input-blur&quot;</code>, <code>&quot;input-paste&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, and <code>&quot;none&quot;</code>."
+        }
+      }
+    },
+    "onValueCommitted": {
+      "description": "Callback fired when the value is committed. Direct text entry commits on blur. Pointer presses on the stepper buttons and scrub interactions commit on pointer release. Keyboard and mouse wheel steps commit immediately.",
+      "typeDescriptions": {
+        "value": {
+          "name": "value",
+          "description": "The committed numeric value, or <code>null</code> when the input is empty."
+        },
+        "eventDetails": {
+          "name": "eventDetails",
+          "description": "The native <code>event</code> and the <code>reason</code> for the commit. Leaving the field after typing a number reports <code>&quot;input-blur&quot;</code>. Stepping with Arrow Up or Arrow Down reports <code>&quot;keyboard&quot;</code>. Other reasons are <code>&quot;input-clear&quot;</code>, <code>&quot;increment-press&quot;</code>, <code>&quot;decrement-press&quot;</code>, <code>&quot;wheel&quot;</code>, <code>&quot;scrub&quot;</code>, and <code>&quot;none&quot;</code>."
+        }
+      }
+    },
+    "placeholder": { "description": "The short hint displayed in the input when it is empty." },
+    "readOnly": {
+      "description": "If <code>true</code>, the value cannot be changed through user interaction. The input can still receive focus."
+    },
+    "render": {
+      "description": "Replaces the root element while preserving its styles and behavior. Pass an element or a <code>(props, state) =&gt; element</code> callback. Forward the supplied props and ref to the root element. <code>state.value</code> is the current numeric value or <code>null</code>. <code>state.inputValue</code> is the text displayed in the input."
+    },
+    "required": {
+      "description": "If <code>true</code>, a value is required for form submission and the label is marked as required."
+    },
+    "scrubAreaPosition": {
+      "description": "The placement of the drag handle used to adjust the value. Use <code>&#39;start&#39;</code> or <code>&#39;end&#39;</code> to show the handle, or <code>false</code> to hide it. Its position is independent of <code>controlsPosition</code>."
+    },
+    "size": { "description": "The size of the component." },
+    "slotProps": { "description": "The props used for each slot inside." },
+    "slots": { "description": "The components used for each slot inside." },
+    "smallStep": {
+      "description": "The amount to increment or decrement while holding the Alt key (Option on macOS)."
+    },
+    "snapOnStep": {
+      "description": "If <code>true</code>, stepping snaps the value to intervals starting at <code>min</code>, or <code>0</code> if <code>min</code> is omitted. Modifier keys use the corresponding <code>smallStep</code> or <code>largeStep</code> intervals."
+    },
+    "startAdornment": {
+      "description": "Content displayed immediately before the input, such as a currency symbol."
+    },
+    "step": {
+      "description": "The amount to increment or decrement with the buttons, arrow keys, mouse wheel, or scrub area. Set <code>min</code> explicitly to enable step validation on form submission. Set to <code>&quot;any&quot;</code> to disable step validation; interactive stepping then uses <code>1</code>, while the Alt and Shift keys still use <code>smallStep</code> and <code>largeStep</code>."
+    },
+    "sx": {
+      "description": "The system prop that allows defining system overrides as well as additional CSS styles."
+    },
+    "value": {
+      "description": "The controlled numeric value. Use <code>null</code> to display an empty field and <code>onValueChange</code> to update the value."
+    },
+    "variant": { "description": "The variant to use." }
+  },
+  "classDescriptions": {
+    "endAdornment": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the wrapper around the end adornment content"
+    },
+    "startAdornment": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the wrapper around the start adornment content"
+    }
+  },
+  "slotDescriptions": {
+    "controls": "The component that renders each group of stepper buttons.",
+    "decrementButton": "The component that renders the decrement button.",
+    "formHelperText": "The component that renders the helper text.",
+    "htmlInput": "The component that renders the native input element. Use <code>&amp; .MuiNumberField-htmlInput</code> in <code>styleOverrides.root</code> to style it.",
+    "incrementButton": "The component that renders the increment button.",
+    "input": "The component that renders the Material input wrapper.",
+    "inputLabel": "The component that renders the input&#39;s label.",
+    "root": "The component that renders the root. While scrubbing, the root has the <code>MuiNumberField-scrubbing</code> class. Use <code>&amp;.MuiNumberField-scrubbing</code> in <code>styleOverrides.root</code> to style that state.",
+    "scrubArea": "The component that renders the drag handle for adjusting the value.",
+    "scrubAreaCursor": "The component that renders the custom cursor while dragging the scrub area."
+  }
+}
