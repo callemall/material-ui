@@ -7,9 +7,11 @@
       "description": "The color of the component. It supports those theme colors that make sense for this component."
     },
     "disableGutters": {
-      "description": "If <code>true</code>, the List Subheader will not have gutters."
+      "description": "If <code>true</code>, the left and right padding is removed."
     },
-    "inset": { "description": "If <code>true</code>, the List Subheader is indented." },
+    "inset": {
+      "description": "If <code>true</code>, the label aligns with the labels of items that have a start adornment or <code>inset</code>."
+    },
     "render": {
       "description": "The element to render, or a function that returns it. Forward the props, ref, and children to preserve Material styles and accessibility. Applies to the default root only. Use <code>slots.root</code> to replace the styled root."
     },

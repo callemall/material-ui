@@ -8,10 +8,10 @@ import useForkRef from '@mui/utils/useForkRef';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import type { SxProps } from '@mui/system';
-import ListSubheader from '../ListSubheader';
-import type { ListSubheaderOwnProps } from '../ListSubheader';
 import type { Theme } from '../styles';
 import { styled } from '../zero-styled';
+import memoTheme from '../utils/memoTheme';
+import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
@@ -28,16 +28,50 @@ const useUtilityClasses = (ownerState: Menu2GroupLabelProps) => {
   return composeClasses(slots, getMenu2GroupLabelUtilityClass, classes);
 };
 
-const Menu2GroupLabelRoot = styled(ListSubheader, {
+interface Menu2GroupLabelStyleProps {
+  ownerState: Menu2GroupLabelOwnerState;
+}
+
+const Menu2GroupLabelRoot = styled('div', {
   name: 'MuiMenu2GroupLabel',
   slot: 'root',
-})<{ component?: React.ElementType | undefined; ownerState: Menu2GroupLabelOwnerState }>({
-  // Align with inset item labels: the gutter plus the 36px start adornment column.
-  variants: [
-    { props: { inset: true }, style: { paddingLeft: 52 } },
-    { props: { inset: true, disableGutters: true }, style: { paddingLeft: 36 } },
-  ],
-});
+  shouldForwardProp: (prop: string) => rootShouldForwardProp(prop) && prop !== 'color',
+})<Menu2GroupLabelStyleProps>(
+  memoTheme(({ theme }) => ({
+    boxSizing: 'border-box',
+    lineHeight: '48px',
+    // Hide the list marker of an `li` from `render`.
+    listStyle: 'none',
+    color: (theme.vars || theme).palette.text.secondary,
+    fontFamily: theme.typography.fontFamily,
+    fontWeight: theme.typography.fontWeightMedium,
+    fontSize: theme.typography.pxToRem(14),
+    variants: [
+      {
+        props: ({ ownerState }: Menu2GroupLabelStyleProps) => ownerState.color === 'primary',
+        style: { color: (theme.vars || theme).palette.primary.main },
+      },
+      {
+        props: ({ ownerState }: Menu2GroupLabelStyleProps) => ownerState.color === 'inherit',
+        style: { color: 'inherit' },
+      },
+      {
+        props: ({ ownerState }: Menu2GroupLabelStyleProps) => !ownerState.disableGutters,
+        style: { paddingLeft: 16, paddingRight: 16 },
+      },
+      // Align with inset item labels: the gutter plus the 36px start adornment column.
+      {
+        props: ({ ownerState }: Menu2GroupLabelStyleProps) => ownerState.inset,
+        style: { paddingLeft: 52 },
+      },
+      {
+        props: ({ ownerState }: Menu2GroupLabelStyleProps) =>
+          ownerState.inset && ownerState.disableGutters,
+        style: { paddingLeft: 36 },
+      },
+    ],
+  })),
+);
 
 /**
  *
@@ -61,9 +95,9 @@ const Menu2GroupLabel = React.forwardRef(function Menu2GroupLabel(
   const {
     className,
     classes: classesProp,
-    color,
-    disableGutters: disableGuttersProp,
-    inset: insetProp,
+    color = 'default',
+    disableGutters = false,
+    inset = false,
     render: renderProp,
     slots,
     slotProps,
@@ -71,15 +105,10 @@ const Menu2GroupLabel = React.forwardRef(function Menu2GroupLabel(
     style,
     ...other
   } = props;
-  // ListSubheader theme defaults also apply. Resolve them, so the Menu2 inset styles match.
-  const { disableGutters, inset } = useDefaultProps({
-    props: { disableGutters: disableGuttersProp, inset: insetProp },
-    // eslint-disable-next-line mui/material-ui-name-matches-component-name
-    name: 'MuiListSubheader',
-  });
   const ownerState = {
     ...props,
     classes: classesProp,
+    color,
     disableGutters,
     inset,
   };
@@ -101,16 +130,8 @@ const Menu2GroupLabel = React.forwardRef(function Menu2GroupLabel(
           baseProps={renderProps}
           elementType={Menu2GroupLabelRoot}
           ownerState={ownerState}
-          internalForwardedProps={{
-            component: 'div',
-            color,
-            disableGutters,
-            disableSticky: true,
-            inset,
-          }}
           render={renderProp}
           renderState={state}
-          shouldForwardComponentProp
           slots={slots}
           slotProps={{ root: rootSlotProps }}
           sx={sx}
@@ -141,10 +162,7 @@ export interface Menu2GroupLabelSlotProps {
   root?: Menu2RootSlotProps<Menu2GroupLabelOwnerState>['root'] | undefined;
 }
 
-export interface Menu2GroupLabelProps
-  extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
-    Pick<ListSubheaderOwnProps, 'color' | 'disableGutters' | 'inset'> {
+export interface Menu2GroupLabelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'color'> {
   /**
    * The content of the label.
    */
@@ -157,6 +175,21 @@ export interface Menu2GroupLabelProps
    * CSS class applied to the element.
    */
   className?: string | undefined;
+  /**
+   * The color of the component. It supports those theme colors that make sense for this component.
+   * @default 'default'
+   */
+  color?: 'default' | 'inherit' | 'primary' | undefined;
+  /**
+   * If `true`, the left and right padding is removed.
+   * @default false
+   */
+  disableGutters?: boolean | undefined;
+  /**
+   * If `true`, the label aligns with the labels of items that have a start adornment or `inset`.
+   * @default false
+   */
+  inset?: boolean | undefined;
   /**
    * The element to render, or a function that returns it.
    * Forward the props, ref, and children to preserve Material styles and accessibility.
@@ -207,13 +240,13 @@ Menu2GroupLabel.propTypes /* remove-proptypes */ = {
    */
   color: PropTypes.oneOf(['default', 'inherit', 'primary']),
   /**
-   * If `true`, the List Subheader will not have gutters.
+   * If `true`, the left and right padding is removed.
    * @default false
    */
   disableGutters: PropTypes.bool,
   id: PropTypes.string,
   /**
-   * If `true`, the List Subheader is indented.
+   * If `true`, the label aligns with the labels of items that have a start adornment or `inset`.
    * @default false
    */
   inset: PropTypes.bool,

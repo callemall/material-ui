@@ -202,21 +202,16 @@ describe('<Menu2GroupLabel />', () => {
       expect(label).to.have.attribute('aria-hidden', 'true');
       expect(label).to.have.attribute('title', 'Account actions');
       expect(label).to.have.attribute('data-custom', 'value');
-      [
-        classes.root,
-        'MuiListSubheader-root',
-        'external-label',
-        'custom-label',
-        'slot-label',
-      ].forEach((className) => expect(label).to.have.class(className));
+      [classes.root, 'external-label', 'custom-label', 'slot-label'].forEach((className) =>
+        expect(label).to.have.class(className),
+      );
+      expect(label.className).not.to.include('MuiListSubheader');
       expect(getComputedStyle(label).lineHeight).to.equal('48px');
       expect(getComputedStyle(label).paddingLeft).to.equal('16px');
-      expect(label).not.to.have.class('MuiListSubheader-sticky');
       expect(getComputedStyle(label).position).not.to.equal('sticky');
       [
         'color',
         'component',
-        'disableSticky',
         'disableGutters',
         'inset',
         'ownerState',
@@ -279,10 +274,9 @@ describe('<Menu2GroupLabel />', () => {
       expect(group).to.have.attribute('aria-labelledby', label.id);
       expect(label).to.have.attribute('aria-hidden', 'true');
       const styles = getComputedStyle(label);
-      expect(label).to.have.class('MuiListSubheader-root');
+      expect(label.className).not.to.include('MuiListSubheader');
       expect(styles.lineHeight).to.equal('48px');
       expect(styles.paddingLeft).to.equal('16px');
-      expect(label).not.to.have.class('MuiListSubheader-sticky');
       expect(styles.position).not.to.equal('sticky');
       expect(styles.paddingTop).to.equal('13px');
       expect(styles.paddingBottom).to.equal('19px');
@@ -313,7 +307,6 @@ describe('<Menu2GroupLabel />', () => {
         });
         const theme = createTheme({
           components: {
-            MuiListSubheader: { styleOverrides: { root: { paddingTop: '11px' } } },
             MuiMenu2GroupLabel: { styleOverrides: { root: { paddingBottom: '13px' } } },
           },
         });
@@ -358,17 +351,14 @@ describe('<Menu2GroupLabel />', () => {
         expect(label).to.have.attribute('aria-hidden', 'true');
         expect(label).to.have.attribute('data-label', 'slot');
         expect(label).to.have.class(classes.root);
-        expect(label).not.to.have.class('MuiListSubheader-root');
         const styles = getComputedStyle(label);
         expect(styles.lineHeight).not.to.equal('48px');
-        expect(styles.paddingTop).not.to.equal('11px');
         expect(styles.paddingBottom).not.to.equal('13px');
         expect(styles.paddingLeft).not.to.equal('31px');
         expect(renderLabel).not.toHaveBeenCalled();
         [
           'color',
           'component',
-          'disableSticky',
           'disableGutters',
           'inset',
           'internalRender',
@@ -427,35 +417,61 @@ describe('<Menu2GroupLabel />', () => {
     renderCases.forEach(({ name }) => {
       const label = screen.getByText(name);
       expect(label.tagName).to.equal(name === 'Default' ? 'DIV' : 'SPAN');
-      expect(label).to.have.class('MuiListSubheader-colorPrimary');
-      expect(label).to.have.class('MuiListSubheader-inset');
-      expect(label).not.to.have.class('MuiListSubheader-gutters');
-      expect(label).not.to.have.class('MuiListSubheader-sticky');
+      expect(label.className).not.to.include('MuiListSubheader');
       expect(getComputedStyle(label).position).not.to.equal('sticky');
       expect(getComputedStyle(label).paddingLeft).to.equal('36px');
       expect(getComputedStyle(label).paddingRight).to.equal('30px');
       expect(getComputedStyle(label).paddingTop).to.equal('23px');
       expect(getComputedStyle(label).color).to.equal('rgb(1, 2, 3)');
-      ['color', 'disableGutters', 'disableSticky', 'inset', 'ownerState', 'sx'].forEach((prop) =>
+      ['color', 'disableGutters', 'inset', 'ownerState', 'sx'].forEach((prop) =>
         expect(label).not.to.have.attribute(prop),
       );
       expect(
-        label.className.split(/\s+/).filter((className) => className === 'MuiListSubheader-root'),
+        label.className.split(/\s+/).filter((className) => className === classes.root),
       ).to.have.length(1);
     });
   });
 
-  it('keeps ListSubheader theme defaults and overrides with custom roots', () => {
+  it('uses only the color prop for the label color', () => {
+    const theme = createTheme({ palette: { primary: { main: 'rgb(1, 2, 3)' } } });
+    render(
+      <ThemeProvider theme={theme}>
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Group>
+              <Menu2GroupLabel slotProps={{ root: { color: 'primary' } }}>Object</Menu2GroupLabel>
+            </Menu2Group>
+            <Menu2Group>
+              <Menu2GroupLabel
+                color="primary"
+                render={<span />}
+                slotProps={{ root: () => ({ color: 'inherit' }) }}
+              >
+                Callback
+              </Menu2GroupLabel>
+            </Menu2Group>
+          </Menu2Popup>
+        </Menu2>
+      </ThemeProvider>,
+    );
+    expect(getComputedStyle(screen.getByText('Object')).color).to.equal('rgba(0, 0, 0, 0.6)');
+    expect(getComputedStyle(screen.getByText('Callback')).color).to.equal('rgb(1, 2, 3)');
+    ['Object', 'Callback'].forEach((name) =>
+      expect(screen.getByText(name)).not.to.have.attribute('color'),
+    );
+  });
+
+  it('does not apply MuiListSubheader theme defaults, styles, or variants', () => {
     const theme = createTheme({
       components: {
         MuiListSubheader: {
-          defaultProps: {
-            color: 'primary',
-            disableGutters: true,
-            inset: true,
-            disableSticky: false,
+          defaultProps: { color: 'primary', disableGutters: true, inset: true },
+          styleOverrides: {
+            root: { backgroundColor: 'rgb(9, 8, 7)' },
+            colorInherit: { fontStyle: 'italic' },
+            gutters: { paddingRight: '7px' },
+            inset: { paddingBottom: '5px' },
           },
-          styleOverrides: { root: { backgroundColor: 'rgb(9, 8, 7)' } },
           variants: [{ props: { inset: true }, style: { paddingTop: '11px' } }],
         },
       },
@@ -468,62 +484,46 @@ describe('<Menu2GroupLabel />', () => {
               <Menu2GroupLabel>Default</Menu2GroupLabel>
             </Menu2Group>
             <Menu2Group>
-              <Menu2GroupLabel
-                color="inherit"
-                disableGutters={false}
-                inset={false}
-                render={<span />}
-              >
-                Override
-              </Menu2GroupLabel>
-            </Menu2Group>
-            <Menu2Group>
               <Menu2GroupLabel render={<span />}>Element</Menu2GroupLabel>
             </Menu2Group>
             <Menu2Group>
               <Menu2GroupLabel render={(props) => <span {...props} />}>Callback</Menu2GroupLabel>
             </Menu2Group>
+            <Menu2Group>
+              <Menu2GroupLabel color="inherit" inset>
+                Explicit
+              </Menu2GroupLabel>
+            </Menu2Group>
           </Menu2Popup>
         </Menu2>
       </ThemeProvider>,
     );
-    ['Default', 'Element', 'Callback'].forEach((name) => {
+    ['Default', 'Element', 'Callback', 'Explicit'].forEach((name) => {
       const label = screen.getByText(name);
-      expect(label.tagName).to.equal(name === 'Default' ? 'DIV' : 'SPAN');
-      expect(label).to.have.class(classes.root);
-      expect(label).to.have.class('MuiListSubheader-root');
-      expect(label).to.have.class('MuiListSubheader-colorPrimary');
-      expect(label).to.have.class('MuiListSubheader-inset');
-      expect(label).not.to.have.class('MuiListSubheader-gutters');
-      expect(label).not.to.have.class('MuiListSubheader-sticky');
-      expect(getComputedStyle(label).position).not.to.equal('sticky');
-      // The theme defaults set inset and disableGutters, so the label uses the 36px column only.
-      expect(getComputedStyle(label).paddingLeft).to.equal('36px');
-      expect(getComputedStyle(label).paddingTop).to.equal('11px');
-      expect(getComputedStyle(label).backgroundColor).to.equal('rgb(9, 8, 7)');
+      const styles = getComputedStyle(label);
+      expect(label.className).not.to.include('MuiListSubheader');
+      expect(styles.backgroundColor).not.to.equal('rgb(9, 8, 7)');
+      expect(styles.paddingRight).to.equal('16px');
+      expect(styles.paddingTop).not.to.equal('11px');
+      expect(styles.paddingBottom).not.to.equal('5px');
+      expect(styles.fontStyle).not.to.equal('italic');
+      expect(styles.position).not.to.equal('sticky');
     });
-
-    const overrideLabel = screen.getByText('Override');
-    expect(overrideLabel).to.have.class('MuiListSubheader-colorInherit');
-    expect(overrideLabel).to.have.class('MuiListSubheader-gutters');
-    expect(overrideLabel).not.to.have.class('MuiListSubheader-colorPrimary');
-    expect(overrideLabel).not.to.have.class('MuiListSubheader-inset');
-    expect(getComputedStyle(overrideLabel).paddingLeft).to.equal('16px');
-    expect(getComputedStyle(overrideLabel).paddingRight).to.equal('16px');
-    expect(getComputedStyle(overrideLabel).backgroundColor).to.equal('rgb(9, 8, 7)');
-    expect(overrideLabel).not.to.have.class('MuiListSubheader-sticky');
-    expect(getComputedStyle(overrideLabel).position).not.to.equal('sticky');
-    expect(getComputedStyle(overrideLabel).paddingTop).not.to.equal('11px');
+    // The ListSubheader defaults do not apply: the labels keep the default color and gutters.
+    ['Default', 'Element', 'Callback'].forEach((name) => {
+      const styles = getComputedStyle(screen.getByText(name));
+      expect(styles.color).to.equal('rgba(0, 0, 0, 0.6)');
+      expect(styles.paddingLeft).to.equal('16px');
+    });
+    expect(getComputedStyle(screen.getByText('Explicit')).paddingLeft).to.equal('52px');
   });
 
-  it('prefers GroupLabel theme defaults over ListSubheader defaults and explicit props over both', () => {
+  it('applies MuiMenu2GroupLabel theme defaults, and explicit props override them', () => {
     const theme = createTheme({
+      palette: { primary: { main: 'rgb(1, 2, 3)' } },
       components: {
-        MuiListSubheader: {
-          defaultProps: { color: 'primary', disableGutters: true, inset: true },
-        },
         MuiMenu2GroupLabel: {
-          defaultProps: { color: 'inherit', disableGutters: false, inset: false },
+          defaultProps: { color: 'primary', disableGutters: true, inset: true },
         },
       },
     });
@@ -535,7 +535,7 @@ describe('<Menu2GroupLabel />', () => {
               <Menu2GroupLabel render={<span />}>Theme</Menu2GroupLabel>
             </Menu2Group>
             <Menu2Group>
-              <Menu2GroupLabel color="primary" disableGutters inset render={<span />}>
+              <Menu2GroupLabel color="default" disableGutters={false} inset={false}>
                 Explicit
               </Menu2GroupLabel>
             </Menu2Group>
@@ -544,18 +544,121 @@ describe('<Menu2GroupLabel />', () => {
       </ThemeProvider>,
     );
 
-    const themeLabel = screen.getByText('Theme');
-    expect(themeLabel).to.have.class('MuiListSubheader-colorInherit');
-    expect(themeLabel).to.have.class('MuiListSubheader-gutters');
-    expect(themeLabel).not.to.have.class('MuiListSubheader-inset');
-    expect(getComputedStyle(themeLabel).paddingLeft).to.equal('16px');
-    expect(getComputedStyle(themeLabel).paddingRight).to.equal('16px');
+    const themeLabel = getComputedStyle(screen.getByText('Theme'));
+    expect(themeLabel.color).to.equal('rgb(1, 2, 3)');
+    expect(themeLabel.paddingLeft).to.equal('36px');
+    expect(themeLabel.paddingRight).not.to.equal('16px');
 
-    const explicitLabel = screen.getByText('Explicit');
-    expect(explicitLabel).to.have.class('MuiListSubheader-colorPrimary');
-    expect(explicitLabel).not.to.have.class('MuiListSubheader-gutters');
-    expect(explicitLabel).to.have.class('MuiListSubheader-inset');
-    expect(getComputedStyle(explicitLabel).paddingLeft).to.equal('36px');
+    const explicitLabel = getComputedStyle(screen.getByText('Explicit'));
+    expect(explicitLabel.color).to.equal('rgba(0, 0, 0, 0.6)');
+    expect(explicitLabel.paddingLeft).to.equal('16px');
+    expect(explicitLabel.paddingRight).to.equal('16px');
+  });
+
+  it('matches MuiMenu2GroupLabel theme variants on the resolved visual props', () => {
+    const theme = createTheme({
+      components: {
+        MuiMenu2GroupLabel: {
+          styleOverrides: { root: { fontStyle: 'italic' } },
+          variants: [
+            { props: { color: 'default' }, style: { textTransform: 'uppercase' } },
+            { props: { color: 'primary' }, style: { backgroundColor: 'rgb(1, 2, 3)' } },
+            { props: { disableGutters: false }, style: { paddingRight: '7px' } },
+            { props: { disableGutters: true }, style: { marginLeft: '5px' } },
+            { props: { inset: false }, style: { marginRight: '3px' } },
+            { props: { inset: true }, style: { paddingTop: '11px' } },
+          ],
+        },
+      },
+    });
+    render(
+      <ThemeProvider theme={theme}>
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Group>
+              <Menu2GroupLabel>Default</Menu2GroupLabel>
+            </Menu2Group>
+            <Menu2Group>
+              <Menu2GroupLabel color="primary" disableGutters inset render={<span />}>
+                Visual props
+              </Menu2GroupLabel>
+            </Menu2Group>
+          </Menu2Popup>
+        </Menu2>
+      </ThemeProvider>,
+    );
+
+    // The variants match the default values too, as the gutters key of ListSubheader did.
+    const defaultLabel = getComputedStyle(screen.getByText('Default'));
+    expect(defaultLabel.fontStyle).to.equal('italic');
+    expect(defaultLabel.textTransform).to.equal('uppercase');
+    expect(defaultLabel.paddingRight).to.equal('7px');
+    expect(defaultLabel.marginRight).to.equal('3px');
+    expect(defaultLabel.backgroundColor).not.to.equal('rgb(1, 2, 3)');
+    expect(defaultLabel.marginLeft).not.to.equal('5px');
+    expect(defaultLabel.paddingTop).not.to.equal('11px');
+
+    const visualLabel = getComputedStyle(screen.getByText('Visual props'));
+    expect(visualLabel.fontStyle).to.equal('italic');
+    expect(visualLabel.backgroundColor).to.equal('rgb(1, 2, 3)');
+    expect(visualLabel.marginLeft).to.equal('5px');
+    expect(visualLabel.paddingTop).to.equal('11px');
+    expect(visualLabel.textTransform).not.to.equal('uppercase');
+    expect(visualLabel.paddingRight).not.to.equal('7px');
+    expect(visualLabel.marginRight).not.to.equal('3px');
+  });
+
+  describe.skipIf(isJsdom())('styles', () => {
+    [false, true].forEach((modularCssLayers) => {
+      it(`sets the label styles instead of inheriting them (modularCssLayers: ${modularCssLayers})`, () => {
+        const theme = createTheme({
+          modularCssLayers,
+          palette: { primary: { main: 'rgb(1, 2, 3)' } },
+          typography: { fontFamily: 'Courier', fontWeightMedium: 600 },
+        });
+        render(
+          <StyledEngineProvider enableCssLayer={modularCssLayers}>
+            <ThemeProvider theme={theme}>
+              <Menu2 defaultOpen modal={false}>
+                <Menu2Popup anchor={document.body}>
+                  <Menu2Group render={<ul />}>
+                    <Menu2GroupLabel render={<li />}>Default</Menu2GroupLabel>
+                  </Menu2Group>
+                  <Menu2Group>
+                    <Menu2GroupLabel color="primary">Primary</Menu2GroupLabel>
+                  </Menu2Group>
+                  <Menu2Group style={{ color: 'rgb(4, 5, 6)' }}>
+                    <Menu2GroupLabel color="inherit">Inherit</Menu2GroupLabel>
+                  </Menu2Group>
+                  <Menu2Group>
+                    <Menu2GroupLabel disableGutters>Flush</Menu2GroupLabel>
+                  </Menu2Group>
+                </Menu2Popup>
+              </Menu2>
+            </ThemeProvider>
+          </StyledEngineProvider>,
+        );
+
+        // Without the label styles, the `li` inherits the list style of the `ul` and the popup color.
+        expect(screen.getByText('Default')).toHaveComputedStyle({
+          boxSizing: 'border-box',
+          lineHeight: '48px',
+          listStyleType: 'none',
+          color: 'rgba(0, 0, 0, 0.6)',
+          fontFamily: 'Courier',
+          fontWeight: '600',
+          fontSize: '14px',
+          paddingLeft: '16px',
+          paddingRight: '16px',
+        });
+        expect(screen.getByText('Primary')).toHaveComputedStyle({ color: 'rgb(1, 2, 3)' });
+        expect(screen.getByText('Inherit')).toHaveComputedStyle({ color: 'rgb(4, 5, 6)' });
+        expect(screen.getByText('Flush')).toHaveComputedStyle({
+          paddingLeft: '0px',
+          paddingRight: '0px',
+        });
+      });
+    });
   });
 
   describe.skipIf(isJsdom())('inset', () => {
@@ -601,10 +704,10 @@ describe('<Menu2GroupLabel />', () => {
         );
       });
 
-      it(`aligns a MuiListSubheader inset default with inset item labels (modularCssLayers: ${modularCssLayers})`, () => {
+      it(`aligns a MuiMenu2GroupLabel inset default with inset item labels (modularCssLayers: ${modularCssLayers})`, () => {
         const theme = createTheme({
           modularCssLayers,
-          components: { MuiListSubheader: { defaultProps: { inset: true } } },
+          components: { MuiMenu2GroupLabel: { defaultProps: { inset: true } } },
         });
         render(
           <StyledEngineProvider enableCssLayer={modularCssLayers}>

@@ -1881,13 +1881,13 @@ describe.skipIf(isJsdom())('density contract', () => {
       ),
     };
 
-    test('Menu2 aligns an inset from the MuiDivider and MuiListSubheader theme defaults', () => {
+    test('Menu2 aligns an inset from the MuiDivider and MuiMenu2GroupLabel theme defaults', () => {
       renderIn(
         enhanceDensity(
           createTheme({
             components: {
               MuiDivider: { defaultProps: { variant: 'inset' } },
-              MuiListSubheader: { defaultProps: { inset: true } },
+              MuiMenu2GroupLabel: { defaultProps: { inset: true } },
             },
           }),
         ),
@@ -1958,6 +1958,14 @@ describe.skipIf(isJsdom())('density contract', () => {
                   </Menu2RadioItem>
                 </Menu2RadioGroup>
               </Menu2Group>
+              <Menu2Group>
+                <Menu2GroupLabel data-testid="flush-inset-label" inset disableGutters>
+                  Indent
+                </Menu2GroupLabel>
+                <Menu2Item data-testid="flush-inset" inset disableGutters>
+                  Wrap
+                </Menu2Item>
+              </Menu2Group>
             </React.Fragment>,
           ),
         );
@@ -1966,11 +1974,66 @@ describe.skipIf(isJsdom())('density contract', () => {
         expectNoDrift({
           'group label': drift(textLeft('label') - textLeft('plain')),
           'inset group label': drift(textLeft('inset-label') - iconText),
+          'flush inset group label': drift(textLeft('flush-inset-label') - textLeft('flush-inset')),
           'inset item': drift(textLeft('inset') - iconText),
           'checkbox item': drift(textLeft('checkbox') - iconText),
           'radio item': drift(textLeft('radio') - iconText),
           'inset separator': drift(rect('.MuiMenu2Separator-root').left - iconText),
         });
+      });
+
+      test(`${density.id}: Menu2 group labels use body2 text, the touch target line height, and xSmall gutters`, () => {
+        renderIn(
+          THEMES[density.id],
+          <React.Fragment>
+            <Typography variant="body2" data-testid="body2">
+              Body
+            </Typography>
+            {openMenu2(
+              <React.Fragment>
+                <Menu2Group>
+                  <Menu2GroupLabel data-testid="label">Edit</Menu2GroupLabel>
+                </Menu2Group>
+                <Menu2Group>
+                  <Menu2GroupLabel data-testid="flush" disableGutters>
+                    Flush
+                  </Menu2GroupLabel>
+                </Menu2Group>
+              </React.Fragment>,
+            )}
+          </React.Fragment>,
+        );
+        const label = css('[data-testid="label"]');
+        const flush = css('[data-testid="flush"]');
+        const xSmall = `${density.step.xSmall}px`;
+        expect({
+          fontSize: label.fontSize,
+          lineHeight: label.lineHeight,
+          gutters: [label.paddingLeft, label.paddingRight],
+          flush: [flush.paddingLeft, flush.paddingRight],
+        }).to.deep.equal({
+          fontSize: css('[data-testid="body2"]').fontSize,
+          lineHeight: `${density.touchTarget}px`,
+          gutters: [xSmall, xSmall],
+          flush: ['0px', '0px'],
+        });
+      });
+
+      test(`${density.id}: Menu2 group labels in a replaced popup list use small gutters`, () => {
+        renderIn(
+          THEMES[density.id],
+          <Menu2 defaultOpen modal={false}>
+            <Menu2Popup anchor={document.body} transitionDuration={0} slots={{ list: 'div' }}>
+              <Menu2Group>
+                <Menu2GroupLabel data-testid="label">Edit</Menu2GroupLabel>
+              </Menu2Group>
+            </Menu2Popup>
+          </Menu2>,
+        );
+        // Only the default Menu2 list sets the xSmall label gutters.
+        const label = css('[data-testid="label"]');
+        const small = `${density.step.small}px`;
+        expect([label.paddingLeft, label.paddingRight]).to.deep.equal([small, small]);
       });
 
       test(`${density.id}: Menu2 item parts sit xSmall apart, whatever the start adornment width`, () => {

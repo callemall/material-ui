@@ -366,7 +366,7 @@ Checkbox and radio items keep their `indicator` slot, `icon`, and `checkedIcon` 
 
 Set label and separator visual props on the corresponding component, and use `sx` for other styles:
 
-- `MenuGroupLabel` accepts `color`, `disableGutters`, and `inset` from ListSubheader.
+- `MenuGroupLabel` accepts `color`, `disableGutters`, and `inset`.
   Default labels are non-sticky; there is no `disableSticky` prop.
 - `MenuSeparator` accepts Divider visual props, such as `variant="inset"`.
 
@@ -471,6 +471,11 @@ For example, to replace a global `disablePadding` default, set `padding: 0` ther
 In the same way, `MuiListItemIcon` theme styles and default props do not apply to the start adornments and the checkbox and radio indicators.
 The `.MuiListItemIcon-root` selectors also do not match them, for example in item styles that you copy from `MuiMenuItem`.
 Copy these styles to `styleOverrides.startAdornment` on `MuiMenu2Item`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
+`MuiListSubheader` theme styles and default props also do not apply to the group labels.
+The `.MuiListSubheader-*` selectors do not match them; use `.MuiMenu2GroupLabel-root` instead.
+Copy the theme styles to `styleOverrides.root` on `MuiMenu2GroupLabel`, and the `color`, `disableGutters`, and `inset` defaults to its `defaultProps`.
+The group label has no state classes, so use `variants` with the matching props for state styles.
+For example, use `props: { inset: true }` for the `inset` style key, `props: { disableGutters: false }` for `gutters`, and `props: { color: 'primary' }` for `colorPrimary`.
 
 Menu v2 has separate theme keys for behavior and presentation:
 

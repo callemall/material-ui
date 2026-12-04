@@ -42,7 +42,7 @@ export default function Menu2RootSlot<OwnerState extends object, RenderState ext
     internalForwardedProps: {
       ...internalForwardedProps,
       ...(render && {
-        // Keep ListSubheader and Divider in the styled render path.
+        // Keep Divider in the styled render path.
         ...(shouldForwardComponentProp ? { component: Menu2RenderRoot } : { as: Menu2RenderRoot }),
         internalRender: render,
         internalRenderState: renderState,

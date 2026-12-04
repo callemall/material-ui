@@ -79,13 +79,13 @@ import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import Menu2Item from '@mui/material/Unstable_Menu2Item';
 ```
 
-The classic `Menu` keeps its API. Menu2 reuses no code from the classic `Menu`, `MenuList`, or `MenuItem`. Menu2 popups and indicators share styled bases. The Menu2 surface and item theme styles apply before the more specific component styles. The popup list, the item adornments, and the indicators are plain styled elements, not List components. Items set `defaultMuiPrevented`, which `useButtonBase` honors since [PR #49850](https://github.com/mui/material-ui/pull/49850), so Base UI can own Enter and Space activation without ButtonBase activating the item again.
+The classic `Menu` keeps its API. Menu2 reuses no code from the classic `Menu`, `MenuList`, or `MenuItem`. Menu2 popups and indicators share styled bases. The Menu2 surface and item theme styles apply before the more specific component styles. Items set `defaultMuiPrevented`, which `useButtonBase` honors since [PR #49850](https://github.com/mui/material-ui/pull/49850), so Base UI can own Enter and Space activation without ButtonBase activating the item again.
 
 ### Rules for Base UI-backed components (Menu is the first)
 
 - **Customization:** use `render` for the unstyled `Menu2Trigger`. On items, groups, labels, separators, and popups, `render` keeps Material styles; `slots.root` replaces the styled root. The other DOM slots follow the same rule with `slotProps.<slot>.render` and `slots.<slot>`. No part or slot takes `component`. The customization targets below define the forwarding contract.
 - **Slot handling:** use `useSlot` for item, group, label, and separator roots and the popup list. At Base UI render boundaries, reuse `appendOwnerState`, `resolveComponentProps`, and Material UI's `mergeSlotProps`. Use Base UI's `mergeProps` for behavioral props and compose refs. Keep adapters local until another integration needs them. They filter Material props from host elements, combine state classes, infer native buttons, and prevent duplicate keyboard activation.
-- **Style reuse:** do not reuse code from the classic `Menu`, `MenuList`, or `MenuItem`. Copy their styles where Menu2 needs them. General components, such as `Paper`, `Divider`, and `ListSubheader`, stay. The popup list, the item adornments, and the indicators are plain styled elements, so the `MuiList` and `MuiListItemIcon` theme keys do not reach Menu2. New parts own their spacing; use `Menu2Separator` between items.
+- **Style reuse:** do not reuse code from the classic `Menu`, `MenuList`, or `MenuItem`. Copy their styles where Menu2 needs them. General components, such as `Paper`, `Divider`, and `ButtonBase`, stay. Menu2 renders no List components. The popup list, the start adornments, the indicators, and the group labels are plain styled elements. The `MuiList`, `MuiListItemIcon`, and `MuiListSubheader` theme keys do not reach Menu2. New parts own their spacing; use `Menu2Separator` between items.
 - **Composition:** build menus only from Menu2 parts. A classic `MenuItem` throws inside a Menu2 popup, and Base UI does not register other components as items. Compose other components through `render` on a part.
 - **Presentation:** retain `disableGutters` and `divider`. Omit the visual-only `selected` prop; checkbox and radio items express checked state.
 - **Density:** Menu2 has no dense mode. Items and popup lists do not take `dense`. `unstable_enhanceDensity` sizes the items, indicators, group labels, and inset separators on its scale, and keeps their text aligned.
@@ -146,7 +146,7 @@ All item parts, groups, labels, separators, and popups share this contract, with
 
 Indicators remain separate slots. On the portal, positioner, backdrop, list, and indicator slots, `slotProps.<slot>.render` changes the slot element and keeps its styles. A replacement slot takes precedence over `render`. The transition slot wraps the surface and renders no element, so it takes no `render`. Set `slots.indicator` to `null` on a submenu trigger to omit its arrow.
 
-Labels use non-sticky ListSubheader styles, controlled by `color`, `disableGutters`, and `inset`; there is no `disableSticky` prop.
+Labels use their own non-sticky styles, controlled by `color`, `disableGutters`, and `inset`; there is no `disableSticky` prop.
 Separators use Divider styles and menu spacing, controlled by `absolute`, `flexItem`, `textAlign`, `variant`, and `orientation`.
 Use top-level visual props and `sx` for appearance; `render` keeps these styles.
 With `slots.root`, provide appearance in the replacement instead. The separator `orientation` still controls semantics.
@@ -317,7 +317,7 @@ These need a maintainer decision before the API is stable.
    - Costs: `render` does not see values from theme `defaultProps`, and one element has two state shapes.
    - Alternative: pass `ownerState`, the props plus the live state, to `render` on every part. The popup `ownerState` would then also need the live `open` state.
 
-2. **Classic theme keys:** Menu2 parts render classic components. The separator renders `Divider`, the group label `ListSubheader`, the popup surface `Paper`, and the item roots `ButtonBase`. The theme defaults and styles of these classic keys also reach the Menu2 parts, for example `MuiDivider.defaultProps.variant`. Menu2 resolves the `MuiDivider` variant and the `MuiListSubheader` inset, so an inset from these defaults lines up with the Menu2 items.
+2. **Classic theme keys:** Menu2 parts render classic components. The separator renders `Divider`, the popup surface `Paper`, and the item roots `ButtonBase`. The theme defaults and styles of these classic keys also reach the Menu2 parts, for example `MuiDivider.defaultProps.variant`. Menu2 resolves the `MuiDivider` variant, so an inset from this default lines up with the Menu2 items.
    - Gains: an existing theme for these components also styles Menu2.
    - Costs: a theme change for a classic component also changes Menu2, and Menu2 must adjust values that do not fit, such as the 72px List inset.
    - Alternative: separate the Menu2 parts from these keys, as Menu2 already does for `MuiMenu` and `MuiMenuItem`. Theme authors then style Menu2 only through the `MuiMenu2*` keys.

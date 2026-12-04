@@ -1755,7 +1755,7 @@ const menuGroupLabelSlotProps: Menu2GroupLabelSlotProps = {
 <Menu2GroupLabel slotProps={{ root: { disableGutters: true } }} />;
 // @ts-expect-error GroupLabel is always non-sticky.
 <Menu2GroupLabel disableSticky />;
-// @ts-expect-error Use a supported ListSubheader color.
+// @ts-expect-error The label supports only the default, inherit, and primary colors.
 <Menu2GroupLabel color="secondary" />;
 // @ts-expect-error The gutters option requires a boolean.
 <Menu2GroupLabel disableGutters="true" />;

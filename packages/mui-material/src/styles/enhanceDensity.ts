@@ -470,7 +470,14 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     '--_subheaderInline': spacing('xSmall'),
   });
   addStyleOverride(enhanced.components, 'MuiMenu2GroupLabel', 'root', {
+    fontSize: enhanced.typography?.body2?.fontSize,
+    lineHeight: touchTarget,
     variants: [
+      // The inset variants come last, so they replace the start gutter.
+      {
+        props: { disableGutters: false },
+        style: { paddingInline: `var(--_subheaderInline, ${spacing('small')})` },
+      },
       { props: { inset: true }, style: { paddingLeft: menu2TextStart } },
       { props: { inset: true, disableGutters: true }, style: { paddingLeft: menu2TextIndent } },
     ],
