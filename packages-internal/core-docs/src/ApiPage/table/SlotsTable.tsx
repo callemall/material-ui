@@ -1,7 +1,7 @@
 import { styled, alpha } from '@mui/material/styles';
 import { brandingDarkTheme as darkTheme, brandingLightTheme as lightTheme } from '../../branding';
 import { useTranslate } from '../../i18n';
-import { type SlotDefinition } from '../definitions/types';
+import type { SlotDefinition } from '../definitions/types';
 import { StyledTableContainer } from './StyledTableContainer';
 
 const StyledTable = styled('table')(
@@ -45,7 +45,7 @@ const StyledTable = styled('table')(
     },
   }),
   ({ theme }) => ({
-    [`:where(${theme.vars ? '[data-mui-color-scheme="dark"]' : '.mode-dark'}) &`]: {
+    [`*:where(${theme.vars ? '[data-mui-color-scheme="dark"]' : '.mode-dark'}) &`]: {
       '& .slot-name': {
         color: `var(--muidocs-palette-primary-200, ${darkTheme.palette.primary[200]})`,
       },

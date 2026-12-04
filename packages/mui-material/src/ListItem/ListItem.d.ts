@@ -5,6 +5,8 @@ import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { ListItemClasses } from './listItemClasses';
 import { SlotProps } from '../utils/types';
 
+export interface ListItemRootSlotPropsOverrides {}
+
 export interface ListItemSecondaryActionSlotPropsOverrides {}
 
 /**
@@ -66,7 +68,13 @@ export interface ListItemOwnProps extends ListItemBaseProps {
    */
   slotProps?:
     | {
-        root?: React.HTMLAttributes<HTMLDivElement> | undefined;
+        root?:
+          | SlotProps<
+              React.ElementType<React.HTMLAttributes<HTMLDivElement>>,
+              ListItemRootSlotPropsOverrides,
+              ListItemOwnerState
+            >
+          | undefined;
         secondaryAction?:
           | SlotProps<
               React.ElementType<React.HTMLAttributes<HTMLDivElement>>,
@@ -98,12 +106,11 @@ export interface ListItemTypeMap<AdditionalProps, RootComponent extends React.El
  *
  * Demos:
  *
- * - [Lists](https://mui.com/material-ui/react-list/)
- * - [Transfer List](https://mui.com/material-ui/react-transfer-list/)
+ * - [Lists](https://next.mui.com/material-ui/react-list/)
  *
  * API:
  *
- * - [ListItem API](https://mui.com/material-ui/api/list-item/)
+ * - [ListItem API](https://next.mui.com/material-ui/api/list-item/)
  */
 declare const ListItem: OverridableComponent<ListItemTypeMap<{}, 'li'>>;
 

@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
 import sinon from 'sinon';
 import createSpacing from '../createTheme/createSpacing';
 import createBreakpoints from '../createBreakpoints/createBreakpoints';
@@ -193,6 +193,23 @@ describe('grid generator', () => {
         '--Grid-rowSpacing': '1rem',
         '> *': {
           '--Grid-parent-rowSpacing': '1rem',
+        },
+      });
+    });
+
+    it('resolves a registered spacing key like sx/Stack do', () => {
+      const keyedSpacing = (value) => (value === 'small' ? '12px' : spacing(value));
+      keyedSpacing.keys = new Set(['small']);
+
+      expect(
+        generateGridRowSpacingStyles({
+          theme: { breakpoints, spacing: keyedSpacing },
+          ownerState: { container: true, rowSpacing: 'small' },
+        }),
+      ).to.deep.equal({
+        '--Grid-rowSpacing': '12px',
+        '> *': {
+          '--Grid-parent-rowSpacing': '12px',
         },
       });
     });

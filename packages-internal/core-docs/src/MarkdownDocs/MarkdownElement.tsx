@@ -1,6 +1,6 @@
 import * as React from 'react';
 import clsx from 'clsx';
-import { alpha, darken, styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import useForkRef from '@mui/utils/useForkRef';
 import { brandingDarkTheme as darkTheme, brandingLightTheme as lightTheme } from '../branding';
 
@@ -49,9 +49,10 @@ const Root = styled('div')(
     '& :not(pre) > code': {
       padding: '2px 4px',
       color: `var(--muidocs-palette-text-primary, ${lightTheme.palette.text.primary})`,
-      backgroundColor: `var(--muidocs-palette-grey-50, ${lightTheme.palette.grey[50]})`,
+      // Translucent, so the pill is a shade of whatever background it sits on.
+      backgroundColor: alpha(lightTheme.palette.grey[900], 0.035),
       border: '1px solid',
-      borderColor: `var(--muidocs-palette-grey-200, ${lightTheme.palette.grey[200]})`,
+      borderColor: alpha(lightTheme.palette.grey[900], 0.125),
       borderRadius: 6,
       fontSize: lightTheme.typography.pxToRem(13),
       direction: 'ltr /*! @noflip */',
@@ -60,7 +61,7 @@ const Root = styled('div')(
     '& h1': {
       ...lightTheme.typography.h3,
       fontSize: lightTheme.typography.pxToRem(36),
-      fontFamily: `"General Sans", ${lightTheme.typography.fontFamilySystem}`,
+      fontFamily: lightTheme.typography.fontFamilyTagline,
       margin: '10px 0',
       color: `var(--muidocs-palette-primaryDark-900, ${lightTheme.palette.primaryDark[900]})`,
       fontWeight: 600,
@@ -76,7 +77,7 @@ const Root = styled('div')(
     },
     '& h2': {
       ...lightTheme.typography.h5,
-      fontFamily: `"General Sans", ${lightTheme.typography.fontFamilySystem}`,
+      fontFamily: lightTheme.typography.fontFamilyTagline,
       fontSize: theme.typography.pxToRem(26),
       fontWeight: lightTheme.typography.fontWeightSemiBold,
       color: `var(--muidocs-palette-grey-900, ${lightTheme.palette.grey[900]})`,
@@ -84,7 +85,7 @@ const Root = styled('div')(
     },
     '& h3': {
       ...lightTheme.typography.h6,
-      fontFamily: `"General Sans", ${lightTheme.typography.fontFamilySystem}`,
+      fontFamily: lightTheme.typography.fontFamilyTagline,
       fontSize: theme.typography.pxToRem(20),
       fontWeight: lightTheme.typography.fontWeightSemiBold,
       color: `var(--muidocs-palette-grey-900, ${lightTheme.palette.grey[900]})`,
@@ -92,14 +93,14 @@ const Root = styled('div')(
     },
     '& h4': {
       ...lightTheme.typography.subtitle1,
-      fontFamily: `"General Sans", ${lightTheme.typography.fontFamilySystem}`,
+      fontFamily: lightTheme.typography.fontFamilyTagline,
       fontWeight: lightTheme.typography.fontWeightSemiBold,
       color: `var(--muidocs-palette-grey-900, ${lightTheme.palette.grey[900]})`,
       margin: '20px 0 6px',
     },
     '& h5': {
       ...lightTheme.typography.subtitle2,
-      fontFamily: `"General Sans", ${lightTheme.typography.fontFamilySystem}`,
+      fontFamily: lightTheme.typography.fontFamilyTagline,
       fontWeight: lightTheme.typography.fontWeightSemiBold,
       color: `var(--muidocs-palette-grey-900, ${lightTheme.palette.grey[900]})`,
       margin: '20px 0 8px',
@@ -152,7 +153,7 @@ const Root = styled('div')(
       },
     },
     '& a code': {
-      color: darken(lightTheme.palette.primary.main, 0.2),
+      color: 'inherit',
     },
     '& h1, & h2, & h3, & h4': {
       display: 'flex',
@@ -331,8 +332,10 @@ const Root = styled('div')(
       },
       '& code': {
         height: 'fit-content',
-        backgroundColor: `var(--muidocs-palette-grey-100, ${lightTheme.palette.grey[100]})`,
-        borderColor: `var(--muidocs-palette-grey-300, ${lightTheme.palette.grey[300]})`,
+      },
+      '& :not(pre) > code': {
+        backgroundColor: alpha(lightTheme.palette.grey[900], 0.06),
+        borderColor: alpha(lightTheme.palette.grey[900], 0.18),
       },
       '& p': {
         marginBottom: '8px',
@@ -402,6 +405,10 @@ const Root = styled('div')(
         },
         '& svg': {
           fill: `var(--muidocs-palette-grey-600, ${lightTheme.palette.grey[600]})`,
+        },
+        // primary-600 linked code is under 4.5:1 on the code pill over this background.
+        '& a': {
+          color: `var(--muidocs-palette-primary-700, ${lightTheme.palette.primary[700]})`,
         },
       },
       '&.MuiCallout-success': {
@@ -606,6 +613,14 @@ const Root = styled('div')(
       whiteSpace: 'nowrap',
       opacity: 0.6,
     },
+    // The copy shortcut differs per OS. Resolve it from a `data-mac` attribute set on
+    // `<html>` after hydration.
+    '& .MuiCode-copyKeypressKey::before': {
+      content: '"Ctrl + "',
+    },
+    '[data-mac] & .MuiCode-copyKeypressKey::before': {
+      content: '"⌘"',
+    },
     '& li': {
       // tight lists https://spec.commonmark.org/0.30/#tight
       marginBottom: 4,
@@ -656,13 +671,13 @@ const Root = styled('div')(
     },
   }),
   ({ theme }) => ({
-    [`:where(${theme.vars ? '[data-mui-color-scheme="dark"]' : '.mode-dark'}) &`]: {
+    [`*:where(${theme.vars ? '[data-mui-color-scheme="dark"]' : '.mode-dark'}) &`]: {
       color: 'rgb(255, 255, 255)',
       '& :not(pre) > code': {
         // inline code block
         color: `var(--muidocs-palette-text-primary, ${darkTheme.palette.text.primary})`,
-        borderColor: alpha(darkTheme.palette.primaryDark[600], 0.6),
-        backgroundColor: `var(--muidocs-palette-grey-900, ${darkTheme.palette.grey[900]})`,
+        borderColor: alpha(darkTheme.palette.grey[50], 0.1),
+        backgroundColor: alpha(darkTheme.palette.grey[50], 0.055),
       },
       '& strong': {
         color: `var(--muidocs-palette-grey-200, ${darkTheme.palette.grey[200]})`,
@@ -674,7 +689,7 @@ const Root = styled('div')(
         color: `var(--muidocs-palette-primary-300, ${darkTheme.palette.primary[300]})`,
       },
       '& a code': {
-        color: `var(--muidocs-palette-primary-light, ${darkTheme.palette.primary.light})`,
+        color: 'inherit',
       },
       '& h1, & h2, & h3, & h4, & h5': {
         color: `var(--muidocs-palette-grey-50, ${darkTheme.palette.grey[50]})`,
@@ -723,9 +738,9 @@ const Root = styled('div')(
       },
       '& .MuiCallout-root': {
         borderColor: `var(--muidocs-palette-primaryDark-700, ${darkTheme.palette.primaryDark[700]})`,
-        '& code': {
-          backgroundColor: `var(--muidocs-palette-primaryDark-600, ${darkTheme.palette.primaryDark[600]})`,
-          borderColor: `var(--muidocs-palette-primaryDark-500, ${darkTheme.palette.primaryDark[500]})`,
+        '& :not(pre) > code': {
+          backgroundColor: alpha(darkTheme.palette.grey[50], 0.12),
+          borderColor: alpha(darkTheme.palette.grey[50], 0.2),
         },
         '&.MuiCallout-error': {
           color: `var(--muidocs-palette-error-50, ${darkTheme.palette.error[50]})`,
@@ -750,6 +765,10 @@ const Root = styled('div')(
           },
           '& svg': {
             fill: `var(--muidocs-palette-grey-400, ${darkTheme.palette.grey[400]})`,
+          },
+          // Undoes the light info link color, which outranks the dark `'& a'`.
+          '& a': {
+            color: `var(--muidocs-palette-primary-300, ${darkTheme.palette.primary[300]})`,
           },
         },
         '&.MuiCallout-success': {
@@ -844,7 +863,7 @@ export const MarkdownElement = React.forwardRef<HTMLDivElement, MarkdownElementP
     const more: React.ComponentProps<typeof Root> = {};
 
     if (typeof renderedMarkdown === 'string') {
-      // workaround for https://github.com/facebook/react/issues/17170
+      // workaround for https://github.com/react/react/issues/17170
       // otherwise we could just set `dangerouslySetInnerHTML={undefined}`
       more.dangerouslySetInnerHTML = { __html: renderedMarkdown };
     }

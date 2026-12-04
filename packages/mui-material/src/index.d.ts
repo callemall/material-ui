@@ -7,6 +7,8 @@ export * from './styles';
 
 export * from './utils';
 
+export * from './transitions';
+
 export { default as Accordion } from './Accordion';
 export * from './Accordion';
 
@@ -393,6 +395,9 @@ export * from './Typography';
 
 export { default as useMediaQuery } from './useMediaQuery';
 export * from './useMediaQuery';
+
+export { default as usePagination } from './usePagination';
+export * from './usePagination';
 
 export { default as useScrollTrigger } from './useScrollTrigger';
 export * from './useScrollTrigger';

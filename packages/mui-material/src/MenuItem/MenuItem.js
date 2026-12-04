@@ -84,12 +84,14 @@ const MenuItemRoot = styled(ButtonBase, {
         (theme.vars || theme).palette.primary.main,
         (theme.vars || theme).palette.action.selectedOpacity,
       ),
-      [`&.${menuItemClasses.focusVisible}`]: {
-        backgroundColor: theme.alpha(
-          (theme.vars || theme).palette.primary.main,
-          `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
-        ),
-      },
+      ...(!theme.focusVisible && {
+        [`&.${menuItemClasses.focusVisible}`]: {
+          backgroundColor: theme.alpha(
+            (theme.vars || theme).palette.primary.main,
+            `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
+          ),
+        },
+      }),
     },
     [`&.${menuItemClasses.selected}:hover`]: {
       backgroundColor: theme.alpha(
@@ -104,9 +106,12 @@ const MenuItemRoot = styled(ButtonBase, {
         ),
       },
     },
-    [`&.${menuItemClasses.focusVisible}`]: {
-      backgroundColor: (theme.vars || theme).palette.action.focus,
-    },
+    [`&.${menuItemClasses.focusVisible}`]: theme.focusVisible
+      ? // Inset the ring: a scrolling Menu/MenuList clips an outset ring.
+        theme.applyFocusVisible('inset')
+      : {
+          backgroundColor: (theme.vars || theme).palette.action.focus,
+        },
     [`&.${menuItemClasses.disabled}`]: {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
     },
@@ -181,6 +186,11 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
     ...other
   } = props;
 
+  // `menuitemcheckbox`/`menuitemradio` require `aria-checked`; derive it from `selected`
+  // (an omitted `selected` means unchecked). Other roles keep `selected` presentational.
+  const isCheckableRole = role === 'menuitemcheckbox' || role === 'menuitemradio';
+  const ariaChecked = isCheckableRole ? Boolean(props.selected) : undefined;
+
   const focusSource = useSelectFocusSource();
   const context = React.useContext(ListContext);
   const childContext = React.useMemo(
@@ -191,7 +201,10 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
     [context.dense, dense, disableGutters],
   );
   const menuListContext = useMenuListContext();
-  const rovingItemId = useId();
+  const generatedId = useId();
+  // On React 17, `useId()` is `undefined` on the first render, but the item must register with
+  // the roving tab index in the first commit. The key is internal and never rendered.
+  const [rovingItemId] = React.useState(() => generatedId ?? Symbol('MenuItem'));
   // Escape hatch via ButtonBase for when an anchored <Menu> is opened with a pointer
   // interaction on a trigger, the item should receive DOM focus but without focus visible
   // styling. Current API does not allow a reliable `openInteractionType` for anchored menus.
@@ -200,7 +213,7 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
 
   const menuItemRef = React.useRef(null);
   useEnhancedEffect(() => {
-    if (shouldAutoFocusOnMount) {
+    if (shouldAutoFocusOnMount && (!props.disabled || itemsFocusableWhenDisabled)) {
       if (menuItemRef.current) {
         focusWithVisible(menuItemRef.current, focusSource);
       } else if (process.env.NODE_ENV !== 'production') {
@@ -250,6 +263,7 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
       <MenuItemRoot
         ref={handleRef}
         role={role}
+        aria-checked={ariaChecked}
         tabIndex={tabIndex}
         component={component}
         internalNativeButton={false}
@@ -285,7 +299,7 @@ MenuItem.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -322,12 +336,10 @@ MenuItem.propTypes /* remove-proptypes */ = {
    * if needed.
    */
   focusVisibleClassName: PropTypes.string,
-  /**
-   * @ignore
-   */
   role: PropTypes.string,
   /**
    * If `true`, the component is selected.
+   * For `menuitemcheckbox` and `menuitemradio` roles, this also drives `aria-checked`.
    * @default false
    */
   selected: PropTypes.bool,
@@ -340,7 +352,8 @@ MenuItem.propTypes /* remove-proptypes */ = {
     PropTypes.object,
   ]),
   /**
-   * @default 0
+   * The `tabIndex` of the root element.
+   * When not provided, it is managed by the parent menu's keyboard focus handling.
    */
   tabIndex: PropTypes.number,
 };

@@ -10,6 +10,7 @@ import focusWithVisible from '../utils/focusWithVisible';
 import useEventCallback from '../utils/useEventCallback';
 import useForkRef from '../utils/useForkRef';
 import useEnhancedEffect from '../utils/useEnhancedEffect';
+import { useDefaultProps } from '../DefaultPropsProvider';
 import { RovingTabIndexContext, useRovingTabIndexRoot } from '../utils/useRovingTabIndex';
 import ownerWindow from '../utils/ownerWindow';
 import List from '../List';
@@ -75,7 +76,8 @@ function focusInitialItem(element, focusSource) {
  * use it separately you need to move focus into the component manually. Once
  * the focus is placed inside the component it is fully keyboard accessible.
  */
-const MenuList = React.forwardRef(function MenuList(props, ref) {
+const MenuList = React.forwardRef(function MenuList(inProps, ref) {
+  const props = useDefaultProps({ props: inProps, name: 'MuiMenuList' });
   const {
     // private
     // eslint-disable-next-line react/prop-types
@@ -139,6 +141,19 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
     }
 
     if (autoFocusActiveItem) {
+      // A `MenuItem` with `autoFocus` focuses itself in its own effect, which runs before this one.
+      const currentFocus = getActiveElement(ownerDocument(listRef.current));
+      const focusedItem = currentFocus
+        ? Array.from(getItemMap().values()).find(
+            (item) => item.element === currentFocus && isItemFocusable(item),
+          )
+        : undefined;
+
+      if (focusedItem) {
+        hasFocusedInitialTargetRef.current = true;
+        return focusedItem.element;
+      }
+
       const activeItem = getActiveItem();
 
       if (activeItem?.element) {
@@ -194,10 +209,21 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
         // of the menu.
         const noExplicitWidth = !listRef.current.style.width;
         if (containerElement.clientHeight < listRef.current.clientHeight && noExplicitWidth) {
-          const scrollbarSize = `${getScrollbarSize(ownerWindow(containerElement))}px`;
-          listRef.current.style[direction === 'rtl' ? 'paddingLeft' : 'paddingRight'] =
-            scrollbarSize;
-          listRef.current.style.width = `calc(100% + ${scrollbarSize})`;
+          const win = ownerWindow(containerElement);
+          const scrollbarSize = getScrollbarSize(win);
+          // Overlay scrollbars (e.g. macOS, Windows 11) have zero width — there is
+          // nothing to compensate for, and writing the inline styles anyway would
+          // freeze the current padding, overriding later theme/CSS changes.
+          if (scrollbarSize > 0) {
+            const scrollbarSizePx = `${scrollbarSize}px`;
+            const paddingKey = direction === 'rtl' ? 'paddingLeft' : 'paddingRight';
+            // Preserve any existing padding (e.g. set via theme/CSS) by adding to it
+            // rather than replacing it with the scrollbar width alone.
+            const existingPadding =
+              parseFloat(win.getComputedStyle(listRef.current)[paddingKey]) || 0;
+            listRef.current.style[paddingKey] = `${existingPadding + scrollbarSize}px`;
+            listRef.current.style.width = `calc(100% + ${scrollbarSizePx})`;
+          }
         }
         return listRef.current;
       },
@@ -218,7 +244,13 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
     [focusInitialTarget],
   );
 
-  const rovingContainerProps = getContainerProps();
+  const rovingContainerProps = getContainerProps(undefined, (event) => {
+    // Reopening a kept-mounted menu starts a fresh query. Moving focus between items continues it.
+    if (!contains(event.currentTarget, event.relatedTarget)) {
+      textCriteriaRef.current.keys = [];
+    }
+    other.onFocus?.(event);
+  });
   const handleRef = useForkRef(listRef, rovingContainerProps.ref, ref);
   const menuListContextValue = React.useMemo(
     () => ({
@@ -242,22 +274,27 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
       return;
     }
 
-    rovingContainerProps.onKeyDown(event);
+    const criteria = textCriteriaRef.current;
+    if (!event.defaultPrevented) {
+      rovingContainerProps.onKeyDown(event);
+      // Handling ArrowUp, ArrowDown, Home, or End ends the current typeahead query.
+      if (event.defaultPrevented) {
+        criteria.keys = [];
+      }
+    }
 
-    if (event.key.length === 1) {
-      const criteria = textCriteriaRef.current;
+    const currTime = performance.now();
+    const hasActiveQuery = criteria.keys.length > 0 && currTime - criteria.lastTime <= 500;
+    // Leave a standalone Space to the list's keydown handler for option activation.
+    if (event.key.length === 1 && (event.key !== ' ' || hasActiveQuery)) {
       const lowerKey = event.key.toLowerCase();
-      const currTime = performance.now();
 
-      if (criteria.keys.length > 0) {
-        // Reset
-        if (currTime - criteria.lastTime > 500) {
-          criteria.keys = [];
-          criteria.repeating = true;
-          criteria.previousKeyMatched = true;
-        } else if (criteria.repeating && lowerKey !== criteria.keys[0]) {
-          criteria.repeating = false;
-        }
+      if (!hasActiveQuery) {
+        criteria.keys = [];
+        criteria.repeating = true;
+        criteria.previousKeyMatched = true;
+      } else if (criteria.repeating && lowerKey !== criteria.keys[0]) {
+        criteria.repeating = false;
       }
 
       criteria.lastTime = currTime;
@@ -267,14 +304,14 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
       const keepFocusOnCurrent =
         currentFocus && !criteria.repeating && textCriteriaMatches(currentFocus, criteria);
 
-      if (
+      criteria.previousKeyMatched =
         criteria.previousKeyMatched &&
         (keepFocusOnCurrent ||
-          focusNext((item) => isItemFocusableWithTextCriteria(item, criteria)) != null)
-      ) {
+          focusNext((item) => isItemFocusableWithTextCriteria(item, criteria)) != null);
+
+      // A space in the query belongs to typeahead even when the prefix has no match.
+      if (criteria.previousKeyMatched || event.key === ' ') {
         event.preventDefault();
-      } else {
-        criteria.previousKeyMatched = false;
       }
     }
 
@@ -289,9 +326,9 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
       ref={handleRef}
       className={className}
       onKeyDown={handleKeyDown}
-      onFocus={rovingContainerProps.onFocus}
       tabIndex={-1}
       {...other}
+      onFocus={rovingContainerProps.onFocus}
     >
       <MenuListContext.Provider value={menuListContextValue}>
         <RovingTabIndexContext.Provider value={rovingContainer}>
@@ -323,7 +360,7 @@ MenuList.propTypes /* remove-proptypes */ = {
    */
   children: PropTypes.node,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -336,9 +373,7 @@ MenuList.propTypes /* remove-proptypes */ = {
    * @default false
    */
   disableListWrap: PropTypes.bool,
-  /**
-   * @ignore
-   */
+  onFocus: PropTypes.func,
   onKeyDown: PropTypes.func,
   /**
    * The variant to use. Use `menu` to prevent selected items from impacting the initial focus

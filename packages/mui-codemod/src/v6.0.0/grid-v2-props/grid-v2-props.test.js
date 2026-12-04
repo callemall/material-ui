@@ -1,3 +1,4 @@
+import { describe } from 'vitest';
 import { describeJscodeshiftTransform } from '../../../testUtils';
 import transform from './grid-v2-props';
 
@@ -20,6 +21,11 @@ describe('@mui/codemod', () => {
         {
           actual: '/test-cases/package.actual.js',
           expected: '/test-cases/package.expected.js',
+          options: { packageName: '@org/ui/material' },
+        },
+        {
+          actual: '/test-cases/spread.actual.js',
+          expected: '/test-cases/spread.expected.js',
           options: { packageName: '@org/ui/material' },
         },
       ],

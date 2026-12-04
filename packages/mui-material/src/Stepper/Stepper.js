@@ -85,7 +85,11 @@ function RovingStepper(props) {
     orientation,
     isRtl,
   });
-  const rovingContainerProps = rovingContainer.getContainerProps(forwardedRef);
+  const rovingContainerProps = rovingContainer.getContainerProps(
+    forwardedRef,
+    other.onFocus,
+    other.onKeyDown,
+  );
 
   return (
     <RovingTabIndexContext.Provider value={rovingContainer}>
@@ -95,8 +99,8 @@ function RovingStepper(props) {
         className={className}
         role="tablist"
         aria-orientation={orientation}
-        {...rovingContainerProps}
         {...other}
+        {...rovingContainerProps}
       >
         {children}
       </StepperRoot>
@@ -232,7 +236,7 @@ Stepper.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**

@@ -1,8 +1,16 @@
+import { describe, it, expect, beforeEach } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy } from 'sinon';
 import PropTypes from 'prop-types';
-import { fireEvent, createRenderer, screen } from '@mui/internal-test-utils';
+import {
+  act,
+  fireEvent,
+  createRenderer,
+  focusVisible,
+  isJsdom,
+  screen,
+  simulatePointerDevice,
+} from '@mui/internal-test-utils';
 import TableFooter from '@mui/material/TableFooter';
 import TableCell from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
@@ -10,6 +18,8 @@ import TablePagination, { tablePaginationClasses as classes } from '@mui/materia
 import { inputClasses } from '@mui/material/Input';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { filledInputClasses } from '@mui/material/FilledInput';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { inputBaseClasses } from '@mui/material/InputBase';
 import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createSvgIcon } from '@mui/material/utils';
@@ -510,6 +520,28 @@ describe('<TablePagination />', () => {
   });
 
   describe('slotProps: select', () => {
+    it.each(['object', 'callback'])('keeps select classes with %s slot props', (slotPropType) => {
+      const selectProps = { classes: { icon: 'custom-icon' } };
+
+      const { container } = render(
+        <TablePagination
+          component="div"
+          count={100}
+          page={0}
+          onPageChange={noop}
+          rowsPerPage={10}
+          slotProps={{ select: slotPropType === 'callback' ? () => selectProps : selectProps }}
+        />,
+      );
+
+      const combobox = screen.getByRole('combobox');
+      const icon = container.querySelector('.custom-icon');
+
+      expect(combobox).to.have.class(classes.select);
+      expect(combobox.parentElement).to.have.class(classes.input);
+      expect(icon).to.have.class(classes.selectIcon);
+    });
+
     it('does allow manual label ids', () => {
       render(
         <table>
@@ -562,6 +594,88 @@ describe('<TablePagination />', () => {
           expect(comboboxContainer).to.have.class(filledInputClasses.root);
         }
       });
+    });
+  });
+
+  describe('theme: focusVisible', () => {
+    function setup(theme) {
+      render(
+        <ThemeProvider theme={theme}>
+          <table>
+            <TableFooter>
+              <TableRow>
+                <TablePagination
+                  count={1}
+                  page={0}
+                  onPageChange={noop}
+                  onRowsPerPageChange={noop}
+                  rowsPerPage={10}
+                />
+              </TableRow>
+            </TableFooter>
+          </table>
+        </ThemeProvider>,
+      );
+
+      return screen.getByRole('combobox');
+    }
+
+    it.skipIf(isJsdom())('keeps the focus tint on the select without the theme ring', () => {
+      const combobox = setup(createTheme());
+
+      act(() => combobox.focus());
+
+      expect(combobox).toHaveComputedStyle({ backgroundColor: 'rgba(0, 0, 0, 0.12)' });
+    });
+
+    it.skipIf(isJsdom())('drops the focus tint on the select with the theme ring', () => {
+      const combobox = setup(createTheme({ focusVisible: true }));
+
+      act(() => combobox.focus());
+
+      expect(combobox).toHaveComputedStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' });
+    });
+
+    it.skipIf(isJsdom())('rings the select on keyboard focus instead of the InputBase root', () => {
+      const combobox = setup(createTheme({ focusVisible: true }));
+
+      focusVisible(combobox);
+
+      expect(combobox).toHaveComputedStyle({ outlineStyle: 'solid', outlineWidth: '2px' });
+      expect(combobox.closest(`.${inputBaseClasses.root}`)).toHaveComputedStyle({
+        outlineStyle: 'none',
+      });
+    });
+
+    it.skipIf(isJsdom())('insets the action button ring so the root cannot clip it', () => {
+      render(
+        <ThemeProvider
+          theme={createTheme({
+            focusVisible: true,
+            components: { MuiButtonBase: { defaultProps: { disableRipple: true } } },
+          })}
+        >
+          <table>
+            <TableFooter>
+              <TableRow>
+                <TablePagination
+                  count={30}
+                  page={0}
+                  onPageChange={noop}
+                  onRowsPerPageChange={noop}
+                  rowsPerPage={10}
+                />
+              </TableRow>
+            </TableFooter>
+          </table>
+        </ThemeProvider>,
+      );
+      const nextButton = screen.getByRole('button', { name: 'Go to next page' });
+
+      simulatePointerDevice();
+      focusVisible(nextButton);
+
+      expect(nextButton).toHaveComputedStyle({ outlineStyle: 'solid', outlineOffset: '-2px' });
     });
   });
 
@@ -709,6 +823,54 @@ describe('<TablePagination />', () => {
         const combobox = screen.getByRole('combobox');
         expect(combobox.parentElement).to.have.class(inputClasses.disabled);
       });
+
+      it.skipIf(isJsdom())(
+        'should apply a focus background only to the default InputBase-backed select',
+        async () => {
+          const theme = createTheme({
+            palette: {
+              action: {
+                focus: 'rgb(1, 2, 3)',
+              },
+            },
+          });
+
+          const { user } = render(
+            <ThemeProvider theme={theme}>
+              <table>
+                <TableFooter>
+                  <TableRow>
+                    <TablePagination
+                      count={1}
+                      page={0}
+                      onPageChange={noop}
+                      onRowsPerPageChange={noop}
+                      rowsPerPage={10}
+                    />
+                    <TablePagination
+                      count={1}
+                      page={0}
+                      onPageChange={noop}
+                      onRowsPerPageChange={noop}
+                      rowsPerPage={10}
+                      slotProps={{ select: { variant: 'outlined' } }}
+                    />
+                  </TableRow>
+                </TableFooter>
+              </table>
+            </ThemeProvider>,
+          );
+
+          const [defaultSelect, outlinedSelect] = screen.getAllByRole('combobox');
+
+          await user.tab();
+          expect(defaultSelect).toHaveComputedStyle({ backgroundColor: 'rgb(1, 2, 3)' });
+
+          await user.tab();
+          expect(outlinedSelect).toHaveFocus();
+          expect(outlinedSelect).not.toHaveComputedStyle({ backgroundColor: 'rgb(1, 2, 3)' });
+        },
+      );
     });
   });
 
@@ -840,5 +1002,33 @@ describe('<TablePagination />', () => {
     const [combobox] = screen.getAllByRole('button');
 
     expect(combobox.parentElement).not.to.have.attribute('variant');
+  });
+
+  it.skipIf(isJsdom())('should apply toolbar styleOverrides that use variants', () => {
+    const theme = createTheme({
+      components: {
+        MuiTablePagination: {
+          styleOverrides: {
+            toolbar: { color: 'rgb(255, 0, 0)', variants: [] },
+          },
+        },
+      },
+    });
+
+    const { container } = render(
+      <ThemeProvider theme={theme}>
+        <table>
+          <tbody>
+            <tr>
+              <TablePagination count={1} onPageChange={noop} page={0} rowsPerPage={10} />
+            </tr>
+          </tbody>
+        </table>
+      </ThemeProvider>,
+    );
+
+    expect(container.querySelector(`.${classes.toolbar}`)).toHaveComputedStyle({
+      color: 'rgb(255, 0, 0)',
+    });
   });
 });

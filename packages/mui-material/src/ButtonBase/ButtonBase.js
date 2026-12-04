@@ -7,6 +7,7 @@ import elementTypeAcceptingRef from '@mui/utils/elementTypeAcceptingRef';
 import composeClasses from '@mui/utils/composeClasses';
 import isFocusVisible from '@mui/utils/isFocusVisible';
 import { styled } from '../zero-styled';
+import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import useForkRef from '../utils/useForkRef';
 import useEventCallback from '../utils/useEventCallback';
@@ -35,39 +36,49 @@ const useUtilityClasses = (ownerState) => {
 export const ButtonBaseRoot = styled('button', {
   name: 'MuiButtonBase',
   slot: 'Root',
-})({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  position: 'relative',
-  boxSizing: 'border-box',
-  WebkitTapHighlightColor: 'transparent',
-  backgroundColor: 'transparent', // Reset default value
-  // We disable the focus ring for mouse, touch and keyboard users.
-  outline: 0,
-  border: 0,
-  margin: 0, // Remove the margin in Safari
-  borderRadius: 0,
-  padding: 0, // Remove the padding in Firefox
-  cursor: 'pointer',
-  userSelect: 'none',
-  verticalAlign: 'middle',
-  MozAppearance: 'none', // Reset
-  WebkitAppearance: 'none', // Reset
-  textDecoration: 'none',
-  // So we take precedent over the style of a native <a /> element.
-  color: 'inherit',
-  '&::-moz-focus-inner': {
-    borderStyle: 'none', // Remove Firefox dotted outline.
-  },
-  [`&.${buttonBaseClasses.disabled}`]: {
-    pointerEvents: 'none', // Disable link interactions
-    cursor: 'default',
-  },
-  '@media print': {
-    colorAdjust: 'exact',
-  },
-});
+})(
+  memoTheme(({ theme }) => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    boxSizing: 'border-box',
+    WebkitTapHighlightColor: 'transparent',
+    backgroundColor: 'transparent', // Reset default value
+    // We disable the focus ring for mouse, touch and keyboard users.
+    outline: 0,
+    border: 0,
+    margin: 0, // Remove the margin in Safari
+    borderRadius: 0,
+    padding: 0, // Remove the padding in Firefox
+    cursor: 'pointer',
+    userSelect: 'none',
+    verticalAlign: 'middle',
+    MozAppearance: 'none', // Reset
+    WebkitAppearance: 'none', // Reset
+    textDecoration: 'none',
+    // So we take precedent over the style of a native <a /> element.
+    color: 'inherit',
+    '&::-moz-focus-inner': {
+      borderStyle: 'none', // Remove Firefox dotted outline.
+    },
+    [`&.${buttonBaseClasses.disabled}`]: {
+      pointerEvents: 'none', // Disable link interactions
+      cursor: 'default',
+    },
+    '@media print': {
+      colorAdjust: 'exact',
+    },
+    variants: [
+      {
+        props: { internalDisabledThemeFocusVisible: false },
+        style: theme.focusVisible && {
+          [`&.${buttonBaseClasses.focusVisible}`]: theme.focusVisible,
+        },
+      },
+    ],
+  })),
+);
 
 /**
  * `ButtonBase` contains as few styles as possible.
@@ -91,10 +102,12 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     // replaces internal handling in Chip, other components can opt-in individually to use this in the future
     focusableWhenDisabled,
     // escape hatch to suppress the focusVisible state and callback
-    // used by anchored <Menu>s to to suppress focus visible styling when opened with a pointer
+    // used by anchored <Menu>s to suppress focus visible styling when opened with a pointer
     suppressFocusVisible = false,
     // private prop to allow native vs non-native button props to be resolved before mount
     internalNativeButton: internalNativeButtonProp,
+    // private prop to let a parent (like SwitchBase) control its own focus visible style
+    internalDisabledThemeFocusVisible = false,
     /* eslint-enable react/prop-types */
     LinkComponent = 'a',
     nativeButton: nativeButtonProp,
@@ -233,7 +246,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
   );
 
   const handleFocus = useEventCallback((event) => {
-    // Fix for https://github.com/facebook/react/issues/7769
+    // Fix for https://github.com/react/react/issues/7769
     if (!buttonRef.current) {
       buttonRef.current = event.currentTarget;
     }
@@ -273,6 +286,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     suppressFocusVisible,
     tabIndex,
     focusVisible,
+    internalDisabledThemeFocusVisible,
   };
 
   const classes = useUtilityClasses(ownerState);
@@ -346,7 +360,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -386,12 +400,10 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    * if needed.
    */
   focusVisibleClassName: PropTypes.string,
-  /**
-   * @ignore
-   */
   formAction: PropTypes.oneOfType([PropTypes.func, PropTypes.string]),
   /**
-   * @ignore
+   * The URL to link to when the button is clicked.
+   * If defined, an `a` element will be used as the root node.
    */
   href: PropTypes /* @typescript-to-proptypes-ignore */.any,
   /**
@@ -404,62 +416,23 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    * when passing a React component to the `component` or `slots` prop.
    */
   nativeButton: PropTypes.bool,
-  /**
-   * @ignore
-   */
   onBlur: PropTypes.func,
-  /**
-   * @ignore
-   */
   onClick: PropTypes.func,
-  /**
-   * @ignore
-   */
   onContextMenu: PropTypes.func,
-  /**
-   * @ignore
-   */
   onDragLeave: PropTypes.func,
-  /**
-   * @ignore
-   */
   onFocus: PropTypes.func,
   /**
    * Callback fired when the component is focused with a keyboard.
    * We trigger a `onFocus` callback too.
    */
   onFocusVisible: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyDown: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyUp: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseDown: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseLeave: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseUp: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchEnd: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchMove: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchStart: PropTypes.func,
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
@@ -470,6 +443,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
     PropTypes.object,
   ]),
   /**
+   * The `tabIndex` of the root element.
    * @default 0
    */
   tabIndex: PropTypes.number,

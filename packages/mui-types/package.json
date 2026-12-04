@@ -1,6 +1,6 @@
 {
   "name": "@mui/types",
-  "version": "9.0.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "Utility types for Material UI.",
   "license": "MIT",
@@ -20,10 +20,10 @@
   },
   "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-types",
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "echo 'No runtime test. Type tests are run with the `typescript` script.'",
-    "typescript": "tsgo -p tsconfig.json",
+    "typescript": "tsc -p tsconfig.json",
     "attw": "attw --pack ./build --entrypoints \".\""
   },
   "sideEffects": false,
@@ -32,11 +32,11 @@
     "directory": "build"
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2"
+    "@babel/runtime": "^7.29.7 || ^8.0.5"
   },
   "devDependencies": {
     "@mui/types": "workspace:*",
-    "@types/react": "19.2.14"
+    "@types/react": "19.3.0"
   },
   "peerDependencies": {
     "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0"

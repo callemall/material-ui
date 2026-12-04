@@ -7,6 +7,8 @@ import useEventCallback from '@mui/utils/useEventCallback';
 import useControlled from '@mui/utils/useControlled';
 import useId from '@mui/utils/useId';
 import usePreviousProps from '@mui/utils/usePreviousProps';
+import useTimeout from '@mui/utils/useTimeout';
+import useOptionValue from './utils/useOptionValue';
 
 function areArraysSame({ array1, array2, parser = (value) => value }) {
   return (
@@ -41,19 +43,27 @@ export function createFilterOptions(config = {}) {
       input = stripDiacritics(input);
     }
 
-    const filteredOptions = !input
-      ? options
-      : options.filter((option) => {
-          let candidate = (stringify || getOptionLabel)(option);
-          if (ignoreCase) {
-            candidate = candidate.toLowerCase();
-          }
-          if (ignoreAccents) {
-            candidate = stripDiacritics(candidate);
-          }
+    const filteredOptions = !input ? options : [];
+    if (input) {
+      const maxResults = Number.isInteger(limit) && limit > 0 ? limit : Infinity;
+      options.some((option) => {
+        let candidate = (stringify || getOptionLabel)(option);
+        if (ignoreCase) {
+          candidate = candidate.toLowerCase();
+        }
+        if (ignoreAccents) {
+          candidate = stripDiacritics(candidate);
+        }
 
-          return matchFrom === 'start' ? candidate.startsWith(input) : candidate.includes(input);
-        });
+        const matches =
+          matchFrom === 'start' ? candidate.startsWith(input) : candidate.includes(input);
+        if (matches) {
+          filteredOptions.push(option);
+        }
+
+        return filteredOptions.length >= maxResults;
+      });
+    }
 
     return typeof limit === 'number' ? filteredOptions.slice(0, limit) : filteredOptions;
   };
@@ -67,15 +77,20 @@ const pageSize = 5;
 const defaultIsActiveElementInListbox = (listboxRef) =>
   listboxRef.current !== null && contains(listboxRef.current.parentElement, document.activeElement);
 
-const defaultIsOptionEqualToValue = (option, value) => option === value;
+const defaultGetOptionLabel = (option) => option.label ?? option;
 
 const MULTIPLE_DEFAULT_VALUE = [];
 
-function getInputValue(value, multiple, getOptionLabel, renderValue) {
+function getInputValue(value, multiple, getOptionLabel, renderValue, getOptionFromValue) {
   if (multiple || value == null || renderValue) {
     return '';
   }
-  const optionLabel = getOptionLabel(value);
+  // `getOptionLabel` remains option-facing, so resolve a mapped value before calling it.
+  const resolved = getOptionFromValue(value);
+  if (resolved === null) {
+    return '';
+  }
+  const optionLabel = getOptionLabel(resolved.option);
   return typeof optionLabel === 'string' ? optionLabel : '';
 }
 
@@ -103,13 +118,14 @@ function useAutocomplete(props) {
     freeSolo = false,
     getOptionDisabled,
     getOptionKey,
-    getOptionLabel: getOptionLabelProp = (option) => option.label ?? option,
+    getOptionLabel: getOptionLabelProp = defaultGetOptionLabel,
+    getOptionValue: getOptionValueProp,
     groupBy,
     handleHomeEndKeys = !props.freeSolo,
     id: idProp,
     includeInputInList = false,
     inputValue: inputValueProp,
-    isOptionEqualToValue = defaultIsOptionEqualToValue,
+    isOptionEqualToValue: isOptionEqualToValueProp,
     multiple = false,
     onChange,
     onClose,
@@ -125,6 +141,27 @@ function useAutocomplete(props) {
     selectOnFocus = !props.freeSolo,
     value: valueProp,
   } = props;
+
+  const [value, setValueState] = useControlled({
+    controlled: valueProp,
+    default: defaultValue,
+    name: componentName,
+  });
+
+  const {
+    getOptionValue,
+    isOptionEqualToValue,
+    isOptionSelected,
+    getOptionFromValue,
+    rememberSelectedOption,
+  } = useOptionValue({
+    options,
+    getOptionValue: getOptionValueProp,
+    isOptionEqualToValue: isOptionEqualToValueProp,
+    freeSolo,
+    multiple,
+    value,
+  });
 
   const id = useId(idProp);
 
@@ -150,6 +187,8 @@ function useAutocomplete(props) {
   const ignoreFocus = React.useRef(false);
   const firstFocus = React.useRef(true);
   const inputRef = React.useRef(null);
+  // Preserve user edits when an async option resolves, including edits back to an empty input.
+  const inputValueEditedRef = React.useRef(false);
   const listboxRef = React.useRef(null);
   // VoiceOver synthesises a spurious Backspace on the input after a chip
   // deletion moves DOM focus back to it. This flag suppresses that one event.
@@ -177,16 +216,17 @@ function useAutocomplete(props) {
   const isTouchRef = React.useRef(false);
 
   // Calculate the initial inputValue on mount only.
-  // useRef ensures it doesn't update dynamically with defaultValue or value props.
-  const initialInputValue = React.useRef(
-    getInputValue(defaultValue ?? valueProp, multiple, getOptionLabel),
-  ).current;
+  // Lazy state ensures it doesn't update dynamically with defaultValue or value props.
+  const [initialInputValue] = React.useState(() =>
+    getInputValue(
+      defaultValue ?? valueProp,
+      multiple,
+      getOptionLabel,
+      undefined,
+      getOptionFromValue,
+    ),
+  );
 
-  const [value, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: componentName,
-  });
   const [inputValue, setInputValueState] = useControlled({
     controlled: inputValueProp,
     default: initialInputValue,
@@ -200,13 +240,21 @@ function useAutocomplete(props) {
     (event, newValue, reason) => {
       // Retain the current `inputValue` when no new option is selected and `clearOnBlur` is false.
       // In `multiple` mode, `newValue` is the next value array, so only length growth counts as a selection.
-      const isOptionSelected = multiple ? value.length < newValue.length : newValue !== null;
+      const hasNewSelection = multiple ? value.length < newValue.length : newValue !== null;
       // A controlled single-value `freeSolo` reset to `null` should still clear the input.
       const shouldClearOnReset = reason === 'reset' && freeSolo && !multiple && newValue === null;
-      if (!isOptionSelected && !clearOnBlur && !shouldClearOnReset) {
+      if (!hasNewSelection && !clearOnBlur && !shouldClearOnReset) {
         return;
       }
-      const newInputValue = getInputValue(newValue, multiple, getOptionLabel, renderValue);
+      const newInputValue = getInputValue(
+        newValue,
+        multiple,
+        getOptionLabel,
+        renderValue,
+        getOptionFromValue,
+      );
+
+      inputValueEditedRef.current = false;
 
       if (inputValue === newInputValue) {
         return;
@@ -226,6 +274,7 @@ function useAutocomplete(props) {
       setInputValueState,
       clearOnBlur,
       freeSolo,
+      getOptionFromValue,
       value,
       renderValue,
     ],
@@ -240,42 +289,12 @@ function useAutocomplete(props) {
 
   const [inputPristine, setInputPristine] = React.useState(true);
 
+  const selectedOption = !multiple && value != null ? getOptionFromValue(value) : null;
+  const hasSelectedOption = selectedOption !== null;
   const inputValueIsSelectedValue =
-    !multiple && value != null && inputValue === getOptionLabel(value);
+    selectedOption !== null && inputValue === getOptionLabel(selectedOption.option);
 
   const popupOpen = open && !readOnly;
-  const selectedValues = React.useMemo(() => {
-    if (multiple) {
-      return value;
-    }
-
-    if (value != null) {
-      return [value];
-    }
-
-    return [];
-  }, [multiple, value]);
-  const selectedValuesSet = React.useMemo(() => {
-    // Fast path for the default strict equality comparator to avoid O(n^2) option checks.
-    if (isOptionEqualToValue !== defaultIsOptionEqualToValue || selectedValues.length === 0) {
-      return null;
-    }
-
-    return new Set(selectedValues);
-  }, [isOptionEqualToValue, selectedValues]);
-  const isOptionSelected = React.useCallback(
-    (option) => {
-      if (selectedValuesSet) {
-        return selectedValuesSet.has(option);
-      }
-
-      return selectedValues.some(
-        (value2) => value2 != null && isOptionEqualToValue(option, value2),
-      );
-    },
-    [isOptionEqualToValue, selectedValues, selectedValuesSet],
-  );
-
   const filteredOptions = popupOpen
     ? filterOptions(
         options.filter((option) => {
@@ -297,25 +316,44 @@ function useAutocomplete(props) {
     filteredOptions,
     value,
     inputValue,
+    hasSelectedOption,
   });
 
   React.useEffect(() => {
     const valueChange = value !== previousProps.value;
+    const shouldSyncResolvedOption =
+      getOptionValueProp !== undefined &&
+      previousProps.hasSelectedOption === false &&
+      hasSelectedOption &&
+      inputValue === '' &&
+      !inputValueEditedRef.current;
 
-    if (focused && !valueChange) {
+    if (focused && !valueChange && !shouldSyncResolvedOption) {
       return;
     }
 
-    // In freeSolo mode, only reset the input after a real value change.
+    // In freeSolo mode, reset after a value change or when async options resolve an untouched input.
     // Also prevent the initial default value of `null` from clearing controlled values.
     const shouldSkipFreeSoloReset =
-      freeSolo && (!valueChange || (value == null && previousProps.value === undefined));
+      freeSolo &&
+      ((!valueChange && !shouldSyncResolvedOption) ||
+        (value == null && previousProps.value === undefined));
     if (shouldSkipFreeSoloReset) {
       return;
     }
 
     resetInputValue(null, value, 'reset');
-  }, [value, resetInputValue, focused, previousProps.value, freeSolo]);
+  }, [
+    value,
+    resetInputValue,
+    focused,
+    previousProps.value,
+    previousProps.hasSelectedOption,
+    freeSolo,
+    getOptionValueProp,
+    hasSelectedOption,
+    inputValue,
+  ]);
 
   const listboxAvailable = open && filteredOptions.length > 0 && !readOnly;
 
@@ -330,6 +368,7 @@ function useAutocomplete(props) {
   // Ensure the focusedItem is never inconsistent
   React.useEffect(() => {
     if (multiple && focusedItem > value.length - 1) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFocusedItem(-1);
       focusItem(-1);
     }
@@ -436,17 +475,28 @@ function useAutocomplete(props) {
         reason !== 'mouse' &&
         reason !== 'touch'
       ) {
-        const element = option;
+        // `offsetTop` ignores CSS transforms (used by virtualization libraries), so measure the
+        // option relative to the listbox with `getBoundingClientRect()` instead.
+        // Divide by the rendered scale so a scaled ancestor doesn't skew the result.
+        // `offsetHeight` is rounded, so a difference below 1px is not a scale.
+        const listboxRect = listboxNode.getBoundingClientRect();
+        const scale =
+          Math.abs(listboxRect.height - listboxNode.offsetHeight) < 1
+            ? 1
+            : listboxRect.height / listboxNode.offsetHeight;
+        const elementHeight = option.offsetHeight;
+        const elementTop =
+          (option.getBoundingClientRect().top - listboxRect.top) / scale -
+          listboxNode.clientTop +
+          listboxNode.scrollTop;
+        const elementOffset = elementHeight * (groupBy ? 1.3 : 0);
 
         const scrollBottom = listboxNode.clientHeight + listboxNode.scrollTop;
-        const elementBottom = element.offsetTop + element.offsetHeight;
+        const elementBottom = elementTop + elementHeight;
         if (elementBottom > scrollBottom) {
           listboxNode.scrollTop = elementBottom - listboxNode.clientHeight;
-        } else if (
-          element.offsetTop - element.offsetHeight * (groupBy ? 1.3 : 0) <
-          listboxNode.scrollTop
-        ) {
-          listboxNode.scrollTop = element.offsetTop - element.offsetHeight * (groupBy ? 1.3 : 0);
+        } else if (elementTop - elementOffset < listboxNode.scrollTop) {
+          listboxNode.scrollTop = elementTop - elementOffset;
         }
       }
     },
@@ -557,10 +607,21 @@ function useAutocomplete(props) {
   });
 
   const getPreviousHighlightedOptionIndex = () => {
+    // Values may be mapped primitives, but getOptionLabel only accepts options.
+    // Resolve both sides first and fall back to direct equality when either cannot be resolved.
     const isSameValue = (value1, value2) => {
-      const label1 = value1 ? getOptionLabel(value1) : '';
-      const label2 = value2 ? getOptionLabel(value2) : '';
-      return label1 === label2;
+      if (value1 == null || value2 == null) {
+        return value1 === value2;
+      }
+
+      const resolved1 = getOptionFromValue(value1);
+      const resolved2 = getOptionFromValue(value2);
+
+      if (resolved1 === null || resolved2 === null) {
+        return value1 === value2;
+      }
+
+      return getOptionLabel(resolved1.option) === getOptionLabel(resolved2.option);
     };
 
     if (
@@ -573,7 +634,7 @@ function useAutocomplete(props) {
       previousProps.inputValue === inputValue &&
       (multiple
         ? value.length === previousProps.value.length &&
-          previousProps.value.every((val, i) => getOptionLabel(value[i]) === getOptionLabel(val))
+          previousProps.value.every((val, i) => isSameValue(value[i], val))
         : isSameValue(previousProps.value, value))
     ) {
       const previousHighlightedOption = previousProps.filteredOptions[highlightedIndexRef.current];
@@ -784,34 +845,52 @@ function useAutocomplete(props) {
     setValueState(newValue);
   };
 
+  // State stores mapped values; change details expose the raw option when it can be resolved.
+  const getRemovalDetails = (valueToRemove) => {
+    const resolved = getOptionFromValue(valueToRemove);
+    return resolved === null ? undefined : { option: resolved.option };
+  };
+
   const selectNewValue = (event, option, reasonProp = 'selectOption', origin = 'options') => {
     let reason = reasonProp;
-    let newValue = option;
+    // Options produce mapped values; free-solo input remains the string entered by the user.
+    const optionValue = origin === 'options' ? getOptionValue(option) : option;
+    let newValue = optionValue;
 
     if (multiple) {
       newValue = Array.isArray(value) ? value.slice() : [];
 
       if (process.env.NODE_ENV !== 'production') {
-        const matches = newValue.filter((val) => isOptionEqualToValue(option, val));
+        if (getOptionValueProp === undefined || origin === 'options') {
+          const matches = newValue.filter((val) => isOptionEqualToValue(option, val));
 
-        if (matches.length > 1) {
-          console.error(
-            [
-              `MUI: The \`isOptionEqualToValue\` method of ${componentName} does not handle the arguments correctly.`,
-              `The component expects a single value to match a given option but found ${matches.length} matches.`,
-            ].join('\n'),
-          );
+          if (matches.length > 1) {
+            console.error(
+              [
+                `MUI: The \`isOptionEqualToValue\` method of ${componentName} does not handle the arguments correctly.`,
+                `The component expects a single value to match a given option but found ${matches.length} matches.`,
+              ].join('\n'),
+            );
+          }
         }
       }
 
-      const itemIndex = newValue.findIndex((valueItem) => isOptionEqualToValue(option, valueItem));
+      const itemIndex =
+        getOptionValueProp !== undefined && origin === 'freeSolo'
+          ? newValue.indexOf(optionValue)
+          : newValue.findIndex((valueItem) => isOptionEqualToValue(option, valueItem));
 
       if (itemIndex === -1) {
-        newValue.push(option);
+        newValue.push(optionValue);
       } else if (origin !== 'freeSolo') {
         newValue.splice(itemIndex, 1);
         reason = 'removeOption';
       }
+    }
+
+    // Remember the selected option if it comes from the available options and is not being removed.
+    if (origin === 'options' && reason !== 'removeOption') {
+      rememberSelectedOption(option, optionValue);
     }
 
     resetInputValue(event, newValue, reason);
@@ -903,6 +982,7 @@ function useAutocomplete(props) {
   };
 
   const handleClear = (event) => {
+    inputValueEditedRef.current = true;
     setInputValueState('');
 
     if (onInputChange) {
@@ -1015,14 +1095,16 @@ function useAutocomplete(props) {
           }
           break;
         case 'Enter': {
-          // In freeSolo, only select the highlighted option if the user hasn't
-          // typed new text (inputPristine) or explicitly interacted with an option
-          // (keyboard, mouse, or touch — any non-null reason). This lets typed
-          // text win over a programmatic highlight (reason=null, e.g. from
-          // syncHighlightedIndex matching a previous value) while still honoring
-          // deliberate user interactions like hovering a suggestion then pressing Enter.
-          const shouldSelectHighlighted =
-            !freeSolo || inputPristine || highlightReasonRef.current !== null;
+          // In freeSolo, once the user has typed new text, Enter should commit that text instead
+          // of treating a programmatic highlight as an intentional selection. Programmatic
+          // highlights include autoHighlight and syncHighlightedIndex matching a previous value.
+          const hasProgrammaticHighlight =
+            popupOpen && highlightedIndexRef.current !== -1 && highlightReasonRef.current === null;
+          const shouldCommitFreeSoloOverProgrammaticHighlight =
+            freeSolo && !inputPristine && hasProgrammaticHighlight;
+          const shouldSelectHighlighted = !freeSolo || inputPristine || !hasProgrammaticHighlight;
+          const shouldPreventSubmitAfterFreeSoloCommit =
+            shouldCommitFreeSoloOverProgrammaticHighlight && !touchScrolledRef.current;
 
           if (
             highlightedIndexRef.current !== -1 &&
@@ -1052,8 +1134,8 @@ function useAutocomplete(props) {
               );
             }
           } else if (freeSolo && inputValue !== '' && inputValueIsSelectedValue === false) {
-            if (multiple) {
-              // Allow people to add new values before they submit the form.
+            if (multiple || shouldPreventSubmitAfterFreeSoloCommit) {
+              // Allow people to commit the freeSolo value before they submit the form.
               event.preventDefault();
             }
             selectNewValue(event, inputValue, 'createOption', 'freeSolo');
@@ -1075,6 +1157,7 @@ function useAutocomplete(props) {
             handleClose(event, 'escape');
           } else if (
             clearOnEscape &&
+            !readOnly &&
             (inputValue !== '' || (multiple && value.length > 0) || renderValue)
           ) {
             // Avoid Opera to exit fullscreen mode.
@@ -1094,9 +1177,7 @@ function useAutocomplete(props) {
             const index = focusedItem === -1 ? value.length - 1 : focusedItem;
             const newValue = value.slice();
             newValue.splice(index, 1);
-            handleValue(event, newValue, 'removeOption', {
-              option: value[index],
-            });
+            handleValue(event, newValue, 'removeOption', getRemovalDetails(value[index]));
             if (focusedItem !== -1) {
               // Suppress the spurious Backspace VoiceOver synthesises on the
               // input after focus returns to it. Clear it shortly after
@@ -1111,7 +1192,7 @@ function useAutocomplete(props) {
             }
           }
           if (!multiple && renderValue && !readOnly && inputValue === '') {
-            handleValue(event, null, 'removeOption', { option: value });
+            handleValue(event, null, 'removeOption', getRemovalDetails(value));
           }
           break;
         case 'Delete':
@@ -1126,14 +1207,12 @@ function useAutocomplete(props) {
             const index = focusedItem;
             const newValue = value.slice();
             newValue.splice(index, 1);
-            handleValue(event, newValue, 'removeOption', {
-              option: value[index],
-            });
+            handleValue(event, newValue, 'removeOption', getRemovalDetails(value[index]));
           }
           if (!multiple && renderValue && !readOnly && inputValue === '') {
             // Single-value rendering: Delete on empty input removes
             // the single rendered option, same "removeOption" reason as multiple.
-            handleValue(event, null, 'removeOption', { option: value });
+            handleValue(event, null, 'removeOption', getRemovalDetails(value));
           }
           break;
         default:
@@ -1198,11 +1277,32 @@ function useAutocomplete(props) {
     handleClose(event, 'blur');
   };
 
+  const inlineCompletionTimeout = useTimeout();
+  const completeInline = useEventCallback(() => {
+    const option = filteredOptions[highlightedIndexRef.current];
+    if (!popupOpen || option === undefined) {
+      return;
+    }
+
+    const optionLabel = getOptionLabel(option);
+    if (optionLabel.toLowerCase().startsWith(inputValue.toLowerCase())) {
+      inputRef.current.value = optionLabel;
+      inputRef.current.setSelectionRange(inputValue.length, optionLabel.length);
+    }
+  });
+
   const handleInputChange = (event) => {
     const newValue = event.target.value;
     const valueChanged = inputValue !== newValue;
 
+    // Complete the auto highlighted option inline, only when typing forward so that characters
+    // can still be deleted. Deferred until React has restored the controlled input value.
+    if (autoComplete && autoHighlight && newValue.length > inputValue.length) {
+      inlineCompletionTimeout.start(0, completeInline);
+    }
+
     if (valueChanged) {
+      inputValueEditedRef.current = true;
       setInputValueState(newValue);
       touchScrolledRef.current = false;
 
@@ -1291,15 +1391,11 @@ function useAutocomplete(props) {
   const handleItemDelete = (index) => (event) => {
     const newValue = value.slice();
     newValue.splice(index, 1);
-    handleValue(event, newValue, 'removeOption', {
-      option: value[index],
-    });
+    handleValue(event, newValue, 'removeOption', getRemovalDetails(value[index]));
   };
 
   const handleSingleItemDelete = (event) => {
-    handleValue(event, null, 'removeOption', {
-      option: value,
-    });
+    handleValue(event, null, 'removeOption', getRemovalDetails(value));
   };
 
   const handlePopupIndicator = (event) => {
@@ -1494,6 +1590,7 @@ function useAutocomplete(props) {
         handleListboxMouseLeave(event);
       },
     }),
+    getOptionFromValue,
     getOptionProps: ({ index, option }) => {
       const selected = isOptionSelected(option);
       const disabled = getOptionDisabled ? getOptionDisabled(option) : false;

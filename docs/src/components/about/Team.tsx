@@ -6,7 +6,8 @@ import Container from '@mui/material/Container';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import Grid from '@mui/material/Grid';
-import Paper, { PaperProps } from '@mui/material/Paper';
+import type { PaperProps } from '@mui/material/Paper';
+import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 import KeyboardArrowRightRounded from '@mui/icons-material/KeyboardArrowRightRounded';
@@ -19,6 +20,7 @@ import Section from 'docs/src/layouts/Section';
 import SectionHeadline from '@mui/internal-core-docs/SectionHeadline';
 import GradientText from 'docs/src/components/typography/GradientText';
 import teamMembers from 'docs/data/about/teamMembers.json';
+import getMemberImageFile from './getMemberImageFile';
 // The teamMembers.json file should be synced with `pnpm docs:sync-team`.
 
 interface Profile {
@@ -366,10 +368,7 @@ export default function Team() {
         <Grid container spacing={2}>
           {(teamMembers as Array<Profile>).map((profileJson) => {
             const profile = {
-              src: `/static/branding/about/${profileJson.name
-                .split(' ')
-                .map((x) => x.toLowerCase())
-                .join('-')}.png`,
+              src: `/static/branding/about/${getMemberImageFile(profileJson)}`,
               ...profileJson,
             };
             return (

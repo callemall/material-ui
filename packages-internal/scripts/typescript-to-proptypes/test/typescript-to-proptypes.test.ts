@@ -1,15 +1,16 @@
 /// <reference types="vite/client" />
+import { describe, beforeAll, it, expect } from 'vitest';
 import path from 'path';
 import fs from 'fs';
-import * as ts from 'typescript';
-import { expect } from 'chai';
+import * as ts from '@typescript/typescript6';
 import glob from 'fast-glob';
 import prettier from 'prettier';
-import { TypeScriptProject, createTypeScriptProjectBuilder } from '@mui/internal-docs-utils';
+import type { TypeScriptProject } from '@mui/internal-docs-utils';
+import { createTypeScriptProjectBuilder } from '@mui/internal-docs-utils';
 import { generatePropTypes } from '../src/generatePropTypes';
 import { injectPropTypesInFile } from '../src/injectPropTypesInFile';
 import { getPropTypesFromFile } from '../src/getPropTypesFromFile';
-import { TestOptions } from './types';
+import type { TestOptions } from './types';
 
 const testCases = glob
   .sync('*/input.{d.ts,ts,tsx}', { absolute: true, cwd: __dirname })

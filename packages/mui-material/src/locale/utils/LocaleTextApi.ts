@@ -1,4 +1,4 @@
-import { ComponentsPropsList } from '../../styles/props';
+import type { ComponentsPropsList } from '../../styles/props';
 
 export interface Localization {
   components?:
@@ -9,8 +9,7 @@ export interface Localization {
             }
           | undefined;
         MuiBreadcrumbs?:
-          | { defaultProps: Pick<ComponentsPropsList['MuiBreadcrumbs'], 'expandText'> }
-          | undefined;
+          { defaultProps: Pick<ComponentsPropsList['MuiBreadcrumbs'], 'expandText'> } | undefined;
         MuiTablePagination?:
           | {
               defaultProps: Pick<

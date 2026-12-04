@@ -1,6 +1,6 @@
 {
   "name": "@mui/envinfo",
-  "version": "2.0.50",
+  "version": "2.0.53",
   "author": "MUI Team",
   "description": "Logs info about the environment relevant to @mui/*.",
   "license": "MIT",
@@ -16,14 +16,10 @@
   "homepage": "https://github.com/mui/material-ui/tree/HEAD/packages/mui-envinfo",
   "files": [],
   "scripts": {
-    "build": "code-infra build --flat --bundle cjs --buildTypes false --skipBabelRuntimeCheck"
+    "build": "code-infra build-new --bundle cjs --buildTypes false"
   },
   "dependencies": {
     "envinfo": "^7.21.0"
-  },
-  "devDependencies": {
-    "@types/chai": "5.2.3",
-    "chai": "6.2.2"
   },
   "publishConfig": {
     "access": "public",

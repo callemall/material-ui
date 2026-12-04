@@ -1,43 +1,42 @@
 {
-  "name": "@mui-internal/tests",
   "private": true,
   "scripts": {
-    "typescript": "tsgo -p tsconfig.json"
+    "typescript": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@babel/runtime": "7.29.2",
+    "@babel/runtime": "8.1.2",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/material-icons": "5.3.0",
+    "@fontsource/roboto": "5.3.0",
     "@mui/icons-material": "workspace:^",
     "@mui/lab": "workspace:*",
     "@mui/material": "workspace:^",
     "@mui/stylis-plugin-rtl": "workspace:^",
     "@mui/system": "workspace:^",
     "@mui/utils": "workspace:^",
-    "@tailwindcss/vite": "^4.2.4",
-    "@testing-library/dom": "10.4.1",
-    "@types/chai": "5.2.3",
-    "@types/react": "19.2.14",
-    "@types/react-is": "19.2.0",
-    "@types/sinon": "17.0.4",
-    "chai": "6.2.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@types/react": "19.3.0",
+    "@types/react-is": "19.3.0",
+    "@types/sinon": "22.0.2",
     "docs": "workspace:^",
-    "es-toolkit": "1.46.1",
+    "es-toolkit": "1.53.2",
     "fast-glob": "3.3.3",
     "prop-types": "15.8.1",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "react-is": "19.2.6",
-    "react-router": "7.15.0",
-    "react-window": "2.2.7",
-    "sinon": "22.0.0",
-    "styled-components": "6.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "react-router": "8.5.1",
+    "react-window": "2.5.3",
+    "sinon": "22.1.0",
+    "styled-components": "6.6.0",
     "stylis": "4.4.0",
-    "tailwindcss": "4.2.4",
-    "webfontloader": "1.6.28",
-    "yargs": "17.7.2"
+    "tailwindcss": "4.3.5",
+    "yargs": "18.2.0"
   },
   "dependencies": {
-    "@react-spring/web": "^10.0.3"
+    "@react-spring/web": "^10.1.2"
   }
 }

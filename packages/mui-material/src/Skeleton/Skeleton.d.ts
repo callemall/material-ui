@@ -57,14 +57,18 @@ export interface SkeletonTypeMap<
 }
 
 /**
+ * ## ARIA
+ *
+ * If the skeleton is a placeholder for a particular region of a page, you should set the
+ * `aria-busy` attribute to `true` on that region until it has finished loading.
  *
  * Demos:
  *
- * - [Skeleton](https://mui.com/material-ui/react-skeleton/)
+ * - [Skeleton](https://next.mui.com/material-ui/react-skeleton/)
  *
  * API:
  *
- * - [Skeleton API](https://mui.com/material-ui/api/skeleton/)
+ * - [Skeleton API](https://next.mui.com/material-ui/api/skeleton/)
  */
 declare const Skeleton: OverridableComponent<SkeletonTypeMap>;
 

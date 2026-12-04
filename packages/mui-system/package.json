@@ -1,6 +1,6 @@
 {
   "name": "@mui/system",
-  "version": "9.1.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "MUI System is a set of CSS utilities to help you build custom designs more efficiently. It makes it possible to rapidly lay out custom designs.",
   "license": "MIT",
@@ -24,37 +24,33 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/system\"",
-    "typescript": "tsgo -p tsconfig.json",
-    "typescript:module-augmentation": "node scripts/testModuleAugmentation.js",
+    "typescript": "tsc -p tsconfig.json",
     "attw": "attw --pack ./build --entrypoints \".\" \"Box\" \"styled\" \"useTheme\""
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2",
-    "@mui/private-theming": "workspace:^",
-    "@mui/styled-engine": "workspace:^",
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/private-theming": "workspace:*",
+    "@mui/styled-engine": "workspace:*",
     "@mui/types": "workspace:^",
-    "@mui/utils": "workspace:^",
+    "@mui/utils": "workspace:*",
     "clsx": "^2.1.1",
     "csstype": "^3.2.3",
     "prop-types": "^15.8.1"
   },
   "devDependencies": {
+    "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
     "@mui/system": "workspace:*",
-    "@types/chai": "5.2.3",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.2.14",
-    "@types/sinon": "17.0.4",
-    "chai": "6.2.2",
-    "es-toolkit": "1.46.1",
-    "fast-glob": "3.3.3",
-    "react": "19.2.6",
-    "sinon": "22.0.0",
-    "styled-components": "6.4.1"
+    "@types/react": "19.3.0",
+    "@types/sinon": "22.0.2",
+    "react": "19.3.1",
+    "sinon": "22.1.0",
+    "styled-components": "6.6.0"
   },
   "peerDependencies": {
     "@emotion/react": "^11.5.0",
@@ -78,19 +74,9 @@
     "access": "public",
     "directory": "build"
   },
-  "engines": {
-    "node": ">=14.0.0"
-  },
   "exports": {
-    ".": "./src/index.js",
-    "./Box": "./src/Box/index.js",
-    "./Container": "./src/Container/index.js",
-    "./createBreakpoints": "./src/createBreakpoints/index.js",
-    "./createTheme": "./src/createTheme/index.js",
-    "./RtlProvider": "./src/RtlProvider/index.js",
-    "./styleFunctionSx": "./src/styleFunctionSx/index.js",
-    "./ThemeProvider": "./src/ThemeProvider/index.js",
-    "./useThemeProps": "./src/useThemeProps/index.js",
+    ".": "./src/index.ts",
+    "./RtlProvider": "./src/RtlProvider/index.tsx",
     "./*": "./src/*/index.ts"
   }
 }

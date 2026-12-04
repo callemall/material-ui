@@ -1,5 +1,5 @@
-import * as React from 'react';
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
+import type * as React from 'react';
 import { spy } from 'sinon';
 import { renderHook } from '@mui/internal-test-utils';
 import useFocusableWhenDisabled from './useFocusableWhenDisabled';

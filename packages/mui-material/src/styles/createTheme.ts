@@ -1,17 +1,26 @@
-import createPalette, { PaletteOptions } from './createPalette';
-import { ColorSystemOptions } from './createThemeFoundation';
-import createThemeWithVars, {
-  CssVarsThemeOptions,
-  ColorSystem,
-  DefaultColorScheme,
-} from './createThemeWithVars';
-import createThemeNoVars, {
+import createPalette from './createPalette';
+import type { PaletteOptions } from './createPalette';
+import {
+  resolveFocusVisible,
+  mergeFocusVisibleInput,
+  isOutlineColorFromResolvedRing,
+} from './focusVisible';
+import type { ColorSystemOptions } from './createThemeFoundation';
+import type { CssVarsThemeOptions, ColorSystem, DefaultColorScheme } from './createThemeWithVars';
+import createThemeWithVars from './createThemeWithVars';
+import type {
   Theme,
   CssThemeVariables,
   ThemeOptions as ThemeNoVarsOptions,
 } from './createThemeNoVars';
+import createThemeNoVars from './createThemeNoVars';
 
-export type { Theme, CssThemeVariables } from './createThemeNoVars';
+export type {
+  Theme,
+  CssThemeVariables,
+  FocusVisible,
+  FocusVisibleOptions,
+} from './createThemeNoVars';
 
 type CssVarsOptions = CssThemeVariables extends {
   enabled: true;
@@ -95,7 +104,6 @@ export default function createTheme(
         if (colorSchemesInput[defaultColorSchemeInput] !== true) {
           paletteOptions = colorSchemesInput[defaultColorSchemeInput].palette;
         } else if (defaultColorSchemeInput === 'dark') {
-          // @ts-ignore to prevent the module augmentation test from failing
           paletteOptions = { mode: 'dark' };
         }
       }
@@ -125,6 +133,34 @@ export default function createTheme(
         palette: theme.palette,
       } as ColorSystem;
       attachColorScheme(theme, 'light', colorSchemesInput.light);
+    }
+
+    if (theme.focusVisible != null && theme.focusVisible !== false) {
+      let focusVisibleInput = theme.focusVisible;
+      const rawFocusVisible = mergeFocusVisibleInput(options.focusVisible, args);
+      const authoredColor =
+        rawFocusVisible && typeof rawFocusVisible === 'object'
+          ? rawFocusVisible.outlineColor
+          : undefined;
+      // A re-composed theme carries a baked default that looks authored, so it falls back to value
+      // equality — the one case where a pinned `primary.main` is indistinguishable and gets reset.
+      if (
+        !authoredColor ||
+        (isOutlineColorFromResolvedRing(options.focusVisible, args) &&
+          authoredColor === theme.palette.primary.main)
+      ) {
+        const { outlineColor, ...rest } = focusVisibleInput;
+        focusVisibleInput = rest;
+      }
+      Object.keys(theme.colorSchemes).forEach((scheme) => {
+        const schemePalette = theme.colorSchemes?.[scheme]?.palette;
+        if (schemePalette?.primary) {
+          theme.colorSchemes![scheme].focusVisible = resolveFocusVisible(
+            focusVisibleInput,
+            schemePalette.primary.main,
+          );
+        }
+      });
     }
 
     return theme;

@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import * as ts from 'typescript';
+import * as ts from '@typescript/typescript6';
 import * as prettier from 'prettier';
 import { kebabCase } from 'es-toolkit/string';
 import { getLineFeed } from '@mui/internal-docs-utils';
 import { replaceComponentLinks } from './utils/replaceUrl';
-import { TypeScriptProject } from './utils/createTypeScriptProject';
+import type { TypeScriptProject } from './utils/createTypeScriptProject';
 
 export type { ComponentInfo, HookInfo } from './types/utils.types';
 
@@ -154,6 +154,17 @@ export function getSymbolDescription(symbol: ts.Symbol, project: TypeScriptProje
 export function getSymbolJSDocTags(symbol: ts.Symbol) {
   return Object.fromEntries(symbol.getJsDocTags().map((tag) => [tag.name, tag]));
 }
+
+/**
+ * JSDoc tags that hide an item from the API docs.
+ */
+export const HIDDEN_JSDOC_TAGS = ['ignore', 'internal'];
+
+export function isHiddenFromApiDocs(tags: Record<string, unknown>) {
+  return HIDDEN_JSDOC_TAGS.some((tag) => tag in tags);
+}
+
+export const IGNORE_HINT = 'To leave it out of the API docs, add `@ignore` instead.';
 
 export async function stringifySymbol(symbol: ts.Symbol, project: TypeScriptProject) {
   let rawType: string;

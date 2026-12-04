@@ -1,12 +1,6 @@
 import * as React from 'react';
-import {
-  styled,
-  Theme,
-  ThemeOptions,
-  alpha,
-  extendTheme,
-  CssVarsProvider,
-} from '@mui/material/styles';
+import type { Theme, ThemeOptions } from '@mui/material/styles';
+import { styled, alpha, createTheme, ThemeProvider } from '@mui/material/styles';
 import { capitalize } from '@mui/material/utils';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
@@ -117,6 +111,8 @@ const Grid = styled('div')(({ theme }) => [
   }),
 ]);
 
+const fallbackTheme = createTheme({ cssVariables: true });
+
 function Demo({
   name,
   children,
@@ -172,13 +168,13 @@ function Demo({
         className="mui-default-theme"
         sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        <CssVarsProvider theme={props.theme}>
+        <ThemeProvider theme={props.theme ?? fallbackTheme}>
           {React.cloneElement(children, {
             ...(control && {
               [control.prop]: propValue,
             }),
           })}
-        </CssVarsProvider>
+        </ThemeProvider>
       </Box>
       <Typography variant="body2" sx={{ fontWeight: 'semiBold' }}>
         {name}
@@ -520,13 +516,12 @@ export function buildTheme(): ThemeOptions {
 
 const { palette: lightPalette, typography, ...designTokens } = getDesignTokens('light');
 const { palette: darkPalette } = getDesignTokens('dark');
-export const defaultTheme = extendTheme({
+export const defaultTheme = createTheme({
   colorSchemes: { light: true, dark: true },
-  colorSchemeSelector: 'data-mui-color-scheme',
+  cssVariables: { colorSchemeSelector: 'data-mui-color-scheme' },
 });
-export const customTheme = extendTheme({
-  cssVarPrefix: 'muidocs',
-  colorSchemeSelector: 'data-mui-color-scheme',
+export const customTheme = createTheme({
+  cssVariables: { cssVarPrefix: 'muidocs', colorSchemeSelector: 'data-mui-color-scheme' },
   colorSchemes: {
     light: {
       palette: lightPalette,

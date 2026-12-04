@@ -174,6 +174,33 @@ See the [Grid v2 migration guide](/material-ui/migration/upgrade-to-grid-v2/) fo
 
 `MuiGridLegacy` has also been removed from the theme `components` types (`ComponentsProps`, `ComponentsOverrides`, and `ComponentsVariants`).
 
+### Grid
+
+#### `direction="column"` and `direction="column-reverse"` removed
+
+The `Grid` component no longer accepts `direction="column"` or `direction="column-reverse"`.
+These values were unsupported in practice in earlier versions and are now removed from the TypeScript types and prop validation.
+
+`Grid` is designed to subdivide a layout into **columns**, not rows.
+For vertical stacking, use the [`Stack`](/material-ui/react-stack/) component instead (including inside a `Grid` item when needed).
+See the [Grid column direction limitation](/material-ui/react-grid/#column-direction) for details.
+
+```diff
+-import Grid from '@mui/material/Grid';
++import Stack from '@mui/material/Stack';
+
+-<Grid container direction="column" spacing={2}>
+-  <Grid size={12}>First item</Grid>
+-  <Grid size={12}>Second item</Grid>
+-</Grid>
++<Stack spacing={2}>
++  <div>First item</div>
++  <div>Second item</div>
++</Stack>
+```
+
+If you still need horizontal column subdivision, keep using `Grid` with `direction="row"` (the default) or `direction="row-reverse"`.
+
 ### List
 
 The `ListItemIcon` default min-width has changed to `36px` (previously `56px`) to be consistent with the menu item, and now uses `theme.spacing` instead of a hardcoded number.
@@ -181,16 +208,31 @@ The `ListItemIcon` default min-width has changed to `36px` (previously `56px`) t
 ### Material Icons
 
 23 legacy icon exports that ended with `Outline` (without the "d") have been removed.
-These were exact duplicates of their `Outlined` counterparts (for example, `InfoOutline` had the same SVG as `InfoOutlined`).
+Adding a "d" to the name doesn't always give the same icon, because `<Name>Outlined` is the Outlined theme of the base icon.
+For example, `ErrorOutline` is an outlined circle, but `ErrorOutlined` is a filled circle.
 
-To migrate, rename the import to use the `Outlined` suffix:
+To keep the same appearance, add the `Outlined` suffix to the removed export name:
+
+```diff
+-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
++import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlineOutlined';
+```
+
+This applies to `AddCircleOutline`, `ChatBubbleOutline`, `CheckCircleOutline`, `DeleteOutline`, `DoneOutline`, `ErrorOutline`, `HelpOutline`, `MailOutline`, `PauseCircleOutline`, `PersonOutline`, `PieChartOutline`, `PlayCircleOutline`, `RemoveCircleOutline`, `StarOutline`, and `WorkOutline`.
+
+`DriveFileMoveOutline`, `InfoOutline`, `LabelImportantOutline`, `LightbulbOutline`, `LockOutline`, and `WorkspacesOutline` have no `OutlineOutlined` variant, so replace `Outline` with `Outlined`:
 
 ```diff
 -import InfoOutlineIcon from '@mui/icons-material/InfoOutline';
 +import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 ```
 
-The full list of removed exports: `AddCircleOutline`, `ChatBubbleOutline`, `CheckCircleOutline`, `DeleteOutline`, `DoneOutline`, `DriveFileMoveOutline`, `ErrorOutline`, `HelpOutline`, `InfoOutline`, `LabelImportantOutline`, `LightbulbOutline`, `LockOutline`, `MailOutline`, `ModeEditOutline`, `PauseCircleOutline`, `PeopleOutline`, `PersonOutline`, `PieChartOutline`, `PlayCircleOutline`, `RemoveCircleOutline`, `StarOutline`, `WorkOutline`, `WorkspacesOutline`.
+These look the same as the removed icons, except `DriveFileMoveOutlined`, which has an outlined folder tab instead of a filled one.
+
+Two icons need a different replacement:
+
+- `ModeEditOutline` was a filled pencil, so replace it with `ModeEdit`.
+- `PeopleOutline` has no replacement with the same design. The closest is `PeopleOutlineOutlined`. To keep the previous design, copy its SVG path from v7 into a custom icon with [`createSvgIcon`](/material-ui/icons/#createsvgicon).
 
 Theme variants of these icons (for example, `InfoOutlineRounded`, `DeleteOutlineSharp`) are **not** affected and remain available.
 

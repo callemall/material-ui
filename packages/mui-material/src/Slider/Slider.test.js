@@ -1,11 +1,12 @@
+import { beforeEach, expect, it, describe } from 'vitest';
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import { spy, stub } from 'sinon';
-import { expect } from 'chai';
 import {
   act,
   createRenderer,
   fireEvent,
+  focusVisible,
   screen,
   supportsTouch,
   isJsdom,
@@ -563,6 +564,63 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         createTouches([{ identifier: 1, clientX: 40, clientY: 0 }]),
       );
       expect(slider).to.have.attribute('aria-valuenow', '0.4');
+    });
+
+    it('should keep the precision of a decimal min when the step is an integer', () => {
+      const { container } = render(<Slider defaultValue={0.5} min={0.5} max={10.5} step={1} />);
+      const slider = screen.getByRole('slider');
+
+      stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+        width: 100,
+        height: 10,
+        bottom: 10,
+        left: 0,
+      }));
+
+      fireEvent.touchStart(
+        container.firstChild,
+        createTouches([{ identifier: 1, clientX: 30, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '3.5');
+
+      fireEvent.touchMove(
+        document.body,
+        createTouches([{ identifier: 1, clientX: 72, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '7.5');
+    });
+
+    it('should round value to step precision when using the keyboard', () => {
+      render(<Slider defaultValue={0.2} min={0} max={1} step={0.1} shiftStep={0.2} />);
+      const slider = screen.getByRole('slider');
+
+      act(() => {
+        slider.focus();
+      });
+
+      fireEvent.keyDown(slider, { key: 'ArrowRight' });
+      expect(slider).to.have.attribute('aria-valuenow', '0.3');
+
+      fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+      expect(slider).to.have.attribute('aria-valuenow', '0.2');
+
+      fireEvent.keyDown(slider, { key: 'ArrowLeft' });
+      expect(slider).to.have.attribute('aria-valuenow', '0.1');
+
+      fireEvent.keyDown(slider, { key: 'PageUp' });
+      expect(slider).to.have.attribute('aria-valuenow', '0.3');
+    });
+
+    it('should step from 0 with a decimal step when using the keyboard', () => {
+      render(<Slider defaultValue={0} min={0} max={1} step={0.1} />);
+      const slider = screen.getByRole('slider');
+
+      act(() => {
+        slider.focus();
+      });
+
+      fireEvent.keyDown(slider, { key: 'ArrowRight' });
+      expect(slider).to.have.attribute('aria-valuenow', '0.1');
     });
 
     it('should not fail to round value to step precision when step is very small', () => {
@@ -1164,6 +1222,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           });
 
           describe('when `step` is `null` and values are restricted by `marks`', () => {
+            it.each([
+              ['Home', 60, 20],
+              ['End', 40, 80],
+            ])('key: %s selects its boundary mark', async (key, defaultValue, expectedValue) => {
+              const { user } = render(
+                <ThemeProvider theme={createTheme({ direction })}>
+                  <Slider
+                    orientation={orientation}
+                    min={10}
+                    max={90}
+                    step={null}
+                    marks={[{ value: 20 }, { value: 40 }, { value: 60 }, { value: 80 }]}
+                    defaultValue={defaultValue}
+                  />
+                </ThemeProvider>,
+              );
+
+              const slider = screen.getByRole('slider');
+              await user.tab();
+              await user.keyboard(`{${key}}`);
+              expect(slider).to.have.attribute('aria-valuenow', String(expectedValue));
+            });
+
             decrementKeys.forEach((key) => {
               it(`key: ${key} decrements the value`, () => {
                 render(
@@ -1557,6 +1638,87 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     });
   });
 
+  describe('position while dragging', () => {
+    // These listeners run right after the slider's own listener, before the browser
+    // gets a chance to paint, so they see what the next frame will show.
+    it('should move the thumb and the track within the touchmove event', () => {
+      const { container } = render(
+        <Slider
+          defaultValue={0}
+          slotProps={{ thumb: { 'data-testid': 'thumb' }, track: { 'data-testid': 'track' } }}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+        width: 100,
+        height: 10,
+        bottom: 10,
+        left: 0,
+      }));
+      const thumb = screen.getByTestId('thumb');
+      const track = screen.getByTestId('track');
+
+      fireEvent.touchStart(
+        container.firstChild,
+        createTouches([{ identifier: 1, clientX: 10, clientY: 0 }]),
+      );
+
+      const positions = [];
+      const handleTouchMove = () => {
+        positions.push([thumb.style.left, track.style.width]);
+      };
+      document.addEventListener('touchmove', handleTouchMove);
+      try {
+        fireEvent.touchMove(
+          document.body,
+          createTouches([{ identifier: 1, clientX: 42, clientY: 0 }]),
+        );
+      } finally {
+        document.removeEventListener('touchmove', handleTouchMove);
+      }
+
+      expect(positions).to.deep.equal([['42%', '42%']]);
+    });
+
+    it.skipIf(isJsdom())(
+      'should move the thumb within the pointermove event when controlled',
+      () => {
+        function ControlledSlider() {
+          const [value, setValue] = React.useState(0);
+          return (
+            <Slider
+              value={value}
+              onChange={(event, newValue) => setValue(newValue)}
+              slotProps={{ thumb: { 'data-testid': 'thumb' } }}
+            />
+          );
+        }
+        const { container } = render(<ControlledSlider />);
+        stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+          width: 100,
+          height: 10,
+          bottom: 10,
+          left: 0,
+        }));
+        const thumb = screen.getByTestId('thumb');
+
+        fireEvent.pointerDown(container.firstChild, { buttons: 1, clientX: 10, pointerId: 1 });
+
+        const positions = [];
+        const handlePointerMove = () => {
+          positions.push(thumb.style.left);
+        };
+        document.addEventListener('pointermove', handlePointerMove);
+        try {
+          fireEvent.pointerMove(document.body, { buttons: 1, clientX: 42, pointerId: 1 });
+        } finally {
+          document.removeEventListener('pointermove', handlePointerMove);
+        }
+
+        expect(positions).to.deep.equal(['42%']);
+      },
+    );
+  });
+
   it('should remove the slider from the tab sequence', () => {
     render(<Slider tabIndex={-1} value={30} />);
     expect(screen.getByRole('slider')).to.have.property('tabIndex', -1);
@@ -1576,6 +1738,41 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       fireEvent.change(slider2, { target: { value: '19' } });
       expect(handleChange.args[0][1]).to.deep.equal([20, 20]);
       expect(document.activeElement).to.have.attribute('data-index', '1');
+    });
+
+    it('should bound the value when the neighbour thumb is at 0', () => {
+      const handleChange = spy();
+
+      render(<Slider defaultValue={[-10, 0]} min={-50} disableSwap onChange={handleChange} />);
+
+      const [slider1] = screen.getAllByRole('slider');
+
+      fireEvent.change(slider1, { target: { value: '10' } });
+      expect(handleChange.args[0][1]).to.deep.equal([0, 0]);
+    });
+
+    it('should bound dragging when the previous thumb is at 0', () => {
+      const handleChange = spy();
+      const { container } = render(
+        <Slider defaultValue={[0, 10]} min={-50} max={50} disableSwap onChange={handleChange} />,
+      );
+
+      stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+        width: 100,
+        height: 10,
+        bottom: 10,
+        left: 0,
+      }));
+
+      fireEvent.touchStart(
+        container.firstChild,
+        createTouches([{ identifier: 1, clientX: 60, clientY: 0 }]),
+      );
+      fireEvent.touchMove(
+        document.body,
+        createTouches([{ identifier: 1, clientX: 25, clientY: 0 }]),
+      );
+      expect(handleChange.args[0][1]).to.deep.equal([0, 0]);
     });
 
     it('should bound the value when using the mouse', () => {
@@ -1778,6 +1975,79 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     );
   });
 
+  it('should not pass a stale value to onChangeCommitted on touch after an external change', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { container, setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+      width: 100,
+      height: 10,
+      bottom: 10,
+      left: 0,
+    }));
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 1, clientX: 30 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 1, clientX: 30 }]));
+    expect(handleChangeCommitted.args[0][1]).to.equal(30);
+    setProps({ value: 30 });
+    setProps({ value: 0 });
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 2, clientX: 0 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 2, clientX: 0 }]));
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(2);
+    expect(handleChangeCommitted.args[1][1]).to.equal(0);
+  });
+
+  it('should not pass a stale value to onChangeCommitted on key press after an external change', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    const slider = screen.getByRole('slider');
+    act(() => {
+      slider.focus();
+    });
+
+    fireEvent.keyDown(slider, { key: 'ArrowRight' });
+    expect(handleChangeCommitted.args[0][1]).to.equal(1);
+    setProps({ value: 1 });
+    setProps({ value: 0 });
+
+    fireEvent.keyDown(slider, { key: 'Home' });
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(2);
+    expect(handleChangeCommitted.args[1][1]).to.equal(0);
+  });
+
+  it('should not pass a stale value to onChangeCommitted after a drag interrupted by disabling', () => {
+    const handleChange = spy();
+    const handleChangeCommitted = spy();
+    const { container, setProps } = render(
+      <Slider onChange={handleChange} onChangeCommitted={handleChangeCommitted} value={0} />,
+    );
+    stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+      width: 100,
+      height: 10,
+      bottom: 10,
+      left: 0,
+    }));
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 1, clientX: 30 }]));
+    setProps({ disabled: true });
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 1, clientX: 30 }]));
+    setProps({ disabled: false });
+
+    fireEvent.touchStart(container.firstChild, createTouches([{ identifier: 2, clientX: 0 }]));
+    fireEvent.touchEnd(document.body, createTouches([{ identifier: 2, clientX: 0 }]));
+    expect(handleChange.callCount).to.equal(1);
+    expect(handleChangeCommitted.callCount).to.equal(1);
+    expect(handleChangeCommitted.args[0][1]).to.equal(0);
+  });
+
   it.skipIf(isJsdom())('should not crash when unmounted during a pointer drag (#26754)', () => {
     const { container, unmount } = render(<Slider defaultValue={50} />);
     stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
@@ -1899,4 +2169,22 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(handleChange.callCount).to.be.greaterThan(changesAfterDown);
     },
   );
+
+  describe('theme.focusVisible', () => {
+    it.skipIf(isJsdom())('renders the curated ring on the thumb when set', () => {
+      const { container } = render(
+        <ThemeProvider theme={createTheme({ focusVisible: true })}>
+          <Slider defaultValue={30} />
+        </ThemeProvider>,
+      );
+      focusVisible(screen.getByRole('slider'));
+      const thumb = container.querySelector(`.${classes.thumb}`);
+      expect(thumb).to.have.class(classes.focusVisible);
+      expect(thumb).toHaveComputedStyle({
+        outlineStyle: 'solid',
+        outlineWidth: '2px',
+        outlineOffset: '2px',
+      });
+    });
+  });
 });

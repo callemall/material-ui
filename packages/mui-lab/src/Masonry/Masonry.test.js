@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import {
   createRenderer,
   reactMajor,
@@ -6,11 +7,9 @@ import {
   flushEffects,
   isJsdom,
 } from '@mui/internal-test-utils';
-import { expect } from 'chai';
 import { createTheme } from '@mui/material/styles';
-import defaultTheme from '@mui/material/styles/defaultTheme';
 import Masonry, { masonryClasses as classes } from '@mui/lab/Masonry';
-import { getStyle, parseToNumber } from './Masonry';
+import { getStyle } from './Masonry';
 import describeConformance from '../../test/describeConformance';
 
 describe('<Masonry />', () => {
@@ -31,7 +30,10 @@ describe('<Masonry />', () => {
     }),
   );
 
-  const theme = createTheme({ spacing: 8 });
+  const theme = createTheme({ spacing: 8, cssVariables: false });
+  const cssVarsTheme = createTheme({ spacing: 8, cssVariables: true });
+  // The render tests use the default theme, whose spacing is 8px.
+  const defaultThemeSpacing = 8;
   const maxColumnHeight = 100;
 
   describe('render', () => {
@@ -48,27 +50,29 @@ describe('<Masonry />', () => {
         </div>,
       );
 
-      const containerMargin = `-${parseToNumber(theme.spacing(spacing)) / 2}px`;
-      const childMargin = `${parseToNumber(theme.spacing(spacing)) / 2}px`;
-      expect(screen.getByTestId('container')).toHaveComputedStyle({
+      const containerMargin = `-${(defaultThemeSpacing * spacing) / 2}px`;
+      const childMargin = `${(defaultThemeSpacing * spacing) / 2}px`;
+      const container = screen.getByTestId('container');
+      expect(container).toHaveComputedStyle({
         width: `${width}px`,
         display: 'flex',
         flexDirection: 'column',
         flexWrap: 'wrap',
-        alignContent: 'flex-start',
         boxSizing: 'border-box',
         marginTop: containerMargin,
         marginRight: containerMargin,
         marginBottom: containerMargin,
         marginLeft: containerMargin,
       });
+      // Newer Chromium returns `flow-start`, the alias of `flex-start`.
+      expect(getComputedStyle(container).alignContent).to.be.oneOf(['flex-start', 'flow-start']);
       expect(screen.getByTestId('child')).toHaveComputedStyle({
         boxSizing: 'border-box',
         marginTop: childMargin,
         marginRight: childMargin,
         marginBottom: childMargin,
         marginLeft: childMargin,
-        width: `${width / columns - parseToNumber(theme.spacing(spacing))}px`,
+        width: `${width / columns - defaultThemeSpacing * spacing}px`,
       });
     });
 
@@ -92,7 +96,7 @@ describe('<Masonry />', () => {
         secondItem.style.height = `${secondChildInitialHeight}px`;
         masonry.appendChild(secondItem);
 
-        const topAndBottomMargin = parseToNumber(defaultTheme.spacing(spacingProp)) * 2;
+        const topAndBottomMargin = defaultThemeSpacing * spacingProp * 2;
         expect(window.getComputedStyle(masonry).height).to.equal(
           `${firstChildHeight + secondChildInitialHeight + topAndBottomMargin}px`,
         );
@@ -273,16 +277,50 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
-          margin: parseToNumber(theme.spacing(defaultSpacing)) / 2,
+          margin: `calc(${theme.spacing(defaultSpacing)} / 2)`,
           width: `calc(${(100 / defaultColumns).toFixed(2)}% - ${theme.spacing(defaultSpacing)})`,
           '&:nth-of-type(4n+1)': { order: 1 },
           '&:nth-of-type(4n+2)': { order: 2 },
           '&:nth-of-type(4n+3)': { order: 3 },
           '&:nth-of-type(4n+0)': { order: 4 },
         },
-        margin: -(parseToNumber(theme.spacing(defaultSpacing)) / 2),
+        margin: `calc(0px - (${theme.spacing(defaultSpacing)} / 2))`,
         height: defaultHeight,
       });
+    });
+
+    it('should use the spacing CSS variable with CSS theme variables', () => {
+      const defaultColumns = 4;
+      const defaultSpacing = 2;
+      const spacing = cssVarsTheme.spacing(defaultSpacing);
+      const styles = getStyle({
+        ownerState: {
+          defaultColumns,
+          defaultSpacing,
+          defaultHeight: 700,
+          isSSR: true,
+        },
+        theme: cssVarsTheme,
+      });
+
+      expect(spacing).to.include('var(--mui-spacing');
+      expect(styles.margin).to.equal(`calc(0px - (${spacing} / 2))`);
+      expect(styles['& > *'].margin).to.equal(`calc(${spacing} / 2)`);
+      expect(styles['& > *'].width).to.equal(
+        `calc(${(100 / defaultColumns).toFixed(2)}% - ${spacing})`,
+      );
+    });
+
+    it('should treat a numeric string defaultSpacing as a spacing factor', () => {
+      const ownerState = {
+        defaultColumns: 4,
+        defaultHeight: 700,
+        isSSR: true,
+      };
+
+      expect(getStyle({ ownerState: { ...ownerState, defaultSpacing: '2' }, theme })).to.deep.equal(
+        getStyle({ ownerState: { ...ownerState, defaultSpacing: 2 }, theme }),
+      );
     });
   });
 
@@ -378,6 +416,30 @@ describe('<Masonry />', () => {
           height: `calc(${maxColumnHeight}px + ${theme.spacing(spacing.md)})`,
         },
       });
+    });
+
+    it('should support zero spacing with CSS theme variables', () => {
+      const ownerState = { columns: 4, spacing: 0, maxColumnHeight };
+      const styles = getStyle({ ownerState, theme: cssVarsTheme });
+
+      expect(styles.margin).to.equal('calc(0px - (0px / 2))');
+      expect(styles['& > *'].margin).to.equal('calc(0px / 2)');
+      expect(styles['& > *'].width).to.equal('calc(25.00% - 0px)');
+      expect(styles.height).to.equal(`calc(${maxColumnHeight}px + 0px)`);
+    });
+
+    it('should support responsive zero and unit-string spacing with CSS theme variables', () => {
+      const styles = getStyle({
+        ownerState: { columns: 4, spacing: { xs: 0, md: '16px' }, maxColumnHeight },
+        theme: cssVarsTheme,
+      });
+
+      expect(
+        styles[`@media (min-width:${cssVarsTheme.breakpoints.values.xs}px)`]['& > *'].width,
+      ).to.equal('calc(25.00% - 0px)');
+      expect(
+        styles[`@media (min-width:${cssVarsTheme.breakpoints.values.md}px)`]['& > *'].width,
+      ).to.equal('calc(25.00% - 16px)');
     });
   });
 

@@ -117,9 +117,11 @@ const PaginationItemPage = styled(ButtonBase, {
     padding: '0 6px',
     margin: '0 3px',
     color: (theme.vars || theme).palette.text.primary,
-    [`&.${paginationItemClasses.focusVisible}`]: {
-      backgroundColor: (theme.vars || theme).palette.action.focus,
-    },
+    ...(!theme.focusVisible && {
+      [`&.${paginationItemClasses.focusVisible}`]: {
+        backgroundColor: (theme.vars || theme).palette.action.focus,
+      },
+    }),
     [`&.${paginationItemClasses.disabled}`]: {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
     },
@@ -145,12 +147,14 @@ const PaginationItemPage = styled(ButtonBase, {
           backgroundColor: (theme.vars || theme).palette.action.selected,
         },
       },
-      [`&.${paginationItemClasses.focusVisible}`]: {
-        backgroundColor: theme.alpha(
-          (theme.vars || theme).palette.action.selected,
-          `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
-        ),
-      },
+      ...(!theme.focusVisible && {
+        [`&.${paginationItemClasses.focusVisible}`]: {
+          backgroundColor: theme.alpha(
+            (theme.vars || theme).palette.action.selected,
+            `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
+          ),
+        },
+      }),
       [`&.${paginationItemClasses.disabled}`]: {
         opacity: 1,
         color: (theme.vars || theme).palette.action.disabled,
@@ -225,9 +229,11 @@ const PaginationItemPage = styled(ButtonBase, {
                   backgroundColor: (theme.vars || theme).palette[color].main,
                 },
               },
-              [`&.${paginationItemClasses.focusVisible}`]: {
-                backgroundColor: (theme.vars || theme).palette[color].dark,
-              },
+              ...(!theme.focusVisible && {
+                [`&.${paginationItemClasses.focusVisible}`]: {
+                  backgroundColor: (theme.vars || theme).palette[color].dark,
+                },
+              }),
               [`&.${paginationItemClasses.disabled}`]: {
                 color: (theme.vars || theme).palette.action.disabled,
               },
@@ -256,12 +262,14 @@ const PaginationItemPage = styled(ButtonBase, {
                   backgroundColor: 'transparent',
                 },
               },
-              [`&.${paginationItemClasses.focusVisible}`]: {
-                backgroundColor: theme.alpha(
-                  (theme.vars || theme).palette[color].main,
-                  `${(theme.vars || theme).palette.action.activatedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
-                ),
-              },
+              ...(!theme.focusVisible && {
+                [`&.${paginationItemClasses.focusVisible}`]: {
+                  backgroundColor: theme.alpha(
+                    (theme.vars || theme).palette[color].main,
+                    `${(theme.vars || theme).palette.action.activatedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
+                  ),
+                },
+              }),
             },
           },
         })),
@@ -408,16 +416,13 @@ PaginationItem.propTypes /* remove-proptypes */ = {
   // │ These PropTypes are generated from the TypeScript type definitions. │
   // │    To update them, edit the d.ts file and run `pnpm proptypes`.     │
   // └─────────────────────────────────────────────────────────────────────┘
-  /**
-   * @ignore
-   */
   children: PropTypes.node,
   /**
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -426,10 +431,8 @@ PaginationItem.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'standard'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['primary', 'secondary', 'standard']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['primary', 'secondary', 'standard']), PropTypes.string]),
   /**
    * The component used for the root node.
    * Either a string to use a HTML element or a component.
@@ -463,10 +466,8 @@ PaginationItem.propTypes /* remove-proptypes */ = {
    * The size of the component.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['small', 'medium', 'large']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['small', 'medium', 'large']), PropTypes.string]),
   /**
    * The props used for each slot inside.
    * @default {}
@@ -512,10 +513,8 @@ PaginationItem.propTypes /* remove-proptypes */ = {
    * The variant to use.
    * @default 'text'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['outlined', 'text']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['outlined', 'text']), PropTypes.string]),
 };
 
 export default PaginationItem;

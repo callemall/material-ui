@@ -10,9 +10,11 @@
     "disableTypography": {
       "description": "If <code>true</code>, the label is rendered as it is passed without an additional typography node."
     },
-    "inputRef": { "description": "Pass a ref to the <code>input</code> element." },
     "label": { "description": "A text or an element to be used in an enclosing label element." },
     "labelPlacement": { "description": "The position of the label." },
+    "name": {
+      "description": "The <code>name</code> of the control, used when the control does not set its own."
+    },
     "onChange": {
       "description": "Callback fired when the state is changed.",
       "typeDescriptions": {
@@ -55,6 +57,11 @@
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",
       "nodeName": "the root element",
       "conditions": "<code>labelPlacement=\"bottom\"</code>"
+    },
+    "labelPlacementEnd": {
+      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
+      "nodeName": "the root element",
+      "conditions": "<code>labelPlacement=\"end\"</code>"
     },
     "labelPlacementStart": {
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",

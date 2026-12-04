@@ -37,9 +37,14 @@ const CardActionAreaRoot = styled(ButtonBase, {
         opacity: 0,
       },
     },
-    [`&.${cardActionAreaClasses.focusVisible} .${cardActionAreaClasses.focusHighlight}`]: {
-      opacity: (theme.vars || theme).palette.action.focusOpacity,
-    },
+    [`&.${cardActionAreaClasses.focusVisible}`]: theme.focusVisible
+      ? // Inset the ring: Card sets overflow:hidden, which clips an outset ring.
+        theme.applyFocusVisible('inset')
+      : {
+          [`& .${cardActionAreaClasses.focusHighlight}`]: {
+            opacity: (theme.vars || theme).palette.action.focusOpacity,
+          },
+        },
   })),
 );
 
@@ -128,7 +133,7 @@ CardActionArea.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**

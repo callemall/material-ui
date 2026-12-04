@@ -1,4 +1,5 @@
-import prepareCssVars, { DefaultCssVarsTheme } from './prepareCssVars';
+import type { DefaultCssVarsTheme } from './prepareCssVars';
+import prepareCssVars from './prepareCssVars';
 import { createGetColorSchemeSelector } from './getColorSchemeSelector';
 import { DEFAULT_ATTRIBUTE } from '../InitColorSchemeScript/InitColorSchemeScript';
 
@@ -6,8 +7,7 @@ interface Theme extends DefaultCssVarsTheme {
   cssVarPrefix?: string | undefined;
   colorSchemeSelector?: 'media' | string | undefined;
   shouldSkipGeneratingVar?:
-    | ((objectPathKeys: Array<string>, value: string | number) => boolean)
-    | undefined;
+    ((objectPathKeys: Array<string>, value: string | number) => boolean) | undefined;
 }
 
 function createCssVarsTheme<T extends Theme, ThemeVars extends Record<string, any>>({

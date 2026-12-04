@@ -1,5 +1,5 @@
-import * as ts from 'typescript';
-import { TypeScriptProject } from './createTypeScriptProject';
+import * as ts from '@typescript/typescript6';
+import type { TypeScriptProject } from './createTypeScriptProject';
 
 function shouldAliasSymbol(symbol: ts.Symbol) {
   const declaration = symbol.declarations?.[0];

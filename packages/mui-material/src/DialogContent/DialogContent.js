@@ -34,6 +34,9 @@ const DialogContentRoot = styled('div', {
     WebkitOverflowScrolling: 'touch',
     overflowY: 'auto',
     padding: '20px 24px',
+    ...(theme.focusVisible && {
+      '&:focus-visible': theme.applyFocusVisible('inset'),
+    }),
     variants: [
       {
         props: ({ ownerState }) => ownerState.dividers,
@@ -88,9 +91,6 @@ DialogContent.propTypes /* remove-proptypes */ = {
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
-  /**
-   * @ignore
-   */
   className: PropTypes.string,
   /**
    * Display the top and bottom dividers.

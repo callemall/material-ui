@@ -1,5 +1,12 @@
-import { expect } from 'chai';
-import { createRenderer, screen } from '@mui/internal-test-utils';
+import { describe, it, expect } from 'vitest';
+import * as React from 'react';
+import {
+  act,
+  createRenderer,
+  screen,
+  simulateKeyboardDevice,
+  isJsdom,
+} from '@mui/internal-test-utils';
 import ButtonGroup, { buttonGroupClasses as classes } from '@mui/material/ButtonGroup';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Button, { buttonClasses } from '@mui/material/Button';
@@ -156,6 +163,90 @@ describe('<ButtonGroup />', () => {
     expect(container.querySelector('.touchRipple')).to.equal(null);
   });
 
+  it('applies a global disableRipple (MuiButtonBase.defaultProps) to grouped buttons', async () => {
+    const { container } = render(
+      <ThemeProvider
+        theme={createTheme({
+          components: { MuiButtonBase: { defaultProps: { disableRipple: true } } },
+        })}
+      >
+        <ButtonGroup>
+          <Button TouchRippleProps={{ classes: { root: 'touchRipple' } }}>Hello World</Button>
+        </ButtonGroup>
+      </ThemeProvider>,
+    );
+    await ripple.startTouch(screen.getByRole('button'));
+    expect(container.querySelector('.touchRipple')).to.equal(null);
+  });
+
+  it('explicit disableRipple on ButtonGroup overrides the global default', async () => {
+    const { container } = render(
+      <ThemeProvider
+        theme={createTheme({
+          components: { MuiButtonBase: { defaultProps: { disableRipple: true } } },
+        })}
+      >
+        <ButtonGroup disableRipple={false}>
+          <Button TouchRippleProps={{ classes: { root: 'touchRipple' } }}>Hello World</Button>
+        </ButtonGroup>
+      </ThemeProvider>,
+    );
+    await ripple.startTouch(screen.getByRole('button'));
+    expect(container.querySelector('.touchRipple')).not.to.equal(null);
+  });
+
+  // JSDOM doesn't support :focus-visible
+  it.skipIf(isJsdom())(
+    'applies a global disableFocusRipple (MuiButton.defaultProps) to grouped buttons',
+    async function test() {
+      const { container } = render(
+        <ThemeProvider
+          theme={createTheme({
+            components: { MuiButton: { defaultProps: { disableFocusRipple: true } } },
+          })}
+        >
+          <ButtonGroup>
+            <Button TouchRippleProps={{ classes: { ripplePulsate: 'pulsate-focus-visible' } }}>
+              Hello World
+            </Button>
+          </ButtonGroup>
+        </ThemeProvider>,
+      );
+      const button = screen.getByRole('button');
+
+      simulateKeyboardDevice();
+      await ripple.startFocus(button);
+
+      expect(container.querySelector('.pulsate-focus-visible')).to.equal(null);
+    },
+  );
+
+  // JSDOM doesn't support :focus-visible
+  it.skipIf(isJsdom())(
+    'explicit disableFocusRipple on ButtonGroup overrides the global default',
+    async function test() {
+      const { container } = render(
+        <ThemeProvider
+          theme={createTheme({
+            components: { MuiButton: { defaultProps: { disableFocusRipple: true } } },
+          })}
+        >
+          <ButtonGroup disableFocusRipple={false}>
+            <Button TouchRippleProps={{ classes: { ripplePulsate: 'pulsate-focus-visible' } }}>
+              Hello World
+            </Button>
+          </ButtonGroup>
+        </ThemeProvider>,
+      );
+      const button = screen.getByRole('button');
+
+      simulateKeyboardDevice();
+      await ripple.startFocus(button);
+
+      expect(container.querySelector('.pulsate-focus-visible')).not.to.equal(null);
+    },
+  );
+
   it('should not be fullWidth by default', () => {
     const { container } = render(
       <ButtonGroup>
@@ -204,8 +295,9 @@ describe('<ButtonGroup />', () => {
     expect(context.variant).to.equal('contained');
     expect(context.size).to.equal('large');
     expect(context.fullWidth).to.equal(false);
-    expect(context.disableRipple).to.equal(false);
-    expect(context.disableFocusRipple).to.equal(false);
+    // Unset ripple flags are not forwarded, so each child resolves its own default (#32970).
+    expect(context.disableRipple).to.equal(undefined);
+    expect(context.disableFocusRipple).to.equal(undefined);
     expect(context.disableElevation).to.equal(false);
     expect(context.disabled).to.equal(false);
     expect(context.color).to.equal('primary');
@@ -278,6 +370,142 @@ describe('<ButtonGroup />', () => {
       expect(button).not.to.have.class(classes.firstButton);
       expect(button).not.to.have.class(classes.middleButton);
       expect(button).not.to.have.class(classes.lastButton);
+    });
+
+    it('should keep a button mounted when the button before it is removed', async () => {
+      function Toolbar({ showUndo }) {
+        return (
+          <ButtonGroup>
+            {showUndo && <Button>Undo</Button>}
+            <Button>Save</Button>
+            <Button>Delete</Button>
+          </ButtonGroup>
+        );
+      }
+      const { setProps } = render(<Toolbar showUndo />);
+      const saveButton = screen.getByRole('button', { name: 'Save' });
+      await act(async () => {
+        saveButton.focus();
+      });
+
+      setProps({ showUndo: false });
+
+      expect(screen.getByRole('button', { name: 'Save' })).to.equal(saveButton);
+      expect(saveButton).toHaveFocus();
+    });
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    describe('1.3.1 Info and Relationships', () => {
+      it('puts the buttons inside the group element', () => {
+        render(
+          <ButtonGroup>
+            <Button>Left</Button>
+            <Button>Right</Button>
+          </ButtonGroup>,
+        );
+
+        const group = screen.getByRole('group');
+        screen.getAllByRole('button').forEach((button) => {
+          expect(group).to.contain(button);
+        });
+      });
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      it('moves through the buttons in DOM order', async () => {
+        const { user } = render(
+          <ButtonGroup aria-label="Actions">
+            <Button>One</Button>
+            <Button>Two</Button>
+            <Button>Three</Button>
+          </ButtonGroup>,
+        );
+
+        for (const name of ['One', 'Two', 'Three']) {
+          // eslint-disable-next-line no-await-in-loop
+          await user.tab();
+          expect(screen.getByRole('button', { name })).toHaveFocus();
+        }
+      });
+
+      it('removes the buttons of a disabled group from the tab order', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <button type="button">Before</button>
+            <ButtonGroup disabled aria-label="Actions">
+              <Button>One</Button>
+              <Button>Two</Button>
+            </ButtonGroup>
+            <button type="button">After</button>
+          </React.Fragment>,
+        );
+
+        await user.tab();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      });
+    });
+
+    // JSDOM doesn't support :focus-visible
+    it.skipIf(isJsdom())(
+      '2.4.7 Focus Visible: with the theme ring, the focused button paints above its neighbors',
+      async () => {
+        const { user } = render(
+          <ThemeProvider theme={createTheme({ focusVisible: true })}>
+            <ButtonGroup aria-label="Actions">
+              <Button>One</Button>
+              <Button>Two</Button>
+            </ButtonGroup>
+          </ThemeProvider>,
+        );
+
+        await user.tab();
+        const focused = screen.getByRole('button', { name: 'One' });
+        expect(focused).to.have.class(buttonClasses.focusVisible);
+        // The neighbors overlap by 1px, so a lower z-index would cover the ring edge.
+        expect(window.getComputedStyle(focused).zIndex).to.equal('1');
+        expect(
+          window.getComputedStyle(screen.getByRole('button', { name: 'Two' })).zIndex,
+        ).to.equal('auto');
+      },
+    );
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('has the group role and the name from aria-label', () => {
+        render(
+          <ButtonGroup aria-label="Export format">
+            <Button>PDF</Button>
+          </ButtonGroup>,
+        );
+
+        expect(screen.getByRole('group')).toHaveAccessibleName('Export format');
+      });
+
+      it('passes the disabled state to each button', () => {
+        render(
+          <ButtonGroup disabled aria-label="Actions">
+            <Button>One</Button>
+            <Button>Two</Button>
+          </ButtonGroup>,
+        );
+
+        screen.getAllByRole('button').forEach((button) => {
+          expect(button).to.have.property('disabled', true);
+        });
+      });
+
+      it('keeps a button enabled when it sets disabled={false} in a disabled group', () => {
+        render(
+          <ButtonGroup disabled aria-label="Actions">
+            <Button disabled={false}>One</Button>
+            <Button>Two</Button>
+          </ButtonGroup>,
+        );
+
+        expect(screen.getByRole('button', { name: 'One' })).to.have.property('disabled', false);
+        expect(screen.getByRole('button', { name: 'Two' })).to.have.property('disabled', true);
+      });
     });
   });
 });

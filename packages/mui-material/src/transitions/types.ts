@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 
 export type TransitionStatus = 'entering' | 'entered' | 'exiting' | 'exited' | 'unmounted';
 
@@ -9,12 +9,7 @@ export interface TransitionActions {
 }
 
 export type TransitionHandlerKeys =
-  | 'onEnter'
-  | 'onEntering'
-  | 'onEntered'
-  | 'onExit'
-  | 'onExiting'
-  | 'onExited';
+  'onEnter' | 'onEntering' | 'onEntered' | 'onExit' | 'onExiting' | 'onExited';
 
 export type EnterHandler = (node: HTMLElement, isAppearing: boolean) => void;
 

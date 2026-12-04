@@ -93,18 +93,13 @@ export interface PopoverPosition {
 
 export type PopoverReference = 'anchorEl' | 'anchorPosition' | 'none';
 
-interface PopoverVirtualElement {
+export interface PopoverVirtualElement {
   getBoundingClientRect: () => DOMRect;
   nodeType: Node['ELEMENT_NODE'];
 }
 
 export interface PopoverProps
-  extends
-    StandardProps<
-      Omit<ModalProps, 'slots' | 'slotProps' | 'BackdropProps' | 'BackdropComponent'>,
-      'children'
-    >,
-    PopoverSlotsAndSlotProps {
+  extends StandardProps<ModalProps, 'slots' | 'slotProps' | 'children'>, PopoverSlotsAndSlotProps {
   /**
    * A ref for imperative actions.
    * It currently only supports updatePosition() action.
@@ -215,8 +210,9 @@ export function getOffsetLeft(
   horizontal: number | 'center' | 'right' | 'left',
 ): number;
 
-type PopoverRootProps = NonNullable<PopoverProps['slotProps']>['root'];
-type PopoverPaperProps = NonNullable<PopoverProps['slotProps']>['paper'];
+export type PopoverRootProps = NonNullable<PopoverProps['slotProps']>['root'];
+
+export type PopoverPaperProps = NonNullable<PopoverProps['slotProps']>['paper'];
 
 export declare const PopoverRoot: React.FC<PopoverRootProps>;
 export declare const PopoverPaper: React.FC<PopoverPaperProps>;
@@ -225,12 +221,12 @@ export declare const PopoverPaper: React.FC<PopoverPaperProps>;
  *
  * Demos:
  *
- * - [Menu](https://mui.com/material-ui/react-menu/)
- * - [Popover](https://mui.com/material-ui/react-popover/)
+ * - [Menu](https://next.mui.com/material-ui/react-menu/)
+ * - [Popover](https://next.mui.com/material-ui/react-popover/)
  *
  * API:
  *
- * - [Popover API](https://mui.com/material-ui/api/popover/)
- * - inherits [Modal API](https://mui.com/material-ui/api/modal/)
+ * - [Popover API](https://next.mui.com/material-ui/api/popover/)
+ * - inherits [Modal API](https://next.mui.com/material-ui/api/modal/)
  */
 export default function Popover(props: PopoverProps): React.JSX.Element;

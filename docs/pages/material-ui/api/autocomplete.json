@@ -68,6 +68,10 @@
       "default": "(option) => option.label ?? option",
       "signature": { "type": "function(option: Value | string) => string", "describedArgs": [] }
     },
+    "getOptionValue": {
+      "type": { "name": "func" },
+      "signature": { "type": "function(option: Value) => MappedValue", "describedArgs": ["option"] }
+    },
     "groupBy": {
       "type": { "name": "func" },
       "signature": { "type": "function(option: Value) => string", "describedArgs": ["option"] }
@@ -79,7 +83,7 @@
     "isOptionEqualToValue": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(option: Value, value: Value | string) => boolean",
+        "type": "function(option: Value, value: Value | MappedValue | string) => boolean",
         "describedArgs": ["option", "value"]
       }
     },
@@ -91,7 +95,7 @@
     "onChange": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(event: React.SyntheticEvent, value: Value | Array<Value>, reason: string, details?: string) => void",
+        "type": "function(event: React.SyntheticEvent, value: Value | MappedValue | Array<Value | MappedValue>, reason: string, details?: string) => void",
         "describedArgs": ["event", "value", "reason"]
       }
     },
@@ -112,8 +116,15 @@
     "onInputChange": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(event: React.SyntheticEvent, value: string, reason: string) => void",
+        "type": "function(event: React.SyntheticEvent | null, value: string, reason: string) => void",
         "describedArgs": ["event", "value", "reason"]
+      }
+    },
+    "onKeyDown": {
+      "type": { "name": "func" },
+      "signature": {
+        "type": "function(event: React.KeyboardEvent) => void",
+        "describedArgs": ["event"]
       }
     },
     "onOpen": {
@@ -145,7 +156,7 @@
     "renderValue": {
       "type": { "name": "func" },
       "signature": {
-        "type": "function(value: AutocompleteRenderValue<Value, Multiple, FreeSolo>, getItemProps: function, ownerState: object) => ReactNode",
+        "type": "function(value: AutocompleteRenderValue<Value | MappedValue, Multiple, FreeSolo>, getItemProps: function, ownerState: object) => ReactNode",
         "describedArgs": ["value", "getItemProps", "ownerState"]
       }
     },
@@ -161,14 +172,14 @@
     "slotProps": {
       "type": {
         "name": "shape",
-        "description": "{ chip?: func<br>&#124;&nbsp;object, clearIndicator?: func<br>&#124;&nbsp;object, listbox?: func<br>&#124;&nbsp;object, paper?: func<br>&#124;&nbsp;object, popper?: func<br>&#124;&nbsp;object, popupIndicator?: func<br>&#124;&nbsp;object, root?: func<br>&#124;&nbsp;object }"
+        "description": "{ chip?: func<br>&#124;&nbsp;object, clearIndicator?: func<br>&#124;&nbsp;object, listbox?: func<br>&#124;&nbsp;object, status?: func<br>&#124;&nbsp;object, paper?: func<br>&#124;&nbsp;object, popper?: func<br>&#124;&nbsp;object, popupIndicator?: func<br>&#124;&nbsp;object, root?: func<br>&#124;&nbsp;object }"
       },
       "default": "{}"
     },
     "slots": {
       "type": {
         "name": "shape",
-        "description": "{ clearIndicator?: elementType, listbox?: elementType, paper?: elementType, popper?: elementType, popupIndicator?: elementType, root?: elementType }"
+        "description": "{ chip?: elementType, clearIndicator?: elementType, listbox?: elementType, paper?: elementType, popper?: elementType, popupIndicator?: elementType, root?: elementType, status?: elementType }"
       },
       "default": "{}"
     },
@@ -194,6 +205,12 @@
       "class": "MuiAutocomplete-root"
     },
     {
+      "name": "chip",
+      "description": "The component used to render the selected values when `multiple` is `true`.",
+      "default": "Chip",
+      "class": null
+    },
+    {
       "name": "clearIndicator",
       "description": "The component used to render the clear indicator element.",
       "default": "IconButton",
@@ -210,6 +227,12 @@
       "description": "The component used to render the listbox.",
       "default": "'ul'",
       "class": "MuiAutocomplete-listbox"
+    },
+    {
+      "name": "status",
+      "description": "The component used to render the status message container.",
+      "default": "'div'",
+      "class": "MuiAutocomplete-status"
     },
     {
       "name": "paper",

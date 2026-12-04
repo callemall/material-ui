@@ -1,7 +1,7 @@
 {
   "name": "@mui/lab",
   "//": "version should be 'alpha' at all time",
-  "version": "9.0.0-beta.4",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "Laboratory for new Material UI modules.",
   "license": "MIT",
@@ -27,30 +27,28 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/lab\"",
-    "typescript": "tsgo -p tsconfig.json"
+    "typescript": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2",
-    "@mui/system": "workspace:^",
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/system": "workspace:*",
     "@mui/types": "workspace:^",
-    "@mui/utils": "workspace:^",
+    "@mui/utils": "workspace:*",
     "clsx": "^2.1.1",
     "prop-types": "^15.8.1"
   },
   "devDependencies": {
     "@mui/material": "workspace:^",
-    "@types/chai": "5.2.3",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@types/sinon": "17.0.4",
-    "chai": "6.2.2",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "sinon": "22.0.0"
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/sinon": "22.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sinon": "22.1.0"
   },
   "peerDependencies": {
     "@emotion/react": "^11.5.0",
@@ -80,24 +78,8 @@
     "access": "public",
     "directory": "build"
   },
-  "engines": {
-    "node": ">=14.0.0"
-  },
   "exports": {
-    ".": "./src/index.js",
-    "./LoadingButton": "./src/LoadingButton/index.js",
-    "./Masonry": "./src/Masonry/index.js",
-    "./TabContext": "./src/TabContext/index.js",
-    "./TabList": "./src/TabList/index.js",
-    "./TabPanel": "./src/TabPanel/index.js",
-    "./themeAugmentation": "./src/themeAugmentation/index.js",
-    "./TimelineConnector": "./src/TimelineConnector/index.js",
-    "./TimelineContent": "./src/TimelineContent/index.js",
-    "./TimelineDot": "./src/TimelineDot/index.js",
-    "./TimelineItem": "./src/TimelineItem/index.js",
-    "./TimelineOppositeContent": "./src/TimelineOppositeContent/index.js",
-    "./TimelineSeparator": "./src/TimelineSeparator/index.js",
-    "./useAutocomplete": "./src/useAutocomplete/index.js",
+    ".": "./src/index.ts",
     "./*": "./src/*/index.ts"
   }
 }

@@ -103,7 +103,11 @@ export interface UseRovingTabIndexReturnValue<Key = unknown> {
    * Spread these props onto the list or composite root element that should listen for focus
    * and keyboard events.
    */
-  getContainerProps: (ref?: React.Ref<HTMLElement>) => {
+  getContainerProps: (
+    ref?: React.Ref<HTMLElement> | undefined,
+    onFocus?: ((event: React.FocusEvent<HTMLElement>) => void) | undefined,
+    onKeyDown?: ((event: React.KeyboardEvent<HTMLElement>) => void) | undefined,
+  ) => {
     /**
      * Keeps the active item in sync when focus moves onto one of the registered items.
      */
@@ -288,7 +292,6 @@ export function useRovingTabIndexRoot<Key = unknown>(
     (
       currentIndex: number,
       direction: 'next' | 'previous',
-      // eslint-disable-next-line @typescript-eslint/no-shadow
       wrap: boolean,
       isItemFocusableOverride?: (item: Item<Key>) => boolean,
     ) => {
@@ -314,8 +317,14 @@ export function useRovingTabIndexRoot<Key = unknown>(
   );
 
   const getContainerProps = React.useCallback(
-    (ref?: React.Ref<HTMLElement>) => {
+    (
+      ref: React.Ref<HTMLElement> | undefined,
+      onFocusProp?: (event: React.FocusEvent<HTMLElement>) => void,
+      onKeyDownProp?: (event: React.KeyboardEvent<HTMLElement>) => void,
+    ) => {
       const onFocus = (event: React.FocusEvent<HTMLElement>) => {
+        onFocusProp?.(event);
+
         const snapshot = getNavigableItemsSnapshot(itemMapRef.current);
         const focusedIndex = findItemIndexByElement(snapshot, event.target);
 
@@ -325,7 +334,15 @@ export function useRovingTabIndexRoot<Key = unknown>(
       };
 
       const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-        if (event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) {
+        onKeyDownProp?.(event);
+
+        if (
+          event.defaultPrevented ||
+          event.altKey ||
+          event.shiftKey ||
+          event.ctrlKey ||
+          event.metaKey
+        ) {
           return;
         }
 
@@ -561,7 +578,7 @@ function resolveActiveItemId<Key>(
  * @param isFocusable A predicate that decides whether an item may receive roving focus.
  * @returns The same id when it still points to a focusable item. If that id no longer exists,
  *   returns the first focusable item. If the id still exists but the item is not focusable,
- *   returns the next focusable item after it without wrapping.
+ *   returns the next focusable item after it, wrapping to the start when none follows.
  */
 function resolveRequestedItemId<Key>(
   requestedItemId: Key,
@@ -578,7 +595,7 @@ function resolveRequestedItemId<Key>(
     return items[requestedItemIndex].id;
   }
 
-  return getNextActiveItem(items, requestedItemIndex, 'next', false, isFocusable)?.id ?? null;
+  return getNextActiveItem(items, requestedItemIndex, 'next', true, isFocusable)?.id ?? null;
 }
 
 /**
@@ -757,7 +774,7 @@ function getNextIndex(
     return currentIndex + 1;
   }
 
-  if (currentIndex === 0) {
+  if (currentIndex <= 0) {
     return wrap ? lastIndex : -1;
   }
 

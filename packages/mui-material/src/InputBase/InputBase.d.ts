@@ -66,12 +66,6 @@ export interface InputBaseProps extends StandardProps<
    */
   disabled?: boolean | undefined;
   /**
-   * If `true`, GlobalStyles for the auto-fill keyframes will not be injected/removed on mount/unmount. Make sure to inject them at the top of your application.
-   * This option is intended to help with boosting the initial rendering performance if you are loading a big amount of Input components at once.
-   * @default false
-   */
-  disableInjectingGlobalStyles?: boolean | undefined;
-  /**
    * End `InputAdornment` for this component.
    */
   endAdornment?: React.ReactNode;
@@ -242,10 +236,10 @@ export interface InputBaseComponentProps extends React.HTMLAttributes<
  *
  * Demos:
  *
- * - [Text Field](https://mui.com/material-ui/react-text-field/)
+ * - [Text Field](https://next.mui.com/material-ui/react-text-field/)
  *
  * API:
  *
- * - [InputBase API](https://mui.com/material-ui/api/input-base/)
+ * - [InputBase API](https://next.mui.com/material-ui/api/input-base/)
  */
 export default function InputBase(props: InputBaseProps): React.JSX.Element;

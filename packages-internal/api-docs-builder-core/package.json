@@ -1,12 +1,11 @@
 {
-  "name": "@mui-internal/api-docs-builder-core",
   "version": "1.0.0",
   "description": "MUI Core-specific settings for API docs generator",
-  "private": "true",
+  "private": true,
   "main": "./index.ts",
   "scripts": {
-    "test": "pnpm --workspace-root test:unit --project \"*:@mui-internal/api-docs-builder-core\"",
-    "typescript": "tsgo -p tsconfig.json"
+    "test": "pnpm --workspace-root test:unit --project \"*:packages-internal/api-docs-builder-core\"",
+    "typescript": "tsc -p tsconfig.json"
   },
   "repository": {
     "type": "git",
@@ -18,14 +17,12 @@
     "@mui/internal-core-docs": "workspace:^",
     "@mui/internal-markdown": "workspace:^",
     "docs": "workspace:^",
-    "es-toolkit": "^1.46.1"
+    "es-toolkit": "^1.53.2"
   },
   "devDependencies": {
-    "@types/chai": "5.2.3",
-    "@types/node": "20.19.39",
-    "@types/sinon": "17.0.4",
-    "chai": "6.2.2",
-    "sinon": "22.0.0",
-    "typescript": "6.0.3"
+    "@types/node": "22.20.7",
+    "@types/sinon": "22.0.2",
+    "sinon": "22.1.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   }
 }

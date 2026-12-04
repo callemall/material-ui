@@ -11,6 +11,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import switchClasses, { getSwitchUtilityClass } from './switchClasses';
+import buttonBaseClasses from '../ButtonBase/buttonBaseClasses';
 import { mergeSlotProps } from '../utils';
 import useSlot from '../utils/useSlot';
 import { getTransitionStyles } from '../transitions/utils';
@@ -127,14 +128,41 @@ const SwitchSwitchBase = styled(SwitchBase, {
         ? theme.vars.palette.Switch.defaultDisabledColor
         : `${theme.palette.mode === 'light' ? theme.palette.grey[100] : theme.palette.grey[600]}`,
     },
-    [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
-      opacity: 0.5,
-    },
-    [`&.${switchClasses.disabled} + .${switchClasses.track}`]: {
-      opacity: theme.vars
-        ? theme.vars.opacity.switchTrackDisabled
-        : `${theme.palette.mode === 'light' ? 0.12 : 0.2}`,
-    },
+    ...(theme.focusVisible
+      ? {
+          // when focusVisible is enabled, the styles must not rely on `opacity` so that the ring is visible on the track slot.
+          [`&.${buttonBaseClasses.focusVisible} ~ .${switchClasses.track}`]: theme.focusVisible,
+          // mirrors the non-focusVisible `opacity: 0.5`; must stay BEFORE the disabled rule so
+          // disabled wins the checked+disabled combination at equal specificity.
+          [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
+            backgroundColor: theme.alpha(
+              theme.vars
+                ? theme.vars.palette.common.onBackground
+                : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
+              0.5,
+            ),
+          },
+          [`&.${switchClasses.disabled} + .${switchClasses.track}`]: {
+            backgroundColor: theme.alpha(
+              theme.vars
+                ? theme.vars.palette.common.onBackground
+                : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
+              theme.vars
+                ? theme.vars.opacity.switchTrackDisabled
+                : `${theme.palette.mode === 'light' ? 0.12 : 0.2}`,
+            ),
+          },
+        }
+      : {
+          [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
+            opacity: 0.5,
+          },
+          [`&.${switchClasses.disabled} + .${switchClasses.track}`]: {
+            opacity: theme.vars
+              ? theme.vars.opacity.switchTrackDisabled
+              : `${theme.palette.mode === 'light' ? 0.12 : 0.2}`,
+          },
+        }),
     [`& .${switchClasses.input}`]: {
       left: '-100%',
       width: '300%',
@@ -181,6 +209,29 @@ const SwitchSwitchBase = styled(SwitchBase, {
             [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
               backgroundColor: (theme.vars || theme).palette[color].main,
             },
+            ...(theme.focusVisible && {
+              [`&.${switchClasses.checked} + .${switchClasses.track}`]: {
+                backgroundColor: theme.alpha((theme.vars || theme).palette[color].main, 0.5),
+              },
+              [`&.${switchClasses.disabled} + .${switchClasses.track}`]: {
+                backgroundColor: theme.alpha(
+                  theme.vars
+                    ? theme.vars.palette.common.onBackground
+                    : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
+                  theme.vars
+                    ? theme.vars.opacity.switchTrackDisabled
+                    : `${theme.palette.mode === 'light' ? 0.12 : 0.2}`,
+                ),
+              },
+              [`&.${switchClasses.checked}.${switchClasses.disabled} + .${switchClasses.track}`]: {
+                backgroundColor: theme.alpha(
+                  (theme.vars || theme).palette[color].main,
+                  theme.vars
+                    ? theme.vars.opacity.switchTrackDisabled
+                    : `${theme.palette.mode === 'light' ? 0.12 : 0.2}`,
+                ),
+              },
+            }),
           },
         })),
     ],
@@ -203,12 +254,25 @@ const SwitchTrack = styled('span', {
       boxSizing: 'border-box',
       border: '1px solid ButtonBorder',
     },
-    backgroundColor: theme.vars
-      ? theme.vars.palette.common.onBackground
-      : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
-    opacity: theme.vars
-      ? theme.vars.opacity.switchTrack
-      : `${theme.palette.mode === 'light' ? 0.38 : 0.3}`,
+    ...(theme.focusVisible
+      ? {
+          backgroundColor: theme.alpha(
+            theme.vars
+              ? theme.vars.palette.common.onBackground
+              : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
+            theme.vars
+              ? theme.vars.opacity.switchTrack
+              : `${theme.palette.mode === 'light' ? 0.38 : 0.3}`,
+          ),
+        }
+      : {
+          backgroundColor: theme.vars
+            ? theme.vars.palette.common.onBackground
+            : `${theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white}`,
+          opacity: theme.vars
+            ? theme.vars.opacity.switchTrack
+            : `${theme.palette.mode === 'light' ? 0.38 : 0.3}`,
+        }),
   })),
 );
 
@@ -338,7 +402,7 @@ Switch.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -347,10 +411,11 @@ Switch.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'primary'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['default', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['default', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
+      PropTypes.string,
+    ]),
   /**
    * The default checked state. Use when the component is not controlled.
    */
@@ -398,10 +463,8 @@ Switch.propTypes /* remove-proptypes */ = {
    * `small` is equivalent to the dense switch styling.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['medium', 'small']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
   /**
    * The props used for each slot inside.
    * @default {}

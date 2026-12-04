@@ -1,5 +1,5 @@
+import { expect, describe, beforeEach, it, afterEach } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy } from 'sinon';
 import {
   act,
@@ -15,7 +15,11 @@ import {
 } from '@mui/internal-test-utils';
 import { camelCase } from 'es-toolkit/string';
 import Tooltip, { tooltipClasses as classes } from '@mui/material/Tooltip';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import {
+  ThemeProvider,
+  createTheme,
+  unstable_enhanceDensity as enhanceDensity,
+} from '@mui/material/styles';
 import { testReset } from './Tooltip';
 import describeConformance from '../../test/describeConformance';
 
@@ -37,6 +41,12 @@ function focusVisibleSync(element) {
   act(() => {
     element.focus();
   });
+}
+
+// The real browser pointer rests at the viewport origin, where the test container starts.
+// Offset the trigger so the pointer is not inside it. https://github.com/mui/material-ui/pull/47669
+function AwayFromRealPointer({ children }) {
+  return <div style={{ margin: 50 }}>{children}</div>;
 }
 
 const fixedRightPlacementPopperProps = {
@@ -79,7 +89,7 @@ function expectRtlRightPlacementStyles() {
 
   expect(popper).to.have.attribute('data-popper-placement', 'right');
   expect(tooltip).toHaveComputedStyle({ direction: 'rtl' });
-  expect(hasInjectedStyle('margin-inline-start: 14px')).to.equal(true);
+  expect(getComputedStyle(tooltip).marginInlineStart).to.equal('14px');
   expect(hasInjectedStyle('inset-inline-start: 0')).to.equal(true);
   expectArrowOnInlineEnd(tooltip, arrow);
 }
@@ -356,6 +366,45 @@ describe('<Tooltip />', () => {
     });
   });
 
+  describe.skipIf(isJsdom())('prop: slots.arrow', () => {
+    const CustomArrow = React.forwardRef(function CustomArrow({ ownerState, ...other }, ref) {
+      return <span ref={ref} {...other} />;
+    });
+
+    async function renderWithCustomArrow(placement) {
+      render(
+        <AwayFromRealPointer>
+          <Tooltip
+            arrow
+            open
+            placement={placement}
+            title="Hello World"
+            slots={{ arrow: CustomArrow }}
+            slotProps={{ popper: fixedRightPlacementPopperProps }}
+          >
+            <button type="submit">Anchor</button>
+          </Tooltip>
+        </AwayFromRealPointer>,
+      );
+      await flushEffects();
+      const { arrow } = getTooltipParts();
+      const arrowStyle = getComputedStyle(arrow);
+      return { arrowStyle, em: parseFloat(arrowStyle.fontSize) };
+    }
+
+    it('keeps the default arrow offset on top placement', async () => {
+      const { arrowStyle, em } = await renderWithCustomArrow('top');
+      expect(parseFloat(arrowStyle.marginBottom)).to.be.closeTo(-0.71 * em, 0.05);
+    });
+
+    it('keeps the default arrow box on left placement', async () => {
+      const { arrowStyle, em } = await renderWithCustomArrow('left');
+      expect(parseFloat(arrowStyle.height)).to.be.closeTo(em, 0.05);
+      expect(parseFloat(arrowStyle.width)).to.be.closeTo(0.71 * em, 0.05);
+      expect(parseFloat(arrowStyle.marginRight)).to.be.closeTo(-0.71 * em, 0.05);
+    });
+  });
+
   it('should respond to external events', () => {
     const transitionTimeout = 10;
     const enterDelay = 100;
@@ -385,6 +434,113 @@ describe('<Tooltip />', () => {
     clock.tick(transitionTimeout);
 
     expect(screen.queryByRole('tooltip')).to.equal(null);
+  });
+
+  describe('hover enter delay', () => {
+    it('opens at the original deadline when moving between trigger descendants', () => {
+      render(
+        <Tooltip describeChild title="Hello World" enterDelay={300}>
+          <button type="button">
+            <span>First</span>
+            <span>Second</span>
+          </button>
+        </Tooltip>,
+      );
+      const button = screen.getByRole('button');
+      const first = screen.getByText('First');
+      const second = screen.getByText('Second');
+
+      expect(button).to.have.attribute('title', 'Hello World');
+      fireEvent.mouseOver(first);
+      expect(button).not.to.have.attribute('title');
+      clock.tick(150);
+      fireEvent.mouseOut(first, { relatedTarget: second });
+      fireEvent.mouseOver(second, { relatedTarget: first });
+      clock.tick(149);
+
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+      clock.tick(1);
+      expect(screen.getByRole('tooltip')).toBeVisible();
+    });
+
+    it('starts a fresh delay after leaving and re-entering the trigger', () => {
+      render(
+        <Tooltip title="Hello World" enterDelay={300}>
+          <button type="button">
+            <span>First</span>
+            <span>Second</span>
+          </button>
+        </Tooltip>,
+      );
+      const first = screen.getByText('First');
+      const second = screen.getByText('Second');
+
+      fireEvent.mouseOver(first);
+      clock.tick(150);
+      fireEvent.mouseOut(first, { relatedTarget: document.body });
+      clock.tick(100);
+      fireEvent.mouseOver(second, { relatedTarget: document.body });
+      clock.tick(299);
+
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+      clock.tick(1);
+      expect(screen.getByRole('tooltip')).toBeVisible();
+    });
+  });
+
+  it('opens when a disabled native button receives mouse events', async () => {
+    clock.restore();
+
+    const { user } = render(
+      <Tooltip title="Hello World" enterDelay={0} slotProps={{ transition: { timeout: 0 } }}>
+        <button disabled type="button">
+          Hello World
+        </button>
+      </Tooltip>,
+    );
+
+    await user.hover(screen.getByRole('button'));
+
+    expect(screen.getByRole('tooltip')).toBeVisible();
+  });
+
+  it('keeps a disabled-trigger tooltip open when the tooltip is hovered', async () => {
+    clock.restore();
+
+    const { user } = render(
+      <Tooltip
+        title="Hello World"
+        enterDelay={0}
+        leaveDelay={500}
+        slotProps={{ transition: { timeout: 0 } }}
+      >
+        <button disabled type="button">
+          Hello World
+        </button>
+      </Tooltip>,
+    );
+
+    const button = screen.getByRole('button');
+
+    await user.hover(button);
+    expect(screen.getByRole('tooltip')).toBeVisible();
+
+    await user.unhover(button);
+    await act(async () => {
+      await new Promise((resolve) => {
+        // Wait a bit but not long enough for the tooltip to disappear
+        setTimeout(resolve, 250);
+      });
+    });
+    await user.hover(screen.getByRole('tooltip'));
+    await act(async () => {
+      await new Promise((resolve) => {
+        // Wait out the close timeout until the tooltip should have disappeared
+        setTimeout(resolve, 300);
+      });
+    });
+
+    expect(screen.getByRole('tooltip')).toBeVisible();
   });
 
   it('opens on the next task when reduced motion is always', () => {
@@ -510,6 +666,27 @@ describe('<Tooltip />', () => {
   });
 
   describe('touch screen', () => {
+    it.skipIf(isJsdom())('keeps the touch offset under enhanceDensity', () => {
+      const theme = enhanceDensity(createTheme());
+      render(
+        <ThemeProvider theme={theme}>
+          <Tooltip enterTouchDelay={700} enterDelay={100} placement="bottom" title="Hello World">
+            <button type="submit">Hello World</button>
+          </Tooltip>
+        </ThemeProvider>,
+      );
+      fireEvent.touchStart(screen.getByRole('button'));
+      clock.tick(700 + 100);
+
+      const popper = screen.getByRole('tooltip');
+      const tooltip = popper.querySelector(`.${classes.tooltip}`);
+      expect(tooltip).to.have.class(classes.touch);
+      expect(popper).to.have.attribute('data-popper-placement', 'bottom');
+      expect(getComputedStyle(tooltip).marginTop).to.equal('24px');
+      expect(getComputedStyle(tooltip).fontSize).to.equal('14px');
+      expect(getComputedStyle(tooltip).padding).to.equal('8px 16px');
+    });
+
     it('should not respond to quick events', () => {
       render(
         <Tooltip title="Hello World">
@@ -681,23 +858,20 @@ describe('<Tooltip />', () => {
       const enterDelay = 0;
       const transitionTimeout = 10;
       render(
-        <Tooltip
-          leaveDelay={leaveDelay}
-          enterDelay={enterDelay}
-          title="tooltip"
-          slotProps={{
-            transition: { timeout: transitionTimeout },
-          }}
-        >
-          <button
-            id="testChild"
-            type="submit"
-            // Moving the button away from 0,0 to avoid interference with initial mouse position
-            style={{ margin: 1 }}
+        <AwayFromRealPointer>
+          <Tooltip
+            leaveDelay={leaveDelay}
+            enterDelay={enterDelay}
+            title="tooltip"
+            slotProps={{
+              transition: { timeout: transitionTimeout },
+            }}
           >
-            Hello World
-          </button>
-        </Tooltip>,
+            <button id="testChild" type="submit">
+              Hello World
+            </button>
+          </Tooltip>
+        </AwayFromRealPointer>,
       );
       simulatePointerDevice();
 
@@ -791,44 +965,6 @@ describe('<Tooltip />', () => {
       fireEvent.mouseOver(screen.getByRole('tooltip'));
 
       expect(handleMouseOver.callCount).to.equal(0);
-    });
-  });
-
-  describe('disabled button warning', () => {
-    it('should not raise a warning if title is empty', () => {
-      expect(() => {
-        render(
-          <Tooltip title="">
-            <button type="submit" disabled>
-              Hello World
-            </button>
-          </Tooltip>,
-        );
-      }).not.toErrorDev();
-    });
-
-    it('should raise a warning when we are uncontrolled and can not listen to events', () => {
-      expect(() => {
-        render(
-          <Tooltip title="Hello World">
-            <button type="submit" disabled>
-              Hello World
-            </button>
-          </Tooltip>,
-        );
-      }).toWarnDev('MUI: You are providing a disabled `button` child to the Tooltip component');
-    });
-
-    it('should not raise a warning when we are controlled', () => {
-      expect(() => {
-        render(
-          <Tooltip title="Hello World" open>
-            <button type="submit" disabled>
-              Hello World
-            </button>
-          </Tooltip>,
-        );
-      }).not.toErrorDev();
     });
   });
 
@@ -1061,6 +1197,77 @@ describe('<Tooltip />', () => {
     );
   });
 
+  describe('prop: slotProps.transition', () => {
+    it('should create the Popper instance when onEnter is provided', () => {
+      const handleEnter = spy();
+      const popperRef = React.createRef();
+
+      render(
+        <Tooltip
+          title="Hello World"
+          open
+          slotProps={{ popper: { popperRef }, transition: { onEnter: handleEnter } }}
+        >
+          <button type="submit">Hello World</button>
+        </Tooltip>,
+      );
+
+      expect(handleEnter.callCount).to.equal(1);
+      expect(handleEnter.firstCall.args[0]).to.equal(
+        screen.getByRole('tooltip').querySelector(`.${classes.tooltip}`),
+      );
+      expect(popperRef.current).not.to.equal(null);
+    });
+
+    it('should unmount after closing when onExited is provided', () => {
+      const handleExited = spy();
+
+      const { setProps } = render(
+        <Tooltip
+          title="Hello World"
+          open
+          slotProps={{ transition: { onExited: handleExited, timeout: 0 } }}
+        >
+          <button type="submit">Hello World</button>
+        </Tooltip>,
+      );
+
+      setProps({ open: false });
+      clock.tick(0);
+
+      expect(handleExited.callCount).to.equal(1);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+    });
+
+    it('should keep the Popper lifecycle with the callback form', () => {
+      const handleEnter = spy();
+      const handleExited = spy();
+      const popperRef = React.createRef();
+
+      const { setProps } = render(
+        <Tooltip
+          title="Hello World"
+          open
+          slotProps={{
+            popper: { popperRef },
+            transition: () => ({ onEnter: handleEnter, onExited: handleExited, timeout: 0 }),
+          }}
+        >
+          <button type="submit">Hello World</button>
+        </Tooltip>,
+      );
+
+      expect(handleEnter.callCount).to.equal(1);
+      expect(popperRef.current).not.to.equal(null);
+
+      setProps({ open: false });
+      clock.tick(0);
+
+      expect(handleExited.callCount).to.equal(1);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+    });
+  });
+
   describe('prop forwarding', () => {
     it('should forward props to the child element', () => {
       render(
@@ -1131,17 +1338,19 @@ describe('<Tooltip />', () => {
         const [disabled, setDisabled] = React.useState(false);
 
         return (
-          <Tooltip
-            enterDelay={0}
-            leaveDelay={0}
-            onClose={handleClose}
-            title="Some information"
-            slotProps={{ transition: { timeout: 0 } }}
-          >
-            <button disabled={disabled} onClick={() => setDisabled(true)}>
-              Disable
-            </button>
-          </Tooltip>
+          <AwayFromRealPointer>
+            <Tooltip
+              enterDelay={0}
+              leaveDelay={0}
+              onClose={handleClose}
+              title="Some information"
+              slotProps={{ transition: { timeout: 0 } }}
+            >
+              <button disabled={disabled} onClick={() => setDisabled(true)}>
+                Disable
+              </button>
+            </Tooltip>
+          </AwayFromRealPointer>
         );
       }
 
@@ -1161,9 +1370,9 @@ describe('<Tooltip />', () => {
       expect(handleClose.callCount).to.equal(1);
     });
 
-    it('stays closed when a stray mouseover lands while the disabled child is closing', async () => {
+    it('stays closed when a stray mouseover lands while the disabled trigger is closing', async () => {
       // Deterministic regression test for the flaky "stuck open" tooltip:
-      // when the focused child becomes disabled the close is scheduled via the React
+      // when the focused trigger becomes disabled the close is scheduled via the React
       // #9142 native-blur workaround, but a layout-shift `mouseover` on the interactive
       // popper used to cancel that pending close and reopen the tooltip. A disabled
       // anchor must never (re)open. `leaveDelay` opens a deterministic window in which to
@@ -1174,17 +1383,19 @@ describe('<Tooltip />', () => {
       function TestCase() {
         const [disabled, setDisabled] = React.useState(false);
         return (
-          <Tooltip
-            enterDelay={0}
-            leaveDelay={100}
-            onClose={handleClose}
-            title="Some information"
-            slotProps={{ transition: { timeout: 0 } }}
-          >
-            <button disabled={disabled} onClick={() => setDisabled(true)}>
-              Disable
-            </button>
-          </Tooltip>
+          <AwayFromRealPointer>
+            <Tooltip
+              enterDelay={0}
+              leaveDelay={100}
+              onClose={handleClose}
+              title="Some information"
+              slotProps={{ transition: { timeout: 0 } }}
+            >
+              <button disabled={disabled} onClick={() => setDisabled(true)}>
+                Disable
+              </button>
+            </Tooltip>
+          </AwayFromRealPointer>
         );
       }
 
@@ -1195,11 +1406,11 @@ describe('<Tooltip />', () => {
         expect(screen.getByRole('tooltip')).toBeVisible();
       });
 
-      // Disabling the focused child schedules the close (leaveDelay window still pending).
+      // Disabling the focused trigger schedules the close (leaveDelay window still pending).
       await user.keyboard('{Enter}');
 
       // A stray `mouseover` reaches the interactive popper before the close fires.
-      fireEvent.mouseOver(screen.getByRole('tooltip'));
+      await user.hover(screen.getByRole('tooltip'));
 
       // The disabled anchor must still close (and not reopen).
       await waitFor(() => {
@@ -1562,5 +1773,19 @@ describe('<Tooltip />', () => {
 
       expect(screen.getByTestId('popper')).to.have.class('my-class');
     });
+  });
+
+  it('should apply the popperClose class when closed', () => {
+    const { setProps } = render(
+      <Tooltip title="Hello World" open={false} slotProps={{ popper: { keepMounted: true } }}>
+        <button type="button">Hello World</button>
+      </Tooltip>,
+    );
+
+    expect(document.querySelector(`.${classes.popper}`)).to.have.class(classes.popperClose);
+
+    setProps({ open: true });
+
+    expect(document.querySelector(`.${classes.popper}`)).not.to.have.class(classes.popperClose);
   });
 });

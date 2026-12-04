@@ -5,7 +5,6 @@
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "disabled": { "type": { "name": "bool" } },
     "disableTypography": { "type": { "name": "bool" } },
-    "inputRef": { "type": { "name": "custom", "description": "ref" } },
     "label": { "type": { "name": "node" } },
     "labelPlacement": {
       "type": {
@@ -14,6 +13,7 @@
       },
       "default": "'end'"
     },
+    "name": { "type": { "name": "string" } },
     "onChange": {
       "type": { "name": "func" },
       "signature": {
@@ -81,6 +81,12 @@
       "key": "labelPlacementBottom",
       "className": "MuiFormControlLabel-labelPlacementBottom",
       "description": "Styles applied to the root element if `labelPlacement=\"bottom\"`.",
+      "isGlobal": false
+    },
+    {
+      "key": "labelPlacementEnd",
+      "className": "MuiFormControlLabel-labelPlacementEnd",
+      "description": "Styles applied to the root element if `labelPlacement=\"end\"`.",
       "isGlobal": false
     },
     {

@@ -1,9 +1,9 @@
-import * as React from 'react';
-import { OverrideProps, PartiallyRequired } from '@mui/types';
-import { SxProps } from '../styleFunctionSx';
-import { Theme, Breakpoint } from '../createTheme';
+import type * as React from 'react';
+import type { OverrideProps, PartiallyRequired } from '@mui/types';
+import type { SxProps } from '../styleFunctionSx';
+import type { Theme, Breakpoint } from '../createTheme';
 
-type ResponsiveStyleValue<T> = T | Array<T | null> | { [key in Breakpoint]?: T | null };
+type ResponsiveStyleValue<T> = T | ReadonlyArray<T | null> | { [key in Breakpoint]?: T | null };
 
 export type GridDirection = 'row' | 'row-reverse';
 
@@ -52,7 +52,6 @@ export interface GridBaseProps {
    */
   offset?: ResponsiveStyleValue<GridOffset> | undefined;
   /**
-   * @internal
    * The level of the grid starts from `0` and increases when the grid nests
    * inside another grid. Nesting is defined as a container Grid being a direct
    * child of a container Grid.
@@ -108,7 +107,13 @@ export interface GridTypeMap<
   AdditionalProps = {},
   DefaultComponent extends React.ElementType = 'div',
 > {
-  props: AdditionalProps & GridBaseProps & { sx?: SxProps<Theme> | undefined };
+  props: AdditionalProps &
+    GridBaseProps & {
+      /**
+       * The system prop that allows defining system overrides as well as additional CSS styles.
+       */
+      sx?: SxProps<Theme> | undefined;
+    };
   defaultComponent: DefaultComponent;
 }
 

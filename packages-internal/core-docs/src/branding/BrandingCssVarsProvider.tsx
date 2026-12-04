@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { useRouter } from 'next/router';
 import deepmerge from '@mui/utils/deepmerge';
-import { ThemeProvider, createTheme, type PaletteColorOptions } from '@mui/material/styles';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import type { PaletteColorOptions } from '@mui/material/styles';
 import { unstable_useEnhancedEffect as useEnhancedEffect } from '@mui/material/utils';
 import { colorChannel, getContrastRatio, lighten, darken } from '@mui/system/colorManipulator';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -33,17 +34,17 @@ const themeOptions = {
   },
   typography: deepmerge(typography, {
     h1: {
-      ':where([data-mui-color-scheme="dark"]) &': {
+      '*:where([data-mui-color-scheme="dark"]) &': {
         color: 'var(--muidocs-palette-common-white)',
       },
     },
     h2: {
-      ':where([data-mui-color-scheme="dark"]) &': {
+      '*:where([data-mui-color-scheme="dark"]) &': {
         color: 'var(--muidocs-palette-grey-100)',
       },
     },
     h5: {
-      ':where([data-mui-color-scheme="dark"]) &': {
+      '*:where([data-mui-color-scheme="dark"]) &': {
         color: 'var(--muidocs-palette-primary-300)',
       },
     },

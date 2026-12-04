@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import NoSsr from '../NoSsr';
 import Drawer, { getAnchor, isHorizontal } from '../Drawer/Drawer';
 import contains from '../utils/contains';
+import getEventTarget from '../utils/getEventTarget';
 import ownerDocument from '../utils/ownerDocument';
 import ownerWindow from '../utils/ownerWindow';
 import useEventCallback from '../utils/useEventCallback';
@@ -61,19 +62,21 @@ function getTranslate(currentTranslate, startLocation, open, maxTranslate) {
 /**
  * @param {Element | null} element
  * @param {Element} rootNode
+ * @param {boolean} horizontalSwipe
  */
-function getDomTreeShapes(element, rootNode) {
+function getDomTreeShapes(element, rootNode, horizontalSwipe) {
   // Adapted from https://github.com/oliviertassinari/react-swipeable-views/blob/7666de1dba253b896911adf2790ce51467670856/packages/react-swipeable-views/src/SwipeableViews.js#L129
   const domTreeShapes = [];
+  const overflowHiddenProperty = horizontalSwipe ? 'overflow-x' : 'overflow-y';
 
-  while (element && element !== rootNode.parentElement) {
+  while (element) {
     const style = ownerWindow(rootNode).getComputedStyle(element);
 
     if (
       // Ignore the scroll children if the element is absolute positioned.
       style.getPropertyValue('position') === 'absolute' ||
-      // Ignore the scroll children if the element has an overflowX hidden
-      style.getPropertyValue('overflow-x') === 'hidden'
+      // Ignore the scroll children if the element has overflow hidden on the swipe axis
+      style.getPropertyValue(overflowHiddenProperty) === 'hidden'
     ) {
       // noop
     } else if (
@@ -85,7 +88,12 @@ function getDomTreeShapes(element, rootNode) {
       domTreeShapes.push(element);
     }
 
-    element = element.parentElement;
+    if (element === rootNode) {
+      break;
+    }
+
+    // Cross shadow root boundaries so scrollable ancestors outside a shadow root are found.
+    element = element.parentElement || element.getRootNode().host || null;
   }
 
   return domTreeShapes;
@@ -290,7 +298,7 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
 
     if (open) {
       if (swipeInstance.current.velocity > minFlingVelocity || translateRatio > hysteresis) {
-        onClose();
+        onClose(nativeEvent);
       } else {
         // Reset the position, the swipe was aborted.
         setPosition(0, {
@@ -302,7 +310,7 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
     }
 
     if (swipeInstance.current.velocity < -minFlingVelocity || 1 - translateRatio > hysteresis) {
-      onOpen();
+      onOpen(nativeEvent);
     } else {
       // Reset the position, the swipe was aborted.
       setPosition(getMaxTranslate(horizontal, paperRef.current), {
@@ -372,8 +380,10 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
       ownerWindow(nativeEvent.currentTarget),
     );
 
-    if (open && contains(paperRef.current, nativeEvent.target) && claimedSwipeInstance === null) {
-      const domTreeShapes = getDomTreeShapes(nativeEvent.target, paperRef.current);
+    const target = getEventTarget(nativeEvent);
+
+    if (open && contains(paperRef.current, target) && claimedSwipeInstance === null) {
+      const domTreeShapes = getDomTreeShapes(target, paperRef.current, horizontalSwipe);
       const hasNativeHandler = computeHasNativeHandler({
         domTreeShapes,
         start: horizontalSwipe ? swipeInstance.current.startX : swipeInstance.current.startY,
@@ -497,11 +507,13 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
       return;
     }
 
+    const target = getEventTarget(nativeEvent);
+
     // At least one element clogs the drawer interaction zone.
     if (
       open &&
-      (hideBackdrop || !contains(backdropRef.current, nativeEvent.target)) &&
-      !contains(paperRef.current, nativeEvent.target)
+      (hideBackdrop || !contains(backdropRef.current, target)) &&
+      !contains(paperRef.current, target)
     ) {
       return;
     }
@@ -529,8 +541,8 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
       if (
         disableSwipeToOpen ||
         !(
-          nativeEvent.target === swipeAreaRef.current ||
-          (contains(paperRef.current, nativeEvent.target) &&
+          target === swipeAreaRef.current ||
+          (contains(paperRef.current, target) &&
             (typeof allowSwipeInChildren === 'function'
               ? allowSwipeInChildren(nativeEvent, swipeAreaRef.current, paperRef.current)
               : allowSwipeInChildren))
@@ -712,17 +724,18 @@ SwipeableDrawer.propTypes /* remove-proptypes */ = {
   /**
    * @ignore
    */
-  ModalProps: PropTypes /* @typescript-to-proptypes-ignore */.shape({}),
+  ModalProps: PropTypes /* @typescript-to-proptypes-ignore */
+    .shape({}),
   /**
    * Callback fired when the component requests to be closed.
    *
-   * @param {React.SyntheticEvent<{}>} event The event source of the callback.
+   * @param {React.SyntheticEvent<{}> | Event} event The event source of the callback.
    */
   onClose: PropTypes.func.isRequired,
   /**
    * Callback fired when the component requests to be opened.
    *
-   * @param {React.SyntheticEvent<{}>} event The event source of the callback.
+   * @param {React.SyntheticEvent<{}> | Event} event The event source of the callback.
    */
   onOpen: PropTypes.func.isRequired,
   /**

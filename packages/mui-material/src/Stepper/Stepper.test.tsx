@@ -1,7 +1,9 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
+import { spy } from 'sinon';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import Step, { StepProps, stepClasses } from '@mui/material/Step';
+import type { StepProps } from '@mui/material/Step';
+import Step, { stepClasses } from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
 import StepConnector, { stepConnectorClasses } from '@mui/material/StepConnector';
 import StepContent, { stepContentClasses } from '@mui/material/StepContent';
@@ -469,6 +471,32 @@ describe('<Stepper />', () => {
       await user.click(tabElements[0]);
       expect(tabElements[0]).to.have.attribute('tabIndex', '0');
       expect(tabElements[1]).to.have.attribute('tabIndex', '-1');
+    });
+
+    it('should compose the onFocus and onKeyDown handlers', async () => {
+      const onFocusSpy = spy();
+      const onKeyDownSpy = spy();
+
+      const { user } = render(
+        <Stepper nonLinear>
+          <Step>
+            <StepButton onFocus={onFocusSpy} onKeyDown={onKeyDownSpy}>
+              one
+            </StepButton>
+          </Step>
+          <Step>
+            <StepButton>two</StepButton>
+          </Step>
+        </Stepper>,
+      );
+
+      const tabElements = screen.getAllByRole('tab');
+
+      await user.click(tabElements[0]);
+      expect(onFocusSpy.callCount).to.equal(1);
+
+      await user.keyboard('{ArrowRight}');
+      expect(onKeyDownSpy.callCount).to.equal(1);
     });
   });
 });

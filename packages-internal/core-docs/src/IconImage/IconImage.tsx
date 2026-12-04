@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { styled, type Theme } from '@mui/material/styles';
+import { styled } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import type { SxProps } from '@mui/system';
 import { ThemeOptionsContext } from '../ThemeContext';
@@ -52,6 +53,7 @@ export default function IconImage(props: IconImageProps) {
   const themeOptions = React.useContext(ThemeOptionsContext);
   const [firstRender, setFirstRender] = React.useState(true);
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFirstRender(false);
     neverHydrated = false;
   }, []);

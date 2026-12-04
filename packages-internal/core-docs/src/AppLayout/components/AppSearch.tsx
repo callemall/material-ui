@@ -2,12 +2,8 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
-import {
-  DocSearchModal,
-  useDocSearchKeyboardEvents,
-  type InternalDocSearchHit,
-  type StoredDocSearchHit,
-} from '@docsearch/react';
+import { DocSearchModal, useDocSearchKeyboardEvents } from '@docsearch/react';
+import type { InternalDocSearchHit, StoredDocSearchHit } from '@docsearch/react';
 import Chip from '@mui/material/Chip';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import StickyNote2RoundedIcon from '@mui/icons-material/StickyNote2Rounded';
@@ -20,7 +16,8 @@ import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 import NewspaperRoundedIcon from '@mui/icons-material/NewspaperRounded';
 import GlobalStyles from '@mui/material/GlobalStyles';
-import { alpha, type SxProps } from '@mui/material/styles';
+import { alpha } from '@mui/material/styles';
+import type { SxProps } from '@mui/material/styles';
 import { pathnameToLanguage } from '../../helpers';
 import { Link } from '../../Link';
 import { useTranslate, useUserLanguage } from '../../i18n';
@@ -210,7 +207,10 @@ function DocSearchHit(props: DocSearchHitComponentProps) {
   return <Link href={hit.url}>{children}</Link>;
 }
 
-const standaloneProducts = ['base-ui', 'joy-ui'];
+// Stable no-op so callbacks passed to DocSearch keep the same identity across renders.
+const noop = () => {};
+
+const standaloneProducts = ['base-ui'];
 
 export interface AppSearchProps {
   sx?: SxProps;
@@ -218,7 +218,7 @@ export interface AppSearchProps {
 
 export function AppSearch(props: AppSearchProps) {
   useLazyCSS(
-    'https://cdn.jsdelivr.net/npm/@docsearch/css@3.0.0-alpha.40/dist/style.min.css',
+    'https://cdn.jsdelivr.net/npm/@docsearch/css@5.2.0/dist/style.min.css',
     '#app-search',
     { layer: 'docsearch' },
   );
@@ -253,22 +253,32 @@ export function AppSearch(props: AppSearchProps) {
       modal.style.opacity = '0';
     }
     setIsOpen(false); // DO NOT call setIsOpen inside a timeout (it causes scroll issue).
-  }, [setIsOpen]);
+    // Reset the type-ahead seed so reopening (e.g. Cmd+K) starts from an empty query.
+    setInitialQuery(undefined);
+  }, [setIsOpen, setInitialQuery]);
 
-  const onInput = React.useCallback(
-    (event: KeyboardEvent) => {
-      setIsOpen(true);
-      setInitialQuery(event.key);
+  // useDocSearchKeyboardEvents no longer opens the modal when the user types on the focused
+  // search button (onInput/searchButtonRef are deprecated no-ops), so restore it here.
+  const handleSearchButtonKeyDown = React.useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (/^[a-zA-Z0-9]$/.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        // preventDefault stops the pressed key from also being typed into the modal
+        // input once it mounts, which would duplicate the first character.
+        event.preventDefault();
+        setInitialQuery(event.key);
+        setIsOpen(true);
+      }
     },
-    [setIsOpen, setInitialQuery],
+    [setInitialQuery, setIsOpen],
   );
 
   useDocSearchKeyboardEvents({
     isOpen,
     onOpen,
     onClose,
-    onInput,
-    searchButtonRef,
+    // MUI docs don't use the Ask AI feature, so it is always inactive.
+    isAskAiActive: false,
+    onAskAiToggle: noop,
   });
 
   React.useEffect(() => {
@@ -280,36 +290,45 @@ export function AppSearch(props: AppSearchProps) {
       modal.style.opacity = '1';
     }
 
-    // DocSearch may mount the dropdown asynchronously; watch the DOM until it appears.
-    const findDropdown = () => document.querySelector<HTMLElement>('.DocSearch-Dropdown');
-    const initial = findDropdown();
-    let observer: MutationObserver | undefined;
-    if (initial) {
-      setStartScreenHost(initial);
-    } else {
-      observer = new MutationObserver(() => {
-        const host = findDropdown();
-        if (host) {
-          setStartScreenHost(host);
-          observer!.disconnect();
-          observer = undefined;
-        }
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
+    // IMPORTANT: never call setState while the search input is being typed into. Re-rendering
+    // DocSearchModal mid-keystroke makes React revert its controlled input, which breaks typing.
+    // The start screen renders into this stable node, so reparenting it below is a plain DOM
+    // move that React never re-renders through.
+    const host = document.createElement('div');
+    host.className = 'DocSearch-NewStartScreenHost';
 
-    const searchInput = document.querySelector<HTMLInputElement>('.DocSearch-Input');
-    const handleInput = (event: Event) => {
-      const el = document.querySelector<HTMLElement>('.DocSearch-NewStartScreen');
-      if (el) {
-        el.style.display = (event.target as HTMLInputElement).value !== '' ? 'none' : 'grid';
-      }
+    const updateStartScreenVisibility = () => {
+      const input = document.querySelector<HTMLInputElement>('.DocSearch-Input');
+      host.style.display = input && input.value !== '' ? 'none' : '';
     };
-    searchInput?.addEventListener('input', handleInput);
+
+    // Host the start screen inside the dropdown so recent searches and the product links share
+    // one fixed-height scroll container instead of stacking and growing the modal.
+    // DocSearch only renders the dropdown when it has content, so fall back to the modal.
+    const setup = () => {
+      const parent =
+        document.querySelector<HTMLElement>('.DocSearch-Dropdown') ??
+        document.querySelector<HTMLElement>('.DocSearch-Modal');
+      // Keep it last so the product links stay below the recent searches, which DocSearch
+      // renders into the dropdown after we host ourselves there.
+      if (parent && (host.parentElement !== parent || host.nextSibling !== null)) {
+        parent.appendChild(host);
+        // Same node every time, so React bails out instead of re-rendering on later moves.
+        setStartScreenHost(host);
+      }
+      updateStartScreenVisibility();
+    };
+    setup();
+    const observer = new MutationObserver(setup);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Capture-phase, so it runs before React handles the change but only reads/sets a style.
+    document.addEventListener('input', updateStartScreenVisibility, true);
 
     return () => {
-      observer?.disconnect();
-      searchInput?.removeEventListener('input', handleInput);
+      observer.disconnect();
+      document.removeEventListener('input', updateStartScreenVisibility, true);
+      host.remove();
       setStartScreenHost(null);
     };
   }, [isOpen]);
@@ -335,36 +354,46 @@ export function AppSearch(props: AppSearchProps) {
 
   return (
     <React.Fragment>
-      <SearchButton onRef={searchButtonRef} onClick={onOpen} {...props} />
+      <SearchButton
+        onRef={searchButtonRef}
+        onClick={onOpen}
+        onKeyDown={handleSearchButtonKeyDown}
+        {...props}
+      />
       {isOpen &&
         ReactDOM.createPortal(
           <DocSearchModal
             initialQuery={initialQuery}
             appId="TZGZ85B9TB"
             apiKey="8177dfb3e2be72b241ffb8c5abafa899"
-            indexName={process.env.SEARCH_INDEX!}
-            searchParameters={{
-              facetFilters: ['version:master', facetFilterLanguage],
-              filters,
-              optionalFilters,
-              attributesToRetrieve: [
-                // Copied from https://github.com/algolia/docsearch/blob/ce0c865cd8767e961ce3088b3155fc982d4c2e2e/packages/docsearch-react/src/DocSearchModal.tsx#L231
-                'hierarchy.lvl0',
-                'hierarchy.lvl1',
-                'hierarchy.lvl2',
-                'hierarchy.lvl3',
-                'hierarchy.lvl4',
-                'hierarchy.lvl5',
-                'content',
-                'type',
-                'url',
-                // Extra
-                'productId',
-                'productCategoryId',
-              ],
-              analyticsTags: [facetFilterLanguage, `product:${pageContext.productId}`],
-              hitsPerPage: 40,
-            }}
+            indices={[
+              {
+                name: process.env.SEARCH_INDEX!,
+                searchParameters: {
+                  facetFilters: ['version:master', facetFilterLanguage],
+                  filters,
+                  optionalFilters,
+                  attributesToRetrieve: [
+                    // Copied from https://github.com/algolia/docsearch/blob/c82dad7f39b381bcd8bf279bda1e9360c80151a6/packages/docsearch-react/src/utils/createDocSearchSources.ts
+                    'hierarchy.lvl0',
+                    'hierarchy.lvl1',
+                    'hierarchy.lvl2',
+                    'hierarchy.lvl3',
+                    'hierarchy.lvl4',
+                    'hierarchy.lvl5',
+                    'hierarchy.lvl6',
+                    'content',
+                    'type',
+                    'url',
+                    // Extra
+                    'productId',
+                    'productCategoryId',
+                  ],
+                  analyticsTags: [facetFilterLanguage, `product:${pageContext.productId}`],
+                  hitsPerPage: 40,
+                },
+              },
+            ]}
             placeholder={`${t('algoliaSearch')}`}
             transformItems={(items) => {
               return items.map((item) => {
@@ -392,14 +421,20 @@ export function AppSearch(props: AppSearchProps) {
           />,
           document.body,
         )}
-      {startScreenHost && ReactDOM.createPortal(<NewStartScreen />, startScreenHost)}
+      {isOpen &&
+        startScreenHost?.isConnected &&
+        ReactDOM.createPortal(<NewStartScreen />, startScreenHost)}
       <GlobalStyles
         styles={(theme) => ({
           html: {
             ':root': {
-              '--docsearch-primary-color': (theme.vars || theme).palette.primary[600],
+              '--docsearch-highlight-color': (theme.vars || theme).palette.primary[600],
               '--docsearch-text-color': (theme.vars || theme).palette.text.primary,
               '--docsearch-muted-color': (theme.vars || theme).palette.grey[600],
+              // Keep the muted icons/text (hit icon, no-results text, idle magnifier, screen
+              // icons) on MUI's muted grey instead of Algolia's default purple-grey.
+              '--docsearch-secondary-text-color': 'var(--docsearch-muted-color)',
+              '--docsearch-icon-color': 'var(--docsearch-muted-color)',
               '--docsearch-searchbox-shadow': 0,
               '--docsearch-hit-shadow': 0,
               '--docsearch-footer-shadow': 0,
@@ -409,6 +444,15 @@ export function AppSearch(props: AppSearchProps) {
               '--docsearch-searchbox-focus-background': 'unset',
               '--docsearch-footer-background': 'unset',
               '--docsearch-modal-background': (theme.vars || theme).palette.background.paper,
+              // v5 forces a system font stack on the modal. Keep the docs typeface: the
+              // different metrics also push the hit title underline past its overflow clip.
+              '--docsearch-font-family': 'inherit',
+              '--docsearch-hit-height': '52px',
+              // Height left for the scrollable area between the search bar and the footer.
+              // DocSearch drops the search box from its own budget, which makes the modal overshoot
+              // --docsearch-modal-height; subtract it again so the modal stays 600px.
+              '--muidocs-docsearch-content-max-height':
+                'calc(var(--docsearch-modal-height) - var(--docsearch-searchbox-height) - var(--docsearch-spacing) - var(--docsearch-footer-height))',
             },
           },
           body: {
@@ -419,14 +463,20 @@ export function AppSearch(props: AppSearchProps) {
               backgroundColor: alpha(theme.palette.grey[700], 0.5),
               backdropFilter: 'blur(2px)',
             },
-            '& .DocSearch-StartScreen': {
-              display: 'none',
-            },
             '& .DocSearch-NewStartScreen': {
               display: 'grid',
               gridTemplateColumns: 'repeat(2, 1fr)',
               gap: theme.spacing(2),
               paddingBottom: theme.spacing(2),
+            },
+            // Only when there is no dropdown to host it: sit between the search bar and the
+            // footer (see also DocSearch-Footer order) and take over the dropdown's padding,
+            // height cap and scrolling.
+            '& .DocSearch-Modal > .DocSearch-NewStartScreenHost': {
+              order: 1,
+              padding: theme.spacing(0, 1.5),
+              maxHeight: 'var(--muidocs-docsearch-content-max-height)',
+              overflowY: 'auto',
             },
             '& .DocSearch-NewStartScreenCategory': {
               display: 'flex',
@@ -497,7 +547,12 @@ export function AppSearch(props: AppSearchProps) {
               padding: theme.spacing(0.5, 1),
             },
             '& .DocSearch-Form': {
-              '& .DocSearch-Reset': {
+              // The form defaults to 12px 16px; drop the right padding so the "esc" chip sits
+              // near the edge.
+              padding: theme.spacing(1.5, 0, 1.5, 1.5),
+              // Remove the form border-bottom as the divider lives on the search bar.
+              borderBottom: 'none',
+              '& .DocSearch-Clear': {
                 display: 'none',
               },
               '& .DocSearch-Input': {
@@ -514,7 +569,11 @@ export function AppSearch(props: AppSearchProps) {
                 visibility: 'hidden',
               },
             },
-            '& .DocSearch-Cancel': {
+            // Match the vertical divider before the close button to the search bar borders.
+            '& .DocSearch-Divider': {
+              borderColor: (theme.vars || theme).palette.grey[200],
+            },
+            '& .DocSearch-Close': {
               display: 'block',
               alignSelf: 'center',
               cursor: 'pointer',
@@ -526,6 +585,10 @@ export function AppSearch(props: AppSearchProps) {
               backgroundColor: (theme.vars || theme).palette.grey[50],
               border: '1px solid',
               borderColor: (theme.vars || theme).palette.grey[200],
+              // The close button renders an X icon; hide it so only the "esc" chip shows.
+              '& svg': {
+                display: 'none',
+              },
               '&::before': {
                 content: '"esc"',
                 fontFamily: theme.typography.fontFamilyCode,
@@ -535,7 +598,10 @@ export function AppSearch(props: AppSearchProps) {
               },
             },
             '& .DocSearch-Dropdown': {
-              minHeight: 384, // = StartScreen height, to prevent layout shift when first char
+              // DocSearch fixes the dropdown to 60dvh; make it fit its content instead so recent
+              // searches stay compact and don't leave a gap above the product links.
+              height: 'auto',
+              maxHeight: 'var(--muidocs-docsearch-content-max-height)',
               '&::-webkit-scrollbar-thumb': {
                 borderColor: (theme.vars || theme).palette.background.paper,
                 backgroundColor: (theme.vars || theme).palette.grey[500],
@@ -547,7 +613,17 @@ export function AppSearch(props: AppSearchProps) {
                 marginTop: theme.spacing(1),
               },
             },
+            // The screen icon (no-results / empty state) hardcodes an inline stroke="#5a5e9a"
+            // that no variable can reach; recolor it to the MUI muted grey.
+            '& .DocSearch-Screen-Icon svg': {
+              stroke: 'var(--docsearch-muted-color)',
+            },
             '& .DocSearch-Dropdown-Container': {
+              // DocSearch indents the hit lists by 1em, which pushes the result cards out of line
+              // with the section headings above them.
+              '& .DocSearch-Hits-padded': {
+                paddingInlineStart: 0,
+              },
               '& .DocSearch-Hits:first-of-type': {
                 '& .DocSearch-Hit-source': {
                   paddingTop: theme.spacing(2.5),
@@ -570,9 +646,6 @@ export function AppSearch(props: AppSearchProps) {
               paddingBottom: 8,
               '&:not(:first-of-type)': {
                 marginTop: -1,
-              },
-              '& .DocSearch-Hit-Container': {
-                height: '52px',
               },
             },
             '& .DocSearch-Hit a': {
@@ -597,10 +670,24 @@ export function AppSearch(props: AppSearchProps) {
               fontSize: theme.typography.pxToRem(14),
               fontWeight: theme.typography.fontWeightMedium,
               color: (theme.vars || theme).palette.text.primary,
+              // DocSearch wraps the title and the path below 768px; keep them on one line so the
+              // rows stay the compact fixed-height cards the docs design expects.
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
             },
             '& .DocSearch-Hit-path': {
               fontSize: theme.typography.pxToRem(12),
               color: (theme.vars || theme).palette.text.secondary,
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            },
+            // DocSearch underlines matched text 0.3em below the baseline, which at the 14px
+            // hit title falls outside the overflow clip above and disappears at some zoom
+            // levels. Pull it closer; the 12px path has room either way.
+            '& .DocSearch-Hit mark': {
+              textUnderlineOffset: '0.14em',
             },
             '& .DocSearch-Hit-icon': {
               '> svg': {
@@ -609,18 +696,34 @@ export function AppSearch(props: AppSearchProps) {
                 margin: 0,
               },
             },
+            // v5 dropped the `svg` from its own hide rule, so `.DocSearch-Hit-action svg` now
+            // outranks it and the arrow shows on every hit instead of the selected one.
             '& .DocSearch-Hit-Select-Icon': {
               height: '14px',
               width: '14px',
+              display: 'none',
+            },
+            '& .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-Select-Icon': {
+              display: 'block',
             },
             '& .DocSearch-Hit[aria-selected="true"] a': {
               backgroundColor: (theme.vars || theme).palette.primary[50],
               borderColor: (theme.vars || theme).palette.primary[300],
             },
+            // DocSearch tints the selected icon/action/mark with the muted
+            // --docsearch-highlight-color; restore the brighter active color, and extend it to the
+            // tree connector so it matches the icon instead of staying grey.
+            '& .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-icon, & .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-action, & .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-Tree, & .DocSearch-Hit[aria-selected="true"] mark':
+              {
+                color: 'var(--docsearch-hit-active-color)',
+              },
             '& .DocSearch-Hit-action, & .DocSearch-Hits mark': {
-              color: (theme.vars || theme).palette.primary[500],
+              // Match the selected-hit accent so all highlighted text is one blue, not two shades.
+              color: 'var(--docsearch-hit-active-color)',
               '& .DocSearch-Hit-action-button': {
                 display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 width: '24px',
                 borderRadius: '6px',
                 border: '1px solid transparent',
@@ -632,12 +735,23 @@ export function AppSearch(props: AppSearchProps) {
                   borderColor: (theme.vars || theme).palette.primary[300],
                 },
               },
+              // v5 shrinks the pin to 14px while the remove X stays 18px; match them.
+              '& .DocSearch-Hit-action-button--pin svg': {
+                width: '18px',
+                height: '18px',
+              },
             },
             '& .DocSearch-Footer': {
+              // Keep the footer below the custom start screen (which uses order: 1).
+              order: 2,
               borderTop: '1px solid',
               borderColor: (theme.vars || theme).palette.grey[200],
               '& .DocSearch-Commands': {
                 display: 'none',
+              },
+              // v5 removed the footer's `row-reverse`, which kept the logo on the right.
+              '& .DocSearch-Footer-Actions': {
+                marginInlineStart: 'auto',
               },
             },
           },
@@ -647,7 +761,9 @@ export function AppSearch(props: AppSearchProps) {
         styles={(theme) => [
           {
             [theme.vars ? '[data-mui-color-scheme="dark"]:root' : '.mode-dark']: {
-              '--docsearch-primary-color': (theme.vars || theme).palette.primaryDark[300],
+              // Use the brand blue (primary) not the dark-surface palette (primaryDark) so the search
+              // icon matches the other dark-mode accents instead of rendering grey-blue.
+              '--docsearch-highlight-color': (theme.vars || theme).palette.primary[300],
               '--docsearch-hit-active-color': (theme.vars || theme).palette.primary[300],
             },
           },
@@ -680,7 +796,10 @@ export function AppSearch(props: AppSearchProps) {
               '& .DocSearch-SearchBar': {
                 borderColor: (theme.vars || theme).palette.primaryDark[700],
               },
-              '& .DocSearch-Cancel': {
+              '& .DocSearch-Divider': {
+                borderColor: (theme.vars || theme).palette.primaryDark[600],
+              },
+              '& .DocSearch-Close': {
                 backgroundColor: (theme.vars || theme).palette.primaryDark[800],
                 borderColor: (theme.vars || theme).palette.primaryDark[600],
               },
@@ -705,7 +824,7 @@ export function AppSearch(props: AppSearchProps) {
                 borderColor: alpha(theme.palette.primary[700], 0.6),
               },
               '& .DocSearch-Hit-action, & .DocSearch-Hits mark': {
-                color: (theme.vars || theme).palette.primary[400],
+                // color comes from --docsearch-hit-active-color (primary[300] in dark).
                 '& .DocSearch-Hit-action-button': {
                   '&:hover': {
                     backgroundColor: alpha(theme.palette.primary[900], 0.8),

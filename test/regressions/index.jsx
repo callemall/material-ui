@@ -1,10 +1,46 @@
+// `./fakeDateSetup` MUST stay first: it installs the frozen `Date` before any
+// other module — notably the demo modules pulled in by `./fixtures`'s eager
+// globs — reads `Date` at module scope. See `fakeDateSetup.ts` for why this
+// ordering (and the separate `./fixtures` module) is required.
+import './fakeDateSetup';
+// Make the Data Grid demo-data generator run synchronously (before fixtures
+// load any composite). See `syncDataGridGenerator.ts` — prevents the async
+// row-generation skeleton/flake on the grid composites.
+import './syncDataGridGenerator';
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import * as ReactDOMClient from 'react-dom/client';
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router';
-import webfontloader from 'webfontloader';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { Globals } from '@react-spring/web';
+import loadFonts from '@mui/internal-test-utils/loadFonts';
+// Static font files, installed from npm instead of loaded from Google Fonts. Google
+// serves Roboto and Inter as variable fonts, and for the same stylesheet URL it
+// sometimes returns a file with the weight axis trimmed to the requested range
+// (300-700 instead of 100-900). That file renders weights other than 400 with
+// slightly different glyph outlines and advances, which shows up as random
+// anti-aliasing diffs in the screenshots.
+import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+import '@fontsource/inter/300.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/800.css';
+import '@fontsource/inter/900.css';
+import '@fontsource/material-icons';
 import TestViewer from './TestViewer';
+import MarketingWrapper from './MarketingWrapper';
+import allFixtures from './fixtures';
 import './global.css';
 
 // Skip charts annimation for screen shots
@@ -16,143 +52,23 @@ window.muiFixture = {
   navigate: () => {
     throw new Error(`muiFixture.navigate is not ready`);
   },
+  // `index.test.js` awaits this in `renderFixture`, before any fixture mounts.
+  // The font imports above declare every face except Font Awesome. The Font
+  // Awesome demos inject this exact stylesheet URL unless it is already linked.
+  fontsReady: loadFonts({
+    stylesheets: ['https://use.fontawesome.com/releases/v5.14.0/css/all.css'],
+    faces: [
+      ...[300, 400, 500, 700].map((weight) => ({ family: 'Roboto', weight })),
+      ...[300, 400, 500, 600, 700, 800, 900].map((weight) => ({ family: 'Inter', weight })),
+      { family: 'Material Icons', weight: 400 },
+      { family: 'Font Awesome 5 Free', weight: 900 },
+    ],
+  }),
+  // Read by `index.test.js` to evaluate `REACT_FLOOR_RULES`. Taken
+  // from the bundle rather than the test process's own `react` so the two can
+  // never disagree about which React the demos actually render with.
+  reactVersion: React.version,
 };
-
-// Get all the fixtures specifically written for preventing visual regressions.
-const importRegressionFixtures = import.meta.glob(['./fixtures/**/*.(js|ts|tsx)'], {
-  import: 'default',
-  eager: true,
-});
-
-const regressionFixtures = [];
-
-Object.keys(importRegressionFixtures).forEach((path) => {
-  const [suite, name] = path
-    .replace('./fixtures/', '')
-    .replace(/\.\w+$/, '')
-    .split('/');
-
-  // TODO: Why does webpack include a key for the absolute and relative path?
-  // We just want the relative path
-  if (path.startsWith('./')) {
-    regressionFixtures.push({
-      path,
-      suite: `regression-${suite}`,
-      name,
-      Component: importRegressionFixtures[path],
-    });
-  }
-}, []);
-
-// Also use some of the demos to avoid code duplication.
-//
-// Two exclusion layers:
-//   - Slug-level (whole slug has no tool consumer, or path can't be imported) lives here,
-//     dropping the demo from the bundle entirely.
-//   - Per-demo (a specific demo inside an otherwise-enrolled slug is skipped by one tool
-//     or the other) lives in `demoMeta.ts`, so screenshot-specific reasons
-//     ("Redundant", "Flaky image loading") don't also drop a11y coverage.
-//
-// Enrolling a new component for a11y: un-negate the slug glob below if needed,
-// then add an `A11Y_RULES` entry in `demoMeta.ts`
-// (e.g. `{ test: 'docs/data/material/components/foo/{BasicFoo,FooVariants}', enabled: true }`).
-const importDemos = import.meta.glob(
-  [
-    'docs/data/**/[A-Z]*.js',
-    'docs/data/base/**/[A-Z]*/css/index.js',
-    'docs/data/base/**/[A-Z]*/tailwind/index.js',
-    'docs/data/base/**/[A-Z]*/system/index.js',
-    // ================== Structural — cannot be imported safely ==================
-    '!docs/data/experiments',
-    '!docs/data/material/**/*NoSnap.*',
-    // Templates — not demos
-    '!docs/data/material/getting-started/templates/blog/components',
-    '!docs/data/material/getting-started/templates/checkout/components',
-    '!docs/data/material/getting-started/templates/crud-dashboard/components',
-    '!docs/data/material/getting-started/templates/crud-dashboard/theme/customizations',
-    '!docs/data/material/getting-started/templates/crud-dashboard/hooks',
-    '!docs/data/material/getting-started/templates/crud-dashboard/context',
-    '!docs/data/material/getting-started/templates/dashboard/components',
-    '!docs/data/material/getting-started/templates/dashboard/internals/components',
-    '!docs/data/material/getting-started/templates/dashboard/theme/customizations',
-    '!docs/data/material/getting-started/templates/marketing-page/components',
-    '!docs/data/material/getting-started/templates/marketing-page/MarketingPage',
-    '!docs/data/material/getting-started/templates/shared-theme',
-    '!docs/data/material/getting-started/templates/sign-in/components',
-    '!docs/data/material/getting-started/templates/sign-in-side/components',
-    '!docs/data/material/getting-started/templates/sign-up/components',
-    // Customization demos — not component pages
-    '!docs/data/material/customization/breakpoints',
-    '!docs/data/material/customization/color',
-    '!docs/data/material/customization/container-queries/ResizableDemo',
-    '!docs/data/material/customization/default-theme',
-    '!docs/data/material/customization/density/DensityTool',
-    '!docs/data/material/customization/right-to-left/RtlDemo',
-    '!docs/data/material/customization/transitions/TransitionHover',
-    '!docs/data/material/customization/typography/ResponsiveFontSizesChart',
-    // Other non-demo subtrees
-    '!docs/data/material/components/menubar/components', // Source subdir, not demos
-    '!docs/data/material/getting-started/supported-components/MaterialUIComponents',
-    '!docs/data/material/guides',
-    '!docs/data/base/getting-started/quickstart/BaseButtonTailwind',
-    '!docs/data/base/guides/working-with-tailwind-css/PlayerFinal',
-    '!docs/data/premium-themes',
-    // ================== Slug-level — no tool consumer ==================
-    '!docs/data/material/components/backdrop', // Needs interaction
-    '!docs/data/material/components/click-away-listener', // Needs interaction
-    '!docs/data/material/components/container', // Can't see the impact
-    '!docs/data/material/components/dialogs', // Needs interaction
-    '!docs/data/material/components/image-list', // Images don't load
-    '!docs/data/material/components/material-icons/SearchIcons', // Heavy icon grid
-    '!docs/data/material/components/menus', // Needs interaction
-    '!docs/data/material/components/popper', // Needs interaction
-    '!docs/data/material/components/progress', // Flaky
-    '!docs/data/material/components/speed-dial', // Needs interaction
-    '!docs/data/material/components/textarea-autosize', // Superseded by a dedicated regression test
-    '!docs/data/material/components/tooltips', // Needs interaction
-    '!docs/data/material/components/transitions', // Needs interaction
-    '!docs/data/material/components/use-media-query', // Need to dynamically resize to test
-    '!docs/data/material/customization/breakpoints', // Need to dynamically resize to test
-    '!docs/data/material/customization/color', // Escape viewport
-    '!docs/data/material/customization/container-queries/ResizableDemo', // No public components
-    '!docs/data/material/customization/default-theme', // Redux isolation
-    '!docs/data/material/customization/density/DensityTool', // Redux isolation
-    '!docs/data/material/customization/right-to-left/RtlDemo',
-    '!docs/data/material/customization/transitions/TransitionHover', // Need interaction
-    '!docs/data/material/customization/typography/ResponsiveFontSizesChart',
-    '!docs/data/material/getting-started/supported-components/MaterialUIComponents', // No public components
-    '!docs/data/material/guides',
-    '!docs/data/base/getting-started/quickstart/BaseButtonTailwind', // CodeSandbox
-    '!docs/data/base/guides/working-with-tailwind-css/PlayerFinal', // No public components
-    '!docs/data/premium-themes',
-    '!docs/data/material/getting-started/versions/LatestVersions', // not a component
-    '!docs/data/material/getting-started/versions/ReleasedVersions', // not a component
-  ],
-  {
-    import: 'default',
-    eager: true,
-  },
-);
-
-const demoFixtures = [];
-Object.keys(importDemos).forEach((path) => {
-  const [name, ...suiteArray] = path
-    .replace('../../docs/data/', '')
-    .replace('.js', '')
-    .split('/')
-    .reverse();
-  const suite = `docs-${suiteArray
-    .reverse()
-    .join('-')
-    .replace(/^material-/, '')}`;
-
-  demoFixtures.push({
-    path,
-    suite,
-    name,
-    Component: importDemos[path],
-  });
-}, []);
 
 function FixtureRenderer({ component: FixtureComponent, path }) {
   React.useEffect(() => {
@@ -160,7 +76,8 @@ function FixtureRenderer({ component: FixtureComponent, path }) {
     const testRoot = document.createElement('div');
     viewerRoot.appendChild(testRoot);
     const reactRoot = ReactDOMClient.createRoot(testRoot);
-    React.startTransition(() => {
+    // React 17 has no `startTransition`.
+    (React.startTransition ?? ((callback) => callback()))(() => {
       reactRoot.render(
         <TestViewer path={path} FixtureComponent={FixtureComponent}>
           <FixtureComponent />
@@ -185,18 +102,6 @@ FixtureRenderer.propTypes = {
   path: PropTypes.string.isRequired,
 };
 
-function useHash() {
-  const subscribe = React.useCallback((callback) => {
-    window.addEventListener('hashchange', callback);
-    return () => {
-      window.removeEventListener('hashchange', callback);
-    };
-  }, []);
-  const getSnapshot = React.useCallback(() => window.location.hash, []);
-  const getServerSnapshot = React.useCallback(() => '', []);
-  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
-
 function computeIsDev(hash) {
   if (hash === '#dev') {
     return true;
@@ -210,29 +115,8 @@ function computeIsDev(hash) {
 function App(props) {
   const { fixtures } = props;
 
-  const hash = useHash();
+  const { hash } = useLocation();
   const isDev = computeIsDev(hash);
-
-  // Using <link rel="stylesheet" /> does not apply the google Roboto font in chromium headless/headfull.
-  const [fontState, setFontState] = React.useState('pending');
-  React.useEffect(() => {
-    webfontloader.load({
-      google: {
-        families: ['Roboto:300,400,500,700', 'Inter:300,400,500,600,700,800,900', 'Material+Icons'],
-      },
-      custom: {
-        families: ['Font Awesome 5 Free:n9'],
-        urls: ['https://use.fontawesome.com/releases/v5.14.0/css/all.css'],
-      },
-      timeout: 20000,
-      active: () => {
-        setFontState('active');
-      },
-      inactive: () => {
-        setFontState('inactive');
-      },
-    });
-  }, []);
 
   function computePath(fixture) {
     return `/${fixture.suite}/${fixture.name}`;
@@ -245,31 +129,39 @@ function App(props) {
 
   return (
     <React.Fragment>
-      {fontState === 'active' ? (
-        <Routes>
-          {fixtures.map((fixture) => {
-            const path = computePath(fixture);
-            const FixtureComponent = fixture.Component;
-            if (FixtureComponent === undefined) {
-              console.warn('Missing `Component` for ', fixture);
-              return null;
-            }
+      <Routes>
+        {fixtures.map((fixture) => {
+          const path = computePath(fixture);
+          const Component = fixture.Component;
+          if (Component === undefined) {
+            console.warn('Missing `Component` for ', fixture);
+            return null;
+          }
 
-            return (
-              <Route
-                key={path}
-                exact
-                path={path}
-                element={<FixtureRenderer component={FixtureComponent} path={path} />}
-              />
-            );
-          })}
-        </Routes>
-      ) : null}
+          // Composites are authored for the Next.js docs site; wrap them in
+          // the branding theme here rather than threading a flag through
+          // `FixtureRenderer`.
+          const FixtureComponent = fixture.isComposite
+            ? () => (
+                <MarketingWrapper>
+                  <Component />
+                </MarketingWrapper>
+              )
+            : Component;
+
+          return (
+            <Route
+              key={path}
+              exact
+              path={path}
+              element={<FixtureRenderer component={FixtureComponent} path={path} />}
+            />
+          );
+        })}
+      </Routes>
 
       {isDev ? (
         <div>
-          <div data-webfontloader={fontState}>webfontloader: {fontState}</div>
           <p>
             Devtools can be enabled by appending <code>#dev</code> in the addressbar or disabled by
             appending <code>#no-dev</code>.
@@ -304,8 +196,8 @@ App.propTypes = {
 
 const container = document.getElementById('react-root');
 const children = (
-  <Router>
-    <App fixtures={regressionFixtures.concat(demoFixtures)} />
+  <Router useTransitions={React.startTransition ? undefined : false}>
+    <App fixtures={allFixtures} />
   </Router>
 );
 const reactRoot = ReactDOMClient.createRoot(container);

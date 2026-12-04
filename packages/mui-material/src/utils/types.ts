@@ -1,12 +1,15 @@
-import { SxProps } from '@mui/system';
-import { SlotComponentProps } from '@mui/utils/types';
-import { Theme } from '../styles';
+import type { SxProps } from '@mui/system';
+import type { SlotComponentProps } from '@mui/utils/types';
+import type { Theme } from '../styles';
 
 export type {
   EventHandlers,
   WithOptionalOwnerState,
   SlotComponentProps,
   SlotComponentPropsWithSlotState,
+  // Augment `DataAttributesOverrides` to opt in to typed `data-*` attributes on slot props.
+  DataAttributesOverrides,
+  WithDataAttributes,
 } from '@mui/utils/types';
 
 export type SlotCommonProps = {

@@ -1,10 +1,13 @@
 {
   "name": "@mui/internal-api-docs-builder",
-  "version": "1.0.2",
+  "version": "2.0.0",
+  "author": "MUI Team",
+  "description": "Generates the API docs for MUI packages. This is an internal package not meant for general use.",
+  "license": "MIT",
   "scripts": {
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/internal-api-docs-builder\"",
-    "typescript": "tsgo -p tsconfig.json",
-    "build": "code-infra build --tsgo --flat --skipBabelRuntimeCheck"
+    "typescript": "tsc -p tsconfig.json",
+    "build": "code-infra build-new"
   },
   "repository": {
     "type": "git",
@@ -12,32 +15,27 @@
     "directory": "packages-internal/api-docs-builder"
   },
   "dependencies": {
-    "@babel/core": "^7.29.0",
-    "@babel/preset-typescript": "^7.28.5",
-    "@babel/traverse": "^7.29.0",
-    "@babel/types": "^7.29.0",
+    "@babel/core": "^8.1.2",
+    "@babel/preset-typescript": "^8.0.7",
+    "@babel/traverse": "^8.1.2",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-markdown": "workspace:^",
+    "@typescript/typescript6": "^6.0.2",
     "doctrine": "^3.0.0",
-    "es-toolkit": "^1.46.1",
+    "es-toolkit": "^1.53.2",
     "fast-glob": "^3.3.3",
-    "prettier": "^3.8.3",
-    "react-docgen": "^8.0.3",
-    "recast": "^0.23.11",
+    "prettier": "^3.10.1",
+    "react-docgen": "^8.0.4",
+    "recast": "^0.24.3",
     "remark": "^15.0.1",
-    "typescript": "^6.0.3",
-    "unist-util-visit": "^5.1.0"
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
-    "@types/babel__core": "7.20.5",
-    "@types/babel__traverse": "7.28.0",
-    "@types/chai": "5.2.3",
     "@types/doctrine": "0.0.9",
     "@types/mdast": "4.0.4",
-    "@types/node": "20.19.39",
-    "@types/sinon": "17.0.4",
-    "chai": "6.2.2",
-    "sinon": "22.0.0"
+    "@types/node": "22.20.7",
+    "@types/sinon": "22.0.2",
+    "sinon": "22.1.0"
   },
   "exports": {
     ".": "./src/index.ts"
@@ -47,6 +45,6 @@
     "directory": "build"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.23.5"
   }
 }

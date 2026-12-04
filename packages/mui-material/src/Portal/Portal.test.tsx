@@ -1,8 +1,9 @@
+import { describe, it, expect } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy } from 'sinon';
 import { createRenderer, reactMajor, isJsdom } from '@mui/internal-test-utils';
-import Portal, { PortalProps } from '@mui/material/Portal';
+import type { PortalProps } from '@mui/material/Portal';
+import Portal from '@mui/material/Portal';
 
 describe('<Portal />', () => {
   const { render, renderToString } = createRenderer();

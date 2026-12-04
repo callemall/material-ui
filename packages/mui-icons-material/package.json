@@ -1,10 +1,9 @@
 {
   "name": "@mui/icons-material",
-  "version": "9.1.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "Material Design icons distributed as SVG React components.",
   "license": "MIT",
-  "main": "./src/index.js",
   "keywords": [
     "react",
     "react-component",
@@ -29,7 +28,7 @@
   "scripts": {
     "build": "rimraf build && shx cp -r lib/ build/ && pnpm build:copy-files && pnpm build:typings && pnpm build:pkg-json",
     "build:pkg-json": "node ./scripts/merge-package-json.mjs",
-    "build:lib": "code-infra build --flat --hasLargeFiles --skipMainCheck --buildTypes false",
+    "build:lib": "code-infra build-new --buildTypes false --no-expand && node ./scripts/strip-icon-banners.mjs",
     "build:lib:clean": "rimraf lib && pnpm build:lib && shx cp -R build lib && rimraf build",
     "build:copy-files": "shx cp README.md ../../CHANGELOG.md ../../LICENSE build",
     "build:typings": "node ./scripts/create-typings.mjs",
@@ -37,32 +36,29 @@
     "src:download": "node ./scripts/download.mjs",
     "src:icons": "cross-env UV_THREADPOOL_SIZE=64 node ./builder.mjs --output-dir src --svg-dir material-icons --renameFilter ./renameFilters/material-design-icons.mjs && pnpm build:lib:clean",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/icons-material\"",
-    "typescript": "tsgo -p tsconfig.json",
+    "typescript": "tsc -p tsconfig.json",
     "attw": "attw --pack ./build --entrypoints \".\" \"ZoomOutTwoTone\""
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2"
+    "@babel/runtime": "^7.29.7 || ^8.0.5"
   },
   "devDependencies": {
     "@mui/icons-material": "workspace:*",
-    "@mui/internal-waterfall": "workspace:^",
     "@mui/material": "workspace:^",
-    "@types/chai": "5.2.3",
-    "@types/react": "19.2.14",
-    "chai": "6.2.2",
-    "chalk": "5.6.2",
+    "@types/react": "19.3.0",
+    "chalk": "6.0.1",
     "cross-fetch": "4.1.0",
-    "es-toolkit": "1.46.1",
+    "es-toolkit": "1.53.2",
     "fast-glob": "3.3.3",
     "mustache": "4.2.0",
-    "react": "19.2.6",
-    "rimraf": "6.1.3",
+    "react": "19.3.1",
+    "rimraf": "6.1.4",
     "shx": "0.4.0",
-    "svgo": "4.0.1",
-    "yargs": "18.0.0"
+    "svgo": "4.1.0",
+    "yargs": "18.2.0"
   },
   "peerDependencies": {
-    "@mui/material": "workspace:^",
+    "@mui/material": "workspace:*",
     "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0"
   },
@@ -76,13 +72,11 @@
     "access": "public",
     "directory": "build"
   },
-  "engines": {
-    "node": ">=14.0.0"
-  },
   "exports": {
     ".": "./src/index.js",
     "./*": "./src/*.js",
     "./index*": null,
+    "./utils/createSvgIcon": "./src/utils/createSvgIcon.js",
     "./utils/*": null
   }
 }

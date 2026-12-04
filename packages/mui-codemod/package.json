@@ -1,6 +1,6 @@
 {
   "name": "@mui/codemod",
-  "version": "9.1.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "Codemod scripts for Material UI.",
   "license": "MIT",
@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/codemod\"",
-    "build": "code-infra build --flat --bundle cjs --buildTypes false",
+    "build": "code-infra build --flat --bundle cjs --buildTypes false --ignore \"**/*.test/**\" --ignore \"**/actual.js\" --ignore \"**/expected.js\" --ignore \"**/test-cases/**\"",
     "release": "pnpm build && pnpm publish"
   },
   "repository": {
@@ -28,21 +28,19 @@
     "url": "https://opencollective.com/mui-org"
   },
   "dependencies": {
-    "@babel/core": "^7.29.0",
-    "@babel/runtime": "^7.29.2",
-    "@babel/traverse": "^7.29.0",
+    "@babel/core": "^8.1.2",
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@babel/traverse": "^8.1.2",
     "@mui/material-v5": "npm:@mui/material@5.18.0",
-    "jscodeshift": "^17.1.2",
+    "jscodeshift": "^17.4.0",
     "jscodeshift-add-imports": "^1.0.11",
-    "postcss": "^8.5.14",
-    "postcss-cli": "^11.0.1",
-    "yargs": "^17.7.2"
+    "postcss": "^8.5.33",
+    "postcss-cli": "^12.0.0",
+    "yargs": "^18.2.0"
   },
   "devDependencies": {
     "@material-ui/core": "^4.12.4",
-    "@types/chai": "5.2.3",
-    "@types/jscodeshift": "0.12.0",
-    "chai": "6.2.2"
+    "@types/jscodeshift": "17.3.0"
   },
   "sideEffects": false,
   "publishConfig": {
@@ -50,6 +48,6 @@
     "directory": "build"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": "^22.18.0 || >=24.11.0"
   }
 }

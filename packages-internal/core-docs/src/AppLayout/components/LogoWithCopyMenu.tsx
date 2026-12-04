@@ -9,12 +9,8 @@ import Slide from '@mui/material/Slide';
 import TextFieldsRoundedIcon from '@mui/icons-material/TextFieldsRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { Link } from '../../Link';
-import {
-  type RootSvgProps,
-  MuiLogomarkIcon,
-  muiSvgLogoString,
-  muiSvgWordmarkString,
-} from '../../svgIcons';
+import { MuiLogomarkIcon, muiSvgLogomarkString, muiSvgLogotypeString } from '../../svgIcons';
+import type { RootSvgProps } from '../../svgIcons';
 
 interface LogoWithCopyMenuProps {
   logo?: React.ComponentType<RootSvgProps>;
@@ -25,8 +21,8 @@ interface LogoWithCopyMenuProps {
 
 export function LogoWithCopyMenu({
   logo: LogoSvg = MuiLogomarkIcon,
-  logomarkSvgString = muiSvgLogoString,
-  logotypeSvgString = muiSvgWordmarkString,
+  logomarkSvgString = muiSvgLogomarkString,
+  logotypeSvgString = muiSvgLogotypeString,
   marginLeft,
 }: LogoWithCopyMenuProps) {
   const [contextMenu, setContextMenu] = React.useState<{

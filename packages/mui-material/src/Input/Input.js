@@ -70,6 +70,14 @@ const InputRoot = styled(InputBaseRoot, {
           },
         },
         {
+          props: ({ ownerState }) => ownerState.disableUnderline && theme.focusVisible,
+          style: {
+            // prevent indicator too close to the label in TextField
+            [`&.${inputClasses.focused}`]: theme.applyFocusVisible('inset'),
+            paddingInline: 4,
+          },
+        },
+        {
           props: ({ ownerState }) => !ownerState.disableUnderline,
           style: {
             '&::after': {
@@ -172,6 +180,7 @@ const Input = React.forwardRef(function Input(inProps, ref) {
       slotProps={componentsProps}
       fullWidth={fullWidth}
       inputComponent={inputComponent}
+      internalDisabledThemeFocusVisible={!disableUnderline}
       multiline={multiline}
       ref={ref}
       type={type}
@@ -206,10 +215,8 @@ Input.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * The prop defaults to the value (`'primary'`) inherited from the parent FormControl component.
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['primary', 'secondary']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['primary', 'secondary']), PropTypes.string]),
   /**
    * The default value. Use when the component is not controlled.
    */

@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
 import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import {
   alpha as systemAlpha,
@@ -8,8 +8,12 @@ import {
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import MenuList from '@mui/material/MenuList';
+import MenuItem from '@mui/material/MenuItem';
 import GlobalStyles from '@mui/material/GlobalStyles';
-import { ThemeProvider, createTheme, styled } from '@mui/material/styles';
+import OutlinedInput, { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import SystemThemeProvider from '@mui/system/ThemeProvider';
+import { ThemeProvider, THEME_ID, createTheme, styled } from '@mui/material/styles';
 import { deepOrange, green, grey } from '@mui/material/colors';
 import createPalette from './createPalette';
 
@@ -245,6 +249,73 @@ describe('createTheme', () => {
       expect(theme.palette.primary.main).to.equal('#4caf50');
     });
 
+    it('should include the `text.primaryChannel` value in the Skeleton background fallback', () => {
+      const theme = createTheme({
+        cssVariables: true,
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.vars.palette.Skeleton.bg).to.equal(
+        'var(--mui-palette-Skeleton-bg, rgba(var(--mui-palette-text-primaryChannel, 0 0 0) / 0.11))',
+      );
+      expect(theme.colorSchemes.dark.palette.Skeleton.bg).to.equal(
+        'rgba(var(--mui-palette-text-primaryChannel, 255 255 255) / 0.13)',
+      );
+    });
+
+    it('should generate variables for a palette color added in a second call', () => {
+      let theme = createTheme({ cssVariables: true });
+      // `cssVariables` isn't stored on the theme, so it's passed again
+      theme = createTheme(
+        { ...theme, cssVariables: true },
+        {
+          palette: {
+            salmon: theme.palette.augmentColor({ color: { main: '#FF5733' }, name: 'salmon' }),
+          },
+        },
+      );
+
+      expect(theme.palette.salmon.main).to.equal('#FF5733');
+      expect(theme.vars.palette.salmon.main).to.equal('var(--mui-palette-salmon-main, #FF5733)');
+      expect(theme.vars.palette.salmon.mainChannel).to.equal(
+        'var(--mui-palette-salmon-mainChannel, 255 87 51)',
+      );
+
+      expect(() =>
+        render(
+          <ThemeProvider theme={theme}>
+            <Button color="salmon">Salmon</Button>
+          </ThemeProvider>,
+        ),
+      ).not.to.throw();
+    });
+
+    it('should add a palette color from a second call to the default color scheme', () => {
+      let theme = createTheme({ cssVariables: true, colorSchemes: { light: true, dark: true } });
+      theme = createTheme(
+        { ...theme, cssVariables: true },
+        {
+          palette: {
+            salmon: theme.palette.augmentColor({ color: { main: '#FF5733' }, name: 'salmon' }),
+          },
+        },
+      );
+
+      // Like the `palette` option, it goes to the default color scheme only
+      expect(theme.colorSchemes.light.palette.salmon.main).to.equal('#FF5733');
+      expect(theme.colorSchemes.dark.palette.salmon).to.equal(undefined);
+    });
+
+    it('should generate the channels of palette colors replaced in a second call', () => {
+      let theme = createTheme({ cssVariables: true });
+      theme = createTheme(
+        { ...theme, cssVariables: true },
+        { palette: { primary: { main: '#ff0000' }, divider: '#00ff00' } },
+      );
+
+      expect(theme.palette.primary.mainChannel).to.equal('255 0 0');
+      expect(theme.palette.dividerChannel).to.equal('0 255 0');
+    });
+
     describe('spacing', () => {
       it('should provide the default spacing', () => {
         const theme = createTheme({ cssVariables: true });
@@ -455,6 +526,453 @@ describe('createTheme', () => {
     });
   });
 
+  describe('focusVisible', () => {
+    it('`true` resolves to the curated ring using the palette primary color', () => {
+      const theme = createTheme({ cssVariables: false, focusVisible: true });
+      expect(theme.focusVisible).to.deep.equal({
+        outlineStyle: 'solid',
+        outlineWidth: 2,
+        outlineColor: theme.palette.primary.main,
+        outlineOffset: 2,
+        // Invisible by default (`0 0` is clipped away); a solid-background parent (AppBar, Alert,
+        // SnackbarContent) sets `--_focusVisible-shadow` to draw a contrasting ring behind the outline.
+        boxShadow: 'var(--_focusVisible-shadow, 0 0)',
+      });
+      expect(theme.unstable_focusVisibleInsetOverrides).to.equal(undefined);
+    });
+
+    it('an object merges over the curated default, keeping geometry', () => {
+      const theme = createTheme({ cssVariables: false, focusVisible: { outlineColor: 'red' } });
+      expect(theme.focusVisible.outlineColor).to.equal('red');
+      expect(theme.focusVisible.outlineStyle).to.equal('solid');
+      expect(theme.focusVisible.outlineWidth).to.equal(2);
+    });
+
+    it('`outlineColor: transparent` removes the visible outline but keeps the object', () => {
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: { outlineColor: 'transparent' },
+      });
+      expect(theme.focusVisible.outlineColor).to.equal('transparent');
+      expect(theme.focusVisible.outlineStyle).to.equal('solid');
+    });
+
+    it('a boxShadow is additive on the outline', () => {
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: { boxShadow: '0 0 0 4px #fff' },
+      });
+      expect(theme.focusVisible.boxShadow).to.equal('0 0 0 4px #fff');
+      expect(theme.focusVisible.outlineStyle).to.equal('solid');
+      expect(theme.focusVisible.outlineColor).to.equal(theme.palette.primary.main);
+    });
+
+    it('`false` and `undefined` leave focusVisible off (non-breaking)', () => {
+      expect(createTheme({ cssVariables: false, focusVisible: false }).focusVisible).to.equal(
+        false,
+      );
+      expect(createTheme({ cssVariables: false }).focusVisible).to.equal(undefined);
+    });
+
+    describe('insetOverrides', () => {
+      const insetOverrides = { outlineOffset: -2, boxShadow: 'inset 0 0 0 3px #fff' };
+
+      [false, true].forEach((cssVariables) => {
+        it(`stays out of theme.focusVisible (cssVariables: ${cssVariables})`, () => {
+          const theme = createTheme({ cssVariables, focusVisible: { insetOverrides } });
+          expect(theme.focusVisible).not.to.have.property('insetOverrides');
+          expect(theme.unstable_focusVisibleInsetOverrides).to.deep.equal(insetOverrides);
+        });
+      });
+
+      it('is not generated as a CSS variable', () => {
+        const theme = createTheme({ cssVariables: true, focusVisible: { insetOverrides } });
+        expect(theme.vars).not.to.have.property('unstable_focusVisibleInsetOverrides');
+      });
+
+      it('merges across options and merge arguments', () => {
+        const theme = createTheme(
+          { focusVisible: { insetOverrides: { outlineOffset: -2 } } },
+          { focusVisible: { insetOverrides: { boxShadow: 'inset 0 0 0 3px #fff' } } },
+        );
+        expect(theme.unstable_focusVisibleInsetOverrides).to.deep.equal(insetOverrides);
+      });
+
+      it('survives recomposing a theme, and merges new overrides', () => {
+        const base = createTheme({ focusVisible: { insetOverrides } });
+        expect(
+          createTheme(base, { palette: { mode: 'dark' } }).unstable_focusVisibleInsetOverrides,
+        ).to.deep.equal(insetOverrides);
+        expect(
+          createTheme(base, { focusVisible: { insetOverrides: { outlineColor: 'red' } } })
+            .unstable_focusVisibleInsetOverrides,
+        ).to.deep.equal({ ...insetOverrides, outlineColor: 'red' });
+      });
+
+      [false, true].forEach((cssVariables) => {
+        it(`is dropped when focusVisible is off (cssVariables: ${cssVariables})`, () => {
+          const base = createTheme({ cssVariables, focusVisible: { insetOverrides } });
+          expect(
+            createTheme(base, { focusVisible: false }).unstable_focusVisibleInsetOverrides,
+          ).to.equal(undefined);
+        });
+      });
+    });
+
+    describe('theme.applyFocusVisible', () => {
+      const insetOf = (focusVisible) =>
+        createTheme({ cssVariables: false, focusVisible }).applyFocusVisible('inset');
+
+      [false, true].forEach((cssVariables) => {
+        it(`'outset' is theme.focusVisible (cssVariables: ${cssVariables})`, () => {
+          const theme = createTheme({ cssVariables, focusVisible: true });
+          expect(theme.applyFocusVisible('outset')).to.deep.equal(theme.focusVisible);
+        });
+
+        it(`'inset' derives the inset ring from the outer ring (cssVariables: ${cssVariables})`, () => {
+          const theme = createTheme({ cssVariables, focusVisible: true });
+          expect(theme.applyFocusVisible('inset')).to.deep.equal({
+            ...theme.focusVisible,
+            outlineOffset: -2,
+            boxShadow: 'inset var(--_focusVisible-shadow, 0 0)',
+          });
+        });
+      });
+
+      it('derives the inner outlineOffset from outlineWidth', () => {
+        expect(insetOf({ outlineWidth: 4 }).outlineOffset).to.equal(-4);
+        expect(insetOf({ outlineWidth: 2, outlineOffset: 6 }).outlineOffset).to.equal(-2);
+        expect(insetOf({ outlineWidth: '0.25rem' }).outlineOffset).to.equal('calc(-1 * 0.25rem)');
+        expect(insetOf({ outlineWidth: 'thick', outlineOffset: 1 }).outlineOffset).to.equal(-1);
+        expect(insetOf({ outlineWidth: 'THICK', outlineOffset: 1 }).outlineOffset).to.equal(-1);
+      });
+
+      it('derives the inner outlineOffset from the insetOverrides outlineWidth', () => {
+        const inside = insetOf({ insetOverrides: { outlineWidth: 5 } });
+        expect(inside.outlineWidth).to.equal(5);
+        expect(inside.outlineOffset).to.equal(-5);
+      });
+
+      it('draws the outer boxShadow inset, keeping inset shadows and keywords as they are', () => {
+        expect(insetOf({ boxShadow: '0 0 0 1px #fff' }).boxShadow).to.equal('inset 0 0 0 1px #fff');
+        expect(insetOf({ boxShadow: 'inset 0 0 0 1px #fff' }).boxShadow).to.equal(
+          'inset 0 0 0 1px #fff',
+        );
+        expect(insetOf({ boxShadow: 'none' }).boxShadow).to.equal('none');
+      });
+
+      it('merges insetOverrides over the derived inset ring', () => {
+        const inside = insetOf({
+          outlineOffset: 1,
+          boxShadow: '0 0 0 1px #fff',
+          insetOverrides: { boxShadow: 'inset 0 0 0 3px #fff', borderRadius: 4 },
+        });
+        expect(inside.outlineOffset).to.equal(-2);
+        expect(inside.boxShadow).to.equal('inset 0 0 0 3px #fff');
+        expect(inside.borderRadius).to.equal(4);
+      });
+
+      it('returns an empty object when focusVisible is off', () => {
+        const theme = createTheme({ cssVariables: false });
+        expect(theme.applyFocusVisible('inset')).to.deep.equal({});
+        expect(theme.applyFocusVisible('outset')).to.deep.equal({});
+      });
+
+      it.skipIf(isJSDOM)('draws the inset ring with the computed styles', () => {
+        const theme = createTheme({
+          focusVisible: {
+            outlineOffset: 1,
+            boxShadow: '0 0 0 1px rgb(255, 255, 255)',
+            insetOverrides: { boxShadow: 'inset 0 0 0 3px rgb(255, 255, 255)' },
+          },
+        });
+        render(
+          <ThemeProvider theme={theme}>
+            <Box data-testid="outset" sx={theme.applyFocusVisible('outset')} />
+            <Box data-testid="inset" sx={theme.applyFocusVisible('inset')} />
+          </ThemeProvider>,
+        );
+        expect(screen.getByTestId('outset')).toHaveComputedStyle({
+          outlineOffset: '1px',
+          boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 1px',
+        });
+        expect(screen.getByTestId('inset')).toHaveComputedStyle({
+          outlineOffset: '-2px',
+          boxShadow: 'rgb(255, 255, 255) 0px 0px 0px 3px inset',
+        });
+      });
+
+      it.skipIf(isJSDOM)('an inner component draws the inset ring by default', () => {
+        const theme = createTheme({ focusVisible: true });
+        render(
+          <ThemeProvider theme={theme}>
+            <MenuList>
+              <MenuItem className="Mui-focusVisible">Item</MenuItem>
+            </MenuList>
+          </ThemeProvider>,
+        );
+        expect(screen.getByRole('menuitem')).toHaveComputedStyle({ outlineOffset: '-2px' });
+      });
+
+      it.skipIf(isJSDOM)('a styleOverride draws the outer ring on an inner component', () => {
+        const theme = createTheme({
+          focusVisible: true,
+          components: {
+            MuiMenuItem: {
+              styleOverrides: {
+                root: ({ theme: t }) => ({
+                  '&.Mui-focusVisible': t.applyFocusVisible('outset'),
+                }),
+              },
+            },
+          },
+        });
+        render(
+          <ThemeProvider theme={theme}>
+            <MenuList>
+              <MenuItem className="Mui-focusVisible">Item</MenuItem>
+            </MenuList>
+          </ThemeProvider>,
+        );
+        expect(screen.getByRole('menuitem')).toHaveComputedStyle({ outlineOffset: '2px' });
+      });
+    });
+
+    it('vars theme: curated color is a scheme-reactive palette var, focusVisible is kept inline', () => {
+      const theme = createTheme({ cssVariables: true, focusVisible: true });
+      // scheme-reactive: resolves through the palette var, correct in dark mode
+      expect(theme.focusVisible.outlineColor).to.equal('var(--mui-palette-primary-main)');
+      // no `--mui-focusVisible-*` var: the recipe stays inline (see `shouldSkipGeneratingVar`)
+      expect(theme.vars.focusVisible).to.equal(undefined);
+      expect(theme.focusVisible.outlineWidth).to.equal(2);
+      expect(theme.focusVisible.outlineOffset).to.equal(2);
+    });
+
+    it('normalizes `focusVisible` passed as a merge argument (non-vars and vars)', () => {
+      const merged = createTheme({ cssVariables: false }, { focusVisible: true }).focusVisible;
+      expect(merged.outlineStyle).to.equal('solid');
+      expect(merged.outlineColor).to.equal(createTheme().palette.primary.main);
+      const varsTheme = createTheme({ cssVariables: true }, { focusVisible: true });
+      expect(varsTheme.focusVisible.outlineColor).to.equal('var(--mui-palette-primary-main)');
+      expect(varsTheme.vars.focusVisible).to.equal(undefined);
+    });
+
+    it('re-composing a resolved theme keeps the same ring', () => {
+      const base = createTheme({ cssVariables: false, focusVisible: true });
+      const recomposed = createTheme({ cssVariables: false, focusVisible: base.focusVisible });
+      expect(recomposed.focusVisible).to.deep.equal(base.focusVisible);
+      const merged = createTheme(base, { cssVariables: false });
+      expect(merged.focusVisible).to.deep.equal(base.focusVisible);
+    });
+
+    it('no-vars colorSchemes: each scheme carries its own primary so dark mode stays reactive', () => {
+      // Regression: without a per-scheme copy the outline froze to the light primary in dark mode.
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: true,
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.light.palette.primary.main,
+      );
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.dark.palette.primary.main,
+      );
+      // else the test is vacuous
+      expect(theme.colorSchemes.light.palette.primary.main).not.to.equal(
+        theme.colorSchemes.dark.palette.primary.main,
+      );
+    });
+
+    it('no-vars colorSchemes: a custom outlineColor stays identical across schemes', () => {
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: { outlineColor: 'rgb(255, 0, 0)' },
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
+    });
+
+    it('no-vars colorSchemes: an explicit outlineColor equal to the default stays pinned', () => {
+      const pinned = createTheme({ cssVariables: false }).palette.primary.main;
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: { outlineColor: pinned },
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal(pinned);
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(pinned);
+      // else the test is vacuous — dark would otherwise resolve to its own primary
+      expect(theme.colorSchemes.dark.palette.primary.main).not.to.equal(pinned);
+    });
+
+    it('no-vars colorSchemes: an explicit outlineColor from a merge argument stays pinned', () => {
+      const pinned = createTheme({ cssVariables: false }).palette.primary.main;
+      const theme = createTheme(
+        { cssVariables: false, colorSchemes: { light: true, dark: true }, focusVisible: true },
+        { focusVisible: { outlineColor: pinned } },
+      );
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(pinned);
+    });
+
+    it('no-vars colorSchemes: an unset outlineColor still resolves per scheme', () => {
+      const theme = createTheme({
+        cssVariables: false,
+        focusVisible: { outlineWidth: 4 },
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.dark.palette.primary.main,
+      );
+      expect(theme.colorSchemes.light.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.light.palette.primary.main,
+      );
+    });
+
+    it('resolves the ring color against the merged palette, not the options palette', () => {
+      const theme = createTheme(
+        { cssVariables: false, focusVisible: true },
+        { palette: { primary: { main: '#e91e63' } } },
+      );
+      expect(theme.palette.primary.main).to.equal('#e91e63');
+      expect(theme.focusVisible.outlineColor).to.equal('#e91e63');
+    });
+
+    it('deep-merges focusVisible across options and merge arguments (both var modes)', () => {
+      [false, true].forEach((cssVariables) => {
+        const theme = createTheme(
+          { cssVariables, focusVisible: { outlineStyle: 'dashed' } },
+          { focusVisible: { outlineWidth: 4 } },
+        );
+        expect(theme.focusVisible.outlineStyle).to.equal('dashed');
+        expect(theme.focusVisible.outlineWidth).to.equal(4);
+      });
+    });
+
+    it('no-vars colorSchemes: scheme copies use the same merged input as the root', () => {
+      const theme = createTheme(
+        {
+          cssVariables: false,
+          colorSchemes: { light: true, dark: true },
+          focusVisible: { outlineStyle: 'dashed' },
+        },
+        { focusVisible: { outlineWidth: 4 } },
+      );
+      expect(theme.focusVisible.outlineStyle).to.equal('dashed');
+      expect(theme.focusVisible.outlineWidth).to.equal(4);
+      expect(theme.colorSchemes.light.focusVisible.outlineStyle).to.equal('dashed');
+      expect(theme.colorSchemes.light.focusVisible.outlineWidth).to.equal(4);
+      expect(theme.colorSchemes.dark.focusVisible.outlineStyle).to.equal('dashed');
+      expect(theme.colorSchemes.dark.focusVisible.outlineWidth).to.equal(4);
+    });
+
+    it('recomposing a no-vars colorSchemes theme keeps the ring scheme-reactive', () => {
+      const base = createTheme({
+        cssVariables: false,
+        colorSchemes: { light: true, dark: true },
+        focusVisible: true,
+      });
+      const recomposed = createTheme(base, {});
+      // the baked light hex must not leak into the dark scheme through re-resolution
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        base.colorSchemes.dark.palette.primary.main,
+      );
+      expect(recomposed.colorSchemes.light.focusVisible.outlineColor).to.equal(
+        base.colorSchemes.light.palette.primary.main,
+      );
+    });
+
+    it('recomposing with a focusVisible merge argument keeps the ring scheme-reactive', () => {
+      const base = createTheme({
+        cssVariables: false,
+        colorSchemes: { light: true, dark: true },
+        focusVisible: true,
+      });
+      const recomposed = createTheme(base, { focusVisible: { outlineWidth: 3 } });
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        base.colorSchemes.dark.palette.primary.main,
+      );
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineWidth).to.equal(3);
+    });
+
+    it('adding a dark scheme to a created light-only theme keeps the ring scheme-reactive', () => {
+      const lightOnly = createTheme({
+        cssVariables: false,
+        colorSchemes: { light: true },
+        focusVisible: true,
+      });
+      const theme = createTheme({
+        ...lightOnly,
+        colorSchemes: { ...lightOnly.colorSchemes, dark: true },
+      });
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.dark.palette.primary.main,
+      );
+    });
+
+    it('adding color schemes to a created theme keeps the ring scheme-reactive', () => {
+      const plain = createTheme({ cssVariables: false, focusVisible: true });
+      const theme = createTheme({ ...plain, colorSchemes: { light: true, dark: true } });
+      expect(theme.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        theme.colorSchemes.dark.palette.primary.main,
+      );
+    });
+
+    it('recomposing keeps an explicit custom outlineColor on every scheme', () => {
+      const base = createTheme({
+        cssVariables: false,
+        colorSchemes: { light: true, dark: true },
+        focusVisible: { outlineColor: 'rgb(255, 0, 0)' },
+      });
+      const recomposed = createTheme(base, {});
+      expect(recomposed.colorSchemes.light.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal('rgb(255, 0, 0)');
+    });
+
+    it('recompose + palette change: re-passing focusVisible re-derives the ring color (the documented workaround)', () => {
+      // Without re-passing, the baked color from the old palette is kept (accepted limitation).
+      const base = createTheme({ cssVariables: false, focusVisible: true });
+      const recomposed = createTheme({
+        ...base,
+        palette: { primary: { main: '#2e7d32' } },
+        focusVisible: true,
+      });
+      expect(recomposed.palette.primary.main).to.equal('#2e7d32');
+      expect(recomposed.focusVisible.outlineColor).to.equal('#2e7d32');
+    });
+
+    it('recompose + palette change on a colorSchemes theme: re-passing focusVisible keeps every scheme reactive', () => {
+      const base = createTheme({
+        cssVariables: false,
+        colorSchemes: { light: true, dark: true },
+        focusVisible: true,
+      });
+      // The root `palette` key feeds the default (light) scheme — overriding via
+      // `colorSchemes.light.palette` is a no-op here because the spread root palette wins.
+      const recomposed = createTheme({
+        ...base,
+        palette: { primary: { main: '#2e7d32' } },
+        focusVisible: true,
+      });
+      expect(recomposed.colorSchemes.light.focusVisible.outlineColor).to.equal('#2e7d32');
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).to.equal(
+        recomposed.colorSchemes.dark.palette.primary.main,
+      );
+      expect(recomposed.colorSchemes.dark.focusVisible.outlineColor).not.to.equal('#2e7d32');
+    });
+
+    it('recompose + palette change via the merge-argument path: re-passing focusVisible re-derives', () => {
+      const base = createTheme({ cssVariables: false, focusVisible: true });
+      const recomposed = createTheme(base, {
+        palette: { primary: { main: '#2e7d32' } },
+        focusVisible: true,
+      });
+      expect(recomposed.palette.primary.main).to.equal('#2e7d32');
+      expect(recomposed.focusVisible.outlineColor).to.equal('#2e7d32');
+    });
+  });
+
   it('shallow merges multiple arguments', () => {
     const theme = createTheme({ foo: 'I am foo' }, { bar: 'I am bar' });
     expect(theme.foo).to.equal('I am foo');
@@ -582,7 +1100,7 @@ describe('createTheme', () => {
     } catch (error) {
       expect(error.message).to.equal(
         'MUI: `vars` is a private field used for CSS variables support.\n' +
-          'Please use another name or follow the [docs](https://mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
+          'Please use another name or follow the [docs](https://next.mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
       );
     }
   });
@@ -702,10 +1220,10 @@ describe('createTheme', () => {
     it('[CSS variables] `alpha()` should work with string and number coefficient', () => {
       const theme = createTheme({ cssVariables: true });
       expect(theme.alpha(theme.vars.palette.primary.main, 0.5)).to.equal(
-        'rgba(var(--mui-palette-primary-mainChannel) / 0.5)',
+        'rgba(var(--mui-palette-primary-mainChannel, 25 118 210) / 0.5)',
       );
       expect(theme.alpha(theme.vars.palette.primary.main, '0.5 + 0.3')).to.equal(
-        'rgba(var(--mui-palette-primary-mainChannel) / calc(0.5 + 0.3))',
+        'rgba(var(--mui-palette-primary-mainChannel, 25 118 210) / calc(0.5 + 0.3))',
       );
       expect(
         theme.alpha(
@@ -713,14 +1231,34 @@ describe('createTheme', () => {
           `${theme.vars.palette.action.selectedOpacity} + ${theme.vars.palette.action.hoverOpacity}`,
         ),
       ).to.equal(
-        'rgba(var(--mui-palette-primary-mainChannel) / calc(var(--mui-palette-action-selectedOpacity, 0.08) + var(--mui-palette-action-hoverOpacity, 0.04)))',
+        'rgba(var(--mui-palette-primary-mainChannel, 25 118 210) / calc(var(--mui-palette-action-selectedOpacity, 0.08) + var(--mui-palette-action-hoverOpacity, 0.04)))',
       );
     });
 
     it('[CSS variables] `alpha()` should work with fallbacks', () => {
       const theme = createTheme({ cssVariables: true });
+      const hslTheme = createTheme({
+        cssVariables: true,
+        palette: { primary: { main: 'hsl(210, 79%, 46%)' } },
+      });
+      expect(hslTheme.alpha(hslTheme.vars.palette.primary.main, 0.5)).to.equal(
+        `rgba(${hslTheme.vars.palette.primary.mainChannel} / 0.5)`,
+      );
+      expect(theme.alpha(theme.vars.palette.text.primary, 0.5)).to.equal(
+        'rgba(var(--mui-palette-text-primaryChannel, 0 0 0) / 0.5)',
+      );
+      expect(theme.alpha('var(--brand)', 0.5)).to.equal('rgba(var(--brandChannel) / 0.5)');
+      // `color()` channels aren't sRGB, so the fallback is dropped.
+      expect(theme.alpha('var(--x, color(display-p3 0.1 0.46 0.82))', 0.5)).to.equal(
+        'rgba(var(--xChannel) / 0.5)',
+      );
+      // Fallbacks that `colorChannel()` can't parse are dropped.
+      expect(theme.alpha('var(--x, currentColor)', 0.5)).to.equal('rgba(var(--xChannel) / 0.5)');
       expect(theme.alpha('var(--mui-palette-text-primary, rgba(0 0 0 / 0.87))', 0.5)).to.equal(
         'rgba(var(--mui-palette-text-primaryChannel) / 0.5)',
+      );
+      expect(theme.alpha('var(--x, hsl(0 0% 0% / 0.87))', 0.5)).to.equal(
+        'rgba(var(--xChannel) / 0.5)',
       );
       expect(theme.alpha('var(--mui-palette-text-primary, var(--foo))', 0.5)).to.equal(
         'rgba(var(--mui-palette-text-primaryChannel) / 0.5)',
@@ -728,6 +1266,45 @@ describe('createTheme', () => {
       expect(
         theme.alpha('var(--mui-palette-text-primary, var(--foo, hsl(0 0 0 / 100%)))', 0.5),
       ).to.equal('rgba(var(--mui-palette-text-primaryChannel) / 0.5)');
+    });
+
+    it('[CSS variables] `alpha()` should convert raw colors to channels', () => {
+      const theme = createTheme({ cssVariables: true });
+      expect(theme.alpha('#1976d2', 0.5)).to.equal('rgba(25 118 210 / 0.5)');
+      expect(theme.alpha('rgb(25, 118, 210)', 0.5)).to.equal('rgba(25 118 210 / 0.5)');
+      expect(theme.alpha('hsl(210, 79%, 46%)', 0.5)).to.equal('rgba(25 117 210 / 0.5)');
+      expect(theme.alpha(theme.palette.primary.main, '0.3 + 0.2')).to.equal(
+        'rgba(25 118 210 / calc(0.3 + 0.2))',
+      );
+      expect(
+        theme.alpha(theme.palette.primary.main, theme.vars.palette.action.hoverOpacity),
+      ).to.equal('rgba(25 118 210 / calc(var(--mui-palette-action-hoverOpacity, 0.04)))');
+    });
+
+    it('[CSS variables] `alpha()` should keep raw channel strings', () => {
+      const theme = createTheme({ cssVariables: true });
+      expect(theme.alpha(theme.palette.primary.mainChannel, 0.4)).to.equal(
+        'rgba(25 118 210 / 0.4)',
+      );
+    });
+
+    it('[CSS variables] `alpha()` should keep `color()` inputs in their color space', () => {
+      const theme = createTheme({ cssVariables: true });
+      expect(theme.alpha('color(display-p3 0.1 0.4 0.8)', 0.5)).to.equal(
+        'color(display-p3 0.1 0.4 0.8 / 0.5)',
+      );
+      expect(
+        theme.alpha('color(display-p3 0.1 0.4 0.8)', theme.vars.palette.action.hoverOpacity),
+      ).to.equal(
+        'color(display-p3 0.1 0.4 0.8 / calc(var(--mui-palette-action-hoverOpacity, 0.04)))',
+      );
+      expect(theme.alpha('color(xyz 0.1 0.2 0.3)', 0.5)).to.equal('color(xyz 0.1 0.2 0.3 / 0.5)');
+      expect(theme.alpha('color(display-p3 10% 40% 80%)', 0.5)).to.equal(
+        'color(display-p3 10% 40% 80% / 0.5)',
+      );
+      expect(theme.alpha('color(display-p3 0.1 0.4 0.8 / 0.9)', 0.5)).to.equal(
+        'color(display-p3 0.1 0.4 0.8 / 0.5)',
+      );
     });
 
     it('[color space with CSS variables] should use CSS for manipulating colors', () => {
@@ -816,6 +1393,42 @@ describe('createTheme', () => {
         }),
       ).not.toWarnDev();
     });
+
+    it('should make the TableCell border opaque with nativeColor', () => {
+      const theme = createTheme({
+        cssVariables: { nativeColor: true },
+        colorSchemes: { light: true, dark: true },
+      });
+      expect(theme.colorSchemes.light.palette.TableCell.border).to.equal(
+        'color-mix(in oklch, oklch(from var(--mui-palette-divider) l c h / 1), #fff 88%)',
+      );
+      expect(theme.colorSchemes.dark.palette.TableCell.border).to.equal(
+        'color-mix(in oklch, oklch(from var(--mui-palette-divider) l c h / 1), #000 68%)',
+      );
+    });
+
+    it.skipIf(isJSDOM)(
+      '[CSS variables] `alpha()` colors should render without the CSS variables stylesheet',
+      () => {
+        // Provide the theme as is, like the default theme without a `ThemeProvider`.
+        // The CSS variables aren't defined, so the `var()` fallbacks are used.
+        const { container } = render(
+          <SystemThemeProvider themeId={THEME_ID} theme={createTheme({ cssVariables: true })}>
+            <OutlinedInput />
+          </SystemThemeProvider>,
+        );
+
+        expect(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            '--mui-palette-common-onBackgroundChannel',
+          ),
+        ).to.equal('');
+        // `theme.alpha(theme.vars.palette.common.onBackground, 0.23)` instead of the text color
+        expect(
+          container.querySelector(`.${outlinedInputClasses.notchedOutline}`),
+        ).toHaveComputedStyle({ borderTopColor: 'rgba(0, 0, 0, 0.23)' });
+      },
+    );
   });
 
   // Skip WebKit and firefox because they have a slightly different value

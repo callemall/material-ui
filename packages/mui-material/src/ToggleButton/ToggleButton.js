@@ -15,6 +15,7 @@ import toggleButtonClasses, { getToggleButtonUtilityClass } from './toggleButton
 import ToggleButtonGroupContext from '../ToggleButtonGroup/ToggleButtonGroupContext';
 import ToggleButtonGroupButtonContext from '../ToggleButtonGroup/ToggleButtonGroupButtonContext';
 import isValueSelected from '../ToggleButtonGroup/isValueSelected';
+import RovingToggleButton from './RovingToggleButton';
 
 const useUtilityClasses = (ownerState) => {
   const { classes, fullWidth, selected, disabled, size, color } = ownerState;
@@ -142,7 +143,11 @@ const ToggleButtonRoot = styled(ButtonBase, {
 
 const ToggleButton = React.forwardRef(function ToggleButton(inProps, ref) {
   // props priority: `inProps` > `contextProps` > `themeDefaultProps`
-  const { value: contextValue, ...contextProps } = React.useContext(ToggleButtonGroupContext);
+  const {
+    value: contextValue,
+    isRovingTabIndex,
+    ...contextProps
+  } = React.useContext(ToggleButtonGroupContext);
   const toggleButtonGroupButtonContextPositionClassName = React.useContext(
     ToggleButtonGroupButtonContext,
   );
@@ -191,14 +196,13 @@ const ToggleButton = React.forwardRef(function ToggleButton(inProps, ref) {
   };
 
   const positionClassName = toggleButtonGroupButtonContextPositionClassName || '';
-
-  return (
+  const button = (
     <ToggleButtonRoot
       className={clsx(contextProps.className, classes.root, className, positionClassName)}
       internalNativeButton
       disabled={disabled}
       focusRipple={!disableFocusRipple}
-      ref={ref}
+      ref={isRovingTabIndex ? undefined : ref}
       onClick={handleChange}
       onChange={onChange}
       value={value}
@@ -209,6 +213,16 @@ const ToggleButton = React.forwardRef(function ToggleButton(inProps, ref) {
       {children}
     </ToggleButtonRoot>
   );
+
+  if (isRovingTabIndex) {
+    return (
+      <RovingToggleButton disabled={disabled} selected={selected} ref={ref} value={value}>
+        {button}
+      </RovingToggleButton>
+    );
+  }
+
+  return button;
 });
 
 ToggleButton.propTypes /* remove-proptypes */ = {
@@ -225,7 +239,7 @@ ToggleButton.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -234,10 +248,11 @@ ToggleButton.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'standard'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['standard', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['standard', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
+      PropTypes.string,
+    ]),
   /**
    * If `true`, the component is disabled.
    * @default false
@@ -284,10 +299,8 @@ ToggleButton.propTypes /* remove-proptypes */ = {
    * The prop defaults to the value inherited from the parent ToggleButtonGroup component.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['small', 'medium', 'large']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['small', 'medium', 'large']), PropTypes.string]),
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */

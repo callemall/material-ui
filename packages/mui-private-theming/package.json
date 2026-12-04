@@ -1,6 +1,6 @@
 {
   "name": "@mui/private-theming",
-  "version": "9.1.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "Private - The React theme context to be shared between `@mui/styles` and `@mui/material`.",
   "license": "MIT",
@@ -24,23 +24,21 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/private-theming\"",
-    "typescript": "tsgo -p tsconfig.json"
+    "typescript": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2",
-    "@mui/utils": "workspace:^",
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
+    "@mui/utils": "workspace:*",
     "prop-types": "^15.8.1"
   },
   "devDependencies": {
     "@mui/types": "workspace:^",
-    "@types/chai": "5.2.3",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.2.14",
-    "chai": "6.2.2",
-    "react": "19.2.6"
+    "@types/react": "19.3.0",
+    "react": "19.3.1"
   },
   "peerDependencies": {
     "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
@@ -55,9 +53,6 @@
   "publishConfig": {
     "access": "public",
     "directory": "build"
-  },
-  "engines": {
-    "node": ">=14.0.0"
   },
   "exports": {
     ".": "./src/index.ts",

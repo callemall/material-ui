@@ -1,4 +1,4 @@
-import { Breakpoints, Breakpoint } from '../createBreakpoints/createBreakpoints';
+import type { Breakpoints, Breakpoint } from '../createBreakpoints/createBreakpoints';
 
 export interface ContainerQueries {
   up: Breakpoints['up'];
@@ -85,8 +85,7 @@ export function getContainerQuery(theme: CssContainerQueries, shorthand: string)
   }
   const [, containerQuery, containerName] = matches;
   const value = (Number.isNaN(+containerQuery) ? containerQuery || 0 : +containerQuery) as
-    | Breakpoint
-    | number;
+    Breakpoint | number;
   return theme.containerQueries(containerName).up(value);
 }
 
@@ -117,13 +116,13 @@ export default function cssContainerQueries<T extends { breakpoints: Breakpoints
           .replace('not all and ', '')
           .replace('min-width:', 'width<')
           .replace('max-width:', 'width>')
-          .replace('and', 'or');
+          .replace(') and (', ') or (');
       }
       return result;
     };
   }
-  const node = {};
   const containerQueries = ((name: string) => {
+    const node = {};
     attachCq(node, name);
     return node;
   }) as CssContainerQueries['containerQueries'];

@@ -1,5 +1,5 @@
-import { expect } from 'chai';
-import { createTheme, extendTheme } from '../styles';
+import { describe, it, expect } from 'vitest';
+import { createTheme } from '../styles';
 import getTextDecoration from './getTextDecoration';
 
 describe('getTextDecoration', () => {
@@ -34,7 +34,12 @@ describe('getTextDecoration', () => {
       expect(getTextDecoration({ theme, ownerState: { color: 'rgb(1, 1, 1)' } })).to.equal(
         'rgba(1, 1, 1, 0.4)',
       );
-      expect(() => getTextDecoration({ theme, ownerState: { color: 'yellow' } })).to.throw();
+      expect(getTextDecoration({ theme, ownerState: { color: 'rgba(1, 1, 1, 0.8)' } })).to.equal(
+        'rgba(1, 1, 1, 0.4)',
+      );
+      expect(getTextDecoration({ theme, ownerState: { color: 'yellow' } })).to.equal(
+        'color-mix(in srgb, yellow 40%, transparent)',
+      );
     });
 
     it('work with a custom palette', () => {
@@ -59,7 +64,7 @@ describe('getTextDecoration', () => {
   });
 
   describe('CSS variables', () => {
-    const theme = extendTheme();
+    const theme = createTheme({ cssVariables: true });
     theme.palette = theme.colorSchemes.light.palette;
     theme.vars = {
       palette: {
@@ -109,7 +114,9 @@ describe('getTextDecoration', () => {
       expect(getTextDecoration({ theme, ownerState: { color: 'rgb(1, 1, 1)' } })).to.equal(
         'rgba(1, 1, 1, 0.4)',
       );
-      expect(() => getTextDecoration({ theme, ownerState: { color: 'yellow' } })).to.throw();
+      expect(getTextDecoration({ theme, ownerState: { color: 'yellow' } })).to.equal(
+        'color-mix(in srgb, yellow 40%, transparent)',
+      );
     });
   });
 

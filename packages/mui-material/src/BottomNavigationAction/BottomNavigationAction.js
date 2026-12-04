@@ -6,7 +6,7 @@ import composeClasses from '@mui/utils/composeClasses';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import ButtonBase from '../ButtonBase';
+import ButtonBase, { buttonBaseClasses } from '../ButtonBase';
 import unsupportedProp from '../utils/unsupportedProp';
 import { getTransitionStyles } from '../transitions/utils';
 import bottomNavigationActionClasses, {
@@ -47,6 +47,9 @@ const BottomNavigationActionRoot = styled(ButtonBase, {
     [`&.${bottomNavigationActionClasses.selected}`]: {
       color: (theme.vars || theme).palette.primary.main,
     },
+    ...(theme.focusVisible && {
+      [`&.${buttonBaseClasses.focusVisible}`]: theme.applyFocusVisible('inset'),
+    }),
     variants: [
       {
         props: ({ showLabel, selected }) => !showLabel && !selected,
@@ -100,7 +103,6 @@ const BottomNavigationAction = React.forwardRef(function BottomNavigationAction(
     label,
     onChange,
     onClick,
-    // eslint-disable-next-line react/prop-types -- private, always overridden by BottomNavigation
     selected,
     showLabel,
     value,
@@ -180,7 +182,7 @@ BottomNavigationAction.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -191,14 +193,14 @@ BottomNavigationAction.propTypes /* remove-proptypes */ = {
    * The label element.
    */
   label: PropTypes.node,
-  /**
-   * @ignore
-   */
   onChange: PropTypes.func,
-  /**
-   * @ignore
-   */
   onClick: PropTypes.func,
+  /**
+   * If `true`, the component appears selected.
+   *
+   * `BottomNavigation` sets this on each child from its own `value`.
+   */
+  selected: PropTypes.bool,
   /**
    * If `true`, the `BottomNavigationAction` will show its label.
    * By default, only the selected `BottomNavigationAction`

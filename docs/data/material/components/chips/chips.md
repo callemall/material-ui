@@ -23,7 +23,7 @@ not shown in context.
 
 The `Chip` component supports outlined and filled styling.
 
-{{"demo": "BasicChips.js"}}
+{{"component": "file://./demos/basic/index.ts"}}
 
 ## Chip actions
 
@@ -34,23 +34,23 @@ You can use the following actions.
 
 ### Clickable
 
-{{"demo": "ClickableChips.js"}}
+{{"component": "file://./demos/clickable/index.ts"}}
 
 ### Deletable
 
-{{"demo": "DeletableChips.js"}}
+{{"component": "file://./demos/deletable/index.ts"}}
 
 ### Clickable and deletable
 
-{{"demo": "ClickableAndDeletableChips.js"}}
+{{"component": "file://./demos/clickable-and-deletable/index.ts"}}
 
 ### Clickable link
 
-{{"demo": "ClickableLinkChips.js"}}
+{{"component": "file://./demos/clickable-link/index.ts"}}
 
 ### Custom delete icon
 
-{{"demo": "CustomDeleteIconChips.js"}}
+{{"component": "file://./demos/custom-delete-icon/index.ts"}}
 
 ## Chip adornments
 
@@ -60,30 +60,30 @@ Use the `avatar` prop to add an avatar or use the `icon` prop to add an icon.
 
 ### Avatar chip
 
-{{"demo": "AvatarChips.js"}}
+{{"component": "file://./demos/avatar/index.ts"}}
 
 ### Icon chip
 
-{{"demo": "IconChips.js"}}
+{{"component": "file://./demos/icon/index.ts"}}
 
 ## Color chip
 
 You can use the `color` prop to define a color from theme palette.
 
-{{"demo": "ColorChips.js"}}
+{{"component": "file://./demos/color/index.ts"}}
 
 ## Sizes chip
 
 You can use the `size` prop to define a small Chip.
 
-{{"demo": "SizesChips.js"}}
+{{"component": "file://./demos/sizes/index.ts"}}
 
 ## Multiline chip
 
 By default, Chips displays labels only in a single line.
 To have them support multiline content, use the `sx` prop to add `height:auto` to the Chip component, and `whiteSpace: normal` to the `label` styles.
 
-{{"demo": "MultilineChips.js"}}
+{{"component": "file://./demos/multiline/index.ts"}}
 
 ## Chip array
 
@@ -92,12 +92,16 @@ Deleting a chip removes it from the array. Note that since no
 `onClick` prop is defined, the `Chip` can be focused, but does not
 gain depth while clicked or touched.
 
-{{"demo": "ChipsArray.js"}}
+{{"component": "file://./demos/array/index.ts"}}
 
 ## Chip playground
 
-{{"demo": "ChipsPlayground.js", "hideToolbar": true}}
+{{"component": "file://./demos/playground/index.ts", "hideToolbar": true}}
 
 ## Accessibility
 
-If the Chip is deletable or clickable then it is a button in tab order. When the Chip is focused (for example when tabbing) releasing (`keyup` event) `Backspace` or `Delete` will call the `onDelete` handler while releasing `Escape` will blur the Chip.
+An enabled Chip with `onClick` or `onDelete` is a tab stop by default. It has the button role unless it renders as a link.
+If the Chip only has an `onClick` handler, omit `clickable={false}` to keep its default root accessible by keyboard.
+When an enabled deletable Chip has focus, releasing `Backspace` or `Delete` calls `onDelete`.
+After a deletion, move focus to the next chip or to a nearby control, because the deleted chip leaves the page.
+To remove a disabled deletable Chip from the tab order, set `skipFocusWhenDisabled`.

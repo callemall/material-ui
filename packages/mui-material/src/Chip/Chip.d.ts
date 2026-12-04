@@ -6,15 +6,18 @@ import { Theme } from '../styles';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { ChipClasses } from './chipClasses';
 
+export interface ChipRootSlotPropsOverrides {}
+export interface ChipLabelSlotPropsOverrides {}
+
 export interface ChipSlots {
   /**
    * The component that renders the root.
-   * @default div
+   * @default 'div'
    */
   root: React.ElementType;
   /**
    * The component that renders the label.
-   * @default span
+   * @default 'span'
    */
   label: React.ElementType;
 }
@@ -26,12 +29,12 @@ export type ChipSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the root slot.
      * By default, the available props are based on the div element.
      */
-    root: SlotProps<'div', {}, ChipOwnerState>;
+    root: SlotProps<'div', ChipRootSlotPropsOverrides, ChipOwnerState>;
     /**
      * Props forwarded to the label slot.
      * By default, the available props are based on the span element.
      */
-    label: SlotProps<'span', {}, ChipOwnerState>;
+    label: SlotProps<'span', ChipLabelSlotPropsOverrides, ChipOwnerState>;
   }
 >;
 
@@ -63,7 +66,8 @@ export interface ChipOwnProps {
    * If `false`, the chip will not appear clickable, even if onClick prop is defined.
    * This can be used, for example,
    * along with the component prop to indicate an anchor Chip is clickable.
-   * Note: this controls the UI and does not affect the onClick event.
+   * Note: this does not affect the onClick event. Without `onDelete`, `false` also
+   * removes the button role and keyboard access from the default root.
    */
   clickable?: boolean | undefined;
   /**
@@ -146,11 +150,11 @@ export interface ChipTypeMap<
  *
  * Demos:
  *
- * - [Chip](https://mui.com/material-ui/react-chip/)
+ * - [Chip](https://next.mui.com/material-ui/react-chip/)
  *
  * API:
  *
- * - [Chip API](https://mui.com/material-ui/api/chip/)
+ * - [Chip API](https://next.mui.com/material-ui/api/chip/)
  */
 declare const Chip: OverridableComponent<ChipTypeMap>;
 

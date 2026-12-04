@@ -131,7 +131,10 @@ const ButtonRoot = styled(ButtonBase, {
               boxShadow: (theme.vars || theme).shadows[8],
             },
             [`&.${buttonClasses.focusVisible}`]: {
-              boxShadow: (theme.vars || theme).shadows[6],
+              ...theme.focusVisible,
+              boxShadow: theme.focusVisible?.boxShadow
+                ? `${(theme.vars || theme).shadows[6]}, ${theme.focusVisible.boxShadow}`
+                : (theme.vars || theme).shadows[6],
             },
             [`&.${buttonClasses.disabled}`]: {
               color: (theme.vars || theme).palette.action.disabled,
@@ -287,7 +290,7 @@ const ButtonRoot = styled(ButtonBase, {
               boxShadow: 'none',
             },
             [`&.${buttonClasses.focusVisible}`]: {
-              boxShadow: 'none',
+              boxShadow: theme.focusVisible?.boxShadow ?? 'none',
             },
             '&:active': {
               boxShadow: 'none',
@@ -303,6 +306,7 @@ const ButtonRoot = styled(ButtonBase, {
         },
         {
           props: {
+            loading: true,
             loadingPosition: 'center',
           },
           style: {
@@ -622,7 +626,7 @@ Button.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -631,10 +635,11 @@ Button.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'primary'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['inherit', 'primary', 'secondary', 'success', 'error', 'info', 'warning']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['inherit', 'primary', 'secondary', 'success', 'error', 'info', 'warning']),
+      PropTypes.string,
+    ]),
   /**
    * The component used for the root node.
    * Either a string to use a HTML element or a component.
@@ -681,9 +686,6 @@ Button.propTypes /* remove-proptypes */ = {
    * If defined, an `a` element will be used as the root node.
    */
   href: PropTypes.string,
-  /**
-   * @ignore
-   */
   id: PropTypes.string,
   /**
    * If `true`, the loading indicator is visible and the button is disabled.
@@ -708,10 +710,8 @@ Button.propTypes /* remove-proptypes */ = {
    * `small` is equivalent to the dense button styling.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['small', 'medium', 'large']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['small', 'medium', 'large']), PropTypes.string]),
   /**
    * Element placed before the children.
    */
@@ -732,10 +732,8 @@ Button.propTypes /* remove-proptypes */ = {
    * The variant to use.
    * @default 'text'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['contained', 'outlined', 'text']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['contained', 'outlined', 'text']), PropTypes.string]),
 };
 
 export default Button;

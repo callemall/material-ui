@@ -81,6 +81,10 @@ function styled(tag: any, options?: any): any {
       displayName: options.label,
       shouldForwardProp: options.shouldForwardProp,
     });
+    if (options.sxOwner) {
+      // In a composed chain, the outermost attrs value wins, so only the outermost sx runs.
+      stylesFactory = stylesFactory.attrs({ $muiSxOwner: options.sxOwner });
+    }
   } else {
     stylesFactory = scStyled(tag);
   }
@@ -115,17 +119,12 @@ export default styled as unknown as typeof scStyled;
  * For internal usage in `@mui/system` package
  */
 export function internal_mutateStyles(
-  tag: React.ElementType,
-  processor: (styles: any) => any,
+  _tag: React.ElementType,
+  _processor: (styles: any) => any,
 ): void {
-  // Styled-components attaches an instance to `componentStyle`.
-  // https://github.com/styled-components/styled-components/blob/da8151762dcf72735ffba358173d4c097f6d5888/packages/styled-components/src/models/StyledComponent.ts#L257
-  //
-  // The instance contains `rules` (the styles)
-  // https://github.com/styled-components/styled-components/blob/da8151762dcf72735ffba358173d4c097f6d5888/packages/styled-components/src/models/ComponentStyle.ts#L23
-  if ((tag as any).componentStyle) {
-    (tag as any).componentStyle.rules = processor((tag as any).componentStyle.rules);
-  }
+  // No-op: styled-components shares componentStyle between a component and its wrappers,
+  // so changing it would also remove sx from tag itself.
+  // @mui/system passes sxOwner to styled() instead.
 }
 
 // Not needed anymore, but fixes https://github.com/mui/material-ui/issues/44112
@@ -141,8 +140,14 @@ export function internal_serializeStyles<P>(styles: Interpolation<P>): object {
   return styles as object;
 }
 
+// styled-components has no cache that holds a nonce.
+export function internal_useNonce(): string | undefined {
+  return undefined;
+}
+
 export { ThemeContext, keyframes, css } from 'styled-components';
 export { default as StyledEngineProvider } from './StyledEngineProvider';
+export type { StyledEngineProviderProps } from './StyledEngineProvider';
 export { default as GlobalStyles } from './GlobalStyles';
 export type { GlobalStylesProps } from './GlobalStyles';
 
@@ -189,12 +194,7 @@ export type Interpolation<P> =
 // see https://github.com/microsoft/TypeScript/issues/34796
 export type FlattenInterpolation<P> = ReadonlyArray<Interpolation<P>>;
 export type InterpolationValue =
-  | string
-  | number
-  | FalseyValue
-  | Keyframes
-  | StyledComponentInterpolation
-  | CSSObject;
+  string | number | FalseyValue | Keyframes | StyledComponentInterpolation | CSSObject;
 export type SimpleInterpolation = InterpolationValue | FlattenSimpleInterpolation;
 // adapter for compatibility with @mui/styled-engine
 export type CSSInterpolation = SimpleInterpolation;
@@ -225,7 +225,8 @@ export type StyledComponent<
   T extends object = {},
   O extends object = {},
   A extends keyof any = never,
-> = // the "string" allows this to be used as an object key
+> =
+  // the "string" allows this to be used as an object key
   // I really want to avoid this if possible but it's the only way to use nesting with object styles...
   string &
     StyledComponentBase<C, T, O, A> &
@@ -233,10 +234,9 @@ export type StyledComponent<
 
 // any doesn't count as assignable to never in the extends clause, and we default A to never
 export type AnyStyledComponent =
-  | StyledComponent<any, any, any, any>
-  | StyledComponent<any, any, any>
-  | React.FunctionComponent<any>
-  | React.ComponentType<any>;
+  StyledComponentInstance | React.FunctionComponent<any> | React.ComponentType<any>;
+
+type StyledComponentInstance = StyledComponent<any, any, any, any> | StyledComponent<any, any, any>;
 
 export type StyledComponentInnerComponent<C extends AnyStyledComponent> =
   C extends StyledComponent<infer I, any, any, any>
@@ -253,6 +253,16 @@ export type StyledComponentInnerOtherProps<C extends AnyStyledComponent> =
       : never;
 export type StyledComponentInnerAttrs<C extends AnyStyledComponent> =
   C extends StyledComponent<any, any, any, infer A> ? A : never;
+
+export type StyledComponentInnerProps<
+  C extends StyledComponentInstance,
+  T extends object,
+> = StyledComponentProps<
+  StyledComponentInnerComponent<C>,
+  T,
+  StyledComponentInnerOtherProps<C>,
+  StyledComponentInnerAttrs<C>
+>;
 
 export interface StyledComponentBase<
   C extends string | React.ComponentType<any>,
@@ -343,7 +353,13 @@ export type CreateStyledComponent<
   SpecificComponentProps extends {} = {},
   JSXProps extends {} = {},
   T extends object = {},
-> = ThemedStyledFunction<React.ComponentType<ComponentProps>, T, SpecificComponentProps & JSXProps>;
+  A extends keyof any = never,
+> = ThemedStyledFunction<
+  React.ComponentType<ComponentProps>,
+  T,
+  SpecificComponentProps & JSXProps,
+  A
+>;
 
 // Config to be used with withConfig
 export interface StyledConfig<O extends object = {}> {
@@ -353,12 +369,11 @@ export interface StyledConfig<O extends object = {}> {
   label?: string | undefined;
   target?: string | undefined;
   shouldForwardProp?:
-    | ((prop: keyof O, defaultValidatorFn: (prop: keyof O) => boolean) => boolean)
-    | undefined;
+    ((prop: keyof O, defaultValidatorFn: (prop: keyof O) => boolean) => boolean) | undefined;
 }
 
 /** Same as StyledConfig but shouldForwardProp must be a type guard */
-export interface FilteringStyledOptions<Props, ForwardedProps extends keyof Props = keyof Props> {
+export interface FilteringStyledOptions<Props, ForwardedProps extends PropertyKey = keyof Props> {
   componentId?: string | undefined;
   displayName?: string | undefined;
   label?: string | undefined;
@@ -373,13 +388,41 @@ export interface ThemedBaseStyledInterface<
   Theme extends object,
 > extends ThemedStyledComponentFactories<Theme> {
   <
+    C extends StyledComponentInstance,
+    ForwardedProps extends keyof StyledComponentInnerProps<C, Theme> =
+      keyof StyledComponentInnerProps<C, Theme>,
+  >(
+    component: C,
+    options: FilteringStyledOptions<StyledComponentInnerProps<C, Theme>, ForwardedProps> &
+      MuiStyledOptions,
+  ): CreateStyledComponent<
+    Pick<StyledComponentInnerProps<C, Theme>, ForwardedProps> & MUIStyledCommonProps,
+    StyledComponentInnerOtherProps<C>,
+    {},
+    Theme,
+    StyledComponentInnerAttrs<C>
+  >;
+
+  <C extends StyledComponentInstance>(
+    component: C,
+    options?: StyledConfig<StyledComponentInnerProps<C, Theme> & MUIStyledCommonProps> &
+      MuiStyledOptions,
+  ): CreateStyledComponent<
+    StyledComponentInnerProps<C, Theme> & MUIStyledCommonProps,
+    StyledComponentInnerOtherProps<C>,
+    {},
+    Theme,
+    StyledComponentInnerAttrs<C>
+  >;
+
+  <
     C extends React.ComponentClass<React.ComponentProps<C>>,
-    ForwardedProps extends keyof React.ComponentProps<C> = keyof React.ComponentProps<C>,
+    ForwardedProps extends PropertyKey = keyof React.ComponentProps<C>,
   >(
     component: C,
     options: FilteringStyledOptions<React.ComponentProps<C>, ForwardedProps> & MuiStyledOptions,
   ): CreateStyledComponent<
-    Pick<PropsOf<C>, ForwardedProps> & MUIStyledCommonProps,
+    Pick<PropsOf<C>, ForwardedProps & keyof PropsOf<C>> & MUIStyledCommonProps,
     {},
     {
       ref?: React.Ref<InstanceType<C>> | undefined;
@@ -401,11 +444,16 @@ export interface ThemedBaseStyledInterface<
 
   <
     C extends React.JSXElementConstructor<React.ComponentProps<C>>,
-    ForwardedProps extends keyof React.ComponentProps<C> = keyof React.ComponentProps<C>,
+    ForwardedProps extends PropertyKey = keyof React.ComponentProps<C>,
   >(
     component: C,
     options: FilteringStyledOptions<React.ComponentProps<C>, ForwardedProps> & MuiStyledOptions,
-  ): CreateStyledComponent<Pick<PropsOf<C>, ForwardedProps> & MUIStyledCommonProps, {}, {}, Theme>;
+  ): CreateStyledComponent<
+    Pick<PropsOf<C>, ForwardedProps & keyof PropsOf<C>> & MUIStyledCommonProps,
+    {},
+    {},
+    Theme
+  >;
 
   <C extends React.JSXElementConstructor<React.ComponentProps<C>>>(
     component: C,

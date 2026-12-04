@@ -1,6 +1,6 @@
 // @ts-check
+import { describe, beforeAll, it, expect, beforeEach, vi } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy, stub } from 'sinon';
 import {
   act,
@@ -245,7 +245,7 @@ describe('<ButtonBase />', () => {
       });
       expect(onBlur.callCount).to.equal(1);
 
-      fireEvent.mouseLeave(button);
+      await user.unhover(button);
       expect(onMouseLeave.callCount).to.equal(1);
     });
 
@@ -611,7 +611,7 @@ describe('<ButtonBase />', () => {
       );
       await ripple.startTouch(screen.getByRole('button'));
       await ripple.stopTouch(screen.getByRole('button'));
-      // @ts-ignore
+      // @ts-expect-error: querySelector can return null, which prevents Sinon from inferring the element's methods.
       stub(container.querySelector('.touch-ripple'), 'getBoundingClientRect').callsFake(() => ({
         width: 100,
         height: 100,
@@ -638,7 +638,7 @@ describe('<ButtonBase />', () => {
       );
       await ripple.startTouch(screen.getByRole('button'));
       await ripple.stopTouch(screen.getByRole('button'));
-      // @ts-ignore
+      // @ts-expect-error: querySelector can return null, which prevents Sinon from inferring the element's methods.
       stub(container.querySelector('.touch-ripple'), 'getBoundingClientRect').callsFake(() => ({
         width: 100,
         height: 100,
@@ -1123,7 +1123,7 @@ describe('<ButtonBase />', () => {
       });
     });
 
-    describe('keyboard accessibility for non interactive elements', () => {
+    describe('2.1.1 Keyboard: keyboard accessibility for non interactive elements', () => {
       it('does not call onClick when a spacebar is pressed on the element but prevents the default', async () => {
         const onKeyDown = spy();
         const onClickSpy = spy();
@@ -1493,7 +1493,6 @@ describe('<ButtonBase />', () => {
 
       expect(() => {
         PropTypes.checkPropTypes(
-          // @ts-expect-error ExtendButtonBase<ButtonBaseTypeMap<{}, "button">> does not contain the property 'propTypes'.
           ButtonBase.propTypes,
           { classes: {}, component: Component },
           'prop',
@@ -1597,5 +1596,61 @@ describe('<ButtonBase />', () => {
         expect(formActionSpy.callCount).to.equal(1);
       },
     );
+  });
+
+  describe('theme.focusVisible', () => {
+    /**
+     * @param {boolean | import('react').CSSProperties | undefined} value
+     */
+    function focusVisibleButton(value) {
+      render(
+        <ThemeProvider theme={createTheme({ focusVisible: value })}>
+          <ButtonBase>Hello</ButtonBase>
+        </ThemeProvider>,
+      );
+      const button = screen.getByText('Hello');
+      simulatePointerDevice();
+      focusVisible(button);
+      return button;
+    }
+
+    it.skipIf(isJsdom())(
+      'renders the curated ring on focus-visible when focusVisible is set',
+      () => {
+        const button = focusVisibleButton(true);
+        expect(button).to.have.class(classes.focusVisible);
+        expect(button).toHaveComputedStyle({
+          outlineStyle: 'solid',
+          outlineWidth: '2px',
+          outlineOffset: '2px',
+        });
+      },
+    );
+
+    it.skipIf(isJsdom())('renders no ring when focusVisible is unset (non-breaking)', () => {
+      const button = focusVisibleButton(undefined);
+      expect(button).toHaveComputedStyle({ outlineStyle: 'none' });
+    });
+
+    it.skipIf(isJsdom())('leaves a user box-shadow outset on a non-clip-prone component', () => {
+      // createTheme prepends the behavior var; on a bare ButtonBase it is unset, so it stays outset
+      const button = focusVisibleButton({ boxShadow: '0 0 0 3px rgb(255, 0, 0)' });
+      expect(window.getComputedStyle(button).boxShadow).not.to.match(/inset/);
+    });
+
+    it.skipIf(isJsdom())('an object recolors the ring but keeps the curated geometry', () => {
+      const button = focusVisibleButton({ outlineColor: 'rgb(255, 0, 0)' });
+      expect(button).toHaveComputedStyle({
+        outlineStyle: 'solid',
+        outlineColor: 'rgb(255, 0, 0)',
+        outlineWidth: '2px',
+        outlineOffset: '2px',
+      });
+    });
+
+    it.skipIf(isJsdom())('`outlineColor: transparent` removes the visible outline', () => {
+      const button = focusVisibleButton({ outlineColor: 'transparent' });
+      expect(button).toHaveComputedStyle({ outlineColor: 'rgba(0, 0, 0, 0)' });
+    });
   });
 });

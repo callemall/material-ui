@@ -1,6 +1,6 @@
 {
   "name": "@mui/material-pigment-css",
-  "version": "9.1.0",
+  "version": "10.0.0-alpha.0",
   "author": "MUI Team",
   "description": "A wrapper over Pigment CSS that provides the same styled and theming APIs as Material UI.",
   "license": "MIT",
@@ -25,20 +25,20 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat --copy \"src/styles.css\"",
+    "build": "code-infra build-new --copy \"src/styles.css\"",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/material-pigment-css\"",
-    "typescript": "tsgo -p tsconfig.json"
+    "typescript": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@babel/runtime": "^7.29.2",
+    "@babel/runtime": "^7.29.7 || ^8.0.5",
     "@mui/system": "workspace:*"
   },
   "devDependencies": {
-    "react": "19.2.6"
+    "react": "19.3.1"
   },
   "peerDependencies": {
-    "@pigment-css/react": "^0.0.30"
+    "@pigment-css/react": "^0.0.30 || ^0.0.31"
   },
   "sideEffects": false,
   "publishConfig": {
@@ -61,8 +61,5 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
     "./*": "./src/*/index.ts"
-  },
-  "engines": {
-    "node": ">=14.0.0"
   }
 }

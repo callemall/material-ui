@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, beforeAll, it, expect } from 'vitest';
 import { createRenderer, screen, isJsdom } from '@mui/internal-test-utils';
 import SvgIcon, { svgIconClasses as classes } from '@mui/material/SvgIcon';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -168,18 +168,18 @@ describe('<SvgIcon />', () => {
       </SvgIcon>,
     );
 
-    expect(container.firstChild).toHaveComputedStyle({ fill: 'currentColor' });
+    expect(container.firstChild).toHaveComputedStyle({ fill: 'currentcolor' });
   });
 
   it.skipIf(!isJsdom())('should not add `fill` if svg is a direct child', function test() {
     const { container } = render(
-      <SvgIcon>
+      <SvgIcon sx={{ color: 'rgb(255, 0, 0)' }}>
         <svg>
           <path />
         </svg>
       </SvgIcon>,
     );
 
-    expect(container.firstChild).not.toHaveComputedStyle({ fill: 'currentColor' });
+    expect(container.firstChild).toHaveComputedStyle({ fill: 'rgb(0, 0, 0)' });
   });
 });

@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy, stub } from 'sinon';
 import { act, createRenderer, screen, isJsdom } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
@@ -458,6 +458,22 @@ describe('<Drawer />', () => {
         </Drawer>,
       );
       expect(container.querySelector(`.${classes.paper}`)).to.have.class('my-class');
+    });
+  });
+
+  describe('prop: slotProps.root', () => {
+    it('should forward props to the Modal', () => {
+      render(
+        <Drawer
+          open={false}
+          slotProps={{ root: { keepMounted: true, 'data-testid': 'drawer-root' } }}
+        >
+          <div data-testid="content" />
+        </Drawer>,
+      );
+
+      expect(screen.getByTestId('drawer-root')).to.have.class(modalClasses.root);
+      expect(screen.getByTestId('content')).not.to.equal(null);
     });
   });
 

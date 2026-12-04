@@ -1,8 +1,6 @@
 version: 2.1
 orbs:
-  code-infra: https://raw.githubusercontent.com/mui/mui-public/fb2e995849648cc3f6e43ed4ad10b7bad0750d7c/.circleci/orbs/code-infra.yml
-  aws-cli: circleci/aws-cli@5.4.1
-  aws-s3: circleci/aws-s3@4.1.3
+  code-infra: https://raw.githubusercontent.com/mui/mui-public/4c788706bcf009d820ee332e1c4c04dfcd355faf/.circleci/orbs/code-infra.yml
 
 parameters:
   workflow:
@@ -28,14 +26,16 @@ default-job: &default-job
       description: The base url for running end-to-end test
       type: string
       default: << pipeline.parameters.e2e-base-url >>
-  environment:
+  environment: &default-environment
+    BASE_BRANCH: master # #target-branch-reference
+    ARGOS_REFERENCE_BRANCH: master # #target-branch-reference
     AWS_REGION_ARTIFACTS: eu-central-1
     COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
     DANGER_DISABLE_TRANSPILATION: 'true'
   working_directory: /tmp/material-ui
   executor:
     name: code-infra/mui-node
-    node-version: '22.18'
+    node-version: '22.23.5'
   resource_class: medium.gen2
 
 default-context: &default-context
@@ -51,32 +51,12 @@ default-context: &default-context
 #   restore_cache:
 #     key: v1-repo-{{ .Branch }}-{{ .Revision }}
 
-commands:
-  install-deps:
-    parameters:
-      ignore-workspace:
-        type: boolean
-        default: false
-      react-version:
-        type: string
-        default: stable
-      typescript-version:
-        type: string
-        default: stable
-      playwright-version:
-        type: string
-        default: stable
-    steps:
-      - code-infra/install-deps:
-          package-overrides: react@<< parameters.react-version >> typescript@<< parameters.typescript-version >> @playwright/test@<< parameters.playwright-version >> playwright@<< parameters.playwright-version >>
-          ignore-workspace: << parameters.ignore-workspace >>
-
 jobs:
   test_unit:
     <<: *default-job
     steps:
       - checkout
-      - install-deps:
+      - code-infra/install-deps:
           react-version: << parameters.react-version >>
       - run:
           name: Tests fake browser
@@ -103,7 +83,7 @@ jobs:
     <<: *default-job
     steps:
       - checkout
-      - install-deps
+      - code-infra/install-deps
       - code-infra/eslint
       - code-infra/stylelint
       - code-infra/valelint
@@ -112,53 +92,55 @@ jobs:
     resource_class: medium
     steps:
       - checkout
-      - install-deps
+      - code-infra/install-deps
       - code-infra/check-static-changes
-      - run:
-          name: Generate PropTypes
+      - code-infra/check-generated:
           command: pnpm proptypes
       - run:
-          name: '`pnpm proptypes` changes committed?'
-          command: git add -A && git diff --exit-code --staged
-      - run:
-          name: Generate the documentation
+          # Fails when a conformance report changes without its rollup being
+          # regenerated, and when a report rates a criterion ⚙️ Automated
+          # without citing the test or axe rule that proves it.
+          name: Accessibility scorecard up to date?
+          command: pnpm a11y:scorecard:check
+      - code-infra/check-generated:
           command: pnpm docs:api
-      - run:
-          name: '`pnpm docs:api` changes committed?'
-          command: git add -A && git diff --exit-code --staged
-      - run:
-          name: '`pnpm extract-error-codes` changes committed?'
-          command: |
-            pnpm extract-error-codes
-            git add -A && git diff --exit-code --staged
+      - code-infra/extract-error-codes
   test_types:
     <<: *default-job
     resource_class: xlarge.gen2
     steps:
       - checkout
-      - install-deps
-      - run:
-          name: Transpile TypeScript demos
-          command: pnpm docs:typescript:formatted
-      - run:
-          name: '`pnpm docs:typescript:formatted` changes committed?'
-          command: git add -A && git diff --exit-code --staged
+      - code-infra/install-deps
       - run:
           name: Tests TypeScript definitions
           command: pnpm typescript:ci
       - run:
           name: Test module augmentation
           command: pnpm typescript:module-augmentation
+  test_types_minimum:
+    <<: *default-job
+    steps:
+      - checkout
+      - code-infra/install-deps
+      - run:
+          name: Build @mui packages
+          command: pnpm release:build
+      - run:
+          name: Test minimum TypeScript version
+          command: pnpm -F ./test/typescriptMinimum test
   test_types_next:
     <<: *default-job
     resource_class: xlarge.gen2
     steps:
       - checkout
-      - install-deps:
+      - code-infra/install-deps:
           typescript-version: << parameters.typescript-version >>
       - run:
           name: Tests TypeScript definitions
           command: pnpm typescript:ci
+      - run:
+          name: Test module augmentation
+          command: pnpm typescript:module-augmentation
       - run:
           name: Build declaration files
           command: |
@@ -175,11 +157,16 @@ jobs:
       playwright-img-version: v1.49.1-noble
     steps:
       - checkout
-      - code-infra/install-pnpm
+      # The legacy Playwright image (pinned for older browser engines) ships Node 22.12,
+      # which fails the root package.json#engines.node check under engineStrict. Install the
+      # repo's Node into /usr/local (ahead of the image's /usr/bin on PATH) without changing
+      # the browsers.
       - run:
-          name: Configure pnpm engine-strict
-          command: pnpm config set --location project engine-strict false
-      - install-deps:
+          name: Upgrade Node.js to match engines.node
+          command: |
+            curl -fsSL https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.gz | tar -xz -C /usr/local --strip-components=1
+            node --version
+      - code-infra/install-deps:
           react-version: << parameters.react-version >>
           playwright-version: '1.49.1'
       - run:
@@ -202,10 +189,10 @@ jobs:
     resource_class: medium+.gen2
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     steps:
       - checkout
-      - install-deps:
+      - code-infra/install-deps:
           react-version: << parameters.react-version >>
       - run:
           name: Tests Chromium
@@ -222,15 +209,56 @@ jobs:
           command: pnpm test:browser --no-isolate --no-file-parallelism
       - store_test_results:
           path: test-results
+  test_benchmark:
+    <<: *default-job
+    # 2 vCPUs starve V8's background compilers, which makes the same code's speed vary from sample to
+    # sample; see the @mui/internal-benchmark README.
+    resource_class: medium+.gen2
+    executor:
+      name: code-infra/mui-node-browser
+      playwright-img-version: v1.65.1-noble
+    steps:
+      - checkout
+      - code-infra/install-deps
+      - run:
+          name: Build packages
+          command: pnpm release:build
+      - run:
+          name: Resolve the baseline commit
+          command: |
+            set -e
+            BASE_SHA=$(pnpm code-infra baseline --base-branch master)
+            echo "Baseline commit: $BASE_SHA"
+            echo "$BASE_SHA" > .benchmark-baseline-sha
+      - restore_cache:
+          name: Restore the packed-baseline cache
+          keys:
+            - benchmark-cache-v1-{{ checksum ".benchmark-baseline-sha" }}
+      - run:
+          name: Run the benchmarks
+          no_output_timeout: 30m
+          # Only the smoke benchmarks, to keep a pull request's check short; the other benchmark files
+          # are left to manual runs.
+          command: pnpm test:benchmark smoke --baseline "$(cat .benchmark-baseline-sha)"
+      - run:
+          name: Upload the benchmark report
+          # Also after a failed run, so the comment says what happened.
+          when: always
+          command: pnpm test:benchmark upload
+      - save_cache:
+          name: Save the packed-baseline cache
+          key: benchmark-cache-v1-{{ checksum ".benchmark-baseline-sha" }}
+          paths:
+            - test/benchmark/.benchmark/packed
   test_e2e:
     <<: *default-job
     resource_class: medium
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     steps:
       - checkout
-      - install-deps:
+      - code-infra/install-deps:
           react-version: << parameters.react-version >>
       - run:
           name: pnpm test:e2e
@@ -241,10 +269,10 @@ jobs:
     resource_class: medium
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     steps:
       - checkout
-      - install-deps
+      - code-infra/install-deps
       - run:
           name: pnpm test:e2e-website
           command: pnpm test:e2e-website
@@ -255,25 +283,40 @@ jobs:
     resource_class: medium+
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     steps:
       - checkout
-      - install-deps:
+      - code-infra/install-deps:
           react-version: << parameters.react-version >>
       - run:
           name: Run visual regression tests
-          command: xvfb-run pnpm test:regressions
+          command: pnpm test:regressions
       - run:
           name: A11y results committed?
-          command: git add -A && git diff --exit-code --staged
-      - run:
-          name: Upload screenshots to Argos CI
-          command: pnpm test:argos
+          # The react@17/18/next jobs pin React via `package-overrides`, which rewrites
+          # pnpm-workspace.yaml (overrides) and may touch pnpm-lock.yaml. Exclude those so
+          # this check still verifies the a11y results without tripping on the pinned deps.
+          command: git add -A -- . ':(exclude)pnpm-*.yaml' && git diff --exit-code --staged
+      - when:
+          condition:
+            not:
+              equal: [stable, << parameters.react-version >>]
+          steps:
+            - run:
+                name: Configure the Argos upload for a non-stable React run
+                # Argos never uses a subset build as a baseline or reports its skipped screenshots.
+                # A branch other than master stops the auto-approval, so React changes fail.
+                # The reference commit compares the build with the stable run of the same commit.
+                command: |
+                  echo 'export ARGOS_SUBSET=true' >> "$BASH_ENV"
+                  echo 'export ARGOS_BRANCH="$CIRCLE_JOB"' >> "$BASH_ENV"
+                  echo 'export ARGOS_REFERENCE_COMMIT="$CIRCLE_SHA1"' >> "$BASH_ENV"
+      - code-infra/argos-push
   test_bundling_prepare:
     <<: *default-job
     steps:
       - checkout
-      - install-deps
+      - code-infra/install-deps
       - run:
           name: Build packages for fixtures
           command: pnpm lerna run --scope "@mui/*" build
@@ -292,7 +335,7 @@ jobs:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -305,7 +348,7 @@ jobs:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -315,14 +358,14 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/next-webpack4/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -331,14 +374,14 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/next-webpack5/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -347,14 +390,14 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/create-react-app/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -363,14 +406,14 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/snowpack/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -379,14 +422,14 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/vite/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -394,14 +437,14 @@ jobs:
   test_bundling_esbuild:
     <<: *default-job
     docker:
-      - image: mcr.microsoft.com/playwright:v1.59.1-noble
+      - image: mcr.microsoft.com/playwright:v1.65.1-noble
     working_directory: /tmp/material-ui/test/bundling/fixtures/esbuild/
     steps:
       - checkout:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -410,7 +453,7 @@ jobs:
     <<: *default-job
     executor:
       name: code-infra/mui-node-browser
-      playwright-img-version: v1.59.1-noble
+      playwright-img-version: v1.65.1-noble
       environment:
         GATSBY_CPU_COUNT: '3'
     working_directory: /tmp/material-ui/test/bundling/fixtures/gatsby/
@@ -419,7 +462,7 @@ jobs:
           path: /tmp/material-ui
       - attach_workspace:
           at: /tmp/material-ui/packed
-      - install-deps:
+      - code-infra/install-deps:
           ignore-workspace: true
       - run:
           name: Test fixture
@@ -429,14 +472,11 @@ jobs:
     resource_class: medium
     steps:
       - checkout
-      - install-deps
+      - code-infra/install-deps
       - run:
           name: Build @mui packages
           command: pnpm release:build
-      # @TODO: Not using code-infra/upload-size-snapshot since it doesn't support setting concurrency yet
-      - run:
-          name: Create and upload a size snapshot
-          command: pnpm size:snapshot --concurrency 6
+      - code-infra/upload-size-snapshot
       - run:
           name: Validate type declarations
           command: pnpm validate-declarations
@@ -449,7 +489,7 @@ jobs:
           command: node scripts/testBuiltTypes.mjs
       - run:
           name: test exported typescript
-          command: pnpm --filter @mui-internal/test-module-resolution typescript:all
+          command: pnpm --filter ./test/moduleResolution typescript:all
       - store_artifacts:
           name: Persist size snapshot as pipeline artifact
           path: size-snapshot.json
@@ -469,6 +509,8 @@ workflows:
       - test_types:
           <<: *default-context
       - test_browser:
+          <<: *default-context
+      - test_benchmark:
           <<: *default-context
       - test_browser_legacy:
           <<: *default-context
@@ -549,42 +591,28 @@ workflows:
           react-version: ^17.0.0
           name: test_e2e-react@17
 
-  # This workflow is identical to react-17, but scheduled
-  # TODO: The v17 tests have deteriorated to the point of no return. Fix for v18 once we
-  #       deprecate v17, and reenable this workflow.
-  # react-17-cron:
-  #   triggers:
-  #     - schedule:
-  #         cron: '0 0 * * *'
-  #         filters:
-  #           branches:
-  #             only:
-  #               - master
-  #               - next
-  #   jobs:
-  #     - test_unit:
-  #         <<: *default-context
-  #         react-version: ^17.0.0
-  #         name: test_unit-react@17
-  #     - test_browser:
-  #         <<: *default-context
-  #         react-version: ^17.0.0
-  #         name: test_browser-react@17
-  #     - test_regressions:
-  #         <<: *default-context
-  #         react-version: ^17.0.0
-  #         name: test_regressions-react@17
-  #     - test_e2e:
-  #         <<: *default-context
-  #         react-version: ^17.0.0
-  #         name: test_e2e-react@17
-
-  # Manually-triggered counterpart of nightly-cron — runs the full canary
-  # suite (react@18, react@next, typescript@next) on the current PR branch.
+  # Manually-triggered counterpart of nightly-cron — runs the compatibility
+  # suite (react@17, react@18, react@next, typescript@next, minimum TypeScript) on the current PR branch.
   nightly:
     when:
       equal: [nightly, << pipeline.parameters.workflow >>]
     jobs:
+      - test_unit:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_unit-react@17
+      - test_browser:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_browser-react@17
+      - test_regressions:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_regressions-react@17
+      - test_e2e:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_e2e-react@17
       - test_unit:
           <<: *default-context
           react-version: ^18.0.0
@@ -617,12 +645,15 @@ workflows:
           <<: *default-context
           react-version: next
           name: test_e2e-react@next
+      - test_types_minimum:
+          <<: *default-context
       - test_types_next:
           <<: *default-context
           typescript-version: next
 
   # Scheduled counterpart of `nightly`. react@18 runs on all listed branches;
   # the react@next and typescript@next jobs skip v5.x via per-job branch filters.
+  # react@17 runs on master only. The weekly `claude-flake-fix.yml` triage reports failures.
   nightly-cron:
     triggers:
       - schedule:
@@ -638,6 +669,42 @@ workflows:
     jobs:
       - test_unit:
           <<: *default-context
+          react-version: ^17.0.0
+          name: test_unit-react@17
+          filters:
+            branches:
+              only:
+                # #target-branch-reference
+                - master
+      - test_browser:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_browser-react@17
+          filters:
+            branches:
+              only:
+                # #target-branch-reference
+                - master
+      - test_regressions:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_regressions-react@17
+          filters:
+            branches:
+              only:
+                # #target-branch-reference
+                - master
+      - test_e2e:
+          <<: *default-context
+          react-version: ^17.0.0
+          name: test_e2e-react@17
+          filters:
+            branches:
+              only:
+                # #target-branch-reference
+                - master
+      - test_unit:
+          <<: *default-context
           react-version: ^18.0.0
           name: test_unit-react@18
       - test_browser:
@@ -680,6 +747,8 @@ workflows:
           filters:
             branches:
               ignore: v5.x
+      - test_types_minimum:
+          <<: *default-context
       - test_types_next:
           <<: *default-context
           typescript-version: next

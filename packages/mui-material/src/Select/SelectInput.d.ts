@@ -2,6 +2,7 @@ import * as React from 'react';
 import { SxProps } from '@mui/system';
 import { Theme } from '../styles';
 import { MenuProps } from '../Menu';
+import { InputBaseProps } from '../InputBase';
 
 /**
  * The change can be caused by different kind of events.
@@ -10,9 +11,8 @@ import { MenuProps } from '../Menu';
  */
 
 export type SelectChangeEvent<Value = string> = Value extends (string & {}) | number
-  ?
-      | React.ChangeEvent<Omit<HTMLInputElement, 'value'> & { value: Value }>
-      | (Event & { target: { value: Value; name: string } })
+  ? | React.ChangeEvent<Omit<HTMLInputElement, 'value'> & { value: Value }>
+    | (Event & { target: { value: Value; name: string } })
   : React.ChangeEvent<HTMLInputElement> | (Event & { target: { value: Value; name: string } });
 
 export interface SelectInputProps<Value = unknown> {
@@ -25,8 +25,7 @@ export interface SelectInputProps<Value = unknown> {
   inputRef?:
     | ((
         ref:
-          | HTMLSelectElement
-          | { node: HTMLInputElement; value: SelectInputProps<Value>['value'] },
+          HTMLSelectElement | { node: HTMLInputElement; value: SelectInputProps<Value>['value'] },
       ) => void)
     | undefined;
   MenuProps?: Partial<MenuProps> | undefined;
@@ -44,6 +43,7 @@ export interface SelectInputProps<Value = unknown> {
   readOnly?: boolean | undefined;
   renderValue?: ((value: SelectInputProps<Value>['value']) => React.ReactNode) | undefined;
   SelectDisplayProps?: React.HTMLAttributes<HTMLDivElement> | undefined;
+  size?: InputBaseProps['size'] | undefined;
   sx?: SxProps<Theme> | undefined;
   tabIndex?: number | undefined;
   value?: Value | undefined;

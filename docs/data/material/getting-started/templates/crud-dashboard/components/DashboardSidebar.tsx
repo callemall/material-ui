@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { useTheme, type Theme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import Box from '@mui/material/Box';
 import Drawer from '@mui/material/Drawer';
@@ -261,8 +262,10 @@ export default function DashboardSidebar({
         variant="temporary"
         open={expanded}
         onClose={handleSetSidebarExpanded(false)}
-        ModalProps={{
-          keepMounted: true, // Better open performance on mobile.
+        slotProps={{
+          root: {
+            keepMounted: true, // Better open performance on mobile.
+          },
         }}
         sx={[
           {

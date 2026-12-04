@@ -1,5 +1,5 @@
-import { PortalProps } from '../Portal';
-import { EventHandlers } from '../utils/types';
+import type { PortalProps } from '../Portal';
+import type { EventHandlers } from '../utils/types';
 
 export interface UseModalRootSlotOwnProps {
   role: React.AriaRole;
@@ -112,6 +112,11 @@ export interface UseModalReturnValue {
    * A ref to the component's portal DOM element.
    */
   portalRef: React.RefCallback<Element> | null;
+  /**
+   * The container used by the portal. While a transition is exiting, this remains the last
+   * resolved mount node so changing containers does not remount the transition.
+   */
+  portalContainer: PortalProps['container'];
   /**
    * If `true`, the modal is the top most one.
    */

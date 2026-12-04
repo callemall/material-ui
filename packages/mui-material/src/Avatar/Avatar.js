@@ -115,6 +115,7 @@ function useLoaded(src, srcSet, crossOrigin, referrerPolicy) {
       return undefined;
     }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoaded(false);
 
     let active = true;
@@ -251,7 +252,7 @@ Avatar.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -302,10 +303,8 @@ Avatar.propTypes /* remove-proptypes */ = {
    * The shape of the avatar.
    * @default 'circular'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['circular', 'rounded', 'square']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['circular', 'rounded', 'square']), PropTypes.string]),
 };
 
 export default Avatar;
