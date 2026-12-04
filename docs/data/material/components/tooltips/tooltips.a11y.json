@@ -3,63 +3,43 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-hidden-focus": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -67,39 +47,27 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       }
     }
   },
@@ -107,57 +75,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -165,57 +115,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-hidden-focus": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -223,57 +155,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -281,57 +195,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -339,57 +235,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -397,45 +275,31 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       }
     }
   },
@@ -443,57 +307,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -501,57 +347,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -559,57 +387,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-hidden-focus": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "fail",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -617,99 +427,67 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-deprecated-role": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-hidden-focus": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-required-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-roles": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-tooltip-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "avoid-inline-spacing": {
         "status": "pass",
-        "tags": [
-          "wcag21aa"
-        ]
+        "tags": ["wcag21aa"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "duplicate-id-aria": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -717,63 +495,43 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-hidden-focus": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -781,57 +539,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -839,57 +579,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -897,57 +619,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -955,57 +659,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   },
@@ -1013,57 +699,39 @@
     "rules": {
       "aria-allowed-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-conditional-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-prohibited-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "aria-valid-attr-value": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "button-name": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "color-contrast": {
         "status": "pass",
-        "tags": [
-          "wcag2aa"
-        ]
+        "tags": ["wcag2aa"]
       },
       "nested-interactive": {
         "status": "pass",
-        "tags": [
-          "wcag2a"
-        ]
+        "tags": ["wcag2a"]
       },
       "target-size": {
         "status": "pass",
-        "tags": [
-          "wcag22aa"
-        ]
+        "tags": ["wcag22aa"]
       }
     }
   }

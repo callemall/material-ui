@@ -185,7 +185,7 @@ Tested by: unit `Tooltip.test.js`
 
 1. With a screen reader, press <kbd>Tab</kbd> to an icon-only button that has a tooltip.
 2. Listen for the title as the name.
-3. Press <kbd>Tab</kbd> to a labelled button that has a `describeChild` tooltip.
+3. Press <kbd>Tab</kbd> to a labeled button that has a `describeChild` tooltip.
 4. Listen for the label as the name and the title as the description.
 
 <!-- 1.3.1:end -->
