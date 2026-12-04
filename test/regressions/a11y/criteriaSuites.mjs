@@ -69,6 +69,12 @@ export const CSS_LAYOUT_SUITES = [
     // The group inherits 1.4.4 and 1.4.12 from ToggleButton, which covers them.
     skipCriteria: ['1.4.4', '1.4.12'],
   },
+  {
+    // A tooltip shows only on hover or focus, so the layout suite runs on an
+    // a11y fixture that renders open tooltips.
+    component: 'Tooltip',
+    route: '/a11y-tooltips/TooltipA11yOpen',
+  },
 ];
 
 /** Each entry tests 2.4.7 Focus Visible on a docs demo. */

@@ -162,6 +162,7 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
     waitForSelector: '.MuiDataGrid-row:not(.MuiDataGrid-rowSkeleton) .MuiDataGrid-cell',
   },
   { test: 'docs/data/material/components/progress/*', enabled: false }, // Animated progress bars make screenshots flaky; axe still runs on the enrolled LinearProgress and CircularProgress demos
+  { test: 'docs/data/material/components/tooltips/*', enabled: false }, // Needs interaction; axe still runs on the enrolled Tooltip demos
   // The a11y fixture tree exists for axe, so screenshots are off by default.
   // Later rules re-enable single fixtures that also guard a visual state.
   { test: 'test/regressions/a11y/fixtures/**', enabled: false }, // A11y-only coverage fixtures
@@ -392,6 +393,28 @@ const TEXTFIELD_A11Y_DEMOS = [
   'FormPropsTextFields',
   'TextFieldSizes',
   'MultilineTextFields',
+];
+
+// Tooltip docs demos enrolled for axe assertions. They render closed tooltips, so axe
+// checks the name of each trigger. The a11y fixtures cover the open state.
+// FollowCursorTooltips is left out: its trigger is a Box with author colors below
+// 4.5:1, and that text is not part of the Tooltip.
+const TOOLTIP_A11Y_DEMOS = [
+  'BasicTooltip',
+  'AccessibilityTooltips',
+  'PositionedTooltips',
+  'CustomizedTooltips',
+  'ArrowTooltips',
+  'TooltipOffset',
+  'TooltipMargin',
+  'TriggersTooltips',
+  'ControlledTooltips',
+  'VariableWidth',
+  'NonInteractiveTooltips',
+  'DisabledTooltips',
+  'TransitionsTooltips',
+  'AnchorElTooltips',
+  'DelayTooltips',
 ];
 
 /**
@@ -696,6 +719,28 @@ export const A11Y_RULES: A11yRule[] = [
     enabled: true,
     assertions: 'all',
     skipAssertions: ['color-contrast'],
+  },
+  {
+    test: `docs/data/material/components/tooltips/{${TOOLTIP_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/tooltips/`; the suite
+  // name maps their results into the same `tooltips.a11y.json`. `TooltipA11yOpen`
+  // renders open tooltips, because the docs demos render only closed ones.
+  {
+    test: 'test/regressions/a11y/fixtures/tooltips/{TooltipA11yOpen,TooltipA11ySemanticStates}',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `button-name` is recorded but not asserted. A title that is not a string names
+  // the trigger only while the tooltip is open. This is a documented gap (4.1.2)
+  // in `packages/mui-material/src/Tooltip/accessibility.md`.
+  {
+    test: 'test/regressions/a11y/fixtures/tooltips/TooltipA11yKnownGaps',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['button-name'],
   },
 ];
 

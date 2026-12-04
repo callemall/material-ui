@@ -623,6 +623,66 @@ async function main() {
       });
     });
 
+    describe('Tooltip', () => {
+      // 1.4.13 Content on Hover or Focus needs a real pointer. The tooltip is
+      // hoverable only if the pointer can cross the gap between the trigger and
+      // the tooltip. The unit tests cannot measure that gap.
+      const TOOLTIP = '.MuiTooltip-tooltip';
+
+      async function hoverTriggerThenTooltip(page, route, triggerSelector) {
+        const testcase = await renderFixture(page, route);
+        const trigger = await testcase.$(triggerSelector);
+        if (!trigger) {
+          throw new Error(`No element matched ${triggerSelector} on ${route}`);
+        }
+        await trigger.hover();
+        const tooltip = await page.waitForSelector(TOOLTIP);
+        const box = await tooltip.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+      }
+
+      test('1.4.13 Content on Hover or Focus: the pointer can move onto the tooltip, and Escape hides it', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        try {
+          await hoverTriggerThenTooltip(
+            page,
+            '/docs-components-tooltips/BasicTooltip',
+            '.MuiIconButton-root',
+          );
+          // Wait longer than the leave delay and the exit transition.
+          await page.waitForTimeout(500);
+          if (!(await page.$(TOOLTIP))) {
+            throw new Error('The tooltip closed when the pointer moved onto it');
+          }
+          // The pointer stays on the tooltip.
+          await page.keyboard.press('Escape');
+          await page.waitForSelector(TOOLTIP, { state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+        }
+      });
+
+      // A tripwire for the 1.4.13 gap. When this fails, a `disableInteractive` tooltip
+      // is hoverable: update Tooltip/accessibility.md and knownGaps.json.
+      test('known gap: a disableInteractive tooltip closes when the pointer moves onto it', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        try {
+          await hoverTriggerThenTooltip(
+            page,
+            '/docs-components-tooltips/NonInteractiveTooltips',
+            '.MuiButton-root',
+          );
+          await page.waitForSelector(TOOLTIP, { state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+        }
+      });
+    });
+
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,

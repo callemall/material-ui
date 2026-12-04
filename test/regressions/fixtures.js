@@ -123,9 +123,11 @@ const importDemos = import.meta.glob(
     // `progress` is included so axe can run on the enrolled LinearProgress docs
     // demos; its animated bars make screenshots flaky, so screenshots are
     // disabled slug-wide in `SCREENSHOT_RULES` (a11y still runs on the demos).
+    // `tooltips` is included for the same reason: axe and the Tooltip tests use
+    // the demos, and a closed tooltip shows only its trigger, so screenshots are
+    // disabled slug-wide in `SCREENSHOT_RULES`.
     '!docs/data/material/components/speed-dial/**', // Needs interaction
     '!docs/data/material/components/textarea-autosize/**', // Superseded by a dedicated regression test
-    '!docs/data/material/components/tooltips/**', // Needs interaction
     '!docs/data/material/components/transitions/**', // Needs interaction
     '!docs/data/material/components/use-media-query/**', // Need to dynamically resize to test
     '!docs/data/material/getting-started/versions/demos/**', // not a component
