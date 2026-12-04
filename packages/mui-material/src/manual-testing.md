@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                        |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                 |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                    |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                         |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                          |
+| If your change touches…              | Re-check                                                                                                                                                                             |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing; 1.4.13 Content on Hover or Focus                   |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                      |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.4.11 Focus Not Obscured (Minimum); 2.5.8 Target Size (Minimum) |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                         |
+| Motion or timing                     | 2.2.1 Timing Adjustable; 2.2.2 Pause, Stop, Hide                                                                                                                                     |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                               |
 
 ## Accordion
 
@@ -300,3 +300,17 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.3.1 Info and Relationships** — the toggles are exposed as one group, named when the author supplies a label.
 - [ ] 🔍 **2.4.6 Headings and Labels** — every group label describes the set of toggles it contains.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the group exposes its role and author-supplied name, and each toggle's pressed state and its changes are announced.
+
+## Tooltip
+
+9 checks · full procedures in [`Tooltip/accessibility.md`](./Tooltip/accessibility.md)
+
+- [ ] 🔁 **1.1.1 Non-text Content** — each icon-only trigger announces its title as the name while the tooltip is closed. A trigger with a title that is not a string fails, unless it has its own `aria-label`.
+- [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces the title as the name of an icon-only trigger, and as the description of a `describeChild` trigger.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the text is at least `4.5:1` on each background in use. Result with the default theme: `5.13:1` on white.
+- [ ] 🔁 **1.4.13 Content on Hover or Focus** — <kbd>Escape</kbd> hides only the tooltip. The tooltip stays while the pointer is on it, and it does not time out. Results in Chromium: the default tooltip passes. With `disableInteractive` or `followCursor`, the pointer cannot reach the tooltip. In a Dialog, <kbd>Escape</kbd> closes the Dialog.
+- [ ] 🔁 **2.1.1 Keyboard** — each tooltip that opens on hover also opens on keyboard focus. Result in Chromium: the tooltip of a focusable trigger passes. The tooltip of a disabled button in a `span` fails, because <kbd>Tab</kbd> skips it.
+- [ ] 🔍 **2.2.1 Timing Adjustable** — the tooltip stays while the finger is down, and the user can open it again as often as necessary.
+- [ ] 🔁 **2.4.6 Headings and Labels** — each title describes the purpose of its trigger.
+- [ ] 🔍 **2.4.11 Focus Not Obscured (Minimum)** — a part of the focused control stays visible, or <kbd>Escape</kbd> shows it.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each trigger announces its role and its name, and with `describeChild` its description. A closed icon-only trigger with a title that is not a string has no name.
