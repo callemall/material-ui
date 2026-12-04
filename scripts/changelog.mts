@@ -20,6 +20,7 @@ const LAB = '@mui/lab';
 const SYSTEM = '@mui/system';
 const DOCS = 'Docs';
 const CORE = 'Core';
+const COPILOT = 'Copilot';
 
 const RELEASE_LABEL = 'release';
 const CHERRY_PICK_LABEL = 'cherry-pick';
@@ -225,8 +226,17 @@ function renderPackage(name: string, changes: ChangelogChange[], data: Changelog
   );
 }
 
+// The collector doesn't count Copilot as a bot, as it works for a person, but credits it when that
+// person is unknown.
+function isBot(author: ChangelogChange['author']) {
+  const login = author?.login ?? '';
+
+  return Boolean(author?.isBot) || login.endsWith('[bot]') || login === COPILOT;
+}
+
+/** The people who made the changes. A bot's change can be listed, but the bot isn't thanked. */
 function getContributors(changes: ChangelogChange[]) {
-  return creditAuthors(changes.filter(({ author }) => !author?.isBot)).all.map(formatAuthor);
+  return creditAuthors(changes.filter(({ author }) => !isBot(author))).all.map(formatAuthor);
 }
 
 export default function renderChangelog(data: ChangelogData) {

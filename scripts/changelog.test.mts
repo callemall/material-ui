@@ -191,6 +191,35 @@ describe('the changelog', () => {
     });
   });
 
+  describe('contributors', () => {
+    it('leave out bots, also when their changes are listed', () => {
+      const changelog = generate({
+        changes: [
+          change(1, '[docs] Fix keyboard scrolling', {
+            labels: ['docs', 'cherry-pick'],
+            author: bot('code-infra-renovate[bot]'),
+            openedBy: bot('github-actions[bot]'),
+          }),
+          change(2, '[docs] Fix a typo', { labels: ['docs'] }),
+          change(3, '[docs] Fix a link', {
+            labels: ['docs'],
+            author: { login: 'Copilot', name: null, association: 'community', isBot: false },
+          }),
+          change(4, '[docs] Fix a heading', {
+            labels: ['docs'],
+            author: { ...person, login: 'helper[bot]' },
+          }),
+        ],
+      });
+
+      expect(getSection(changelog, '### Docs')).toHaveLength(4);
+      expect(changelog).toContain('A big thanks to the 1 contributors');
+      expect(changelog).toContain(
+        'All contributors of this release in alphabetical order: @octocat',
+      );
+    });
+  });
+
   describe('package versions', () => {
     it('are the versions in the workspace', () => {
       const changelog = generate({
