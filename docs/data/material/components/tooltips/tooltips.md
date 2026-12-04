@@ -36,6 +36,9 @@ In that case, the child would have no accessible name and the tooltip would viol
 If the trigger already has either visible text or an `aria-label`, use the tooltip as a description and pass the `describeChild` prop.
 Otherwise, you can use the default behavior and let the tooltip label the trigger.
 
+A `title` that is not a string, for example a JSX element, labels the child only while the tooltip is open.
+In that case, set an `aria-label` on the child.
+
 {{"component": "file://./demos/accessibility/index.ts"}}
 
 ## Positioned tooltips
@@ -155,6 +158,9 @@ In order to work with Safari, you need at least one display block or flex item b
 
 {{"component": "file://./demos/disabled/index.ts"}}
 
+Keyboard users cannot open this tooltip, because the wrapper and the disabled button are not focusable.
+When users need the reason for the disabled state, also show it as visible text.
+
 :::warning
 If you're not wrapping a Material UI component that inherits from `ButtonBase`, for instance, a native `<button>` element, you should also add the CSS property _pointer-events: none;_ to your element when disabled:
 :::
@@ -178,6 +184,7 @@ Use `slots.transition` and `slotProps.transition` to use a different transition.
 ## Follow cursor
 
 You can enable the tooltip to follow the cursor by setting `followCursor={true}`.
+A tooltip that follows the cursor is not interactive, so it fails [WCAG 2.2 Success Criterion 1.4.13](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) in the same way as `disableInteractive`.
 
 {{"component": "file://./demos/follow-cursor/index.ts"}}
 
