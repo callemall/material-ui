@@ -1,0 +1,20 @@
+{
+  "componentDescription": "A decorative separator between OTPField inputs.\nIn `render(props, state)`, `className(state)`, and `style(state)`, use `state.orientation`\nto distinguish horizontal and vertical separators.",
+  "propDescriptions": {
+    "aria-hidden": { "description": "Hide the separator from assistive technology." },
+    "children": { "description": "The content displayed between character inputs." },
+    "classes": { "description": "Override or extend the styles applied to the component." },
+    "className": {
+      "description": "CSS class applied to the element, or a function that returns a class based on the component&#39;s state."
+    },
+    "orientation": { "description": "The orientation of the separator." },
+    "render": {
+      "description": "Pass an element or a <code>(props, state) =&gt; element</code> callback to customize the separator. Spread the supplied props and ref onto the rendered element."
+    },
+    "style": {
+      "description": "Style applied to the element, or a function that returns a style object based on the component&#39;s state."
+    },
+    "sx": { "description": "System styles for this decorative separator." }
+  },
+  "classDescriptions": { "root": { "description": "Styles applied to the root element." } }
+}
