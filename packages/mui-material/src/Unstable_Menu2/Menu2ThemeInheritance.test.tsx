@@ -85,7 +85,7 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
         it(`applies common popup styles before submenu styles and sx: ${source}`, async () => {
           const useSpecific = source !== 'common';
           const useSx = source === 'sx';
-          const { user } = renderWithTheme(
+          renderWithTheme(
             <Menu2 defaultOpen modal={false}>
               <Menu2Popup
                 aria-label="Actions"
@@ -95,7 +95,7 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
                 // Any backdrop slot props render the visual backdrop.
                 slotProps={{ backdrop: {} }}
               >
-                <Menu2Submenu>
+                <Menu2Submenu defaultOpen>
                   <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
                   <Menu2SubmenuPopup
                     align="end"
@@ -140,7 +140,6 @@ describe.skipIf(isJsdom())('Menu2 theme style inheritance', () => {
             },
           );
 
-          await user.click(screen.getByRole('menuitem', { name: 'More' }));
           await screen.findByRole('menuitem', { name: 'Nested' });
 
           const paper = screen.getByRole('menu', { name: 'More' });
