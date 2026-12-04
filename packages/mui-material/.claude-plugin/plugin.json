@@ -7,11 +7,5 @@
   },
   "homepage": "https://mui.com/material-ui/",
   "repository": "https://github.com/mui/material-ui",
-  "license": "MIT",
-  "skills": [
-    "./material-ui-nextjs",
-    "./material-ui-styling",
-    "./material-ui-tailwind",
-    "./material-ui-theming"
-  ]
+  "license": "MIT"
 }

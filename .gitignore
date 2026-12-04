@@ -20,6 +20,8 @@
 /examples/**/.cache/
 /packages/mui-codemod/lib/
 /packages/mui-material/published-docs/
+/packages/mui-material/published-claude-plugin/
+/packages/mui-material/published-codex-plugin/
 /packages/mui-envinfo/*.tgz
 /packages/mui-icons-material/src/*.js
 /test/bundling/fixtures/*/yarn.lock

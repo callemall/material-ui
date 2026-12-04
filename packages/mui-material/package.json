@@ -26,7 +26,7 @@
   },
   "scripts": {
     "prebuild": "node ./scripts/stagePublishedDocs.mjs",
-    "build": "code-infra build-new --copy \"published-docs/**:docs\" --copy \"skills/**:skills\"",
+    "build": "code-infra build-new --copy \"published-docs/**:docs\" --copy \"skills/**:skills\" --copy \"published-claude-plugin/**:.claude-plugin\" --copy \"published-codex-plugin/**:.codex-plugin\"",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/material\"",
     "typescript": "tsc -p tsconfig.json",

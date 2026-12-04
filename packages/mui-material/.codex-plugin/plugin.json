@@ -19,12 +19,7 @@
     "nextjs",
     "tailwind"
   ],
-  "skills": [
-    "./material-ui-nextjs",
-    "./material-ui-styling",
-    "./material-ui-tailwind",
-    "./material-ui-theming"
-  ],
+  "skills": "./skills/",
   "interface": {
     "displayName": "Material UI",
     "shortDescription": "Build UI with Material UI styling, theming, Next.js, and Tailwind",
@@ -44,7 +39,7 @@
       "Set up Material UI with Next.js App Router and Emotion cache"
     ],
     "brandColor": "#007FFF",
-    "composerIcon": "./assets/logo.svg",
-    "logo": "./assets/logo.svg"
+    "composerIcon": "./skills/assets/logo.svg",
+    "logo": "./skills/assets/logo.svg"
   }
 }

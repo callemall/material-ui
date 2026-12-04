@@ -51,7 +51,7 @@ This folder is the single source for every channel:
 
 - **npm:** this folder is copied into `@mui/material` at `skills/` on build. `npx skills experimental_sync` links it from `node_modules`, so the skill matches the installed version.
 - **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest). The root `skills.sh.json` points it here.
-- **Plugin marketplaces** (Claude Code, Codex): see [#49747](https://github.com/mui/material-ui/pull/49747). Also installs from the default branch.
+- **Plugin marketplaces:** `claude plugin marketplace add mui/material-ui`, then `claude plugin install material-ui@material-ui`. Codex reads `.agents/plugins/marketplace.json`. Both install `@mui/material` from npm: the package is the plugin (manifests in `packages/mui-material/.claude-plugin/` and `.codex-plugin/`, published with the package version), so they update with releases.
 
 ## Guidelines
 
