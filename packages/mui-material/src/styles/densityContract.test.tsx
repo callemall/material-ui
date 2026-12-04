@@ -1377,7 +1377,7 @@ describe.skipIf(isJsdom())('density contract', () => {
       renderIn(
         MEDIUM,
         <Card>
-          <CardMedia sx={{ height: 40 }} />
+          <CardMedia image="/fake.png" sx={{ height: 40 }} />
           <CardActions>
             <Button>Share</Button>
           </CardActions>
