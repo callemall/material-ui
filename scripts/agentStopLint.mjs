@@ -75,7 +75,7 @@ function lintWithCli(files) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const stdin = readFileSync(0, 'utf8');
   const { exitCode, message } = runStopLint(stdin.trim() ? JSON.parse(stdin) : {}, {
-    git: (args) => execFileSync('git', args, { encoding: 'utf8' }),
+    git: (args) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' }),
     lint: lintWithCli,
   });
   if (message) {
