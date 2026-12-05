@@ -54,6 +54,8 @@ export interface StepperOwnProps extends Pick<PaperProps, 'elevation' | 'square'
   sx?: SxProps<Theme> | undefined;
   /**
    * The variant to use.
+   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
+   * Use it to match custom variants in the theme.
    */
   variant?:
     | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, StepperPropsVariantOverrides>
