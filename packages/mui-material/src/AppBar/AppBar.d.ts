@@ -4,9 +4,11 @@ import { OverridableStringUnion } from '@mui/types';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { PropTypes, Theme } from '../styles';
 import { AppBarClasses } from './appBarClasses';
-import { ExtendPaperTypeMap } from '../Paper/Paper';
+import { ExtendPaperTypeMap, PaperOwnProps } from '../Paper/Paper';
 
 export interface AppBarPropsColorOverrides {}
+
+export interface AppBarPropsVariantOverrides {}
 
 export interface AppBarOwnProps {
   /**
@@ -52,6 +54,13 @@ export interface AppBarOwnProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
+  /**
+   * The variant to use.
+   * @default 'elevation'
+   */
+  variant?:
+    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, AppBarPropsVariantOverrides>
+    | undefined;
 }
 
 export type AppBarTypeMap<
@@ -62,7 +71,7 @@ export type AppBarTypeMap<
     props: AdditionalProps & AppBarOwnProps;
     defaultComponent: RootComponent;
   },
-  'position' | 'color' | 'classes' | 'elevation' | 'square'
+  'position' | 'color' | 'classes' | 'elevation' | 'square' | 'variant'
 >;
 
 /**
