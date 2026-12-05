@@ -122,6 +122,7 @@ const Stepper = React.forwardRef(function Stepper(inProps, ref) {
     nonLinear = false,
     orientation = 'horizontal',
     square,
+    variant,
     ...other
   } = props;
 
