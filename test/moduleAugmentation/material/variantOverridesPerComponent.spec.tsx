@@ -3,6 +3,8 @@ import Paper from '@mui/material/Paper';
 import Card from '@mui/material/Card';
 import Accordion from '@mui/material/Accordion';
 import AppBar from '@mui/material/AppBar';
+import SnackbarContent from '@mui/material/SnackbarContent';
+import Stepper from '@mui/material/Stepper';
 import { createTheme } from '@mui/material/styles';
 
 declare module '@mui/material/Paper' {
@@ -29,6 +31,18 @@ declare module '@mui/material/AppBar' {
   }
 }
 
+declare module '@mui/material/SnackbarContent' {
+  interface SnackbarContentPropsVariantOverrides {
+    snackbarContentOnly: true;
+  }
+}
+
+declare module '@mui/material/Stepper' {
+  interface StepperPropsVariantOverrides {
+    stepperOnly: true;
+  }
+}
+
 createTheme({
   components: {
     MuiCard: {
@@ -39,6 +53,12 @@ createTheme({
     },
     MuiAppBar: {
       variants: [{ props: { variant: 'appBarOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiSnackbarContent: {
+      variants: [{ props: { variant: 'snackbarContentOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiStepper: {
+      variants: [{ props: { variant: 'stepperOnly' }, style: { borderWidth: 2 } }],
     },
   },
 });
@@ -60,3 +80,15 @@ createTheme({
 <AppBar variant="outlined" />;
 // @ts-expect-error an AppBar-only variant must not reach Paper
 <Paper variant="appBarOnly" />;
+
+<SnackbarContent variant="snackbarContentOnly" />;
+<SnackbarContent variant="paperShared" />;
+<SnackbarContent variant="outlined" />;
+// @ts-expect-error a SnackbarContent-only variant must not reach Paper
+<Paper variant="snackbarContentOnly" />;
+
+<Stepper variant="stepperOnly" />;
+<Stepper variant="paperShared" />;
+<Stepper variant="outlined" />;
+// @ts-expect-error a Stepper-only variant must not reach Paper
+<Paper variant="stepperOnly" />;

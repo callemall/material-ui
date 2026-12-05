@@ -19,7 +19,8 @@
     "orientation": { "description": "The component orientation (layout flow direction)." },
     "sx": {
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
-    }
+    },
+    "variant": { "description": "The variant to use." }
   },
   "classDescriptions": {
     "alternativeLabel": {
