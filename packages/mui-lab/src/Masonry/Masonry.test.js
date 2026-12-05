@@ -15,6 +15,16 @@ import describeConformance from '../../test/describeConformance';
 describe('<Masonry />', () => {
   const { render } = createRenderer();
 
+  const pause = (timeout) =>
+    act(
+      async () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve();
+          }, timeout);
+        }),
+    );
+
   describeConformance(
     <Masonry>
       <div />
@@ -154,6 +164,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           margin: `calc(${theme.spacing(spacing)} / 2)`,
           width: `calc(${(100 / columns).toFixed(2)}% - ${theme.spacing(spacing)})`,
         },
@@ -182,6 +193,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           width: `calc(${(100 / columns).toFixed(2)}% - 0px)`,
         },
         [`@media (min-width:${theme.breakpoints.values.xs}px)`]: {
@@ -231,6 +243,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           margin: `calc(${theme.spacing(spacing)} / 2)`,
         },
         margin: `calc(0px - (${theme.spacing(spacing)} / 2))`,
@@ -277,6 +290,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           margin: `calc(${theme.spacing(defaultSpacing)} / 2)`,
           width: `calc(${(100 / defaultColumns).toFixed(2)}% - ${theme.spacing(defaultSpacing)})`,
           '&:nth-of-type(4n+1)': { order: 1 },
@@ -345,6 +359,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           margin: `calc(${theme.spacing(spacing)} / 2)`,
         },
         margin: `calc(0px - (${theme.spacing(spacing)} / 2))`,
@@ -389,6 +404,7 @@ describe('<Masonry />', () => {
         boxSizing: 'border-box',
         '& > *': {
           boxSizing: 'border-box',
+          order: 9999,
           width: `calc(${(100 / columns).toFixed(2)}% - 0px)`,
         },
         [`@media (min-width:${theme.breakpoints.values.xs}px)`]: {
@@ -444,16 +460,6 @@ describe('<Masonry />', () => {
   });
 
   describe('prop: sequential', () => {
-    const pause = (timeout) =>
-      act(
-        async () =>
-          new Promise((resolve) => {
-            setTimeout(() => {
-              resolve();
-            }, timeout);
-          }),
-      );
-
     // only run on browser
     it.skipIf(isJsdom())('should place children in sequential order', async function test() {
       render(
@@ -471,6 +477,41 @@ describe('<Masonry />', () => {
       expect(window.getComputedStyle(child1).order).to.equal(`1`);
       expect(window.getComputedStyle(child2).order).to.equal(`2`);
       expect(window.getComputedStyle(child3).order).to.equal(`1`);
+    });
+  });
+
+  describe('scroll position', () => {
+    // only run on browser
+    it.skipIf(isJsdom())('should not change when children are appended', async function test() {
+      const heights = [150, 30, 90, 70, 110, 150, 130, 80, 50, 90];
+      function Test({ count }) {
+        return (
+          <div>
+            <div style={{ height: 50 }} />
+            <Masonry columns={2} spacing={2}>
+              {Array.from({ length: count }, (_, index) => (
+                <div key={index} style={{ height: heights[index % heights.length] }} />
+              ))}
+            </Masonry>
+            <div style={{ height: 40 }} />
+          </div>
+        );
+      }
+      const { setProps } = render(<Test count={20} />);
+      await pause(400);
+
+      // The second append is the one that used to move the window in Firefox.
+      for (const count of [30, 40]) {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const { scrollY } = window;
+        expect(scrollY).to.be.greaterThan(0);
+
+        setProps({ count });
+        // eslint-disable-next-line no-await-in-loop
+        await pause(400);
+
+        expect(window.scrollY).to.equal(scrollY);
+      }
     });
   });
 });
