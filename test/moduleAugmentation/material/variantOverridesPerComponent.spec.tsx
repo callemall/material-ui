@@ -5,6 +5,8 @@ import Accordion from '@mui/material/Accordion';
 import AppBar from '@mui/material/AppBar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import Stepper from '@mui/material/Stepper';
+import TableCell from '@mui/material/TableCell';
+import TablePagination from '@mui/material/TablePagination';
 import { createTheme } from '@mui/material/styles';
 
 declare module '@mui/material/Paper' {
@@ -43,6 +45,18 @@ declare module '@mui/material/Stepper' {
   }
 }
 
+declare module '@mui/material/TableCell' {
+  interface TableCellPropsVariantOverrides {
+    tableCellShared: true;
+  }
+}
+
+declare module '@mui/material/TablePagination' {
+  interface TablePaginationPropsVariantOverrides {
+    tablePaginationOnly: true;
+  }
+}
+
 createTheme({
   components: {
     MuiCard: {
@@ -59,6 +73,9 @@ createTheme({
     },
     MuiStepper: {
       variants: [{ props: { variant: 'stepperOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiTablePagination: {
+      variants: [{ props: { variant: 'tablePaginationOnly' }, style: { borderWidth: 2 } }],
     },
   },
 });
@@ -92,3 +109,10 @@ createTheme({
 <Stepper variant="outlined" />;
 // @ts-expect-error a Stepper-only variant must not reach Paper
 <Paper variant="stepperOnly" />;
+
+const paginationProps = { count: 100, page: 0, rowsPerPage: 10, onPageChange: () => {} };
+<TablePagination {...paginationProps} variant="tablePaginationOnly" />;
+<TablePagination {...paginationProps} variant="tableCellShared" />;
+<TablePagination {...paginationProps} variant="footer" />;
+// @ts-expect-error a TablePagination-only variant must not reach TableCell
+<TableCell variant="tablePaginationOnly" />;

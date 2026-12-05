@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
+import { OverridableStringUnion } from '@mui/types';
 import { Theme } from '../styles';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import {
@@ -153,7 +154,9 @@ export type TablePaginationSlotsAndSlotProps = CreateSlotsAndSlotProps<
  */
 export type TablePaginationBaseProps = Omit<TableCellProps, 'classes' | 'component' | 'children'>;
 
-export interface TablePaginationOwnProps extends TablePaginationBaseProps {
+export interface TablePaginationPropsVariantOverrides {}
+
+export interface TablePaginationOwnProps extends Omit<TablePaginationBaseProps, 'variant'> {
   /**
    * The component used for displaying the actions.
    * Either a string to use a HTML element or a component.
@@ -249,6 +252,16 @@ export interface TablePaginationOwnProps extends TablePaginationBaseProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
+  /**
+   * Specify the cell type.
+   * The prop defaults to the value inherited from the parent TableFooter component.
+   */
+  variant?:
+    | OverridableStringUnion<
+        NonNullable<TableCellProps['variant']>,
+        TablePaginationPropsVariantOverrides
+      >
+    | undefined;
 }
 
 export interface TablePaginationOwnerState extends TablePaginationOwnProps {}
