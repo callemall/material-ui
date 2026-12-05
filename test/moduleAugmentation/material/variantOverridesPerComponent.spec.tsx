@@ -62,6 +62,21 @@ createTheme({
     MuiCard: {
       variants: [{ props: { variant: 'cardOnly' }, style: { borderWidth: 2 } }],
     },
+    MuiAccordion: {
+      variants: [{ props: { variant: 'accordionOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiAppBar: {
+      variants: [{ props: { variant: 'appBarOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiSnackbarContent: {
+      variants: [{ props: { variant: 'snackbarContentOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiStepper: {
+      variants: [{ props: { variant: 'stepperOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiTablePagination: {
+      variants: [{ props: { variant: 'tablePaginationOnly' }, style: { borderWidth: 2 } }],
+    },
   },
 });
 
@@ -74,6 +89,8 @@ createTheme({
 <Accordion variant="paperShared">content</Accordion>;
 // @ts-expect-error an Accordion-only variant must not reach Paper
 <Paper variant="accordionOnly" />;
+// @ts-expect-error an Accordion-only variant must not reach Card
+<Card variant="accordionOnly" />;
 
 <AppBar variant="appBarOnly" />;
 <AppBar variant="paperShared" />;
