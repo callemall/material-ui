@@ -274,6 +274,18 @@ describe('<Stepper />', () => {
     expect(stepper).to.have.class(classes.nonLinear);
   });
 
+  it('should not forward the variant prop to the DOM', () => {
+    const { container } = render(
+      <Stepper variant="outlined">
+        <Step />
+      </Stepper>,
+    );
+
+    const stepper = container.querySelector(`.${classes.root}`);
+    expect(stepper).to.have.tagName('ol');
+    expect(stepper).not.to.have.attribute('variant');
+  });
+
   it('should render a tablist when at least one step is a StepButton', () => {
     const { container } = render(
       <Stepper activeStep={0}>
