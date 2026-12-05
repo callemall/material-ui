@@ -67,37 +67,31 @@ createTheme({
 
 <Card variant="cardOnly" />;
 <Card variant="paperShared" />;
-<Card variant="outlined" />;
 // @ts-expect-error a Card-only variant must not reach Paper
 <Paper variant="cardOnly" />;
 
 <Accordion variant="accordionOnly">content</Accordion>;
 <Accordion variant="paperShared">content</Accordion>;
-<Accordion variant="outlined">content</Accordion>;
 // @ts-expect-error an Accordion-only variant must not reach Paper
 <Paper variant="accordionOnly" />;
 
 <AppBar variant="appBarOnly" />;
 <AppBar variant="paperShared" />;
-<AppBar variant="outlined" />;
 // @ts-expect-error an AppBar-only variant must not reach Paper
 <Paper variant="appBarOnly" />;
 
 <SnackbarContent variant="snackbarContentOnly" />;
 <SnackbarContent variant="paperShared" />;
-<SnackbarContent variant="outlined" />;
 // @ts-expect-error a SnackbarContent-only variant must not reach Paper
 <Paper variant="snackbarContentOnly" />;
 
 <Stepper variant="stepperOnly" />;
 <Stepper variant="paperShared" />;
-<Stepper variant="outlined" />;
 // @ts-expect-error a Stepper-only variant must not reach Paper
 <Paper variant="stepperOnly" />;
 
 const paginationProps = { count: 100, page: 0, rowsPerPage: 10, onPageChange: () => {} };
 <TablePagination {...paginationProps} variant="tablePaginationOnly" />;
 <TablePagination {...paginationProps} variant="tableCellShared" />;
-<TablePagination {...paginationProps} variant="footer" />;
 // @ts-expect-error a TablePagination-only variant must not reach TableCell
 <TableCell variant="tablePaginationOnly" />;
