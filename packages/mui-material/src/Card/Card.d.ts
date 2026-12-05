@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
-import { DistributiveOmit } from '@mui/types';
+import { DistributiveOmit, OverridableStringUnion } from '@mui/types';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { Theme } from '../styles';
 import { PaperOwnProps } from '../Paper';
@@ -9,7 +9,9 @@ import { CardClasses } from './cardClasses';
 // TODO: v6 remove this interface, it is not used
 export interface CardPropsColorOverrides {}
 
-export interface CardOwnProps extends DistributiveOmit<PaperOwnProps, 'classes'> {
+export interface CardPropsVariantOverrides {}
+
+export interface CardOwnProps extends DistributiveOmit<PaperOwnProps, 'classes' | 'variant'> {
   /**
    * Override or extend the styles applied to the component.
    */
@@ -23,6 +25,13 @@ export interface CardOwnProps extends DistributiveOmit<PaperOwnProps, 'classes'>
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
+  /**
+   * The variant to use.
+   * @default 'elevation'
+   */
+  variant?:
+    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, CardPropsVariantOverrides>
+    | undefined;
 }
 
 export interface CardTypeMap<
