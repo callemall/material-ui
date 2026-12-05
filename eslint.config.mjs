@@ -14,6 +14,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'url';
 import { lintJavascriptDemoFocus } from '@mui/internal-docs-infra/pipeline/lintJavascriptDemoFocus';
 import remarkConfig from './.remarkrc.mjs';
+import requireMinifyError from './scripts/eslint/requireMinifyError.mjs';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -340,6 +341,24 @@ export default defineConfig(
     ignores: ['**/*.d.ts', '**/*.spec.*'],
     rules: {
       'mui/material-ui-name-matches-component-name': 'error',
+    },
+  },
+  {
+    files: [`packages/*/src/**/*${EXTENSION_TS}`],
+    ignores: [
+      '**/*.spec.*',
+      '**/*.test.*',
+      // Skipped by `pnpm extract-error-codes`.
+      'packages/mui-codemod/**',
+      'packages/mui-core-downloads-tracker/**',
+      'packages/mui-envinfo/**',
+      'packages/mui-icons-material/**',
+    ],
+    plugins: {
+      'material-ui-local': { rules: { 'require-minify-error': requireMinifyError } },
+    },
+    rules: {
+      'material-ui-local/require-minify-error': 'error',
     },
   },
   {

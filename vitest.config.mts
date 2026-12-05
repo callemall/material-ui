@@ -12,6 +12,12 @@ const NODE_TESTS = [
       include: ['test/moduleAugmentation/*.test.ts'],
     },
   },
+  {
+    test: {
+      name: 'node:eslint-rules',
+      include: ['scripts/eslint/*.test.mjs'],
+    },
+  },
 ];
 
 function getProjects() {
