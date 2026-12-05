@@ -137,21 +137,24 @@ describe.skipIf(isJsdom())('DemoContent source visibility', () => {
     };
   });
 
-  it('renders a ready source input without focusing or remounting the preview', async () => {
+  it('mounts the source editor on interaction without remounting the preview', async () => {
     const { container } = render(<Demo initialView="expanded" />);
     const preview = screen.getByRole('button', { name: 'Count 0' });
-    const editor = screen.getByRole('textbox');
 
-    expect(editor).not.toBe(document.activeElement);
+    // An eagerly mounted editor repaints the visible source after load and becomes LCP.
+    expect(container.querySelector('textarea')).toBe(null);
 
     // eslint-disable-next-line testing-library/no-unnecessary-act -- Vitest browser actions do not wrap React updates.
     await act(async () => {
       await userEvent.click(preview);
     });
 
-    expect(container.querySelector('textarea')).toBe(editor);
+    expect(container.querySelector('textarea')).toBe(null);
     expect(screen.getByRole('button', { name: 'Count 1' })).toBe(preview);
-    expect(editor).not.toBe(document.activeElement);
+
+    await activateEditor();
+
+    expect(screen.getByRole('button', { name: 'Count 1' })).toBe(preview);
   });
 
   it('preserves the preview instance and state across source toggles', async () => {
