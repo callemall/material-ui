@@ -182,6 +182,10 @@ export function generatePropTypes(
       return `${importedName}.any`;
     }
 
+    if (propType.type === 'UndefinedNode') {
+      return `${importedName}.any`;
+    }
+
     if (propType.type === 'ElementNode') {
       return `${importedName}.${propType.elementType}`;
     }
@@ -283,8 +287,9 @@ export function generatePropTypes(
         .reduce((prev, curr) => `${prev},${curr}`)}])${isOptional ? '' : '.isRequired'}`;
     }
 
+    const unhandledPropType: never = propType;
     throw new Error(
-      `Nothing to handle node of type "${propType.type}" in "${context.propTypeDefinition.name}"`,
+      `Nothing to handle node of type "${(unhandledPropType as PropType).type}" in "${context.propTypeDefinition.name}"`,
     );
   }
 
@@ -300,6 +305,8 @@ export function generatePropTypes(
     } else if (propTypeDefinition.propType.type === 'UnionNode') {
       // union generator decides
       isRequired = undefined;
+    } else if (propTypeDefinition.propType.type === 'UndefinedNode') {
+      isRequired = false;
     }
 
     const validatorSource = reconcilePropTypes(
