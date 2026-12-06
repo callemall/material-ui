@@ -280,11 +280,10 @@ Stepper.propTypes /* remove-proptypes */ = {
   ]),
   /**
    * The variant to use.
-   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
-   * Use it to match custom variants in the theme.
+   * Stepper has no built-in variants. Add values with `StepperPropsVariantOverrides`
+   * and style them with the theme `variants`.
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */
-    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */.string,
 };
 
 export default Stepper;

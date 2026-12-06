@@ -276,7 +276,8 @@ describe('<Stepper />', () => {
 
   it('should not forward the Paper props to the DOM', () => {
     const { container } = render(
-      <Stepper variant="outlined" elevation={3} square>
+      // @ts-expect-error a custom variant needs module augmentation to type-check
+      <Stepper variant="custom" elevation={3} square>
         <Step />
       </Stepper>,
     );

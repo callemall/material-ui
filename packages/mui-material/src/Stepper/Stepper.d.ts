@@ -3,7 +3,7 @@ import { SxProps } from '@mui/system';
 import { OverridableStringUnion } from '@mui/types';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { Theme } from '../styles';
-import { PaperOwnProps, PaperProps } from '../Paper';
+import { PaperProps } from '../Paper';
 import { StepperClasses } from './stepperClasses';
 
 export type Orientation = 'horizontal' | 'vertical';
@@ -54,12 +54,10 @@ export interface StepperOwnProps extends Pick<PaperProps, 'elevation' | 'square'
   sx?: SxProps<Theme> | undefined;
   /**
    * The variant to use.
-   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
-   * Use it to match custom variants in the theme.
+   * Stepper has no built-in variants. Add values with `StepperPropsVariantOverrides`
+   * and style them with the theme `variants`.
    */
-  variant?:
-    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, StepperPropsVariantOverrides>
-    | undefined;
+  variant?: OverridableStringUnion<never, StepperPropsVariantOverrides> | undefined;
 }
 
 export interface StepperTypeMap<

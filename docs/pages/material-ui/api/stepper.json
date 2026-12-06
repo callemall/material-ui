@@ -18,12 +18,7 @@
       },
       "additionalInfo": { "sx": true }
     },
-    "variant": {
-      "type": {
-        "name": "union",
-        "description": "'elevation'<br>&#124;&nbsp;'outlined'<br>&#124;&nbsp;string"
-      }
-    }
+    "variant": { "type": { "name": "string" } }
   },
   "name": "Stepper",
   "imports": [

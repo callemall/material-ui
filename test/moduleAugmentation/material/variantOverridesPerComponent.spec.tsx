@@ -103,7 +103,10 @@ createTheme({
 <Paper variant="snackbarContentOnly" />;
 
 <Stepper variant="stepperOnly" />;
+// @ts-expect-error Stepper doesn't render a Paper, so Paper variants are not valid
 <Stepper variant="paperShared" />;
+// @ts-expect-error Stepper has no built-in variants
+<Stepper variant="outlined" />;
 // @ts-expect-error a Stepper-only variant must not reach Paper
 <Paper variant="stepperOnly" />;
 
