@@ -2,6 +2,7 @@ import * as React from 'react';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Avatar from '@mui/material/Avatar';
+import IconImage from '@mui/internal-core-docs/IconImage';
 
 const QUOTES = [
   // Using current Testimonials as placeholders just to visualize
@@ -60,13 +61,7 @@ const QUOTES = [
       name: 'Joona Rahko',
       role: 'Staff Software Engineer',
       company: (
-        <img
-          src="/static/branding/companies/unity-blue.svg"
-          width="56"
-          height="21"
-          alt="Unity logo"
-          loading="lazy"
-        />
+        <IconImage name="companies/unity" alt="Unity logo" width={62} height={21} loading="lazy" />
       ),
       gridArea: 'three',
     },

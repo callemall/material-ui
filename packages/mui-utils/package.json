@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.7",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/react-is": "19.3.0",
     "@types/sinon": "22.0.2",

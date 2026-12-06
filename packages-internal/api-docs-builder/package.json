@@ -15,9 +15,9 @@
     "directory": "packages-internal/api-docs-builder"
   },
   "dependencies": {
-    "@babel/core": "^8.1.2",
+    "@babel/core": "^8.1.4",
     "@babel/preset-typescript": "^8.0.7",
-    "@babel/traverse": "^8.1.2",
+    "@babel/traverse": "^8.1.4",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-markdown": "workspace:^",
     "@typescript/typescript6": "^6.0.2",

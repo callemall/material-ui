@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["*.ts"],
+  "include": ["*.ts", "syncCareers.mts"],
   "compilerOptions": {
     "allowJs": true,
     "isolatedModules": true,
