@@ -274,6 +274,19 @@ describe('<Stepper />', () => {
     expect(stepper).to.have.class(classes.nonLinear);
   });
 
+  it('should not forward elevation and square to the DOM', () => {
+    const { container } = render(
+      <Stepper elevation={3} square>
+        <Step />
+      </Stepper>,
+    );
+
+    const stepper = container.querySelector(`.${classes.root}`);
+    expect(stepper).to.have.tagName('ol');
+    expect(stepper).not.to.have.attribute('elevation');
+    expect(stepper).not.to.have.attribute('square');
+  });
+
   it('should render a tablist when at least one step is a StepButton', () => {
     const { container } = render(
       <Stepper activeStep={0}>
