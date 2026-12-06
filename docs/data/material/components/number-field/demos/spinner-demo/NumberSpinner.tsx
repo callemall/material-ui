@@ -138,7 +138,7 @@ export default function NumberSpinner({
                 // MUI reserves -5px here for a floating label. This component
                 // renders a static label above the field, so align the outline
                 // with the row top and keep its height equal to the buttons.
-                "&.MuiOutlinedInput-notchedOutline": {
+                "& .MuiOutlinedInput-notchedOutline": {
                   top: 0,
                   // OutlinedInput still renders a <legend> even without a
                   // floating label. It pushes the painted top border down by
