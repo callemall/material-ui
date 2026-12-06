@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import * as React from 'react';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
 import useLocalStorageState from './useLocalStorageState';
@@ -116,5 +116,49 @@ describe('useLocalStorageState', () => {
 
     expect(screen.getByTestId('value')).to.have.text('local');
     expect(window.localStorage.getItem(STORAGE_KEY)).to.equal(null);
+  });
+
+  describe('when reading window.localStorage throws', () => {
+    // Browsers throw a SecurityError on access when site data is blocked.
+    let originalDescriptor: PropertyDescriptor | undefined;
+
+    beforeEach(() => {
+      originalDescriptor = Object.getOwnPropertyDescriptor(window, 'localStorage');
+      Object.defineProperty(window, 'localStorage', {
+        get() {
+          throw new DOMException('Access is denied for this document.', 'SecurityError');
+        },
+        configurable: true,
+      });
+    });
+
+    afterEach(() => {
+      if (originalDescriptor) {
+        Object.defineProperty(window, 'localStorage', originalDescriptor);
+      } else {
+        delete (window as { localStorage?: Storage }).localStorage;
+      }
+    });
+
+    [STORAGE_KEY, null].forEach((storageKey) => {
+      it(`keeps the value in React state with key ${storageKey === null ? 'null' : 'set'}`, () => {
+        const setValueRef = React.createRef<SetValue>();
+        render(
+          <TestComponent
+            storageKey={storageKey}
+            initialValue="initial"
+            setValueRef={setValueRef}
+          />,
+        );
+
+        expect(screen.getByTestId('value')).to.have.text('initial');
+
+        act(() => {
+          setValueRef.current!('local');
+        });
+
+        expect(screen.getByTestId('value')).to.have.text('local');
+      });
+    });
   });
 });
