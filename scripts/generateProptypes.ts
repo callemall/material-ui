@@ -128,7 +128,6 @@ const ignoreExternalDocumentation: Record<string, readonly string[]> = {
   Menu: ['PaperProps'],
   MenuItem: ['disabled'],
   Slide: transitionCallbacks,
-  Stepper: ['elevation', 'square'],
   SwipeableDrawer: ['anchor', 'hideBackdrop', 'ModalProps', 'PaperProps', 'variant'],
   TextField: ['hiddenLabel', 'onBlur', 'onFocus'],
   Zoom: transitionCallbacks,
