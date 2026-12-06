@@ -276,7 +276,8 @@ describe('<Stepper />', () => {
 
   it('should not forward the variant prop to the DOM', () => {
     const { container } = render(
-      <Stepper variant="outlined">
+      // @ts-expect-error a custom variant needs module augmentation to type-check
+      <Stepper variant="custom">
         <Step />
       </Stepper>,
     );
