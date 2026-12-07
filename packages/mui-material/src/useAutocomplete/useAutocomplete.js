@@ -950,11 +950,15 @@ function useAutocomplete(props) {
       handleClose(event, 'toggleInput');
     }
 
+    if (focusedItem === -1 && direction === 'next') {
+      return;
+    }
+
     let nextItem = focusedItem;
 
     // When moving focus from the input to tags with ArrowLeft,
     // always jump to the last tag (if any) from the input.
-    if (focusedItem === -1 && direction === 'previous') {
+    if (focusedItem === -1) {
       nextItem = value.length - 1;
       // In freeSolo, clear any draft text so it doesn't "come back" later.
       if (freeSolo && inputValue !== '') {
