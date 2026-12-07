@@ -29,7 +29,7 @@ The majority of our work is asynchronous, and we rely on written communication t
 We're radically transparent: a lot of our work happens in public.
 Each contributor has the freedom to decide how and when they work, and that work is primarily self-directed: it's your responsibility to define and complete your own tasks in a timely manner.
 
-For additional details about the culture, you can check our [careers](https://mui.com/careers/) and [about](https://mui.com/about/) pages and also our [public Handbook](https://mui-org.notion.site).
+For additional details about the culture, you can check our [careers](https://mui.com/careers/) and [about](https://mui.com/about/) pages and also our [public Handbook](https://mui-org.notion.site/).
 
 ## Why we're hiring
 
@@ -45,9 +45,11 @@ We need talented people to keep up with the demands of our exigent community!
 ### Why this is interesting
 
 You will operate at the intersection of business, revenue, system design (for example, AI), strategy, and organization design.
+
 You won't manage processes—you will lead a team that builds scalable foundations, untangles complex cross-functional friction (across Finance, Marketing, Product, Sales, People, and Engineering), and incubates new capabilities (like RevOps or internal tooling migrations) from 0 to 1.
 
 So overall, if you love first-principles problem-solving, messy problems with no instruction manual, data, obsessing over operational details, and most importantly, taking ownership of the systems that make it possible for the organization to locally reverse entropy, so the organization can grow as fast as its product, this role was designed for you.
+
 The role also offers large autonomy and high strategic leverage.
 
 Note that we care deeply about precision, excellence, and deep focus on the inputs (not the outputs): "How you do anything is how you do everything."
@@ -75,13 +77,15 @@ Overall, expect the role to be 60% execution, 40% team management.
 
 ### Required
 
-- **High-agency & cross-functional judgment:** Self-directed problem solver who thrives in ambiguity and can prioritize among many opportunities. See [Manager of one](https://mui-org.notion.site/Managers-of-one-00432bb0f6cf4667ae4ce9dd4cca23d3).
+- **High-agency & cross-functional judgment:** Self-directed problem solver who thrives in ambiguity and can prioritize among many opportunities.
+  See [Manager of one](https://mui-org.notion.site/Managers-of-one-00432bb0f6cf4667ae4ce9dd4cca23d3).
 - **High conscientiousness & detail rigor:** Strong commitment to eventually reach no-defect execution; double-checks everything, maintains clean documentation, focuses on friction-free user experiences.
 - **Executive presence & business acumen:** Sound financial judgment, strong understanding of unit economics/gross margins, and the communication skills required to align senior leaders without direct line authority.
 - **First-principles analytical rigor:** Proven track record of breaking down complex, ambiguous operational problems into root causes rather than treating superficial symptoms.
 - **Hands-on data literacy & systems design:** Strong experience designing metrics, operating cadences (OKRs, WBRs/QBRs), and working alongside data/analytics engineers or tool stacks to establish single sources of truth.
 - **Strategic execution & ownership:** Demonstrated success leading cross-functional strategic projects from scratch to a stable handoff, or taking on interim functional lead roles.
-- **Relentless drive for excellence:** Follow the Boy Scout philosophy. You naturally leave every document, system, or workflow in better shape than you found it, proactively paying down operational debt.
+- **Relentless drive for excellence:** Follow the Boy Scout philosophy.
+  You naturally leave every document, system, or workflow in better shape than you found it, proactively paying down operational debt.
 
 ### Nice to have (but not required)
 
@@ -104,5 +108,3 @@ Apply anyway!
 Research shows that certain folks are less likely to apply for a role than others [unless they meet 100%](https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified) of the outlined qualifications.
 If this role excites you, we want to hear from you.
 We'd love for you to share the unique skills, passion, and experience you could bring to MUI.
-
-<!-- ## Interview process -->

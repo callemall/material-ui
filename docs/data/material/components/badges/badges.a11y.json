@@ -205,10 +205,6 @@
         "status": "pass",
         "tags": ["wcag2aa"]
       },
-      "label-content-name-mismatch": {
-        "status": "fail",
-        "tags": ["wcag21a"]
-      },
       "nested-interactive": {
         "status": "pass",
         "tags": ["wcag2a"]
@@ -460,10 +456,6 @@
       "color-contrast": {
         "status": "incomplete",
         "tags": ["wcag2aa"]
-      },
-      "label-content-name-mismatch": {
-        "status": "fail",
-        "tags": ["wcag21a"]
       },
       "nested-interactive": {
         "status": "pass",

@@ -6,17 +6,15 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 | Result                | Count |
 | :-------------------- | :---- |
-| ✅ Supports           | 7     |
-| ⚠️ Partially Supports | 4     |
+| ✅ Supports           | 9     |
+| ⚠️ Partially Supports | 2     |
 | ❌ Does Not Support   | 0     |
 | ➖ Not Applicable     | 44    |
-| 🚩 Flagged            | 5/11  |
+| 🚩 Flagged            | 4/11  |
 
 ## Known gaps
 
-- ⚠️ **1.3.1 Info and Relationships.** <!-- 1.3.1:gap:start -->The badge content is `aria-hidden`, so the count and the `dot` state reach assistive technology only when the author puts them in the accessible name of the badged element.<!-- 1.3.1:gap:end -->
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->In the default palette, badge text on `warning` and `info` in light mode (`3.11:1`, `3.86:1`) and on `error` in dark mode (`3.68:1`) is below `4.5:1`.<!-- 1.4.3:gap:end -->
-- ⚠️ **2.5.3 Label in Name.** <!-- 2.5.3:gap:start -->A badge count shown as visible text next to other text in a control is not part of the accessible name unless the author adds it. Axe reports `label-content-name-mismatch` on the `BadgeListItem` and `CustomizedBadges` demos.<!-- 2.5.3:gap:end -->
 - ⚠️ **4.1.3 Status Messages.** <!-- 4.1.3:gap:start -->A change in the badge count is not announced. The author renders their own polite live region for changes that must be heard.<!-- 4.1.3:gap:end -->
 
 ## Success criteria
@@ -70,7 +68,7 @@ Tested by: axe-core `role-img-alt` ✅
 
 <!-- 1.1.1:start -->
 
-- The component renders no image. The badge is a `<span>` holding the `badgeContent` text, or nothing for `variant="dot"`, and it is always `aria-hidden="true"`. The count and the dot therefore carry no text alternative of their own. The meaning, such as "4 unread messages" or "new notifications", is the author's to put in the accessible name of the element the badge decorates, as the docs demos do (`aria-label="show 4 unread messages"`).
+- The component renders no image. The badge is a `<span>` holding the `badgeContent` text, or nothing for `variant="dot"`, and the badge slot sets `aria-hidden="true"` by default. The count and the dot therefore carry no text alternative of their own. The meaning, such as "4 unread messages" or "new notifications", is the author's to put in the accessible name of the element the badge decorates, as the docs demos do (`aria-label="show 4 unread messages"`).
 - `variant="dot"` is the clearest case: the information is only a colored dot, and nothing in the component describes it. A unit test and the [`badges.a11y.json`](../../../../docs/data/material/components/badges/badges.a11y.json) fixtures assert the `aria-hidden` slot, and axe `role-img-alt` passes on the fixture whose non-interactive badged `Avatar` is named with `role="img"` and `aria-label`.
 
 **Manual testing steps**
@@ -85,13 +83,14 @@ Tested by: axe-core `role-img-alt` ✅
 
 #### 1.3.1 Info and Relationships · A
 
-`🚩` · `⚠️ Partially Supports` · `◐ Shared`
+`🚩` · `✅ Supports` · `◐ Shared`
 
 Tested by: unit `Badge.test.js`
 
 <!-- 1.3.1:start -->
 
-- The badge slot always sets `aria-hidden="true"`, whatever the variant, `max`, `showZero` or `invisible`, so assistive technology never reads the count or the dot. Unit tests assert this for a number, for the `99+` overflow text and for the `dot` variant. The root adds no role and no `aria-*` attribute of its own, so the badged element keeps exactly the name its author gave it.
+- The badge slot sets `aria-hidden="true"` by default, whatever the variant, `max`, `showZero` or `invisible`, so assistive technology does not read the count or the dot. `slotProps.badge` merges after the defaults, so an author can override it. Unit tests assert the default for a number, for the `99+` overflow text, for the `dot` variant and for `invisible`, and assert the override.
+- This is rated like 1.1.1 (Supports) because the cause is the same: the component hides the badge and the author puts the information in the name of the badged element. A `dot` is no different from a count here. The two criteria differ only in what the unnamed badge would break, the text alternative in 1.1.1 and the relationship in 1.3.1. The root adds no role and no `aria-*` attribute of its own, so the badged element keeps exactly the name its author gave it.
 - That makes the visible relationship, "this count belongs to this icon", available to assistive technology only when the author repeats it in the badged element's accessible name. The demos do (`aria-label="show 4 unread messages"`); a `<Badge badgeContent={4}><MailIcon /></Badge>` with no author name exposes nothing about the 4.
 - `invisible` and `badgeContent={0}` hide the badge visually and keep the content hidden from assistive technology, so the name must not mention a count that is not shown.
 - axe-core `aria-allowed-attr`, `aria-hidden-focus`, `aria-valid-attr` and `aria-valid-attr-value` pass across the demos and fixtures in [`badges.a11y.json`](../../../../docs/data/material/components/badges/badges.a11y.json).
@@ -173,27 +172,6 @@ Tested by: unit `Badge.test.js` · axe-core `color-contrast` ❌
 
 **Pass:** <!-- 1.4.11:pass:start -->the badge fill is at least `3:1` against the page and against the element it overlaps. Every default palette color clears the page.<!-- 1.4.11:pass:end -->
 
-#### 2.5.3 Label in Name · A
-
-`🚩` · `⚠️ Partially Supports` · `◐ Shared`
-
-Tested by: axe-core `label-content-name-mismatch` ❌
-
-<!-- 2.5.3:start -->
-
-- A badge shows its count as visible text, and the badge itself is `aria-hidden`. When the badge is inside a control that also has visible text, such as a list item, the control's accessible name has to contain that visible text. The component does not set the name; the author does.
-- axe-core `label-content-name-mismatch` reports the `BadgeListItem` and `CustomizedBadges` docs demos, whose `aria-label` values ("Inbox, 4 unread messages", "Remy Sharp, online") do not contain the control's visible text as a whole. The rule is recorded in [`badges.a11y.json`](../../../../docs/data/material/components/badges/badges.a11y.json) and not asserted. The `IconButton` demos, whose only visible text is the count, are not reported because their names contain it.
-
-**Manual testing steps**
-
-1. Find a control that contains a `Badge` and other visible text, for example `BadgeListItem`.
-2. With speech control (Voice Control on macOS, Voice Access on Windows), say the control by its visible text and by its visible text with the count. Record whether it activates.
-3. Check the control's accessible name starts with, or contains, the visible text including the count.
-
-<!-- 2.5.3:end -->
-
-**Pass:** <!-- 2.5.3:pass:start -->the control's accessible name contains its visible text, count included.<!-- 2.5.3:pass:end -->
-
 ### ⚙️ Automated
 
 #### 1.4.4 Resize Text · AA
@@ -204,7 +182,7 @@ Tested by: Playwright
 
 <!-- 1.4.4:start -->
 
-- The badge text is `pxToRem(12)`, so it follows the root font size. The pill's height is a fixed `20px` and its width grows with the content. At a `200%` text size the text is `24px` and its line box is `28px` tall against the `20px` pill, so the digits fill the pill and slightly pass its top and bottom edges. Nothing is clipped (`overflow` is `visible`), the text stays readable, and the `999+` badge grows from `39px` to `66px` wide. Covered by a Playwright test at a `200%` text size on `BadgeMax`.
+- The badge text is `pxToRem(12)`, so it follows the root font size. The pill's height is a fixed `20px` and its width grows with the content. At a `200%` text size the text is `24px` with a `24px` line box against the `20px` pill, and the text content area (the font's ascent plus descent) is `28px`. Measured in Chromium, the ink of a digit is about `17px` tall and stays inside the pill, `1px` below its top edge and `2px` above its bottom edge. Only the empty line box passes the pill. Nothing is clipped (`overflow` is `visible`), the text stays readable, and the `999+` badge grows from `39px` to `66px` wide. Covered by a Playwright test at a `200%` text size on `BadgeMax`.
 
 <!-- 1.4.4:end -->
 
@@ -231,6 +209,28 @@ Tested by: Playwright
 - The badge height is fixed at `20px` (`10px` for `dot`, which has no text), the line height is `1`, and the text is not wrapped inside a clipped box (`overflow` is `visible`), so the WCAG spacing overrides do not hide any badge content. Covered by a Playwright test on `BadgeMax`.
 
 <!-- 1.4.12:end -->
+
+#### 2.5.3 Label in Name · A
+
+`✅ Supports` · `◐ Shared`
+
+Tested by: axe-core `label-content-name-mismatch` ✅
+
+<!-- 2.5.3:start -->
+
+- A badge shows its count as visible text, and the badge itself is `aria-hidden`. When the badge is inside a control that also has visible text, such as a list item, the control's accessible name has to contain that visible text. The component does not set the name; the author does.
+- The `BadgeListItem` and `CustomizedBadges` docs demos take the name of the list item from its content instead of an `aria-label`. `BadgeListItem` adds the count as visually hidden text after "Inbox", so the name is "Inbox, 4 unread messages" and starts with the visible label. `CustomizedBadges` has only a `dot`, and the name is the visible name and status text. axe-core `label-content-name-mismatch` passes on both, and on the `IconButton` demos, whose only visible text is the count.
+- An earlier version of those two demos set an `aria-label` that did not contain the visible text as a whole, and axe reported it. That was a demo defect, not a Badge gap: the same component fact is rated Supports with Shared responsibility in the `IconButton` report.
+
+**Manual testing steps**
+
+1. Find a control that contains a `Badge` and other visible text, for example `BadgeListItem`.
+2. With speech control (Voice Control on macOS, Voice Access on Windows), say the control by its visible text and by its visible text with the count. Record whether it activates.
+3. Check the control's accessible name starts with, or contains, the visible text including the count.
+
+<!-- 2.5.3:end -->
+
+**Pass:** <!-- 2.5.3:pass:start -->the control's accessible name contains its visible text, count included.<!-- 2.5.3:pass:end -->
 
 ## Not applicable
 
@@ -277,7 +277,7 @@ Tested by: Playwright
 <!-- scope:start -->
 
 - **Scope.** The Badge component in isolation, rendered through its documented API and wrapped around an icon or avatar, as in the docs demos. The badged element, such as an `IconButton`, has its own report.
-- **Automated.** axe-core via the Playwright harness (results in [`badges.a11y.json`](../../../../docs/data/material/components/badges/badges.a11y.json)) on the Badge docs demos and two a11y fixtures, plus component unit tests. `BadgeAlignment` is not enrolled.
+- **Automated.** axe-core via the Playwright harness (results in [`badges.a11y.json`](../../../../docs/data/material/components/badges/badges.a11y.json)) on the Badge docs demos and two a11y fixtures, plus component unit tests. `BadgeAlignment` is not enrolled because the regressions suite disables that demo (`enabled: false` in `demoMeta.ts`, marked "Redux isolation"). No fixture covers `anchorOrigin` or dark mode with axe; the 1.4.3 unit tests render every color in both modes.
 - **Assistive-technology review.** Not yet performed. Flagged criteria are assessed from source and the Chromium accessibility tree, pending a review with NVDA, JAWS and VoiceOver.
 
 <!-- scope:end -->

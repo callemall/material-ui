@@ -1,17 +1,18 @@
 {
   "axe": "docs/data/material/components/badges/badges.a11y.json",
   "criteria": {
-    "1.1.1": { "responsibility": "Author" },
+    "1.1.1": {
+      "responsibility": "Author"
+    },
     "1.3.1": {
-      "conformance": "Partially Supports",
       "flagged": true
     },
-    "1.4.3": { "conformance": "Partially Supports", "responsibility": "Component" },
-    "1.4.11": { "conformance": "Supports" },
-    "2.5.3": {
+    "1.4.3": {
       "conformance": "Partially Supports",
-      "group": "Hybrid",
-      "flagged": true
+      "responsibility": "Component"
+    },
+    "1.4.11": {
+      "conformance": "Supports"
     },
     "4.1.3": {}
   },

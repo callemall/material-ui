@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as React from 'react';
-import { createRenderer, screen } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import Badge, { badgeClasses as classes } from '@mui/material/Badge';
-import { createTheme, getContrastRatio } from '@mui/material/styles';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
+import { contrastRatio, WCAG_MINIMUM_RATIO } from '../../test/contrast';
+import { FAILING_PALETTE_COLORS, PALETTE_CONTRAST_COLORS } from '../../test/contrastContract';
 
 function findBadgeRoot(container) {
   return container.firstChild;
@@ -428,6 +430,31 @@ describe('<Badge />', () => {
         expect(dot.querySelector(`.${classes.badge}`)).to.have.text('');
       });
 
+      it('keeps the content hidden when the badge is invisible', () => {
+        const { container } = render(
+          <Badge badgeContent={4} invisible>
+            <span />
+          </Badge>,
+        );
+        const badge = container.querySelector(`.${classes.badge}`);
+
+        expect(badge).to.have.class(classes.invisible);
+        expect(badge).to.have.attribute('aria-hidden', 'true');
+      });
+
+      it('lets the author override aria-hidden through slotProps.badge', () => {
+        const { container } = render(
+          <Badge badgeContent={4} slotProps={{ badge: { 'aria-hidden': false } }}>
+            <span />
+          </Badge>,
+        );
+
+        expect(container.querySelector(`.${classes.badge}`)).to.have.attribute(
+          'aria-hidden',
+          'false',
+        );
+      });
+
       it('adds no role or accessible name of its own', () => {
         const { container } = render(
           <Badge badgeContent={4}>
@@ -440,6 +467,19 @@ describe('<Badge />', () => {
         expect(root.getAttributeNames().filter((name) => name.startsWith('aria-'))).to.deep.equal(
           [],
         );
+      });
+
+      it('keeps the count out of a name taken from content', () => {
+        render(
+          <button type="button">
+            <Badge badgeContent={4}>
+              <span>Mail</span>
+            </Badge>
+          </button>,
+        );
+
+        // A string name matches the whole name, so this fails if the count joins it.
+        expect(screen.getByRole('button', { name: 'Mail' })).not.to.equal(null);
       });
 
       it('leaves the author-supplied name of the badged element as the only name', () => {
@@ -456,21 +496,36 @@ describe('<Badge />', () => {
     });
 
     describe('1.4.3 Contrast (Minimum)', () => {
-      it('pins the default palette badge colors below 4.5:1', () => {
-        const colors = ['primary', 'secondary', 'error', 'warning', 'info', 'success'];
-        const below = [];
-        ['light', 'dark'].forEach((mode) => {
-          const { palette } = createTheme({ palette: { mode } });
-          colors.forEach((color) => {
-            if (getContrastRatio(palette[color].contrastText, palette[color].main) < 4.5) {
-              below.push(`${color} ${mode}`);
-            }
-          });
-        });
+      /** The palette colors whose badge text falls short of 4.5:1 in a color mode. */
+      function failingColors(mode) {
+        const { container } = render(
+          <ThemeProvider theme={createTheme({ palette: { mode } })}>
+            {PALETTE_CONTRAST_COLORS.map((color) => (
+              <Badge key={color} color={color} badgeContent={4}>
+                <span />
+              </Badge>
+            ))}
+          </ThemeProvider>,
+        );
+        const badges = container.querySelectorAll(`.${classes.badge}`);
 
-        // The badge text is 12px at weight 500, so it needs 4.5:1. Update the
-        // report's 1.4.3 gap when this list changes.
-        expect(below).to.deep.equal(['warning light', 'info light', 'error dark']);
+        // The badge text is 12px at weight 500, so it needs 4.5:1.
+        return PALETTE_CONTRAST_COLORS.filter((color, index) => {
+          const { color: textColor, backgroundColor } = window.getComputedStyle(badges[index]);
+          return contrastRatio(textColor, backgroundColor) < WCAG_MINIMUM_RATIO.normalText;
+        });
+      }
+
+      it.skipIf(isJsdom())(
+        'light badge text falls short of 4.5:1 only in the documented colors',
+        () => {
+          expect(failingColors('light')).to.deep.equal([...FAILING_PALETTE_COLORS]);
+        },
+      );
+
+      // When this changes, update Badge/accessibility.md and knownGaps.json.
+      it.skipIf(isJsdom())('dark badge text falls short of 4.5:1 only in error', () => {
+        expect(failingColors('dark')).to.deep.equal(['error']);
       });
     });
   });
