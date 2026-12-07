@@ -757,10 +757,10 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1
       remark-parse:
-        specifier: ^11.0.0
+        specifier: 11.0.0
         version: 11.0.0(supports-color@11.0.0)
       remark-stringify:
-        specifier: ^11.0.0
+        specifier: 11.0.0
         version: 11.0.0
       sharp:
         specifier: 0.35.6
