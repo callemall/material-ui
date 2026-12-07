@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { spy } from 'sinon';
 import { describe, it, expect } from 'vitest';
-import { createRenderer, screen } from '@mui/internal-test-utils';
-import { ThemeProvider, createTheme, getContrastRatio } from '@mui/material/styles';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Alert, { alertClasses as classes } from '@mui/material/Alert';
 import Paper, { paperClasses } from '@mui/material/Paper';
 import { iconButtonClasses } from '@mui/material/IconButton';
@@ -10,6 +10,8 @@ import { svgIconClasses } from '@mui/material/SvgIcon';
 import AlarmIcon from '@mui/icons-material/Alarm';
 import describeConformance from '../../test/describeConformance';
 import capitalize from '../utils/capitalize';
+import { blend, contrastRatio, WCAG_MINIMUM_RATIO, WCAG_NON_TEXT_RATIO } from '../../test/contrast';
+import { FAILING_PALETTE_COLORS, PALETTE_CONTRAST_COLORS } from '../../test/contrastContract';
 
 describe('<Alert />', () => {
   const { render } = createRenderer();
@@ -282,46 +284,99 @@ describe('<Alert />', () => {
       });
     });
 
-    describe('1.4.3 Contrast (Minimum)', () => {
-      const severities = ['error', 'warning', 'info', 'success'];
+    describe('contrast', () => {
+      const severities = PALETTE_CONTRAST_COLORS.filter((color) =>
+        ['error', 'warning', 'info', 'success'].includes(color),
+      );
+      const variants = ['standard', 'outlined', 'filled'];
 
-      it('keeps the standard and outlined text at least 4.5:1 for every severity', () => {
-        const below = [];
-        ['light', 'dark'].forEach((mode) => {
-          const theme = createTheme({ palette: { mode } });
-          const getColor = mode === 'light' ? theme.darken : theme.lighten;
-          const getBackgroundColor = mode === 'light' ? theme.lighten : theme.darken;
-          severities.forEach((severity) => {
-            const text = getColor(theme.palette[severity].light, 0.6);
-            const standardBackground = getBackgroundColor(theme.palette[severity].light, 0.9);
-            if (getContrastRatio(text, standardBackground) < 4.5) {
-              below.push(`standard ${severity} ${mode}`);
-            }
-            if (getContrastRatio(text, theme.palette.background.default) < 4.5) {
-              below.push(`outlined ${severity} ${mode}`);
-            }
+      /**
+       * Renders every variant and severity in a color mode and returns, for each, the contrast
+       * of the message text and of the severity icon, both read from the computed styles. The
+       * icon is composited at its own `opacity`. An outlined alert has no fill of its own, so it
+       * is measured against the page.
+       */
+      function measure(mode) {
+        const theme = createTheme({ palette: { mode } });
+        const { container } = render(
+          <ThemeProvider theme={theme}>
+            {variants.flatMap((variant) =>
+              severities.map((severity) => (
+                <Alert key={`${variant} ${severity}`} variant={variant} severity={severity}>
+                  Message
+                </Alert>
+              )),
+            )}
+          </ThemeProvider>,
+        );
+        const roots = container.querySelectorAll(`.${classes.root}`);
+
+        return variants
+          .flatMap((variant) => severities.map((severity) => ({ variant, severity })))
+          .map((entry, index) => {
+            const rootStyle = window.getComputedStyle(roots[index]);
+            const iconStyle = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.icon}`),
+            );
+            const background =
+              rootStyle.backgroundColor === 'rgba(0, 0, 0, 0)'
+                ? theme.palette.background.default
+                : rootStyle.backgroundColor;
+            const iconColor = blend(iconStyle.color, Number(iconStyle.opacity), background);
+            return {
+              name: `${entry.variant} ${entry.severity}`,
+              text: contrastRatio(rootStyle.color, background),
+              icon: contrastRatio(iconColor, background),
+            };
           });
-        });
+      }
 
-        expect(below).to.deep.equal([]);
+      describe('1.4.3 Contrast (Minimum)', () => {
+        // The message text is 14px at weight 400 (500 when filled), so it needs 4.5:1.
+        it.skipIf(isJsdom())(
+          'light message text falls short of 4.5:1 only in filled warning and info',
+          () => {
+            const below = measure('light')
+              .filter(({ text }) => text < WCAG_MINIMUM_RATIO.normalText)
+              .map(({ name }) => name);
+
+            // When this changes, update Alert/accessibility.md and knownGaps.json.
+            expect(below).to.deep.equal(FAILING_PALETTE_COLORS.map((color) => `filled ${color}`));
+          },
+        );
+
+        it.skipIf(isJsdom())('dark message text meets 4.5:1 in every variant and severity', () => {
+          const below = measure('dark')
+            .filter(({ text }) => text < WCAG_MINIMUM_RATIO.normalText)
+            .map(({ name }) => name);
+
+          expect(below).to.deep.equal([]);
+        });
       });
 
-      it('pins the filled text colors below 4.5:1', () => {
-        const below = [];
-        ['light', 'dark'].forEach((mode) => {
-          const { palette } = createTheme({ palette: { mode } });
-          severities.forEach((severity) => {
-            const background = mode === 'dark' ? palette[severity].dark : palette[severity].main;
-            const text = palette.getContrastText(palette[severity].main);
-            if (getContrastRatio(text, background) < 4.5) {
-              below.push(`filled ${severity} ${mode}`);
-            }
-          });
-        });
+      describe('1.4.11 Non-text Contrast', () => {
+        it.skipIf(isJsdom())(
+          'the light severity icon falls short of 3:1 only for warning, in every variant',
+          () => {
+            const below = measure('light')
+              .filter(({ icon }) => icon < WCAG_NON_TEXT_RATIO)
+              .map(({ name }) => name);
 
-        // The filled text is 14px at weight 500, so it needs 4.5:1. Update the
-        // report's 1.4.3 gap when this list changes.
-        expect(below).to.deep.equal(['filled warning light', 'filled info light']);
+            // When this changes, update Alert/accessibility.md and knownGaps.json.
+            expect(below).to.deep.equal(variants.map((variant) => `${variant} warning`));
+          },
+        );
+
+        it.skipIf(isJsdom())(
+          'the dark severity icon meets 3:1 in every variant and severity',
+          () => {
+            const below = measure('dark')
+              .filter(({ icon }) => icon < WCAG_NON_TEXT_RATIO)
+              .map(({ name }) => name);
+
+            expect(below).to.deep.equal([]);
+          },
+        );
       });
     });
 

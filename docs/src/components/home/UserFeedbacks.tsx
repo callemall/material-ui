@@ -55,8 +55,8 @@ const TESTIMONIALS = [
       role: 'Staff Software Engineer',
       company: (
         <img
-          src="/static/branding/companies/unity-blue.svg"
-          width="56"
+          src="/static/branding/companies/unity-dark.svg"
+          width="62"
           height="21"
           alt="Unity logo"
           loading="lazy"

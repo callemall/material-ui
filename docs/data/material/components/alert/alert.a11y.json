@@ -102,7 +102,7 @@
         "tags": ["wcag21aa"]
       },
       "color-contrast": {
-        "status": "fail",
+        "status": "pass",
         "tags": ["wcag2aa"]
       }
     }

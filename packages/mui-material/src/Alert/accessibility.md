@@ -16,7 +16,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - ⚠️ **1.1.1 Non-text Content.** <!-- 1.1.1:gap:start -->The default severity icon is `aria-hidden`, so the severity is not announced unless the author puts it in the text, in an `AlertTitle`, or in a named custom icon.<!-- 1.1.1:gap:end -->
 - ⚠️ **1.4.3 Contrast (Minimum).** <!-- 1.4.3:gap:start -->In light mode the default `filled` variant of `warning` (`3.11:1`) and `info` (`3.86:1`) has text below `4.5:1`.<!-- 1.4.3:gap:end -->
-- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->In light mode the default `warning` severity icon in the `standard` (`2.59:1`) and `outlined` (`2.79:1`) variants is below `3:1`.<!-- 1.4.11:gap:end -->
+- ⚠️ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->In light mode the default `warning` severity icon is below `3:1` in every variant: `standard` (`2.59:1`), `outlined` (`2.79:1`) and `filled` (`2.79:1`).<!-- 1.4.11:gap:end -->
 
 ## Success criteria
 
@@ -142,16 +142,16 @@ Tested by: unit `Alert.test.js` · axe-core `color-contrast` ❌
 
 <!-- 1.4.3:start -->
 
-- The text is `body2` (14px) at weight 400, and 500 in the `filled` variant, so it is not large text and needs `4.5:1`. Standard text is `darken(light, 0.6)` on `lighten(light, 0.9)` in light mode (the reverse in dark mode); outlined uses the same text on the page; filled uses `getContrastText(main)` on `main` (`dark` in dark mode). Measured from the default theme:
+- The text is `body2` (14px) at weight 400, and 500 in the `filled` variant, so it is not large text and needs `4.5:1`. Standard text is `darken(light, 0.6)` on `lighten(light, 0.9)` in light mode (the reverse in dark mode); outlined uses the same text on the page; filled uses `getContrastText(main)` on `main` (`dark` in dark mode). Measured in Chromium from the default theme, from the computed styles of each rendered variant:
 
 | Severity  | Standard light | Standard dark | Outlined light | Outlined dark | Filled light | Filled dark |
 | :-------- | -------------: | ------------: | -------------: | ------------: | -----------: | ----------: |
-| `error`   |        10.77:1 |       12.81:1 |        12.21:1 |       12.36:1 |       4.98:1 |      4.98:1 |
-| `warning` |         8.70:1 |       14.75:1 |         9.46:1 |       15.02:1 |       3.11:1 |      6.84:1 |
-| `info`    |         9.57:1 |       14.16:1 |        10.61:1 |       14.16:1 |       3.86:1 |      4.94:1 |
-| `success` |         9.76:1 |       14.29:1 |        10.71:1 |       14.29:1 |       5.13:1 |      4.64:1 |
+| `error`   |        10.73:1 |       12.74:1 |        12.17:1 |       12.35:1 |       4.98:1 |      4.98:1 |
+| `warning` |         8.74:1 |       14.87:1 |         9.50:1 |       15.00:1 |       3.11:1 |      6.84:1 |
+| `info`    |         9.58:1 |       14.22:1 |        10.62:1 |       14.15:1 |       3.86:1 |      4.95:1 |
+| `success` |         9.80:1 |       14.35:1 |        10.76:1 |       14.27:1 |       5.13:1 |      4.63:1 |
 
-- Two combinations are below `4.5:1`: the `filled` variant of `warning` (`3.11:1`) and `info` (`3.86:1`) in light mode. Axe records `color-contrast` as failing on the `FilledAlerts` demo and on the `AlertA11yColorMatrix` fixture, where it is recorded and not asserted. A unit test pins the filled list and asserts that standard and outlined clear `4.5:1`.
+- Two combinations are below `4.5:1`: the `filled` variant of `warning` (`3.11:1`) and `info` (`3.86:1`) in light mode. Axe records `color-contrast` as failing on the `FilledAlerts` demo, where it is recorded and not asserted, and asserts it on the `AlertA11yColorMatrix` fixture, which covers every severity in the `standard` and `outlined` variants. Unit tests render every severity and variant in light and dark mode, read the computed styles, and assert that these two are the only ones below `4.5:1`.
 
 **Manual testing steps**
 
@@ -166,10 +166,12 @@ Tested by: unit `Alert.test.js` · axe-core `color-contrast` ❌
 
 `🚩` · `⚠️ Partially Supports` · `● Component`
 
+Tested by: unit `Alert.test.js`
+
 <!-- 1.4.11:start -->
 
-- The severity icon is the non-color cue for the severity (see 1.4.1), so it is a graphic needed to understand the content and needs `3:1`. In the `standard` and `outlined` variants the icon is `palette[severity].main` at `opacity: 0.9`; in `filled` it takes the text color.
-- Computed from the default theme (not measured in the browser), the icon against the alert background in light mode is `3.90:1` (`error`), `2.59:1` (`warning`), `3.07:1` (`info`) and `3.91:1` (`success`) in `standard`, and `4.38:1`, `2.79:1`, `3.36:1` and `4.23:1` against the page in `outlined`. In dark mode every icon is at least `4.29:1`. The light-mode `warning` icon is below `3:1` in both variants. The `filled` icon takes the text color, which clears `3:1` for every severity.
+- The severity icon is the non-color cue for the severity (see 1.4.1), so it is a graphic needed to understand the content and needs `3:1`. `AlertIcon` sets `opacity: 0.9` in every variant. In the `standard` and `outlined` variants the icon is `palette[severity].main`; in `filled` it takes the text color (`getContrastText(main)`, white in the default theme), so it does not have the full text contrast.
+- Measured in Chromium from the default theme, with the icon composited at its `opacity` over the alert background, in light mode the icon is `3.90:1` (`error`), `2.59:1` (`warning`), `3.07:1` (`info`) and `3.91:1` (`success`) in `standard`; `4.38:1`, `2.79:1`, `3.36:1` and `4.23:1` against the page in `outlined`; and `4.28:1`, `2.79:1`, `3.41:1` and `4.49:1` against `main` in `filled`. In dark mode every icon is at least `4.19:1`. The light-mode `warning` icon is below `3:1` in all three variants. Unit tests assert this list.
 - The outlined variant's border (`palette[severity].light`, between `2.16:1` and `3.49:1` against the page in light mode) is a container boundary and not needed to identify an interactive component, so it is not held to `3:1`.
 
 **Manual testing steps**
@@ -179,21 +181,24 @@ Tested by: unit `Alert.test.js` · axe-core `color-contrast` ❌
 
 <!-- 1.4.11:end -->
 
-**Pass:** <!-- 1.4.11:pass:start -->the severity icon is at least `3:1` against its background for every severity in use. The default `warning` icon (light, `standard` and `outlined`) is the known failure.<!-- 1.4.11:pass:end -->
+**Pass:** <!-- 1.4.11:pass:start -->the severity icon is at least `3:1` against its background for every severity in use. The default `warning` icon (light, in every variant) is the known failure.<!-- 1.4.11:pass:end -->
 
 #### 2.4.7 Focus Visible · AA
 
 `✅ Supports` · `◐ Shared`
 
+Tested by: Playwright
+
 <!-- 2.4.7:start -->
 
 - The only focusable part of an `Alert` is the optional close button, an `IconButton` with a `TouchRipple`. Its focus indicator is the tinted circle that appears behind the close icon when it is reached with the keyboard. The alert itself never takes focus. An `action` replaces the close button and has its own focus behavior.
-- The contrast of that tint against the alert background has not been measured. It is the same kind of indicator as the one the [Button report](../Button/accessibility.md) describes.
+- The Playwright focus-visible suite tabs to the close button on the `ActionAlerts` demo and fails if the button looks the same focused and unfocused. It passes, and the check fails when the close button's ripple is disabled. The suite checks that the indicator is there, not its contrast, which has not been measured. It is the same kind of indicator as the one the [Button report](../Button/accessibility.md) describes.
+- With `focusVisible: true` on the theme (opt-in, off by default), `ButtonBase` also draws the `theme.focusVisible` ring on the close button: a `2px` solid outline, offset by `2px`, in `palette.primary.main` by default. In the `filled` variant `Alert` sets the ring's box-shadow color to `background.default` (`0 0 0 4px`), so the ring is separated from the colored fill. The other variants use the ring as it is.
 
 **Manual testing steps**
 
-1. Tab to the close button of an `Alert` and look for the focus indicator.
-2. Confirm it is visible in the `standard`, `outlined` and `filled` variants, in light and dark mode.
+1. Press <kbd>Tab</kbd> to the close button of the first `Alert` on the `ActionAlerts` demo and look for the focus indicator.
+2. Repeat on the `FilledAlerts` and `OutlinedAlerts` fixtures after adding `onClose`, and with `focusVisible: true` on the theme, in light and dark mode.
 
 <!-- 2.4.7:end -->
 
@@ -207,7 +212,7 @@ Tested by: unit `Alert.test.js` · axe-core `aria-allowed-attr` ✅, `aria-condi
 
 <!-- 4.1.2:start -->
 
-- Role: the root sets `role="alert"` by default, and the author can pass `role` (the docs suggest `role="status"` for less urgent messages). Name: the close button is named with `aria-label={closeText}` and `title={closeText}`, with `closeText` defaulting to `"Close"`. The default is English, so a localized application passes `closeText`. Value: none.
+- Role: the root sets `role="alert"` by default, and the author can pass `role` (the docs suggest `role="status"` for less urgent messages). Name: the close button is named with `aria-label={closeText}` and `title={closeText}`, with `closeText` defaulting to `"Close"`. The default is English, so a localized application passes `closeText`. The `title` also shows the browser's native tooltip on hover; the user agent controls that tooltip, so 1.4.13 does not apply to it. Value: none.
 - In Chromium's accessibility tree the close button is `button "Close"`, and `button "Dismiss"` with `closeText="Dismiss"`. Unit tests assert the name, the custom name and that no close button renders without `onClose`. axe-core `button-name` passes across the demos and fixtures in [`alert.a11y.json`](../../../../docs/data/material/components/alert/alert.a11y.json).
 
 **Manual testing steps**
@@ -221,7 +226,7 @@ Tested by: unit `Alert.test.js` · axe-core `aria-allowed-attr` ✅, `aria-condi
 
 #### 4.1.3 Status Messages · AA
 
-`🚩` · `✅ Supports` · `● Component`
+`🚩` · `✅ Supports` · `◐ Shared`
 
 Tested by: unit `Alert.test.js`
 
