@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { fetchChangelogData } from '@mui/internal-code-infra/changelog';
+import type { ChangelogProgress } from '@mui/internal-code-infra/changelog';
 import { getRateLimitRetryTime } from '@mui/internal-code-infra/github';
 import renderChangelog from './changelog.mts';
 
@@ -32,7 +33,7 @@ function createProgress() {
   let currentPhase: string | undefined;
 
   return {
-    report: ({ phase, count, total }: { phase: string; count: number; total: number }) => {
+    report: ({ phase, count, total }: ChangelogProgress) => {
       if (currentPhase !== undefined && currentPhase !== phase) {
         process.stderr.write('\n');
       }

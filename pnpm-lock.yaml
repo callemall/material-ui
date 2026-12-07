@@ -258,8 +258,8 @@ importers:
         specifier: 1.1.1-canary.10
         version: 1.1.1-canary.10(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(rolldown@1.2.16)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.0)
       '@mui/internal-code-infra':
-        specifier: 0.1.1-canary.45
-        version: 0.1.1-canary.45(47d4dcf258980000e35563eccf76642a)
+        specifier: 0.1.1-canary.46
+        version: 0.1.1-canary.46(47d4dcf258980000e35563eccf76642a)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
         version: 0.13.1-canary.38(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.4.6(@babel/core@8.1.4)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
@@ -3755,8 +3755,8 @@ packages:
     resolution: {integrity: sha512-56mZ19AgfYYogKy6dN3+fD+pS6V/Dmghv36WYrrVoyzwE8XOfFlkhlc3NZt6qOHJ1JncAVFo+/Sz+rXMiPcz+A==}
     hasBin: true
 
-  '@mui/internal-code-infra@0.1.1-canary.45':
-    resolution: {integrity: sha512-uB5f6TvqcbdtVUqgl1zz3VvLg0d2TmK8fmR8760bOjYdwp5R226399z9Vl32gTtlNPyf6ncLteflT+kB7TFvtA==}
+  '@mui/internal-code-infra@0.1.1-canary.46':
+    resolution: {integrity: sha512-GBVjvC3GCIdgUMYPc3lf6Upq77QLhut7TngCwKJstSBM0zkFLTMcn1LCcSRlrLXSBVVYQk/edaQsRstmG8+noQ==}
     hasBin: true
     peerDependencies:
       '@next/eslint-plugin-next': '*'
@@ -13965,7 +13965,7 @@ snapshots:
       - tsx
       - yaml
 
-  '@mui/internal-code-infra@0.1.1-canary.45(47d4dcf258980000e35563eccf76642a)':
+  '@mui/internal-code-infra@0.1.1-canary.46(47d4dcf258980000e35563eccf76642a)':
     dependencies:
       '@argos-ci/core': 6.10.0(@types/node@22.20.7)(supports-color@11.0.0)
       '@babel/cli': 8.1.0(@babel/core@8.1.4)
