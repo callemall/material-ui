@@ -20,9 +20,8 @@ function LoadingContent({
 }
 
 export default function DemoContentLoading(props: DemoContentLoadingProps) {
-  const { framed } = useContentFrame();
-
   const fallback = useCodeFallback(props);
+  const { framed } = useContentFrame();
   React.useEffect(() => {
     if (fallback.canLoadContent) {
       void loadDemoContent().catch(() => {});
