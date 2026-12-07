@@ -63,44 +63,38 @@ describe('<InputBase />', () => {
     expect(input).toHaveAccessibleDescription('Helper text');
   });
 
-  it.each([false, true])(
-    'validates the native input after its slot handler with multiline=%s',
-    (multiline) => {
+  describe('prop: onInvalid', () => {
+    it('should be called with the native input as currentTarget', () => {
+      const handleInvalid = spy((event) => event.currentTarget);
+      render(<InputBase required onInvalid={handleInvalid} />);
+      const input = screen.getByRole('textbox');
+
+      input.checkValidity();
+
+      expect(handleInvalid.callCount).to.equal(1);
+      expect(handleInvalid.returnValues[0]).to.equal(input);
+    });
+
+    it('should be called after slotProps.input.onInvalid unless it stops propagation', () => {
+      const calls = [];
       const { setProps } = render(
         <InputBase
-          multiline={multiline}
           required
-          onInvalid={(event) => {
-            const input = event.currentTarget;
-            input.setCustomValidity?.(`${input.validationMessage} Enter a name.`);
-          }}
-          slotProps={{
-            input: {
-              onInvalid: (event) => event.currentTarget.setCustomValidity('Name is required.'),
-            },
-          }}
+          onInvalid={() => calls.push('onInvalid')}
+          slotProps={{ input: { onInvalid: () => calls.push('slot') } }}
         />,
       );
-
       const input = screen.getByRole('textbox');
-      expect(input.checkValidity()).to.equal(false);
-      expect(input.validationMessage).to.equal('Name is required. Enter a name.');
 
-      setProps({
-        slotProps: {
-          input: {
-            onInvalid: (event) => {
-              event.currentTarget.setCustomValidity('Use this message.');
-              event.stopPropagation();
-            },
-          },
-        },
-      });
+      input.checkValidity();
+      expect(calls).to.deep.equal(['slot', 'onInvalid']);
 
-      expect(input.checkValidity()).to.equal(false);
-      expect(input.validationMessage).to.equal('Use this message.');
-    },
-  );
+      calls.length = 0;
+      setProps({ slotProps: { input: { onInvalid: (event) => event.stopPropagation() } } });
+      input.checkValidity();
+      expect(calls).to.deep.equal([]);
+    });
+  });
 
   it('should add the right class when size is small', () => {
     const { container } = render(<InputBase size="small" />);

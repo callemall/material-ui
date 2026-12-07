@@ -541,16 +541,15 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
   const rootProps = slotProps.root || {};
 
   const Input = slots.input || InputBaseInput;
-  const inputOnInvalid = inputProps.onInvalid;
-  const handleInvalid =
-    onInvalid && inputOnInvalid
-      ? (event) => {
-          inputOnInvalid(event);
-          if (!event.isPropagationStopped()) {
-            onInvalid(event);
-          }
-        }
-      : (onInvalid ?? inputOnInvalid);
+  const handleInvalid = (event) => {
+    if (inputPropsProp.onInvalid) {
+      inputPropsProp.onInvalid(event);
+    }
+    // Keep the previous bubbling behavior: the input slot handler runs first and can stop this one.
+    if (onInvalid && !event.isPropagationStopped()) {
+      onInvalid(event);
+    }
+  };
 
   return (
     <Root
