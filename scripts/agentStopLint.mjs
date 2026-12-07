@@ -73,6 +73,8 @@ function lintWithCli(files) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Hooks inherit the agent's shell cwd, but git reports paths relative to the repository root.
+  process.chdir(execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim());
   const stdin = readFileSync(0, 'utf8');
   const { exitCode, message } = runStopLint(stdin.trim() ? JSON.parse(stdin) : {}, {
     git: (args) => execFileSync('git', args, { encoding: 'utf8', stdio: 'pipe' }),
