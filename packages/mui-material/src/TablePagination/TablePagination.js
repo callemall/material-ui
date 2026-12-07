@@ -486,7 +486,7 @@ TablePagination.propTypes /* remove-proptypes */ = {
     displayedRows: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     menuItem: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     root: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    select: PropTypes.object,
+    select: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     selectLabel: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     spacer: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     toolbar: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
