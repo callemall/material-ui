@@ -17,8 +17,8 @@
     "link-check": "tsx ./scripts/reportBrokenLinks.mts"
   },
   "dependencies": {
-    "@babel/core": "^8.1.4",
-    "@babel/runtime": "^8.1.4",
+    "@babel/core": "^8.1.5",
+    "@babel/runtime": "^8.1.5",
     "@base-ui/react": "catalog:docs",
     "@docsearch/react": "catalog:docs",
     "@emotion/cache": "catalog:docs",
@@ -50,7 +50,7 @@
     "@react-spring/web": "^10.1.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
-    "@tanstack/react-virtual": "^3.14.31",
+    "@tanstack/react-virtual": "^3.14.32",
     "autosuggest-highlight": "^3.3.4",
     "babel-plugin-module-resolver": "^5.0.3",
     "babel-plugin-optimize-clsx": "^2.6.2",
@@ -71,7 +71,7 @@
     "markdown-to-jsx": "^9.11.0",
     "material-ui-popup-state": "^5.3.7",
     "minisearch": "^7.2.0",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "nprogress": "^0.2.0",
     "postcss": "^8.5.34",
     "postcss-import": "^17.0.1",
@@ -98,8 +98,8 @@
     "use-count-up": "^3.0.1"
   },
   "devDependencies": {
-    "@babel/plugin-transform-react-constant-elements": "8.1.4",
-    "@babel/preset-typescript": "8.0.7",
+    "@babel/plugin-transform-react-constant-elements": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
     "@mui/internal-api-docs-builder": "workspace:^",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-scripts": "workspace:^",
@@ -122,7 +122,7 @@
     "cross-fetch": "4.1.0",
     "hast-util-to-string": "3.0.1",
     "mdast-util-to-string": "4.0.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "raw-loader": "4.0.2",
     "rehype-parse": "9.0.1",
     "rehype-remark": "10.0.1",

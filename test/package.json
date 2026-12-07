@@ -4,7 +4,7 @@
     "typescript": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@babel/runtime": "8.1.4",
+    "@babel/runtime": "8.1.5",
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@fontsource/inter": "5.3.0",
