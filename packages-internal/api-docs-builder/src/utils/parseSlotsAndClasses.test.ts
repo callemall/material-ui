@@ -59,7 +59,7 @@ describe('parseSlotsAndClasses', () => {
   ].forEach(({ generic, overridable }) => {
     it(`extracts ${generic ? 'inherited generic' : 'local'} classes from ${overridable ? 'OverridableComponent' : 'forwardRef'} props`, () => {
       fs.writeFileSync(
-        path.join(directory, 'Menu2.tsx'),
+        path.join(directory, 'Preview.tsx'),
         `import * as React from 'react';
         import { OverridableComponent } from '@mui/types';
         interface SharedClasses {
@@ -70,26 +70,26 @@ describe('parseSlotsAndClasses', () => {
           /** @ignore */
           internal: string;
         }
-        interface Menu2Classes extends SharedClasses {
+        interface PreviewClasses extends SharedClasses {
           /** Styles applied when dense. */
           dense: string;
         }
         interface VisualProps<Classes> { classes?: Partial<Classes>; }
-        export interface Menu2Slots {
+        export interface PreviewSlots {
           /**
            * The root component.
            * @default 'div'
            */
           root?: React.ElementType;
         }
-        interface Menu2Props${generic ? ' extends VisualProps<Menu2Classes>' : ''} {
-          ${generic ? '' : 'classes?: Partial<Menu2Classes>;'}
-          slots?: Menu2Slots;
+        interface PreviewProps${generic ? ' extends VisualProps<PreviewClasses>' : ''} {
+          ${generic ? '' : 'classes?: Partial<PreviewClasses>;'}
+          slots?: PreviewSlots;
         }
-        const Menu2 = React.forwardRef<HTMLDivElement, Menu2Props>(function Menu2(props, ref) {
+        const Preview = React.forwardRef<HTMLDivElement, PreviewProps>(function Preview(props, ref) {
           return null;
-        })${overridable ? " as OverridableComponent<{ props: Menu2Props; defaultComponent: 'div' }>" : ''};
-        export default Menu2;`,
+        })${overridable ? " as OverridableComponent<{ props: PreviewProps; defaultComponent: 'div' }>" : ''};
+        export default Preview;`,
       );
 
       fs.writeFileSync(path.join(directory, 'index.ts'), 'export {};');
@@ -101,12 +101,12 @@ describe('parseSlotsAndClasses', () => {
       const { slots, classes } = parseSlotsAndClasses({
         typescriptProject: getComponentTypeScriptProject(
           typescriptProject,
-          path.join(directory, 'Menu2.tsx'),
-          'Menu2',
+          path.join(directory, 'Preview.tsx'),
+          'Preview',
         ),
         projectSettings,
-        componentName: 'Menu2',
-        muiName: 'MuiMenu2',
+        componentName: 'Preview',
+        muiName: 'MuiPreview',
       });
 
       expect(slots).to.deep.equal([
@@ -114,7 +114,7 @@ describe('parseSlotsAndClasses', () => {
           name: 'root',
           description: 'The root component.',
           default: "'div'",
-          class: 'MuiMenu2-root',
+          class: 'MuiPreview-root',
         },
       ]);
       expect(classes.map((definition) => definition.key)).to.have.members(['disabled', 'dense']);
@@ -124,7 +124,7 @@ describe('parseSlotsAndClasses', () => {
         isGlobal: true,
       });
       expect(classes.find((definition) => definition.key === 'dense')).to.deep.include({
-        className: 'MuiMenu2-dense',
+        className: 'MuiPreview-dense',
         description: 'Styles applied when dense.',
         isGlobal: false,
       });

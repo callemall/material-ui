@@ -599,11 +599,21 @@ function checkSymbol({
       return null;
     });
 
-    // Preserve each React type and its nullish members. Use the type checker for
-    // other unions, such as `string | React.ReactElement | undefined`.
+    // Preserve each React type. Use the type checker for other unions, such as
+    // `string | React.ReactElement | undefined`.
     if (types.every((type) => type !== null) && types.some((type) => type.type === 'ElementNode')) {
-      if (declaration.questionToken) {
-        types.push(createUndefinedType({ jsDoc: undefined }));
+      // Intersections and mapped types can narrow nullish members, so use the resolved type.
+      const resolvedType = project.checker.getTypeOfSymbolAtLocation(symbol, declaration);
+      const resolvedTypes = resolvedType.isUnion() ? resolvedType.types : [resolvedType];
+      const propTypes: PropType[] = types.filter((type) => type.type === 'ElementNode');
+      if (resolvedTypes.some((type) => type.flags & ts.TypeFlags.Null)) {
+        propTypes.push(createLiteralType({ jsDoc: undefined, value: 'null' }));
+      }
+      if (
+        symbol.flags & ts.SymbolFlags.Optional ||
+        resolvedTypes.some((type) => type.flags & ts.TypeFlags.Undefined)
+      ) {
+        propTypes.push(createUndefinedType({ jsDoc: undefined }));
       }
 
       return {
@@ -611,7 +621,10 @@ function checkSymbol({
         name: symbol.getName(),
         jsDoc,
         filenames: symbolFilenames,
-        propType: types.length === 1 ? { ...types[0], jsDoc } : createUnionType({ jsDoc, types }),
+        propType:
+          propTypes.length === 1
+            ? { ...propTypes[0], jsDoc }
+            : createUnionType({ jsDoc, types: propTypes }),
       };
     }
   }
