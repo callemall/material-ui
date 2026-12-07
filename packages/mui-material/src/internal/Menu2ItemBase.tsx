@@ -41,7 +41,6 @@ export const Menu2ItemBaseRoot = styled(ButtonBase, {
     paddingTop: 6,
     paddingBottom: 6,
     boxSizing: 'border-box',
-    whiteSpace: 'nowrap',
     '&:hover': {
       textDecoration: 'none',
       backgroundColor: (theme.vars || theme).palette.action.hover,

@@ -303,6 +303,28 @@ describe('Menu2 item adornments', () => {
   });
 
   describe.skipIf(isJsdom())('part layout', () => {
+    it('wraps a long label and keeps its shortcut inside a fixed-width popup', () => {
+      render(
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body} slots={{ transition: null }} sx={{ width: 320 }}>
+            <Menu2Item endAdornment="Ctrl+S">Save</Menu2Item>
+            <Menu2Item endAdornment="Ctrl+Shift+S">
+              Save a copy of the current document to another folder
+            </Menu2Item>
+          </Menu2Popup>
+        </Menu2>,
+      );
+      const popup = screen.getByRole('menu');
+      const shortItem = screen.getByRole('menuitem', { name: 'Save Ctrl+S' });
+      const longItem = screen.getByRole('menuitem', { name: /^Save a copy/ });
+      const shortcut = screen.getByText('Ctrl+Shift+S');
+
+      expect(shortcut.getBoundingClientRect().right).to.be.at.most(
+        popup.getBoundingClientRect().right,
+      );
+      expect(longItem.clientHeight).to.be.greaterThan(shortItem.clientHeight);
+    });
+
     [false, true].forEach((modularCssLayers) => {
       describe(`modularCssLayers: ${modularCssLayers}`, () => {
         it('keeps the chevron right after the end adornment', () => {
