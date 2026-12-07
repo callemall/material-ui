@@ -303,6 +303,75 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   describe('range', () => {
+    it.each([
+      ['horizontal', 0, 100],
+      ['vertical', 100, 0],
+    ])(
+      'ignores a pointer press on a %s slider with a zero-length axis',
+      async (orientation, width, height) => {
+        const handleChange = spy();
+        const handleChangeCommitted = spy();
+        const { container, user } = render(
+          <Slider
+            defaultValue={[20, 60]}
+            orientation={orientation}
+            onChange={handleChange}
+            onChangeCommitted={handleChangeCommitted}
+          />,
+        );
+        const root = container.firstChild;
+        const bounds = stub(root, 'getBoundingClientRect').returns(
+          new DOMRect(0, 0, width, height),
+        );
+
+        await user.pointer({
+          keys: '[MouseLeft>]',
+          target: root,
+          coords: { clientX: 35, clientY: 35 },
+        });
+        bounds.returns(new DOMRect(0, 0, 100, 100));
+        await user.pointer({ target: root, coords: { clientX: 45, clientY: 45 } });
+        await user.pointer({ keys: '[/MouseLeft]', target: root });
+
+        expect(handleChange.callCount).to.equal(0);
+        expect(handleChangeCommitted.callCount).to.equal(0);
+      },
+    );
+
+    it.skipIf(isJsdom())(
+      'moves the nearest thumb on track press and commits on release',
+      async () => {
+        const handleChange = spy();
+        const handleChangeCommitted = spy();
+        const { container, user } = render(
+          <Slider
+            defaultValue={[20, 60]}
+            style={{ width: 500 }}
+            onChange={handleChange}
+            onChangeCommitted={handleChangeCommitted}
+          />,
+        );
+        const root = container.firstChild;
+        const track = root.querySelector(`.${classes.track}`);
+        const { left, top, width, height } = root.getBoundingClientRect();
+        const coords = { clientX: left + width * 0.35, clientY: top + height / 2 };
+        expect(document.elementFromPoint(coords.clientX, coords.clientY)).to.equal(track);
+
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords });
+        expect(handleChange.callCount).to.equal(1);
+        expect(handleChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
+        expect(screen.getAllByRole('slider').map((thumb) => thumb.valueAsNumber)).to.deep.equal([
+          35, 60,
+        ]);
+        expect(handleChangeCommitted.callCount).to.equal(0);
+
+        await user.pointer({ keys: '[/MouseLeft]', target: track, coords });
+        expect(handleChange.callCount).to.equal(1);
+        expect(handleChangeCommitted.callCount).to.equal(1);
+        expect(handleChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
+      },
+    );
+
     it('should support keyboard', () => {
       render(<Slider defaultValue={[20, 30]} />);
       const [slider1, slider2] = screen.getAllByRole('slider');

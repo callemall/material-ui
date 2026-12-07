@@ -503,40 +503,40 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     };
 
   const previousIndexRef = React.useRef<number>(undefined);
-  let axis = orientation;
-  if (isRtl && orientation === 'horizontal') {
-    axis += '-reverse';
-  }
+  const axis = isRtl && orientation === 'horizontal' ? 'horizontal-reverse' : orientation;
 
-  // Converts finger coordinates to a slider value and determines the active thumb.
-  // For range sliders, reads `previousIndexRef.current` to decide which thumb is active:
-  //   -1 = initial press → find closest thumb
-  //   ≥0 = drag in progress → keep same thumb
-  // Callers must reset `previousIndexRef.current = -1` before calling on a new interaction.
+  // Converts the finger's position relative to the slider's bounding rect into a raw slider value.
+  const getRawValueAtFinger = (finger: { x: number; y: number }, rect: DOMRect) => {
+    const { width, height, bottom, left } = rect;
+    const length = axis === 'vertical' ? height : width;
+    if (length === 0) {
+      return null;
+    }
+
+    const offset = axis === 'vertical' ? bottom - finger.y : finger.x - left;
+    const percent = offset / length;
+    return percentToValue(axis === 'horizontal-reverse' ? 1 - percent : percent, min, max);
+  };
+
+  // For range sliders, reset previousIndexRef to -1 on press to pick the closest thumb.
+  // Subsequent moves continue with that thumb.
   const getValueAtFinger = (finger: { x: number; y: number }) => {
-    const { current: slider } = sliderRef;
+    const slider = sliderRef.current;
     if (!slider) {
       return null;
     }
-    const { width, height, bottom, left } = slider.getBoundingClientRect();
-    let percent;
 
-    if (axis.startsWith('vertical')) {
-      percent = (bottom - finger.y) / height;
-    } else {
-      percent = (finger.x - left) / width;
+    const rawValue = getRawValueAtFinger(finger, slider.getBoundingClientRect());
+    if (rawValue === null) {
+      // A single thumb can still receive focus without a measurable axis.
+      return range ? null : { newValue: values[0], activeIndex: 0 };
     }
 
-    if (axis.includes('-reverse')) {
-      percent = 1 - percent;
-    }
-
-    let newValue;
-    newValue = percentToValue(percent, min, max);
+    let newValue: number | number[];
     if (step) {
-      newValue = roundValueToStep(newValue, step, min);
+      newValue = roundValueToStep(rawValue, step, min);
     } else {
-      const closestIndex = findClosest(marksValues, newValue);
+      const closestIndex = findClosest(marksValues, rawValue);
       newValue = marksValues[closestIndex!];
     }
 
@@ -678,19 +678,23 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       touchIdRef.current = touch.identifier;
     }
     const finger = trackFinger(nativeEvent, touchIdRef);
-    if (finger !== false) {
-      previousIndexRef.current = -1;
-      const newFingerValue = getValueAtFinger(finger);
-      if (newFingerValue) {
-        focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
-        lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
+    if (finger === false) {
+      return;
+    }
 
-        setValueState(newFingerValue.newValue);
+    previousIndexRef.current = -1;
+    const newFingerValue = getValueAtFinger(finger);
+    if (!newFingerValue) {
+      return;
+    }
 
-        if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-          handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
-        }
-      }
+    focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
+    lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
+
+    setValueState(newFingerValue.newValue);
+
+    if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
+      handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
     }
 
     moveCountRef.current = 0;
@@ -748,40 +752,43 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       }
 
       const finger = trackFinger(event, touchIdRef);
-      if (finger !== false) {
-        previousIndexRef.current = -1;
-        const newFingerValue = getValueAtFinger(finger);
-        if (newFingerValue) {
-          const thumbInput = sliderRef.current?.querySelector(
-            `input[type="range"][data-index="${newFingerValue.activeIndex}"]`,
-          );
-          const doc = ownerDocument(sliderRef.current);
-          const pressedOnFocusedThumb = thumbInput != null && thumbInput === getActiveElement(doc);
+      if (finger === false) {
+        return;
+      }
 
-          setActive(newFingerValue.activeIndex);
-          lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
+      previousIndexRef.current = -1;
+      const newFingerValue = getValueAtFinger(finger);
+      if (!newFingerValue) {
+        return;
+      }
 
-          if (pressedOnFocusedThumb) {
-            event.preventDefault();
-          } else {
-            cancelFocusFrame();
-            focusFrameRef.current = requestAnimationFrame(() => {
-              focusFrameRef.current = null;
-              focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
-            });
-          }
+      const thumbInput = sliderRef.current?.querySelector(
+        `input[type="range"][data-index="${newFingerValue.activeIndex}"]`,
+      );
+      const doc = ownerDocument(sliderRef.current);
+      const pressedOnFocusedThumb = thumbInput != null && thumbInput === getActiveElement(doc);
 
-          setValueState(newFingerValue.newValue);
+      setActive(newFingerValue.activeIndex);
+      lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
 
-          if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-            handleChange(event, newFingerValue.newValue, newFingerValue.activeIndex);
-          }
-        }
+      if (pressedOnFocusedThumb) {
+        event.preventDefault();
+      } else {
+        cancelFocusFrame();
+        focusFrameRef.current = requestAnimationFrame(() => {
+          focusFrameRef.current = null;
+          focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
+        });
+      }
+
+      setValueState(newFingerValue.newValue);
+
+      if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
+        handleChange(event, newFingerValue.newValue, newFingerValue.activeIndex);
       }
 
       moveCountRef.current = 0;
       activePointerIdRef.current = event.pointerId;
-      const doc = ownerDocument(sliderRef.current);
 
       // Use pointer capture for reliable drag tracking
       try {
@@ -921,7 +928,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
   return {
     active,
-    axis: axis as keyof typeof axisProps,
+    axis,
     axisProps,
     dragging,
     focusedThumbIndex,
