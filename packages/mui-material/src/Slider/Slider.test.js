@@ -1484,26 +1484,27 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   it('should call onChange when the native event cannot be cloned', () => {
-    const handleChange = stub().callsFake((event) => event.target);
-
-    render(<Slider onChange={handleChange} name="change-testing" value={3} />);
+    const handleChange = spy();
+    render(<Slider name="volume" value={3} onChange={handleChange} />);
 
     const slider = screen.getByRole('slider');
-    const event = new Event('change', { bubbles: true });
+    const event = new Event('input', { bubbles: true });
+
+    // Simulate a replayed TextEvent, whose constructor throws in Chromium.
     Object.defineProperty(event, 'constructor', {
-      value: function IllegalEvent() {
-        throw new TypeError('Illegal constructor');
-      },
+      value: stub().throws(new TypeError('Illegal constructor')),
     });
 
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(slider, 4);
+    slider.valueAsNumber = 4;
     fireEvent(slider, event);
 
     expect(handleChange.callCount).to.equal(1);
-    expect(handleChange.firstCall.returnValue).to.deep.equal({
-      name: 'change-testing',
-      value: 4,
-    });
+    const [changeEvent, value, thumbIndex] = handleChange.firstCall.args;
+    expect(changeEvent.type).to.equal('input');
+    expect(changeEvent.target).to.deep.equal({ name: 'volume', value: 4 });
+    expect(value).to.equal(4);
+    expect(thumbIndex).to.equal(0);
+    expect(event.target).to.equal(slider);
   });
 
   describe('prop: ValueLabelComponent', () => {

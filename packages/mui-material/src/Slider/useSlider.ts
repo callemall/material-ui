@@ -269,7 +269,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
         );
       } catch {
         // Some event types, e.g. TextEvent, can't be constructed.
-        clonedEvent = new Event(nativeEvent.type, nativeEvent as EventInit);
+        clonedEvent = new Event(nativeEvent.type, nativeEvent);
       }
 
       Object.defineProperty(clonedEvent, 'target', {
