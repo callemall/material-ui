@@ -6,7 +6,8 @@ import chainPropTypes from '@mui/utils/chainPropTypes';
 import composeClasses from '@mui/utils/composeClasses';
 import { useRtl } from '@mui/system/RtlProvider';
 import isHostComponent from '@mui/utils/isHostComponent';
-import { useSlider, valueToPercent } from './useSlider';
+import { useSlider } from './useSlider';
+import { Identity, valueToPercent } from './utils';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
@@ -17,10 +18,6 @@ import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFil
 import BaseSliderValueLabel from './SliderValueLabel';
 import sliderClasses, { getSliderUtilityClass } from './sliderClasses';
 import { getTransitionStyles } from '../transitions/utils';
-
-function Identity(x) {
-  return x;
-}
 
 export const SliderRoot = styled('span', {
   name: 'MuiSlider',
@@ -573,6 +570,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     className,
     disableSwap = false,
     disabled = false,
+    draggableTrack = false,
     getAriaLabel,
     getAriaValueText,
     marks: marksProp = false,
@@ -595,6 +593,8 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     valueLabelFormat = Identity,
     ...other
   } = props;
+
+  const canDragTrack = draggableTrack && track === 'normal';
 
   const ownerState = {
     ...props,
@@ -632,7 +632,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     trackOffset,
     trackLeap,
     getThumbStyle,
-  } = useSlider({ ...ownerState, rootRef: ref });
+  } = useSlider({ ...ownerState, rootRef: ref, draggableTrack: canDragTrack });
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
@@ -667,6 +667,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     elementType: SliderTrack,
     externalForwardedProps,
     additionalProps: {
+      'data-mui-slider-track': canDragTrack ? '' : undefined,
       style: {
         ...axisProps[axis].offset(trackOffset),
         ...axisProps[axis].leap(trackLeap),
@@ -741,6 +742,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
             <React.Fragment key={index}>
               <MarkSlot
                 data-index={index}
+                data-mui-slider-track={canDragTrack && markActive ? '' : undefined}
                 {...markProps}
                 {...(!isHostComponent(MarkSlot) && {
                   markActive,
@@ -896,6 +898,11 @@ Slider.propTypes /* remove-proptypes */ = {
    */
   disableSwap: PropTypes.bool,
   /**
+   * If `true`, dragging the normal track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack: PropTypes.bool,
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
    * @param {number} index The thumb label's index to format.
@@ -948,7 +955,7 @@ Slider.propTypes /* remove-proptypes */ = {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange: PropTypes.func,
   /**

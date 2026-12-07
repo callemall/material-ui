@@ -66,6 +66,14 @@ The slider can be used to set the start and end of a range by supplying an array
 
 {{"component": "file://./demos/range/index.ts"}}
 
+### Draggable track
+
+Set `draggableTrack` to move both thumbs together when you drag the filled track.
+Drag either thumb to adjust one end of the range.
+During a track drag, `onChange` receives `-1` as its `activeThumb` argument.
+
+{{"component": "file://./demos/draggable-track/index.ts"}}
+
 ### Minimum distance
 
 You can enforce a minimum distance between values in the `onChange` event handler.

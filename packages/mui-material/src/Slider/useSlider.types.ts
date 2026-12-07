@@ -19,6 +19,8 @@ export interface UseSliderParameters {
    * @default false
    */
   disableSwap?: boolean | undefined;
+  /** If true, dragging the track moves a two-thumb range. */
+  draggableTrack?: boolean | undefined;
   /**
    * If `true` the Slider will be rendered right-to-left (with the lowest value on the right-hand side).
    * @default false
@@ -54,7 +56,7 @@ export interface UseSliderParameters {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {number | number[]} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange?: ((event: Event, value: number | number[], activeThumb: number) => void) | undefined;
   /**

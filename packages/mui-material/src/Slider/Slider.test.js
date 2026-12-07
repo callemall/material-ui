@@ -302,6 +302,177 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     });
   });
 
+  describe('prop: draggableTrack', () => {
+    it('moves both thumbs from the press position and commits the last range once', async () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container, user } = render(
+        <Slider
+          draggableTrack
+          defaultValue={[20, 60]}
+          name="interval"
+          step={5}
+          slots={{ track: 'span' }}
+          slotProps={{ track: { children: <span data-testid="track-child" /> } }}
+          onChange={onChange}
+          onChangeCommitted={onChangeCommitted}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = screen.getByTestId('track-child');
+      const [lower, upper] = screen.getAllByRole('slider');
+      await user.tab();
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      expect(onChange.callCount).to.equal(0);
+
+      await user.pointer({ target: track, coords: { clientX: 45 } });
+      expect([lower.valueAsNumber, upper.valueAsNumber]).to.deep.equal([30, 70]);
+      expect(onChange.firstCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+      expect(onChange.firstCall.args[0].target).to.deep.equal({
+        name: 'interval',
+        value: [30, 70],
+      });
+      expect(document.activeElement).to.equal(lower);
+      await user.pointer({ target: track, coords: { clientX: 46 } });
+      expect(onChange.callCount).to.equal(1);
+      await user.pointer({ target: document.body, coords: { clientX: 110 } });
+      expect([lower.valueAsNumber, upper.valueAsNumber]).to.deep.equal([60, 100]);
+      expect(onChangeCommitted.callCount).to.equal(0);
+
+      await user.pointer({ keys: '[/MouseLeft]', target: document.body });
+      expect(onChange.callCount).to.equal(2);
+      expect(onChangeCommitted.callCount).to.equal(1);
+      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([60, 100]);
+    });
+
+    it.skipIf(isJsdom())('drags a controlled RTL range from a mark on the track', async () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container, user } = render(
+        <ThemeProvider theme={createTheme({ direction: 'rtl' })}>
+          <Slider
+            draggableTrack
+            style={{ width: 500 }}
+            value={[20, 60]}
+            marks={[{ value: 35 }]}
+            onChange={onChange}
+            onChangeCommitted={onChangeCommitted}
+          />
+        </ThemeProvider>,
+      );
+      const { width } = container.firstChild.getBoundingClientRect();
+      const mark = container.querySelector(`.${classes.mark}`);
+      const bounds = mark.getBoundingClientRect();
+      const coords = {
+        clientX: bounds.left + bounds.width / 2,
+        clientY: bounds.top + bounds.height / 2,
+      };
+      expect(document.elementFromPoint(coords.clientX, coords.clientY)).to.equal(mark);
+      await user.pointer({ keys: '[MouseLeft>]', target: mark, coords });
+      await user.pointer({
+        target: mark,
+        coords: { ...coords, clientX: coords.clientX - width / 10 },
+      });
+      await user.pointer({ target: mark, coords });
+      await user.pointer({ keys: '[/MouseLeft]', target: mark });
+      expect(onChange.args.map((args) => args[1])).to.deep.equal([
+        [30, 70],
+        [20, 60],
+      ]);
+      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([20, 60]);
+    });
+
+    it('commits a marks-only range on touch release using the initiating finger', () => {
+      const onChangeCommitted = spy();
+      const { container } = render(
+        <Slider
+          draggableTrack
+          defaultValue={[20, 60]}
+          orientation="vertical"
+          step={null}
+          marks={[20, 30, 60, 70].map((value) => ({ value }))}
+          onChangeCommitted={onChangeCommitted}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 10, 100));
+      const track = container.querySelector(`.${classes.track}`);
+      fireEvent.touchStart(track, createTouches([{ identifier: 1, clientY: 65 }]));
+      fireEvent.touchStart(track, createTouches([{ identifier: 2, clientY: 70 }]));
+      fireEvent.touchEnd(document, createTouches([{ identifier: 2, clientY: 70 }]));
+      expect(onChangeCommitted.callCount).to.equal(0);
+      fireEvent.touchMove(document, createTouches([{ identifier: 1, clientY: 57 }]));
+      fireEvent.touchEnd(document, createTouches([{ identifier: 1, clientY: 65 }]));
+      expect(onChangeCommitted.callCount).to.equal(1);
+      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([30, 70]);
+    });
+
+    it('ends a canceled pen drag and accepts the next press', () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container } = render(
+        <Slider
+          draggableTrack
+          defaultValue={[20, 60]}
+          onChange={onChange}
+          onChangeCommitted={onChangeCommitted}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      const pen = { pointerType: 'pen', pointerId: 1, button: 0 };
+      fireEvent.pointerDown(track, { ...pen, clientX: 35 });
+      fireEvent.pointerDown(track, { ...pen, pointerId: 2, clientX: 40 });
+      fireEvent.pointerMove(document, { ...pen, clientX: 45, buttons: 1 });
+      fireEvent.pointerCancel(document, pen);
+      fireEvent.pointerMove(document, { ...pen, clientX: 55, buttons: 1 });
+      fireEvent.pointerUp(document, pen);
+      expect(onChange.callCount).to.equal(1);
+      expect(onChangeCommitted.callCount).to.equal(0);
+      fireEvent.pointerDown(track, { ...pen, clientX: 45 });
+      fireEvent.pointerUp(document, { ...pen, clientX: 45 });
+      expect(onChangeCommitted.callCount).to.equal(1);
+      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([30, 70]);
+    });
+
+    it('stops the gesture when track dragging is disabled during a press', async () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const props = { defaultValue: [20, 60], onChange, onChangeCommitted };
+      const { container, rerender, user } = render(<Slider {...props} draggableTrack />);
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      await user.pointer({ target: track, coords: { clientX: 45 } });
+      expect(container.firstChild).to.have.class(classes.dragging);
+      rerender(<Slider {...props} />);
+      await user.pointer({ target: track, coords: { clientX: 55 } });
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+      expect(container.firstChild).not.to.have.class(classes.dragging);
+      expect(onChange.callCount).to.equal(1);
+      expect(onChangeCommitted.callCount).to.equal(0);
+    });
+
+    it.each([
+      ['thumb', [20, 60], 'normal', [25, 60]],
+      ['rail', [20, 60], 'normal', [25, 60]],
+      ['track', [20, 60], 'inverted', [25, 60]],
+      ['track', [20, 60, 80], 'normal', [25, 60, 80]],
+      ['track', 20, 'normal', 25],
+    ])(
+      'keeps individual thumb handling for a %s press with value %j and track %s',
+      async (slot, defaultValue, track, expected) => {
+        const onChange = spy();
+        const { container, user } = render(
+          <Slider draggableTrack defaultValue={defaultValue} track={track} onChange={onChange} />,
+        );
+        stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+        const target = container.querySelector(`.${classes[slot]}`);
+        await user.pointer({ keys: '[MouseLeft]', target, coords: { clientX: 25 } });
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([expected, 0]);
+      },
+    );
+  });
+
   describe('range', () => {
     it.each([
       ['horizontal', 0, 100],

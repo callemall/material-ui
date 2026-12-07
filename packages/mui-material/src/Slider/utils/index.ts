@@ -1,3 +1,16 @@
 export { default as addDecimalValues } from './addDecimalValues';
+export { default as areValuesEqual } from './areValuesEqual';
+export { default as asc } from './asc';
+export { default as axisProps } from './axisProps';
+export { default as findClosest } from './findClosest';
+export { default as focusThumb } from './focusThumb';
 export { default as getDecimalPrecision } from './getDecimalPrecision';
 export { default as getDraggedRange } from './getDraggedRange';
+export { default as getNewValue } from './getNewValue';
+export { default as getRawValueAtFinger } from './getRawValueAtFinger';
+export { default as Identity } from './Identity';
+export { default as percentToValue } from './percentToValue';
+export { default as roundValueToStep } from './roundValueToStep';
+export { default as setValueIndex } from './setValueIndex';
+export { default as trackFinger } from './trackFinger';
+export { default as valueToPercent } from './valueToPercent';
