@@ -429,12 +429,13 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(onChangeCommitted.secondCall.args[1]).to.deep.equal([35, 60]);
     });
 
-    it('moves both thumbs from the press position and commits the last range once', async () => {
+    it('moves both thumbs together with disableSwap and commits the last range once', async () => {
       const onChange = spy();
       const onChangeCommitted = spy();
       const { container, user } = render(
         <Slider
           draggableTrack
+          disableSwap
           defaultValue={[20, 60]}
           name="interval"
           step={5}
@@ -585,6 +586,8 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     it.each([
       ['thumb', [20, 60], 'normal', [25, 60]],
       ['rail', [20, 60], 'normal', [25, 60]],
+      ['root', [20, 60], false, [25, 60]],
+      ['track', [30, 30], 'normal', [25, 30]],
       ['track', [20, 60], 'inverted', [25, 60]],
       ['track', [20, 60, 80], 'normal', [25, 60, 80]],
       ['track', 20, 'normal', 25],
@@ -597,8 +600,9 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         );
         stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
         const target = container.querySelector(`.${classes[slot]}`);
-        await user.pointer({ keys: '[MouseLeft]', target, coords: { clientX: 25 } });
+        await user.pointer({ keys: '[MouseLeft>]', target, coords: { clientX: 25 } });
         expect(onChange.firstCall.args.slice(1)).to.deep.equal([expected, 0]);
+        await user.pointer({ keys: '[/MouseLeft]', target });
       },
     );
   });
