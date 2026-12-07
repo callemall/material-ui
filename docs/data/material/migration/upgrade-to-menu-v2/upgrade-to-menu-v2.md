@@ -133,7 +133,7 @@ const open = Boolean(anchorEl);
 ```
 
 Selecting a `MenuItem` closes the menu by default, so its `onClick={handleClose}` is no longer necessary.
-Set `closeOnClick={false}` on a `MenuItem` to keep the menu open.
+Set `closeOnClick={false}` on a `MenuItem` to prevent that item press from closing the menu.
 
 Pass your component to the required `render` prop of `MenuTrigger` to add the trigger behavior:
 

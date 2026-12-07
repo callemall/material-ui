@@ -104,6 +104,80 @@ describe.skipIf(isJsdom())('Menu2 opening a Material Dialog', () => {
     },
   );
 
+  it.each(['keyboard', 'pointer'])(
+    'returns focus to the same item after a %s interaction when the menu stays open behind the Dialog',
+    async (input) => {
+      function Demo() {
+        const [dialogOpen, setDialogOpen] = React.useState(false);
+
+        return (
+          <React.Fragment>
+            <Menu2
+              onOpenChange={(open, details) => {
+                // TODO: Remove this guard and assert trigger focus after the second Escape
+                // when the minimum Base UI version includes https://github.com/mui/base-ui/pull/6435.
+                if (!open && details.reason === 'focus-out' && dialogOpen) {
+                  details.cancel();
+                }
+              }}
+            >
+              <Menu2Trigger render={<button type="button">Options</button>} />
+              <Menu2Popup>
+                <Menu2Item
+                  aria-haspopup="dialog"
+                  closeOnClick={false}
+                  onClick={() => setDialogOpen(true)}
+                >
+                  Properties
+                </Menu2Item>
+              </Menu2Popup>
+            </Menu2>
+            <Dialog
+              aria-labelledby="dialog-title"
+              open={dialogOpen}
+              onClose={() => setDialogOpen(false)}
+            >
+              <h2 id="dialog-title">Properties</h2>
+              <button type="button" onClick={() => setDialogOpen(false)}>
+                Done
+              </button>
+            </Dialog>
+          </React.Fragment>
+        );
+      }
+
+      const { user } = render(<Demo />);
+      const trigger = screen.getByRole('button', { name: 'Options' });
+      if (input === 'keyboard') {
+        await user.tab();
+        await user.keyboard('{Enter}');
+      } else {
+        await user.click(trigger);
+      }
+      const item = await screen.findByRole('menuitem', { name: 'Properties' });
+      if (input === 'keyboard') {
+        await waitFor(() => expect(item).toHaveFocus());
+        await user.keyboard('{Enter}');
+      } else {
+        await user.click(item);
+      }
+
+      const dialog = await screen.findByRole('dialog', { name: 'Properties' });
+      expect(dialog.contains(document.activeElement)).to.equal(true);
+      expect(trigger).to.have.attribute('aria-expanded', 'true');
+      if (input === 'keyboard') {
+        await user.keyboard('{Escape}');
+      } else {
+        await user.click(screen.getByRole('button', { name: 'Done' }));
+      }
+
+      await waitFor(() => expect(dialog.isConnected).to.equal(false));
+      expect(item).toHaveFocus();
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(item.isConnected).to.equal(false));
+    },
+  );
+
   it('returns focus to the trigger after a Popover opened from an item closes', async () => {
     const menuCompleted = vi.fn();
     const popoverExited = vi.fn();

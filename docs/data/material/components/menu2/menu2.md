@@ -68,7 +68,7 @@ Pass the trigger element to the required `render` prop, and put the items inside
 {{"component": "file://./demos/basic/index.ts"}}
 
 Selecting a `MenuItem` closes the menu by default.
-Set `closeOnClick={false}` to keep it open.
+Set `closeOnClick={false}` to prevent that item press from closing the menu.
 Checkbox, radio, and link items stay open by default; set `closeOnClick` to close after selection.
 
 :::warning
@@ -88,20 +88,44 @@ Tooltip uses its own `id` prop for the tooltip, not the button.
 
 ## Open a dialog
 
-Keep the Dialog outside the menu so that it stays mounted when the menu closes.
-Open it from the item's `onClick` handler.
-When an item press closes the menu, focus moves to the trigger before the Dialog opens.
-When the Dialog closes, it returns focus to the trigger.
+Render the Dialog outside the menu and open it from the `onClick` handler of a menu item.
+By default, the item press closes the menu and focuses the trigger before the Dialog opens.
+When the Dialog closes, focus returns to the trigger.
 
-In these cases, Dialog saves the menu item as its return target:
+To return focus to the item instead, keep the menu open behind the Dialog.
+Set `closeOnClick={false}` on the item so that selecting it doesn't close the menu:
 
-- An item with `closeOnClick={false}` opens the Dialog.
-- The menu has no `MenuTrigger`.
-- `MenuPopup` sets `finalFocus` to `false`, a ref, or a function.
+```jsx
+<>
+  <Menu>
+    <MenuTrigger render={<Button>Options</Button>} />
+    <MenuPopup>
+      <MenuItem
+        aria-haspopup="dialog"
+        closeOnClick={false}
+        onClick={() => setDialogOpen(true)}
+      >
+        Properties
+      </MenuItem>
+    </MenuPopup>
+  </Menu>
+  <Dialog
+    open={dialogOpen}
+    onClose={() => setDialogOpen(false)}
+    aria-labelledby="properties-title"
+  >
+    <DialogTitle id="properties-title">Properties</DialogTitle>
+    <Button onClick={() => setDialogOpen(false)}>Done</Button>
+  </Dialog>
+</>
+```
 
-If the menu removes or hides the item before the Dialog closes, focus moves to the page body.
-To prevent this, set `disableRestoreFocus` on Dialog.
-Then focus the trigger or the anchor element from `slotProps.transition.onExited` on Dialog:
+In Base UI 1.9.0, React Strict Mode can still close the menu when focus enters the Dialog during development.
+In that case, the item is no longer available to receive focus. See [Base UI PR #6435](https://github.com/mui/base-ui/pull/6435) for the fix.
+
+If the menu has no `MenuTrigger`, or if `MenuPopup` sets `finalFocus` to `false`, a ref, or a function, the Dialog can save the item as its return target even when the menu closes.
+If the menu removes or hides that item, focus can move to the page body.
+In that case, set `disableRestoreFocus` on Dialog and focus a trigger or anchor that stays visible:
 
 ```jsx
 <Dialog
