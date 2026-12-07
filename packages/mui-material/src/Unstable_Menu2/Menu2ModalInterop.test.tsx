@@ -511,6 +511,7 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
   });
 
   function TestMenu({
+    open,
     modal,
     openOnHover = false,
     onOutside = () => {},
@@ -520,6 +521,7 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     popupProps,
     children,
   }: {
+    open?: boolean;
     modal?: boolean;
     openOnHover?: boolean;
     onOutside?: () => void;
@@ -534,6 +536,7 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
         style={{ minHeight: '200vh', display: 'flex', alignItems: 'start', gap: 32, padding: 24 }}
       >
         <Menu2
+          open={open}
           modal={modal}
           onOpenChange={onOpenChange}
           onOpenChangeComplete={onOpenChangeComplete}
@@ -692,6 +695,55 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     // Hover safe areas block body hit testing, so check the portal content instead.
     expect(menu.parentElement!.previousElementSibling).to.equal(null);
   });
+
+  it.each(['after', 'during'])(
+    'restores modality when a controlled menu reopens %s its hover exit',
+    async (when) => {
+      const completed = vi.fn();
+      const exiting = vi.fn<() => void>();
+      const outsideClick = vi.fn();
+      let reopen: () => void;
+
+      function ControlledMenu() {
+        const [open, setOpen] = React.useState(false);
+        reopen = () => setOpen(true);
+        return (
+          <TestMenu
+            open={open}
+            openOnHover
+            onOpenChange={setOpen}
+            onOpenChangeComplete={completed}
+            onOutside={outsideClick}
+            popupProps={{ slotProps: { transition: { onExiting: exiting } } }}
+          />
+        );
+      }
+
+      const { user } = render(<ControlledMenu />);
+      const trigger = screen.getByRole('button', { name: 'Options' });
+      const outside = screen.getByRole('button', { name: 'Outside' });
+      const initialOverflow = document.body.style.overflow;
+      await user.hover(trigger);
+      await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+      expect(document.body.style.overflow).to.equal(initialOverflow);
+      completed.mockClear();
+
+      if (when === 'during') {
+        exiting.mockImplementationOnce(() => reopen());
+      }
+      await user.unhover(trigger);
+      if (when === 'after') {
+        await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(false));
+        completed.mockClear();
+        await act(async () => reopen());
+      }
+      await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+      expect(document.body.style.overflow).to.equal('hidden');
+      await user.click(getClickTarget(outside));
+      await waitFor(() => expect(screen.queryByRole('menu')).to.equal(null));
+      expect(outsideClick).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps one lock and one click blocker for nested menus', async () => {
     const initialOverflow = document.body.style.overflow;

@@ -40,21 +40,25 @@ function Menu2(inProps: Menu2Props) {
     open,
   } = props;
   const isRtl = useRtl();
-  // Like Base UI, use the reason of the last change that is not canceled.
-  // A menu opened by hover is not modal.
   const [hoverOpen, setHoverOpen] = React.useState(false);
   const customFinalFocusRef = React.useRef(false);
   const openRef = React.useRef(open);
   useEnhancedEffect(() => {
     openRef.current = open;
-  });
+    // A controlled menu can reopen through its prop without an open event.
+    if (open === false && hoverOpen) {
+      setHoverOpen(false);
+    }
+  }, [open, hoverOpen]);
   const handleOpenChange = useEventCallback<NonNullable<Menu2Props['onOpenChange']>>(
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
       if (eventDetails.isCanceled) {
         return;
       }
-      setHoverOpen(eventDetails.reason === 'trigger-hover');
+      if (nextOpen) {
+        setHoverOpen(eventDetails.reason === 'trigger-hover');
+      }
       const trigger = eventDetails.trigger as HTMLElement | undefined;
       if (
         !nextOpen &&
