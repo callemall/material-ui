@@ -198,7 +198,7 @@ Tested by: Playwright
 **Manual testing steps**
 
 1. Press <kbd>Tab</kbd> to the close button of the first `Alert` on the `ActionAlerts` demo and look for the focus indicator.
-2. Repeat on the `FilledAlerts` and `OutlinedAlerts` fixtures after adding `onClose`, and with `focusVisible: true` on the theme, in light and dark mode.
+2. Repeat with `onClose` added to the alerts on the `FilledAlerts` and `OutlinedAlerts` demos, and with `focusVisible: true` on the theme, in light and dark mode.
 
 <!-- 2.4.7:end -->
 
