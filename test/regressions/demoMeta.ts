@@ -223,6 +223,11 @@ export const REACT_FLOOR_RULES: ReactFloorRule[] = [
     test: 'docs/data/material/components/text-fields/{ComposedTextField,CustomizedInputsStyled,FormattedInputs,InputAdornments,InputWithIcon}',
     minReactMajor: 18,
   },
+  // `Annotate` (`enhance-density/densityAnnotations.tsx`) calls `React.useId`.
+  {
+    test: 'docs/data/material/experimental-api/enhance-density/{AllComponentsDemo,EnhanceDensityDemo,TouchTargetDemo}',
+    minReactMajor: 18,
+  },
   { test: 'test/regressions/a11y/fixtures/accordion/*', minReactMajor: 18 },
   {
     test: 'test/regressions/a11y/fixtures/progress/{CircularProgressA11ySemanticStates,LinearProgressA11ySemanticStates}',
@@ -708,22 +713,26 @@ export interface ParsedRoute {
 const COMPONENT_ROUTE_REGEX = /^\/docs-components-([^/]+)\/(.+)$/;
 const COMPOSITE_ROUTE_REGEX = /^\/docs-product-([^/]+)\/(.+)$/;
 const TEMPLATE_ROUTE_REGEX = /^\/docs-getting-started-templates-([^/]+)\/(.+)$/;
+const EXPERIMENTAL_API_ROUTE_REGEX = /^\/docs-experimental-api-([^/]+)\/(.+)$/;
 const A11Y_FIXTURE_ROUTE_REGEX = /^\/a11y-([^/]+)\/(.+)$/;
 
 /**
  * Map a VRT route to its source path + slug + demo, or `null` for
  * `/regression-*` screenshot fixtures (always screenshot, never axe).
  *
- * Recognises four route shapes:
+ * Recognises five route shapes:
  * - `/docs-components-{slug}/{Demo}` → `docs/data/material/components/{slug}/{Demo}`
  * - `/docs-product-{product}/{Name}` → `docs/src/components/product{Product}/{Name}`
  * - `/docs-getting-started-templates-{slug}/{Demo}` →
  *   `docs/data/material/getting-started/templates/{slug}/{Demo}`
+ * - `/docs-experimental-api-{slug}/{Demo}` →
+ *   `docs/data/material/experimental-api/{slug}/{Demo}`
  * - `/a11y-{slug}/{Demo}` → `test/regressions/a11y/fixtures/{slug}/{Demo}`
  *
- * The template shape is matched by its literal prefix: `fixtures.js` joins the
- * directory segments with `-`, so `getting-started-templates-crud-dashboard`
- * cannot be split back into directories without knowing where the slug starts.
+ * The template and experimental-api shapes are matched by their literal
+ * prefix: `fixtures.js` joins the directory segments with `-`, so
+ * `getting-started-templates-crud-dashboard` cannot be split back into
+ * directories without knowing where the slug starts.
  *
  * For a11y fixture routes the suite directory doubles as the slug. Name a
  * suite after an existing docs slug (lowercase, for example
@@ -749,6 +758,11 @@ export function parseRoute(route: string): ParsedRoute | null {
       slug,
       demo,
     };
+  }
+  const experimentalApiMatch = route.match(EXPERIMENTAL_API_ROUTE_REGEX);
+  if (experimentalApiMatch) {
+    const [, slug, demo] = experimentalApiMatch;
+    return { path: `docs/data/material/experimental-api/${slug}/${demo}`, slug, demo };
   }
   const compositeMatch = route.match(COMPOSITE_ROUTE_REGEX);
   if (compositeMatch) {
