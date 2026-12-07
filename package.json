@@ -73,14 +73,14 @@
   },
   "dependencies": {
     "@netlify/functions": "^6.1.2",
-    "@slack/bolt": "^5.1.0",
+    "@slack/bolt": "^5.2.0",
     "execa": "^10.2.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@babel/core": "8.1.4",
-    "@babel/node": "8.1.2",
-    "@babel/plugin-transform-react-constant-elements": "8.1.4",
+    "@babel/core": "8.1.5",
+    "@babel/node": "8.1.5",
+    "@babel/plugin-transform-react-constant-elements": "8.1.5",
     "@eslint/compat": "2.1.1",
     "@mui/internal-babel-plugin-minify-errors": "3.0.1-canary.5",
     "@mui/internal-bundle-size-checker": "1.1.1-canary.10",
@@ -92,7 +92,7 @@
     "@mui/internal-test-utils": "2.1.1-canary.16",
     "@mui/material": "workspace:^",
     "@mui/utils": "workspace:^",
-    "@next/eslint-plugin-next": "16.4.6",
+    "@next/eslint-plugin-next": "16.5.0",
     "@octokit/rest": "22.0.1",
     "@pigment-css/react": "0.0.31",
     "@playwright/test": "1.65.2",
@@ -111,7 +111,7 @@
     "axe-core": "4.14.1",
     "babel-plugin-module-resolver": "5.0.3",
     "chalk": "6.0.1",
-    "concurrently": "10.0.7",
+    "concurrently": "10.1.0",
     "cpy-cli": "7.0.0",
     "cross-env": "10.1.0",
     "dotenv": "18.0.10",
@@ -127,18 +127,18 @@
     "nx": "24.1.0",
     "pkg-pr-new": "0.0.95",
     "playwright": "1.65.2",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "pretty-quick": "4.2.2",
     "process": "0.11.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "rimraf": "6.1.4",
     "serve": "14.2.8",
-    "stylelint": "18.1.0",
+    "stylelint": "18.2.0",
     "supports-color": "11.0.0",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "^8.3.6",
+    "vite": "^8.4.0",
     "vitest": "^5.0.0",
     "vitest-fail-on-console": "0.10.1",
     "yargs": "18.2.0"
@@ -146,9 +146,9 @@
   "config": {
     "valeVersion": "3.30.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
-    "pnpm": "12.25.1",
+    "pnpm": "12.26.0",
     "node": ">=22.23.5"
   }
 }
