@@ -37,7 +37,7 @@
   "devDependencies": {
     "@mui/types": "workspace:^",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "react": "19.3.1"
   },
   "peerDependencies": {
