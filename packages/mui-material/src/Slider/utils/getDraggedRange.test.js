@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import getDraggedRange from './getDraggedRange';
+
+describe('getDraggedRange', () => {
+  it('applies each displacement to the range captured on press', () => {
+    const start = Object.freeze([20, 60]);
+    expect(getDraggedRange(start, 10, 0, 100, 1)).to.deep.equal([30, 70]);
+    expect(getDraggedRange(start, -5, 0, 100, 1)).to.deep.equal([15, 55]);
+    expect(getDraggedRange(start, 0, 0, 100, 1)).to.deep.equal([20, 60]);
+  });
+
+  it('stops both endpoints together at either bound', () => {
+    expect(getDraggedRange([20, 60], -80, 0, 100, 1)).to.deep.equal([0, 40]);
+    expect(getDraggedRange([20, 60], 80, 0, 100, 1)).to.deep.equal([60, 100]);
+    expect(getDraggedRange([0, 100], 10, 0, 100, 1)).to.deep.equal([0, 100]);
+  });
+
+  it('snaps the displacement in whole steps from the starting values', () => {
+    expect(getDraggedRange([2.5, 6.5], 0.9, 0.5, 11.5, 2)).to.deep.equal([2.5, 6.5]);
+    expect(getDraggedRange([2.5, 6.5], 1.1, 0.5, 11.5, 2)).to.deep.equal([4.5, 8.5]);
+    expect(getDraggedRange([2.5, 6.5], 10, 0.5, 11.5, 2)).to.deep.equal([6.5, 10.5]);
+  });
+
+  it('preserves decimal endpoints when a step lands exactly on a bound', () => {
+    expect(getDraggedRange([0.1, 0.2], 0.5, 0, 0.3, 0.1)).to.deep.equal([0.2, 0.3]);
+    expect(getDraggedRange([-2e-8, 1e-8], -1, -3e-8, 1, 1e-8)).to.deep.equal([-3e-8, 0]);
+  });
+
+  it('rounds decimal half-steps toward the higher offset', () => {
+    expect(getDraggedRange([0.3, 0.6], 0.15, 0, 1, 0.1)).to.deep.equal([0.5, 0.8]);
+    expect(getDraggedRange([0.3, 0.6], -0.15, 0, 1, 0.1)).to.deep.equal([0.2, 0.5]);
+  });
+
+  it('chooses the closest in-bounds pair of marks with the starting width', () => {
+    const marks = new Set([0.8, 0.6, 0.1, 0.2, 0.4, 0.7, 0.9, 1.1]);
+    // 0.6 is closest to the requested start, but 0.6 + 0.3 exceeds the upper bound.
+    expect(getDraggedRange([0.1, 0.4], 0.5, 0.1, 0.8, marks)).to.deep.equal([0.4, 0.7]);
+    expect(getDraggedRange([0.4, 0.7], -0.3, 0.1, 0.8, marks)).to.deep.equal([0.1, 0.4]);
+  });
+
+  it('prefers the higher pair of marks on a tie, regardless of mark order', () => {
+    const marks = new Set([60, 40, 20, 0]);
+    expect(getDraggedRange([0, 20], 10, 0, 60, marks)).to.deep.equal([20, 40]);
+    expect(getDraggedRange([20, 40], -10, 0, 60, marks)).to.deep.equal([20, 40]);
+  });
+
+  it('keeps the original range when no other pair of marks has the same width', () => {
+    const marks = new Set([0, 20, 35, 60, 100]);
+    expect(getDraggedRange([20, 35], 50, 0, 100, marks)).to.deep.equal([20, 35]);
+  });
+});
