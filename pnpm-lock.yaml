@@ -739,10 +739,10 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0
       hast-util-to-string:
-        specifier: ^3.0.1
+        specifier: 3.0.1
         version: 3.0.1
       mdast-util-to-string:
-        specifier: ^4.0.0
+        specifier: 4.0.0
         version: 4.0.0
       prettier:
         specifier: 3.10.1
@@ -751,10 +751,10 @@ importers:
         specifier: 4.0.2
         version: 4.0.2(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
       rehype-parse:
-        specifier: ^9.0.1
+        specifier: 9.0.1
         version: 9.0.1
       rehype-remark:
-        specifier: ^10.0.1
+        specifier: 10.0.1
         version: 10.0.1
       remark-parse:
         specifier: ^11.0.0
@@ -772,7 +772,7 @@ importers:
         specifier: npm:@typescript/typescript6@6.0.2
         version: '@typescript/typescript6@6.0.2'
       unified:
-        specifier: ^11.0.5
+        specifier: 11.0.5
         version: 11.0.5
       yargs:
         specifier: 18.2.0
