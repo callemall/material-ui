@@ -201,7 +201,6 @@ const Step = React.forwardRef(function Step(inProps, ref) {
   });
 
   const [SlotIndicator, indicatorProps] = useSlot('indicator', {
-    ref,
     className: classes.indicator,
     elementType: StepIndicator,
     externalForwardedProps,

@@ -137,7 +137,6 @@ const AccordionSummary = React.forwardRef(function AccordionSummary(inProps, ref
   });
 
   const [SlotButton, buttonProps] = useSlot('button', {
-    ref,
     className: classes.button,
     elementType: AccordionSummaryButton,
     externalForwardedProps,
@@ -154,7 +153,6 @@ const AccordionSummary = React.forwardRef(function AccordionSummary(inProps, ref
   });
 
   const [SlotIndicator, indicatorProps] = useSlot('indicator', {
-    ref,
     className: classes.indicator,
     elementType: AccordionSummaryIndicator,
     externalForwardedProps,
