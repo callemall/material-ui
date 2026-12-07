@@ -28,8 +28,8 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 <!-- 1.4.11:start -->
 
 - A `Skeleton` is a placeholder that stands in for content that has not loaded. It carries no information of its own and is not a control, so the contrast requirement for graphical objects needed to understand the content does not apply to it. The loaded content must meet the criteria in its own report.
-- Measured from the default theme, the fill is `text.primary` at `0.11` alpha in light mode and `0.13` in dark mode: `rgba(0, 0, 0, 0.11)` on `#fff` is `#e3e3e3`, about `1.28:1`; `rgba(255, 255, 255, 0.13)` on `#121212` is `#313131`, about `1.44:1`. At the trough of the `pulse` animation (`opacity: 0.4`), about `1.10:1` light and `1.12:1` dark. The [Accessibility](https://mui.com/material-ui/react-skeleton/#accessibility) docs say the color uses the least luminance to be visible in good conditions, so a user with a low-vision need may not see the placeholder at all.
-- A placeholder that is not seen costs a user the cue that content is on its way. That is why 4.1.3 carries the loading state for assistive technology, and why an author who needs the placeholder to be seen can raise the contrast with the `bgcolor` in `sx`.
+- Measured from the default theme, the fill is `text.primary` at `0.11` alpha in light mode and `0.13` in dark mode: `rgba(0, 0, 0, 0.11)` on `#fff` is `#e3e3e3`, about `1.28:1`; `rgba(255, 255, 255, 0.13)` on `#121212` is `#313131`, about `1.44:1`. At the trough of the `pulse` animation (`opacity: 0.4`), about `1.10:1` light and `1.12:1` dark. The [Accessibility](https://mui.com/material-ui/react-skeleton/#accessibility) docs say the color uses the least luminance to be visible in good conditions, so a user with a low-vision need may not see the placeholder at all. That is a visibility trade-off in a decorative element, not a lost cue (next note).
+- The placeholder is not the carrier of the "content is loading" message. The loading state belongs to the region, through `aria-busy` (rated under 4.1.3), so a user who does not see the low-contrast fill loses a visual hint and not the information. An author who wants the placeholder itself to be seen can raise the contrast with the `bgcolor` in `sx`.
 
 **Manual testing steps**
 
@@ -47,7 +47,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 <!-- 2.2.2:start -->
 
-- `animation="pulse"` (the default) fades the fill between `opacity: 1` and `0.4` and back over `2s`, and `animation="wave"` sweeps a highlight across over `2s`. Both are infinite CSS animations (`2s … 0.5s infinite`) that start automatically, so a placeholder that stays on screen for more than five seconds runs the animation for longer than five seconds alongside other content.
+- `animation="pulse"` (the default) fades the fill between `opacity: 1` and `0.4` and back over `2s`, and `animation="wave"` sweeps a highlight across over `2s`. Both are infinite CSS animations (`2s … 0.5s infinite`, where `0.5s` is a one-time `animation-delay` before the first cycle, not a pause between cycles) that start automatically, so a placeholder that stays on screen for more than five seconds runs the animation for longer than five seconds alongside other content.
 - The component gives the end user no control to pause, stop or hide the motion. The author has three ways to remove it: `animation={false}` renders a static placeholder; `motion.reducedMotion: 'system'` removes it for users whose OS asks for reduced motion, and `'always'` removes it for everyone (unit tests assert `'always'`); the placeholder disappears when the content loads. The default `motion.reducedMotion` is `never`, so the OS preference is not honored by default.
 - 2.2.2 is a Level A requirement for motion that lasts more than five seconds, and the sufficient techniques call for a control or for the motion to stop. The default does neither, so the rating is Partially Supports until the author takes one of the three steps above.
 
@@ -68,7 +68,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 <!-- 2.3.1:start -->
 
-- `pulse` crosses its full opacity range once every `2s` (`0.5 Hz`), and `wave` sweeps once every `2s` followed by a `0.5s` delay. Nothing flashes, and nothing repeats three times in one second. The `pulse` swing is `1` to `0.4` of a fill that is already about `1.28:1` against the page, so the change in luminance is small.
+- `pulse` crosses its full opacity range once every `2s` (`0.5 Hz`), and `wave` moves its highlight during the first half of each `2s` cycle and holds it in the second half (the `0.5s` in the shorthand is a one-time `animation-delay` before the first cycle). Nothing flashes, and nothing repeats three times in one second. The `pulse` swing is `1` to `0.4` of a fill that is already about `1.28:1` against the page, so the change in luminance is small.
 
 **Manual testing steps**
 
@@ -86,6 +86,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - The component adds no `role`, no `aria-busy` and no live region. A screen reader user is told nothing when placeholders appear, and nothing when real content replaces them, so the loading state and its completion are not announced unless the surrounding application adds them.
 - The author marks the loading region with `aria-busy="true"` and sets it back to `false` (or removes it) when the content arrives. Whether a change inside an `aria-busy` region is announced varies between screen readers and browsers; where the update must be heard, add a polite live region (the W3C `ARIA19` and `ARIA22` patterns for status messages) to the application. `aria-busy` is an advisory state and does not guarantee an announcement.
+- Observed in Chromium (the unit test `exposes nothing for the placeholders, then the content once it replaces them` queries the accessibility tree by role): while loading, the region is exposed with its name and `busy` state and has no node for the placeholder. After the content replaces the placeholder, the region is exposed with `busy: false` and the content (a heading) is in the tree. The tree has no announcement to observe, so what NVDA with Chrome and VoiceOver with Safari say for this change has not been recorded yet.
 
 **Manual testing steps**
 

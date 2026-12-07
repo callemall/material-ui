@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
 import Skeleton, { skeletonClasses as classes } from '@mui/material/Skeleton';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
@@ -115,15 +115,30 @@ describe('<Skeleton />', () => {
         );
       });
 
-      it('lets the author mark the surrounding region as busy', () => {
-        render(
-          <section aria-label="Profile" aria-busy="true">
-            <Skeleton />
-          </section>,
-        );
+      it.skipIf(isJsdom())(
+        'exposes nothing for the placeholders, then the content once it replaces them',
+        () => {
+          function Profile({ loading }) {
+            return (
+              <section aria-label="Profile" aria-busy={loading}>
+                {loading ? <Skeleton data-testid="placeholder" width={120} /> : <h2>Ted</h2>}
+              </section>
+            );
+          }
 
-        expect(screen.getByRole('region', { name: 'Profile', busy: true })).not.to.equal(null);
-      });
+          const { setProps } = render(<Profile loading />);
+
+          const busyRegion = screen.getByRole('region', { name: 'Profile', busy: true });
+          expect(screen.getByTestId('placeholder')).not.to.equal(null);
+          expect(within(busyRegion).queryAllByRole('heading')).to.have.length(0);
+
+          setProps({ loading: false });
+
+          const loadedRegion = screen.getByRole('region', { name: 'Profile', busy: false });
+          expect(screen.queryByTestId('placeholder')).to.equal(null);
+          expect(within(loadedRegion).getByRole('heading', { name: 'Ted' })).not.to.equal(null);
+        },
+      );
 
       it.skipIf(isJsdom())('hides wrapped children from assistive technology', () => {
         render(
