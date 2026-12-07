@@ -797,6 +797,33 @@ describe('createCssVarsProvider', () => {
       expect(container.firstChild.textContent).to.equal('light, dark, dim');
     });
 
+    it('gives the arrays of the color scheme in use as they are', () => {
+      const { CssVarsProvider } = createCssVarsProvider({
+        theme: createCssVarsTheme({ colorSchemes: { light: {}, dark: {} } }),
+        defaultColorScheme: { light: 'light', dark: 'dark' },
+      });
+      let theme;
+      function Capture() {
+        theme = useTheme();
+        return null;
+      }
+      render(
+        <CssVarsProvider
+          theme={createCssVarsTheme({
+            defaultColorScheme: 'dark',
+            overlays: ['a', 'b'],
+            colorSchemes: { light: { overlays: [] }, dark: { overlays: ['a', 'b'] } },
+          })}
+          defaultMode="light"
+          forceThemeRerender
+        >
+          <Capture />
+        </CssVarsProvider>,
+      );
+
+      expect(theme.overlays).to.deep.equal([]);
+    });
+
     it('able to override css variable prefix', () => {
       const { CssVarsProvider } = createCssVarsProvider({
         theme: createCssVarsTheme({
@@ -915,7 +942,7 @@ describe('createCssVarsProvider', () => {
       render(
         <CssVarsProvider>
           <Toggle data-testid="outer" />
-          <CssVarsProvider disableNestedContext>
+          <CssVarsProvider isolated>
             <Toggle data-testid="inner" />
           </CssVarsProvider>
         </CssVarsProvider>,
@@ -924,10 +951,78 @@ describe('createCssVarsProvider', () => {
       fireEvent.click(screen.getByTestId('inner'));
 
       // state changes in nested provider should not affect the upper context
-      // if `disableNestedContext` is true.
+      // if `isolated` is true.
       expect(screen.getByTestId('outer')).to.have.text('system');
 
       expect(screen.getByTestId('inner')).to.have.text('dark');
+    });
+
+    it('generates the `vars` of a theme once for the providers that use it', () => {
+      const theme = createCssVarsTheme({
+        colorSchemes: {
+          light: { palette: { primary: '#000' } },
+          dark: { palette: { primary: '#fff' } },
+        },
+      });
+      const generateThemeVars = spy(theme.generateThemeVars);
+      theme.generateThemeVars = generateThemeVars;
+      const { CssVarsProvider } = createCssVarsProvider({ theme, defaultColorScheme: 'light' });
+      const vars = [];
+      function Consumer() {
+        vars.push(useTheme().vars);
+        return null;
+      }
+
+      render(
+        <CssVarsProvider>
+          <CssVarsProvider>
+            <Consumer />
+          </CssVarsProvider>
+          <CssVarsProvider>
+            <Consumer />
+          </CssVarsProvider>
+        </CssVarsProvider>,
+      );
+
+      expect(generateThemeVars.callCount).to.equal(1);
+      expect(vars[0]).to.deep.equal({ palette: { primary: 'var(--palette-primary)' } });
+      vars.forEach((themeVars) => {
+        expect(themeVars).to.equal(vars[0]);
+      });
+    });
+
+    it('generates the `vars` of each theme, even when the themes share `generateThemeVars`', () => {
+      const colorSchemes = { light: { palette: { primary: '#000' } } };
+      function generateThemeVars() {
+        return { palette: { primary: `var(--${this.cssVarPrefix}-palette-primary)` } };
+      }
+      const outerTheme = {
+        ...createCssVarsTheme({ cssVarPrefix: 'outer', colorSchemes }),
+        generateThemeVars,
+      };
+      const innerTheme = {
+        ...createCssVarsTheme({ cssVarPrefix: 'inner', colorSchemes }),
+        generateThemeVars,
+      };
+      const { CssVarsProvider } = createCssVarsProvider({
+        theme: outerTheme,
+        defaultColorScheme: 'light',
+      });
+      function Consumer(props) {
+        return <div {...props}>{useTheme().vars.palette.primary}</div>;
+      }
+
+      render(
+        <CssVarsProvider>
+          <Consumer data-testid="outer" />
+          <CssVarsProvider theme={innerTheme}>
+            <Consumer data-testid="inner" />
+          </CssVarsProvider>
+        </CssVarsProvider>,
+      );
+
+      expect(screen.getByTestId('outer')).to.have.text('var(--outer-palette-primary)');
+      expect(screen.getByTestId('inner')).to.have.text('var(--inner-palette-primary)');
     });
 
     it('themeId should not exist in the theme if not provided as a prop', () => {

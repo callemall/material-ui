@@ -145,6 +145,8 @@ export function internal_useNonce(): string | undefined {
   return undefined;
 }
 
+export { default as internal_useStyleCache } from './useStyleCache';
+
 export { ThemeContext, keyframes, css } from 'styled-components';
 export { default as StyledEngineProvider } from './StyledEngineProvider';
 export type { StyledEngineProviderProps } from './StyledEngineProvider';
