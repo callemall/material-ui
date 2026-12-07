@@ -296,6 +296,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
     onChange,
     onClick,
     onFocus,
+    onInvalid,
     onKeyDown,
     onKeyUp,
     placeholder,
@@ -560,6 +561,15 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
   const rootProps = slotProps.root || {};
 
   const Input = slots.input || InputBaseInput;
+  const handleInvalid = (event) => {
+    if (inputPropsProp.onInvalid) {
+      inputPropsProp.onInvalid(event);
+    }
+    // Keep the previous bubbling behavior: the input slot handler runs first and can stop this one.
+    if (onInvalid && !event.isPropagationStopped()) {
+      onInvalid(event);
+    }
+  };
 
   return (
     <Root
@@ -619,6 +629,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
             onBlur={handleBlur}
             onChange={handleChange}
             onFocus={handleFocus}
+            onInvalid={handleInvalid}
           />
         </InputBaseSizeContext.Provider>
       </FormControlContext.Provider>
