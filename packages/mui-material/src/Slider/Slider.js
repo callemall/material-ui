@@ -119,6 +119,15 @@ export const SliderRoot = styled('span', {
           marginRight: 44,
         },
       },
+      {
+        props: { draggingRange: true },
+        style: {
+          cursor: 'grabbing',
+          [`& .${sliderClasses.track}`]: {
+            cursor: 'grabbing',
+          },
+        },
+      },
     ],
   })),
 );
@@ -207,6 +216,12 @@ export const SliderTrack = styled('span', {
           props: { track: false },
           style: {
             display: 'none',
+          },
+        },
+        {
+          props: { trackDraggable: true },
+          style: {
+            cursor: 'grab',
           },
         },
         ...Object.entries(theme.palette)
@@ -642,6 +657,9 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
+  // Only a normal track between exactly two thumbs can be dragged.
+  ownerState.trackDraggable = draggableTrack && track === 'normal' && values.length === 2;
+  ownerState.draggingRange = draggingRange;
   ownerState.focusedThumbIndex = focusedThumbIndex;
 
   const classes = useUtilityClasses(ownerState);

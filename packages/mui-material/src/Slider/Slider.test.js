@@ -362,6 +362,34 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(openLabels()).to.have.length(0);
     });
 
+    it('shows a grab cursor on a draggable track and grabbing during a track drag', async () => {
+      const { container, user } = render(<Slider draggableTrack defaultValue={[20, 60]} />);
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const root = container.firstChild;
+      const track = container.querySelector(`.${classes.track}`);
+      expect(track).toHaveComputedStyle({ cursor: 'grab' });
+
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      await user.pointer({ target: track, coords: { clientX: 45 } });
+      expect(root).toHaveComputedStyle({ cursor: 'grabbing' });
+      expect(track).toHaveComputedStyle({ cursor: 'grabbing' });
+
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+      expect(root).toHaveComputedStyle({ cursor: 'pointer' });
+      expect(track).toHaveComputedStyle({ cursor: 'grab' });
+    });
+
+    it.each([
+      ['a single value', { defaultValue: 20 }],
+      ['three values', { defaultValue: [20, 60, 80] }],
+      ['an inverted track', { defaultValue: [20, 60], track: 'inverted' }],
+    ])('keeps the default track cursor with %s', (_, props) => {
+      const { container } = render(<Slider draggableTrack {...props} />);
+      expect(container.querySelector(`.${classes.track}`)).not.toHaveComputedStyle({
+        cursor: 'grab',
+      });
+    });
+
     it('applies a tap at the original press position on release', async () => {
       const onChange = spy();
       const onChangeCommitted = spy();
