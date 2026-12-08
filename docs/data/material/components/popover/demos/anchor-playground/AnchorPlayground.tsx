@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Popover from '@mui/material/Popover';
+import type { PopoverProps } from '@mui/material/Popover';
 import Input from '@mui/material/Input';
 import InputLabel from '@mui/material/InputLabel';
 import { HighlightedCode } from '@mui/internal-core-docs/HighlightedCode';
@@ -37,12 +38,21 @@ const inlineStyles = {
       right: -5,
     },
   },
-};
+} as const;
 
 function AnchorPlayground() {
-  const anchorRef = React.useRef();
+  const anchorRef = React.useRef<HTMLButtonElement>(null);
 
-  const [state, setState] = React.useState({
+  const [state, setState] = React.useState<{
+    open: boolean;
+    anchorOriginVertical: 'top' | 'center' | 'bottom';
+    anchorOriginHorizontal: 'left' | 'center' | 'right';
+    transformOriginVertical: 'top' | 'center' | 'bottom';
+    transformOriginHorizontal: 'left' | 'center' | 'right';
+    positionTop: number;
+    positionLeft: number;
+    anchorReference: NonNullable<PopoverProps['anchorReference']>;
+  }>({
     open: false,
     anchorOriginVertical: 'top',
     anchorOriginHorizontal: 'left',
@@ -64,19 +74,21 @@ function AnchorPlayground() {
     anchorReference,
   } = state;
 
-  const handleChange = (event) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setState({
       ...state,
       [event.target.name]: event.target.value,
     });
   };
 
-  const handleNumberInputChange = (key) => (event) => {
-    setState({
-      ...state,
-      [key]: parseInt(event.target.value, 10),
-    });
-  };
+  const handleNumberInputChange =
+    (key: 'positionTop' | 'positionLeft') =>
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setState({
+        ...state,
+        [key]: parseInt(event.target.value, 10),
+      });
+    };
 
   const handleClickButton = () => {
     setState({

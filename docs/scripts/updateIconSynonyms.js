@@ -12,7 +12,7 @@ import { LEGACY_OUTLINE_ICONS } from '../../packages/mui-icons-material/builder.
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
   __dirname,
-  '../data/material/components/material-icons/demos/search-icons/synonyms.js',
+  '../data/material/components/material-icons/demos/search-icons/synonyms.ts',
 );
 
 function not(a, b) {
@@ -40,6 +40,7 @@ async function run() {
             t.includes('remove others')
           ) {
             console.log(`Skipping invalid tag (${t}) in ${icon.name}`);
+
             return false;
           }
 
@@ -51,12 +52,14 @@ async function run() {
       icon.name = myDestRewriter({ base: icon.name });
 
       acc[icon.name] = icon.tags;
+
       return acc;
     }, {});
 
     const npmPackageIcons = Object.keys(mui).reduce((acc, icon) => {
       const name = icon.replace(/(Outlined|TwoTone|Rounded|Sharp)$/, '');
       acc[name] = true;
+
       return acc;
     }, {});
 

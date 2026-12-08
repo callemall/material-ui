@@ -40,6 +40,7 @@ const Label = styled('div')(({ theme }) => ({
 
 export default function StatSlots() {
   return (
+    // @focus-start @padding 2
     <StatRoot
       sx={{ outline: '1px solid #ff5252', outlineOffset: 4, position: 'relative' }}
     >
@@ -53,5 +54,6 @@ export default function StatSlots() {
       </StatUnit>
       <Label sx={{ left: -4, top: 4, transform: 'translateX(-100%)' }}>root</Label>
     </StatRoot>
+    // @focus-end
   );
 }

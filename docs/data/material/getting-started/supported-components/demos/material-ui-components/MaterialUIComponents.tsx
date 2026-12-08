@@ -208,6 +208,7 @@ const components = [
 
 export default function MaterialUIComponents() {
   return (
+    // @focus-start @padding 2
     <Paper sx={{ width: '100%' }}>
       <Table>
         <TableHead>
@@ -276,5 +277,6 @@ export default function MaterialUIComponents() {
         </TableBody>
       </Table>
     </Paper>
+    // @focus-end
   );
 }

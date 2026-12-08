@@ -8,6 +8,7 @@ import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts';
 
 let theme = createTheme();
+
 theme = responsiveFontSizes(theme);
 
 const colors = [
@@ -19,27 +20,43 @@ const colors = [
   '#63780d',
   '#996600',
 ];
-const variants = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'subtitle1'];
+
+const variants = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'subtitle1'] as const;
+
+type Variant = (typeof variants)[number];
+
+type ChartRow = { viewport: number } & Partial<Record<Variant, number>>;
 
 export default function ResponsiveFontSizesChart() {
-  const convert = convertLength(theme.typography.htmlFontSize);
-  const toPx = (rem) => parseFloat(convert(rem, 'px'));
+  // @focus-start @padding 1
+  const convert = convertLength(`${theme.typography.htmlFontSize}px`);
+  const toPx = (rem: string | number) => parseFloat(convert(String(rem), 'px'));
 
-  let dataset = theme.breakpoints.keys.map((key) => {
+  let dataset: ChartRow[] = theme.breakpoints.keys.map((key) => {
     const viewport = theme.breakpoints.values[key];
     const value = theme.breakpoints.up(key);
 
-    const rep = { viewport };
+    const rep: ChartRow = { viewport };
     variants.forEach((variantName) => {
-      const variant = theme.typography[variantName];
-      if (variant[value]) {
-        const fontSize = toPx(variant[value].fontSize);
+      const variant = theme.typography[variantName] as Record<
+        string,
+        { fontSize: string } | string | undefined
+      >;
+
+      const responsiveVariant = variant[value];
+
+      if (typeof responsiveVariant === 'object' && responsiveVariant !== null) {
+        const fontSize = toPx(responsiveVariant.fontSize);
         rep[variantName] = fontSize;
       } else if (viewport === 0) {
-        const fontSize = toPx(variant.fontSize);
-        rep[variantName] = fontSize;
+        const baseFontSize = variant.fontSize;
+
+        if (typeof baseFontSize === 'string' || typeof baseFontSize === 'number') {
+          rep[variantName] = toPx(baseFontSize);
+        }
       }
     });
+
     return rep;
   });
 
@@ -67,7 +84,7 @@ export default function ResponsiveFontSizesChart() {
           {
             scaleType: 'linear',
             dataKey: 'viewport',
-            valueFormatter: (value) => value.toString(),
+            valueFormatter: (value: number) => value.toString(),
             tickNumber: 10,
             max: 1600,
             tickLabelStyle: { fontSize: 15 },
@@ -76,7 +93,7 @@ export default function ResponsiveFontSizesChart() {
         ]}
         yAxis={[
           {
-            valueFormatter: (value) => value.toString(),
+            valueFormatter: (value: number) => value.toString(),
             tickNumber: 5,
             min: 0,
             max: 100,
@@ -106,4 +123,5 @@ export default function ResponsiveFontSizesChart() {
       />
     </Box>
   );
+  // @focus-end
 }
