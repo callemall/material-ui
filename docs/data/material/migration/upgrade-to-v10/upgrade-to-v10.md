@@ -135,6 +135,27 @@ Remove `children` and use the `label` and `icon` props instead, or the `componen
 +<BottomNavigationAction value="recents" label="Recents" />
 ```
 
+### Stepper no longer forwards Paper props
+
+Stepper stopped rendering a Paper in v5, but it still passed the `elevation`, `square` and `variant` props to its root element.
+With the default `<ol>` root, they ended up as HTML attributes.
+Stepper no longer passes them to the root, including when you set `component={Paper}`.
+
+The `variant` prop also has no built-in values anymore.
+`'elevation'`, `'outlined'` and values added to `PaperPropsVariantOverrides` are type errors on Stepper.
+To add a Stepper variant, augment `StepperPropsVariantOverrides` and style it with the theme `variants`.
+
+To keep the Paper look, wrap the Stepper in a Paper:
+
+```diff
+-<Stepper component={Paper} elevation={3} square>
+-  {steps}
+-</Stepper>
++<Paper elevation={3} square>
++  <Stepper>{steps}</Stepper>
++</Paper>
+```
+
 ### CssVarsProvider removed
 
 The deprecated `CssVarsProvider` and `Experimental_CssVarsProvider` components have been removed.
