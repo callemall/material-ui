@@ -121,10 +121,12 @@ export default function XRoadmap() {
                 <React.Fragment>
                   <PivotTableChartRoundedIcon sx={{ fontSize: 16 }} />
                   Data Grid
-                  <CalendarMonthRoundedIcon sx={{ fontSize: 16 }} />
-                  Date and Time Pickers
                   <BarChartRounded sx={{ fontSize: 16 }} />
                   Charts
+                  <EventNoteRoundedIcon sx={{ fontSize: 16 }} />
+                  Scheduler
+                  <CalendarMonthRoundedIcon sx={{ fontSize: 16 }} />
+                  Date and Time Pickers
                   <AccountTreeRounded sx={{ fontSize: 16 }} />
                   Tree View
                 </React.Fragment>,
@@ -143,8 +145,6 @@ export default function XRoadmap() {
               </Typography>
               {renderList(
                 <React.Fragment>
-                  <EventNoteRoundedIcon sx={{ fontSize: 16 }} />
-                  Scheduler
                   <ForumRoundedIcon sx={{ fontSize: 16 }} />
                   Chat
                 </React.Fragment>,
