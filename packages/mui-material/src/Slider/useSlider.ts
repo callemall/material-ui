@@ -36,7 +36,8 @@ interface RangeDrag {
   startValue: number;
   startRange: [number, number];
   lastRange: [number, number];
-  pendingTap: { coordinate: number; newValue: number | number[]; activeIndex: number } | null;
+  // The press position, kept until the pointer moves past the drag threshold.
+  tapFinger: { x: number; y: number } | null;
 }
 
 function getNewValue(
@@ -566,13 +567,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     return { rawValue, newValue, activeIndex };
   };
 
-  const getPendingTap = (drag: RangeDrag, finger: { x: number; y: number }) => {
-    const tap = drag.pendingTap;
+  const isPendingTap = (drag: RangeDrag, finger: { x: number; y: number }) =>
     // Measure along the slider in CSS pixels so the drag threshold is independent of step size.
-    return tap && Math.abs(finger[axisCoordinate] - tap.coordinate) <= TRACK_DRAG_THRESHOLD_PX
-      ? tap
-      : null;
-  };
+    drag.tapFinger != null &&
+    Math.abs(finger[axisCoordinate] - drag.tapFinger[axisCoordinate]) <= TRACK_DRAG_THRESHOLD_PX;
 
   const getRangeAtFinger = (drag: RangeDrag, finger: { x: number; y: number }) => {
     const slider = sliderRef.current;
@@ -598,11 +596,11 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     finger: { x: number; y: number },
     event: TouchEvent | PointerEvent,
   ) => {
-    if (getPendingTap(drag, finger)) {
+    if (isPendingTap(drag, finger)) {
       return false;
     }
     // Crossing the threshold consumes the tap, even if snapping keeps the range in place.
-    drag.pendingTap = null;
+    drag.tapFinger = null;
     const nextRange = getRangeAtFinger(drag, finger);
     if (!nextRange || areValuesEqual(nextRange, drag.lastRange)) {
       return false;
@@ -694,16 +692,18 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     if (rangeDrag) {
       let value: number | number[] = rangeDrag.lastRange;
       // A hover after a missed pointerup can't tell us where the user released.
-      if (rangeDrag.pendingTap && nativeEvent.type !== 'pointermove') {
-        const tap = getPendingTap(rangeDrag, finger);
-        if (tap) {
-          // A tap moves the nearest thumb to the original press position.
-          value = tap.newValue;
-          lastUsedThumbIndexRef.current = tap.activeIndex;
-          focusThumb(sliderRef, tap.activeIndex, undefined, false);
-          if (!areValuesEqual(value, rangeDrag.lastRange)) {
+      if (rangeDrag.tapFinger && nativeEvent.type !== 'pointermove') {
+        if (isPendingTap(rangeDrag, finger)) {
+          // A tap moves the nearest thumb to the original press position. Compute it now,
+          // against the current value, in case a controlled parent changed it during the press.
+          previousIndexRef.current = -1;
+          const tap = getValueAtFinger(rangeDrag.tapFinger);
+          if (tap) {
+            value = tap.newValue;
+            lastUsedThumbIndexRef.current = tap.activeIndex;
+            focusThumb(sliderRef, tap.activeIndex, undefined, false);
             setValueState(value);
-            if (onChange) {
+            if (onChange && !areValuesEqual(value, valueDerived)) {
               handleChange(nativeEvent, value, tap.activeIndex);
             }
           }
@@ -739,7 +739,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   });
 
   /**
-   * A press on a draggable track saves the nearest thumb's proposed value for a tap on release.
+   * A press on a draggable track saves its position for a tap on release.
    * A drag uses the original endpoints and unsnapped press value to shift the whole range.
    * Other presses update the nearest thumb immediately.
    * Returns true when the caller should attach move, end, and cancel listeners to the document.
@@ -776,7 +776,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
         startValue: rawValue,
         startRange,
         lastRange: startRange,
-        pendingTap: { coordinate: finger[axisCoordinate], newValue, activeIndex },
+        tapFinger: finger,
       };
       if ('pointerId' in event) {
         // Keep keyboard focus on the previously focused element during a track drag.

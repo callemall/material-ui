@@ -376,6 +376,28 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
     });
 
+    it('computes a tap against the value current on release', () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container, setProps } = render(
+        <Slider
+          draggableTrack
+          value={[20, 60]}
+          onChange={onChange}
+          onChangeCommitted={onChangeCommitted}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      fireEvent.pointerDown(track, { pointerId: 1, button: 0, clientX: 35 });
+      // The parent changes the value during the press, so the upper thumb is now nearest.
+      setProps({ value: [10, 50] });
+      fireEvent.pointerUp(document, { pointerId: 1, clientX: 35 });
+      expect(onChange.callCount).to.equal(1);
+      expect(onChange.firstCall.args.slice(1)).to.deep.equal([[10, 35], 1]);
+      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([10, 35]);
+    });
+
     it('uses the full displacement when the release is the first event beyond the threshold', () => {
       const onChange = spy();
       const onChangeCommitted = spy();
