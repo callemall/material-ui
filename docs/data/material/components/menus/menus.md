@@ -125,7 +125,7 @@ Here is an example of a context menu. (Right click to open.)
 
 ## Grouped Menu
 
-Display categories with the `ListSubheader` component.
+To display categories, wrap each set of items in a `List` with `role="group"`, and name it with a `ListSubheader` through `aria-labelledby`.
 
 {{"component": "file://./demos/grouped/index.ts"}}
 
