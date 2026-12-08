@@ -7,7 +7,7 @@ import synonyms from 'docs/data/material/components/material-icons/demos/search-
 // eslint-disable-next-line import/no-relative-packages
 import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
 
-import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mjs';
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons';
 
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(

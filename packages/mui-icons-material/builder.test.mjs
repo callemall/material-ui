@@ -3,8 +3,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { LEGACY_OUTLINE_ICONS } from 'docs/scripts/legacyOutlineIcons';
 import { RENAME_FILTER_MUI, RENAME_FILTER_DEFAULT, getComponentName, handler } from './builder.mjs';
-import { LEGACY_OUTLINE_ICONS } from '../../docs/scripts/legacyOutlineIcons.mjs';
 
 const currentDirectory = path.dirname(fileURLToPath(new URL(import.meta.url)));
 
