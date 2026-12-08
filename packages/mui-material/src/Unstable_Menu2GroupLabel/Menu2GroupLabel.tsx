@@ -116,6 +116,8 @@ const Menu2GroupLabel = React.forwardRef(function Menu2GroupLabel(
   const handleRef = useForkRef(ref);
   // Base UI must register the same ID that is rendered on the label.
   // A render element ID takes precedence in the DOM.
+  // TODO: Remove this ID workaround when the minimum Base UI version includes
+  // https://github.com/mui/base-ui/pull/6358.
   const { id: rootId, ...rootSlotProps } = resolveComponentProps(slotProps?.root, ownerState) ?? {};
   const renderId =
     !slots?.root && React.isValidElement<{ id?: string | undefined }>(renderProp)
