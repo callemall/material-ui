@@ -267,17 +267,6 @@ Stepper.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
-  /**
-   * The variant to use.
-   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
-   * Use it to match custom variants in the theme.
-   */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */
-    .oneOfType([
-      // TODO v10: remove 'elevation' and 'outlined' since Stepper no longer renders a Paper, see #49987
-      PropTypes.oneOf(['elevation', 'outlined']),
-      PropTypes.string,
-    ]),
 };
 
 export default Stepper;

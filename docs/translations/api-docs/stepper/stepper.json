@@ -19,9 +19,6 @@
     "orientation": { "description": "The component orientation (layout flow direction)." },
     "sx": {
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
-    },
-    "variant": {
-      "description": "The variant to use. Stepper doesn&#39;t render a Paper, so the built-in values have no visual effect. Use it to match custom variants in the theme."
     }
   },
   "classDescriptions": {

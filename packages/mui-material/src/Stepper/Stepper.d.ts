@@ -1,16 +1,13 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
-import { OverridableStringUnion } from '@mui/types';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { Theme } from '../styles';
-import { PaperOwnProps, PaperProps } from '../Paper';
+import { PaperProps } from '../Paper';
 import { StepperClasses } from './stepperClasses';
 
 export type Orientation = 'horizontal' | 'vertical';
 
-export interface StepperPropsVariantOverrides {}
-
-export interface StepperOwnProps extends Pick<PaperProps, 'elevation' | 'square'> {
+export interface StepperOwnProps extends Pick<PaperProps, 'elevation' | 'square' | 'variant'> {
   /**
    * Set the active step (zero based index).
    * Set to -1 to disable all the steps.
@@ -52,14 +49,6 @@ export interface StepperOwnProps extends Pick<PaperProps, 'elevation' | 'square'
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
-  /**
-   * The variant to use.
-   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
-   * Use it to match custom variants in the theme.
-   */
-  variant?:
-    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, StepperPropsVariantOverrides>
-    | undefined;
 }
 
 export interface StepperTypeMap<

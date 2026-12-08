@@ -17,12 +17,6 @@
         "description": "Array&lt;func<br>&#124;&nbsp;object<br>&#124;&nbsp;bool&gt;<br>&#124;&nbsp;func<br>&#124;&nbsp;object"
       },
       "additionalInfo": { "sx": true }
-    },
-    "variant": {
-      "type": {
-        "name": "union",
-        "description": "'elevation'<br>&#124;&nbsp;'outlined'<br>&#124;&nbsp;string"
-      }
     }
   },
   "name": "Stepper",
