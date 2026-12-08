@@ -1001,6 +1001,22 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(getActives(container2)).to.deep.equal([true, true, false]);
     });
 
+    it('generates marks for a decimal step without floating-point errors', () => {
+      const { container } = render(<Slider value={0.3} min={0} max={0.7} step={0.1} marks />);
+
+      // 0.1 * 3 === 0.30000000000000004 and 0.7 / 0.1 === 6.999999999999999
+      expect(getActives(container)).to.deep.equal([
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
+    });
+
     it('should support inverted track', () => {
       const marks = [{ value: 5 }, { value: 10 }, { value: 15 }];
 
