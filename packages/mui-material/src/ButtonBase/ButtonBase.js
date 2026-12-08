@@ -15,7 +15,6 @@ import useButtonBase from './useButtonBase';
 import useLazyRipple from '../useLazyRipple';
 import TouchRipple from './TouchRipple';
 import buttonBaseClasses, { getButtonBaseUtilityClass } from './buttonBaseClasses';
-import { outsetFocusRing } from '../styles/focusVisible';
 
 const useUtilityClasses = (ownerState) => {
   const { disabled, focusVisible, focusVisibleClassName, suppressFocusVisible, classes } =
@@ -74,7 +73,6 @@ export const ButtonBaseRoot = styled('button', {
       {
         props: { internalDisabledThemeFocusVisible: false },
         style: theme.focusVisible && {
-          ...outsetFocusRing,
           [`&.${buttonBaseClasses.focusVisible}`]: theme.focusVisible,
         },
       },
@@ -104,7 +102,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     // replaces internal handling in Chip, other components can opt-in individually to use this in the future
     focusableWhenDisabled,
     // escape hatch to suppress the focusVisible state and callback
-    // used by anchored <Menu>s to to suppress focus visible styling when opened with a pointer
+    // used by anchored <Menu>s to suppress focus visible styling when opened with a pointer
     suppressFocusVisible = false,
     // private prop to allow native vs non-native button props to be resolved before mount
     internalNativeButton: internalNativeButtonProp,
@@ -362,7 +360,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -402,12 +400,10 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    * if needed.
    */
   focusVisibleClassName: PropTypes.string,
-  /**
-   * @ignore
-   */
   formAction: PropTypes.oneOfType([PropTypes.func, PropTypes.string]),
   /**
-   * @ignore
+   * The URL to link to when the button is clicked.
+   * If defined, an `a` element will be used as the root node.
    */
   href: PropTypes /* @typescript-to-proptypes-ignore */.any,
   /**
@@ -420,62 +416,23 @@ ButtonBase.propTypes /* remove-proptypes */ = {
    * when passing a React component to the `component` or `slots` prop.
    */
   nativeButton: PropTypes.bool,
-  /**
-   * @ignore
-   */
   onBlur: PropTypes.func,
-  /**
-   * @ignore
-   */
   onClick: PropTypes.func,
-  /**
-   * @ignore
-   */
   onContextMenu: PropTypes.func,
-  /**
-   * @ignore
-   */
   onDragLeave: PropTypes.func,
-  /**
-   * @ignore
-   */
   onFocus: PropTypes.func,
   /**
    * Callback fired when the component is focused with a keyboard.
    * We trigger a `onFocus` callback too.
    */
   onFocusVisible: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyDown: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyUp: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseDown: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseLeave: PropTypes.func,
-  /**
-   * @ignore
-   */
   onMouseUp: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchEnd: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchMove: PropTypes.func,
-  /**
-   * @ignore
-   */
   onTouchStart: PropTypes.func,
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
@@ -486,6 +443,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
     PropTypes.object,
   ]),
   /**
+   * The `tabIndex` of the root element.
    * @default 0
    */
   tabIndex: PropTypes.number,

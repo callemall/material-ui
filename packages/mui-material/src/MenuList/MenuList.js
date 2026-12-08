@@ -141,6 +141,19 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
     }
 
     if (autoFocusActiveItem) {
+      // A `MenuItem` with `autoFocus` focuses itself in its own effect, which runs before this one.
+      const currentFocus = getActiveElement(ownerDocument(listRef.current));
+      const focusedItem = currentFocus
+        ? Array.from(getItemMap().values()).find(
+            (item) => item.element === currentFocus && isItemFocusable(item),
+          )
+        : undefined;
+
+      if (focusedItem) {
+        hasFocusedInitialTargetRef.current = true;
+        return focusedItem.element;
+      }
+
       const activeItem = getActiveItem();
 
       if (activeItem?.element) {
@@ -231,7 +244,13 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
     [focusInitialTarget],
   );
 
-  const rovingContainerProps = getContainerProps(undefined, other.onFocus);
+  const rovingContainerProps = getContainerProps(undefined, (event) => {
+    // Reopening a kept-mounted menu starts a fresh query. Moving focus between items continues it.
+    if (!contains(event.currentTarget, event.relatedTarget)) {
+      textCriteriaRef.current.keys = [];
+    }
+    other.onFocus?.(event);
+  });
   const handleRef = useForkRef(listRef, rovingContainerProps.ref, ref);
   const menuListContextValue = React.useMemo(
     () => ({
@@ -255,22 +274,27 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
       return;
     }
 
-    rovingContainerProps.onKeyDown(event);
+    const criteria = textCriteriaRef.current;
+    if (!event.defaultPrevented) {
+      rovingContainerProps.onKeyDown(event);
+      // Handling ArrowUp, ArrowDown, Home, or End ends the current typeahead query.
+      if (event.defaultPrevented) {
+        criteria.keys = [];
+      }
+    }
 
-    if (event.key.length === 1) {
-      const criteria = textCriteriaRef.current;
+    const currTime = performance.now();
+    const hasActiveQuery = criteria.keys.length > 0 && currTime - criteria.lastTime <= 500;
+    // Leave a standalone Space to the list's keydown handler for option activation.
+    if (event.key.length === 1 && (event.key !== ' ' || hasActiveQuery)) {
       const lowerKey = event.key.toLowerCase();
-      const currTime = performance.now();
 
-      if (criteria.keys.length > 0) {
-        // Reset
-        if (currTime - criteria.lastTime > 500) {
-          criteria.keys = [];
-          criteria.repeating = true;
-          criteria.previousKeyMatched = true;
-        } else if (criteria.repeating && lowerKey !== criteria.keys[0]) {
-          criteria.repeating = false;
-        }
+      if (!hasActiveQuery) {
+        criteria.keys = [];
+        criteria.repeating = true;
+        criteria.previousKeyMatched = true;
+      } else if (criteria.repeating && lowerKey !== criteria.keys[0]) {
+        criteria.repeating = false;
       }
 
       criteria.lastTime = currTime;
@@ -280,14 +304,14 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
       const keepFocusOnCurrent =
         currentFocus && !criteria.repeating && textCriteriaMatches(currentFocus, criteria);
 
-      if (
+      criteria.previousKeyMatched =
         criteria.previousKeyMatched &&
         (keepFocusOnCurrent ||
-          focusNext((item) => isItemFocusableWithTextCriteria(item, criteria)) != null)
-      ) {
+          focusNext((item) => isItemFocusableWithTextCriteria(item, criteria)) != null);
+
+      // A space in the query belongs to typeahead even when the prefix has no match.
+      if (criteria.previousKeyMatched || event.key === ' ') {
         event.preventDefault();
-      } else {
-        criteria.previousKeyMatched = false;
       }
     }
 
@@ -336,7 +360,7 @@ MenuList.propTypes /* remove-proptypes */ = {
    */
   children: PropTypes.node,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -349,13 +373,7 @@ MenuList.propTypes /* remove-proptypes */ = {
    * @default false
    */
   disableListWrap: PropTypes.bool,
-  /**
-   * @ignore
-   */
   onFocus: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyDown: PropTypes.func,
   /**
    * The variant to use. Use `menu` to prevent selected items from impacting the initial focus

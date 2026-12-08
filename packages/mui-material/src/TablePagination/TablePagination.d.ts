@@ -77,7 +77,8 @@ export interface TablePaginationSlots {
    */
   displayedRows: React.ElementType;
   /**
-   * The slots that passed to the actions slot.
+   * The slots passed to the actions component, set with `ActionsComponent`
+   * ([TablePaginationActions](https://mui.com/material-ui/api/table-pagination-actions/#slots) by default).
    */
   actions: TablePaginationActionsSlots;
 }
@@ -121,7 +122,11 @@ export type TablePaginationSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the select slot.
      * By default, the available props are based on the [Select](https://mui.com/material-ui/api/select/#props) component.
      */
-    select: Partial<SelectProps> & TablePaginationSelectSlotPropsOverrides;
+    select: SlotProps<
+      React.ElementType<SelectProps>,
+      TablePaginationSelectSlotPropsOverrides,
+      TablePaginationOwnerState
+    >;
     /**
      * Props forwarded to the menuItem slot.
      * By default, the available props are based on the [MenuItem](https://mui.com/material-ui/api/menu-item/#props) component.

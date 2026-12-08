@@ -5,7 +5,14 @@ import { chromium } from '@playwright/test';
 import { describe, test as base, afterAll } from 'vitest';
 import { recordA11y, WCAG_TAGS, GLOBAL_DISABLED_RULES } from './a11y/axe';
 import { CSS_LAYOUT_SUITES, FOCUS_VISIBLE_TARGETS } from './a11y/criteriaSuites';
-import { A11Y_RULES, DEFAULT_VIEWPORT, SCREENSHOT_RULES, getConfig, parseRoute } from './demoMeta';
+import {
+  A11Y_RULES,
+  DEFAULT_VIEWPORT,
+  SCREENSHOT_RULES,
+  getConfig,
+  getMinReactMajor,
+  parseRoute,
+} from './demoMeta';
 import { RECENT_SEARCHES, stubAlgoliaSearch, unstubAlgoliaSearch } from './algoliaSearchStub';
 import { favoriteSearchesKey, QUERY, recentSearchesKey } from './docsearchFixtureData';
 
@@ -92,6 +99,9 @@ async function main() {
     (await probePage.evaluate(() => window.muiFixture.reactVersion)).split('.')[0],
   );
   pool.release(probePage);
+  // Every test below skips the routes that this React version cannot render.
+  const routesBelowReactFloor = routes.filter((route) => reactMajor < getMinReactMajor(route));
+  routes = routes.filter((route) => !routesBelowReactFloor.includes(route));
 
   const test = base.extend({
     // eslint-disable-next-line no-empty-pattern
@@ -193,13 +203,30 @@ async function main() {
       await browser.close();
     });
 
+    test('updates devtools visibility after router and hash navigation', async ({ pooled }) => {
+      const { page } = pooled;
+      await page.evaluate(() => {
+        window.location.hash = '#dev';
+      });
+      await page.waitForSelector('#tests', { state: 'attached' });
+
+      await renderFixture(page, '/regression-Rating/FocusVisibleRating');
+      await page.waitForSelector('#tests', { state: 'detached' });
+
+      await page.evaluate(() => {
+        window.location.hash = '#dev';
+      });
+      await page.waitForSelector('#tests', { state: 'attached' });
+      await page.getByRole('link', { name: 'Hide devtools' }).click();
+      await page.waitForSelector('#tests', { state: 'detached' });
+    });
+
     describe.concurrent('routes', () => {
       routes.forEach((route) => {
         const parsed = parseRoute(route);
         const screenshotRule = parsed ? getConfig(SCREENSHOT_RULES, parsed.path) : undefined;
         const a11yRule = parsed ? getConfig(A11Y_RULES, parsed.path) : undefined;
-        const meetsReactFloor = reactMajor >= (screenshotRule?.minReactMajor ?? 0);
-        const runScreenshot = parsed ? (screenshotRule?.enabled ?? true) && meetsReactFloor : true;
+        const runScreenshot = parsed ? (screenshotRule?.enabled ?? true) : true;
         const runA11y = a11yRule?.enabled === true;
         if (!runScreenshot && !runA11y) {
           return;
@@ -272,12 +299,26 @@ async function main() {
           },
         );
       });
+
+      // The a11y reporter keeps the committed results of these routes.
+      routesBelowReactFloor.forEach((route) => {
+        const parsed = parseRoute(route);
+        if (parsed && getConfig(A11Y_RULES, parsed.path)?.enabled) {
+          // eslint-disable-next-line vitest/no-disabled-tests -- The skip is permanent on this React version.
+          test.skip(
+            `runs a11y on ${route}`,
+            { meta: { a11yKept: { slug: parsed.slug, demo: parsed.demo } } },
+            () => {},
+          );
+        }
+      });
     });
 
     describe('Rating', () => {
       test('should handle focus-visible correctly', async ({ pooled }) => {
         const { page } = pooled;
         const testcase = await renderFixture(page, '/regression-Rating/FocusVisibleRating');
+        await startTabNavigationAt(testcase);
         await page.keyboard.press('Tab');
         await takeScreenshot(page, {
           testcase,
@@ -293,6 +334,7 @@ async function main() {
       test('should handle focus-visible with precise ratings correctly', async ({ pooled }) => {
         const { page } = pooled;
         const testcase = await renderFixture(page, '/regression-Rating/PreciseFocusVisibleRating');
+        await startTabNavigationAt(testcase);
         await page.keyboard.press('Tab');
         await takeScreenshot(page, {
           testcase,
@@ -311,7 +353,8 @@ async function main() {
       // `AGENTS.md` reaches this test. Without it a scoped run refreshes only
       // the closed-button capture the route loop generates, and leaves the
       // three below stale.
-      test(`should render /regression-AppSearch/${fixture} correctly`, async ({ pooled }) => {
+      const route = `/regression-AppSearch/${fixture}`;
+      test.runIf(routes.includes(route))(`should render ${route} correctly`, async ({ pooled }) => {
         const { page } = pooled;
         // Seed from here rather than from the fixture. The `pooled` fixture
         // clears storage on acquisition, and navigating to a route the pooled
@@ -324,7 +367,7 @@ async function main() {
           },
           [recentSearchesKey, favoriteSearchesKey, RECENT_SEARCHES],
         );
-        await renderFixture(page, `/regression-AppSearch/${fixture}`);
+        await renderFixture(page, route);
         // The modal portals to `document.body`, so it lands outside the
         // testcase element and has to be screenshotted on its own.
         await page.getByRole('button', { name: /search/i }).click();
@@ -417,16 +460,19 @@ async function main() {
         });
       });
 
-      test('should style virtualized listbox correctly', async ({ pooled }) => {
-        const { page } = pooled;
-        const testcase = await renderFixture(page, '/regression-Autocomplete/Virtualize');
-        await page.getByRole('combobox').click();
-        await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize2' });
-        await page.hover('[role="option"]');
-        await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize3' });
-        await page.click('[role="option"]');
-        await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize4' });
-      });
+      test.skipIf(reactMajor < getMinReactMajor('/regression-Autocomplete/Virtualize'))(
+        'should style virtualized listbox correctly',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          const testcase = await renderFixture(page, '/regression-Autocomplete/Virtualize');
+          await page.getByRole('combobox').click();
+          await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize2' });
+          await page.hover('[role="option"]');
+          await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize3' });
+          await page.click('[role="option"]');
+          await takeScreenshot(page, { testcase, route: '/regression-Autocomplete/Virtualize4' });
+        },
+      );
     });
 
     describe('Switch', () => {
@@ -506,6 +552,77 @@ async function main() {
         });
       });
     });
+    describe('Chip', () => {
+      // A tripwire for the 1.4.4 Resize Text, 1.4.10 Reflow, and
+      // 1.4.12 gaps: the label does not wrap, so text that fits ends with an ellipsis. When
+      // this fails, Chip wraps its label: update Chip/accessibility.md and knownGaps.json.
+      const ROUTE = '/a11y-chips/ChipA11yLongLabel';
+      const truncated = (page, index) =>
+        page.evaluate((i) => {
+          const label = document.querySelectorAll('.MuiChip-label')[i];
+          return label.scrollWidth > label.clientWidth + 1;
+        }, index);
+      const whiteSpace = (page, index) =>
+        page.evaluate(
+          (i) => getComputedStyle(document.querySelectorAll('.MuiChip-label')[i]).whiteSpace,
+          index,
+        );
+
+      test('known gap: a label that fits at 100% is truncated at 200% text-only resize and with WCAG text spacing', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, ROUTE);
+        if (await truncated(page, 0)) {
+          throw new Error('ChipA11yLongLabel no longer fits at 100%; pick a shorter label');
+        }
+        // The spacing step has about 5 px of margin, so also pin the cause: the label does not wrap.
+        if ((await whiteSpace(page, 0)) !== 'nowrap') {
+          throw new Error('Chip label can wrap now; the gap may be fixed');
+        }
+        for (const css of [
+          'html { font-size: 200% !important; }',
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+        ]) {
+          // eslint-disable-next-line no-await-in-loop
+          const style = await page.addStyleTag({ content: css });
+          // Remove the style also when the check throws. The page is pooled, and
+          // the style would change the tests that use the page later.
+          try {
+            // eslint-disable-next-line no-await-in-loop
+            if (!(await truncated(page, 0))) {
+              throw new Error(`Chip label no longer truncates with ${css}; the gap may be fixed`);
+            }
+          } finally {
+            // eslint-disable-next-line no-await-in-loop
+            await style.evaluate((node) => node.remove());
+          }
+        }
+      });
+
+      test('known gap: 200% page zoom from 640 to 320 CSS px truncates a long label', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await page.setViewportSize({ width: 640, height: 1024 });
+        try {
+          await renderFixture(page, ROUTE);
+          if (await truncated(page, 1)) {
+            throw new Error('ChipA11yLongLabel no longer fits at 640 CSS px');
+          }
+          await page.setViewportSize({ width: 320, height: 512 });
+          if (!(await truncated(page, 1))) {
+            throw new Error('Chip label no longer truncates at 320 CSS px; the gap may be fixed');
+          }
+          if (await truncated(page, 2)) {
+            throw new Error('The multiline Chip workaround clips the label at 320 CSS px');
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+    });
+
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,
@@ -557,7 +674,8 @@ async function main() {
 function registerCssLayoutSuites({ test, renderFixture, routes }) {
   /**
    * Reports the document's horizontal overflow after applying `css`, plus any
-   * element whose own content escapes its box. Both are the failure modes the
+   * element whose own content escapes its box: `clipped` when the box hides its
+   * overflow, `spilled` when it does not. These are the failure modes the
    * reflow, resize-text, and text-spacing criteria care about.
    */
   async function measureOverflow(page, css) {
@@ -572,43 +690,79 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
       const root = document.documentElement;
       const horizontalOverflow = root.scrollWidth - root.clientWidth;
 
-      // These criteria are about losing *text*, so only elements that hide
-      // overflow and actually render text count. Measuring the text range
-      // rather than scrollWidth avoids flagging boxes that deliberately clip
-      // decoration — a Switch root clipping its ripple loses no content.
-      const clipped = Array.from(document.querySelectorAll('[class*="Mui"]'))
-        .filter((node) => {
-          const { overflowX, overflowY, visibility, display } = window.getComputedStyle(node);
-          if (overflowX !== 'hidden' && overflowY !== 'hidden') {
-            return false;
-          }
-          // Deliberately hidden content — a collapsed Accordion panel — is not
-          // clipped content: these criteria are about what is on screen.
-          if (visibility === 'hidden' || display === 'none') {
-            return false;
-          }
-          const box = node.getBoundingClientRect();
-          if (box.width === 0 || box.height === 0) {
-            return false;
-          }
-          return node.textContent.trim() !== '';
-        })
+      const escapes = (text, box) =>
+        text.left < box.left - 0.5 ||
+        text.right > box.right + 0.5 ||
+        text.top < box.top - 0.5 ||
+        text.bottom > box.bottom + 0.5;
+      const hidesOverflow = (node) => {
+        const { overflowX, overflowY } = window.getComputedStyle(node);
+        return overflowX === 'hidden' || overflowY === 'hidden';
+      };
+
+      // These criteria are about losing *text*, so only elements that actually
+      // render text count.
+      const withText = Array.from(document.querySelectorAll('[class*="Mui"]')).filter((node) => {
+        const { visibility, display } = window.getComputedStyle(node);
+        // Deliberately hidden content — a collapsed Accordion panel — is not
+        // clipped content: these criteria are about what is on screen.
+        if (visibility === 'hidden' || display === 'none') {
+          return false;
+        }
+        const box = node.getBoundingClientRect();
+        if (box.width === 0 || box.height === 0) {
+          return false;
+        }
+        return node.textContent.trim() !== '';
+      });
+
+      // Measuring the text range rather than scrollWidth avoids flagging boxes
+      // that deliberately clip decoration — a Switch root clipping its ripple
+      // loses no content.
+      const clipped = withText
+        .filter(hidesOverflow)
         .filter((node) => {
           const range = document.createRange();
           range.selectNodeContents(node);
-          const text = range.getBoundingClientRect();
+          return escapes(range.getBoundingClientRect(), node.getBoundingClientRect());
+        })
+        .map((node) => node.getAttribute('class'));
+
+      // A box that shows its overflow hides no text, but text that leaves a
+      // fixed-size box can land on a background that makes it unreadable — a
+      // wrapped label above and below an extended Fab. Only the text nodes of
+      // the element itself count: a positioned child, such as a floating label,
+      // is outside its parent by design.
+      //
+      // The range measures line boxes, which are taller than the glyphs. One
+      // line can thus be taller than a small fixed box while its glyphs stay
+      // inside, such as the count in a Badge at a 200% text size. So above and
+      // below the box, only text that wraps counts. To the left and right, any
+      // text counts.
+      const spilled = withText
+        .filter((node) => !hidesOverflow(node))
+        .filter((node) => {
           const box = node.getBoundingClientRect();
-          return (
-            text.left < box.left - 0.5 ||
-            text.right > box.right + 0.5 ||
-            text.top < box.top - 0.5 ||
-            text.bottom > box.bottom + 0.5
-          );
+          return Array.from(node.childNodes).some((child) => {
+            if (child.nodeType !== Node.TEXT_NODE || child.textContent.trim() === '') {
+              return false;
+            }
+            const range = document.createRange();
+            range.selectNodeContents(child);
+            const text = range.getBoundingClientRect();
+            if (text.left < box.left - 0.5 || text.right > box.right + 0.5) {
+              return true;
+            }
+            const lineTops = new Set(
+              Array.from(range.getClientRects(), (line) => Math.round(line.top)),
+            );
+            return lineTops.size > 1 && escapes(text, box);
+          });
         })
         .map((node) => node.getAttribute('class'));
 
       style.remove();
-      return { horizontalOverflow, clipped: clipped.slice(0, 3) };
+      return { horizontalOverflow, clipped: clipped.slice(0, 3), spilled: spilled.slice(0, 3) };
     }, css);
   }
 
@@ -616,14 +770,14 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
     '* { line-height: 1.5 !important; letter-spacing: 0.12em !important;' +
     ' word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
 
-  CSS_LAYOUT_SUITES.forEach(({ component, route, skipCriteria = [] }) => {
+  CSS_LAYOUT_SUITES.forEach(({ component, route, skipCriteria = [], textOnlyResize = true }) => {
     // A slug only enters the demo bundle once its component is enrolled, so skip
     // entries this build doesn't contain rather than waiting for a fixture that
-    // was never bundled.
+    // was never bundled. `routes` also leaves out routes below their React floor.
     if (!routes.includes(route)) {
       // The slug enters the bundle only when its component enrolls (see fixtures.js).
       describe(`${component} layout criteria`, () => {
-        test.skip(`route not bundled: ${route}`, () => {});
+        test.skip(`route not bundled or below its React floor: ${route}`, () => {});
       });
       return;
     }
@@ -649,12 +803,47 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
         },
       );
 
+      // 200% page zoom halves the CSS viewport. It decides the 1.4.4 rating
+      // (WCAG technique G142). The text-only check below is stricter.
+      // 320 CSS px is 200% zoom from 640 px, so content lost at the 1.4.10 width also fails 1.4.4.
       test.runIf(covers('1.4.4'))(
-        '1.4.4 Resize Text: content survives a 200% text size',
+        '1.4.4 Resize Text: content survives 200% page zoom',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          await page.setViewportSize({
+            width: DEFAULT_VIEWPORT.width / 2,
+            height: DEFAULT_VIEWPORT.height / 2,
+          });
+          try {
+            await renderFixture(page, route);
+            const { horizontalOverflow, clipped, spilled } = await measureOverflow(page, '');
+            if (horizontalOverflow > 1) {
+              throw new Error(
+                `${component} overflows horizontally by ${horizontalOverflow}px at 200% page zoom`,
+              );
+            }
+            if (clipped.length > 0) {
+              throw new Error(
+                `${component} clips its own content at 200% page zoom: ${clipped.join(', ')}`,
+              );
+            }
+            if (spilled.length > 0) {
+              throw new Error(
+                `${component} text spills out of its box at 200% page zoom: ${spilled.join(', ')}`,
+              );
+            }
+          } finally {
+            await page.setViewportSize(DEFAULT_VIEWPORT);
+          }
+        },
+      );
+
+      test.runIf(covers('1.4.4') && textOnlyResize)(
+        '1.4.4 Resize Text: content survives a 200% text-only resize',
         async ({ pooled }) => {
           const { page } = pooled;
           await renderFixture(page, route);
-          const { horizontalOverflow, clipped } = await measureOverflow(
+          const { horizontalOverflow, clipped, spilled } = await measureOverflow(
             page,
             'html { font-size: 200% !important; }',
           );
@@ -666,6 +855,11 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
           if (clipped.length > 0) {
             throw new Error(`${component} clips its own content at 200%: ${clipped.join(', ')}`);
           }
+          if (spilled.length > 0) {
+            throw new Error(
+              `${component} text spills out of its box at 200%: ${spilled.join(', ')}`,
+            );
+          }
         },
       );
 
@@ -674,7 +868,10 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
         async ({ pooled }) => {
           const { page } = pooled;
           await renderFixture(page, route);
-          const { horizontalOverflow, clipped } = await measureOverflow(page, TEXT_SPACING_CSS);
+          const { horizontalOverflow, clipped, spilled } = await measureOverflow(
+            page,
+            TEXT_SPACING_CSS,
+          );
           if (horizontalOverflow > 1) {
             throw new Error(
               `${component} overflows horizontally by ${horizontalOverflow}px under the` +
@@ -687,9 +884,52 @@ function registerCssLayoutSuites({ test, renderFixture, routes }) {
                 ` ${clipped.join(', ')}`,
             );
           }
+          if (spilled.length > 0) {
+            throw new Error(
+              `${component} text spills out of its box under the WCAG text-spacing overrides:` +
+                ` ${spilled.join(', ')}`,
+            );
+          }
         },
       );
     });
+  });
+
+  // A tripwire for the Fab 1.4.4, 1.4.10, and 1.4.12 gap, and the proof that `spilled`
+  // sees a label that leaves a fixed-height box. The fixture applies the WCAG
+  // text spacing and the 200% text size itself. When this fails, the extended Fab
+  // grows with its label: update Fab/accessibility.md and knownGaps.json.
+  const FAB_LONG_LABEL_ROUTE = '/a11y-floating-action-button/FabA11yLongLabel';
+  describe.runIf(routes.includes(FAB_LONG_LABEL_ROUTE))('Fab long label', () => {
+    test('known gap: a label that wraps spills out of the extended Fab', async ({ pooled }) => {
+      const { page } = pooled;
+      await renderFixture(page, FAB_LONG_LABEL_ROUTE);
+      const { spilled } = await measureOverflow(page, '');
+      if (!spilled.some((className) => className.includes('MuiFab-root'))) {
+        throw new Error('No label spills out of a Fab in FabA11yLongLabel; the gap may be fixed');
+      }
+    });
+  });
+}
+
+/**
+ * Makes the next Tab move focus to the first tab stop in `elm`.
+ *
+ * Tab moves from the sequential focus navigation starting point, and pooled
+ * pages keep it between tests along with the rest of the document. An earlier
+ * test can leave it after the fixtures: the devtools test clicks "Hide
+ * devtools", which is then removed, and the next Tab moves focus out of the
+ * page. Focusing an element moves the starting point to it, so focus `elm`
+ * and blur it again. This also blurs whatever an earlier test left focused.
+ *
+ * @param {import('@playwright/test').ElementHandle} elm
+ */
+async function startTabNavigationAt(elm) {
+  await elm.evaluate((element) => {
+    element.setAttribute('tabindex', '-1');
+    element.focus({ preventScroll: true });
+    element.blur();
+    element.removeAttribute('tabindex');
   });
 }
 
@@ -717,7 +957,10 @@ function registerFocusVisibleSuites({ test, renderFixture, routes }) {
     { component: 'Button (text)', route: RING_ROUTE, selector: '.MuiButton-text' },
     { component: 'Button (outlined)', route: RING_ROUTE, selector: '.MuiButton-outlined' },
     { component: 'Button (contained)', route: RING_ROUTE, selector: '.MuiButton-contained' },
+    { component: 'Fab', route: RING_ROUTE, selector: '.MuiFab-root' },
     { component: 'Checkbox', route: RING_ROUTE, selector: '.MuiCheckbox-root' },
+    { component: 'Chip', route: RING_ROUTE, selector: '.MuiChip-clickable' },
+    { component: 'IconButton', route: RING_ROUTE, selector: '.MuiIconButton-root' },
     { component: 'Radio', route: RING_ROUTE, selector: '.MuiRadio-root' },
     { component: 'Switch', route: RING_ROUTE, selector: '.MuiSwitch-root' },
     { component: 'ToggleButton', route: RING_ROUTE, selector: '.MuiToggleButton-root' },
@@ -769,6 +1012,7 @@ function registerFocusVisibleSuites({ test, renderFixture, routes }) {
         throw new Error(`${component}: no element matched ${selector} on ${route}`);
       }
 
+      await startTabNavigationAt(testcase);
       const unfocused = await shotAround(page, handle);
       if (!(await tabTo(page, selector, maxTabs))) {
         throw new Error(`${component}: could not reach ${selector} with the Tab key`);

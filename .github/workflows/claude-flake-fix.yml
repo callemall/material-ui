@@ -28,8 +28,13 @@ jobs:
       contents: write # push the fix branch (publish job)
       pull-requests: write # open the draft PR (publish job)
       issues: write # tracking issue report (publish job)
-    uses: mui/mui-public/.github/workflows/claude-flake-fix.yml@139de498efb5493689bd7982f18f2862b679c981 # master
+    uses: mui/mui-public/.github/workflows/claude-flake-fix-workflow.yml@b748eb588b84e51de20825c658447b0600d59b58 # master
     with:
       dry-run: ${{ inputs.dry-run || false }}
       model: ${{ inputs.model }} # blank falls through to mui-public's central default
       debug: true # always surface the agent's full output in the run log
+      circleci-token-environment: flake-fix # master-gated environment holding CIRCLECI_TOKEN
+    secrets:
+      # The caller must pass the secret across the boundary. It resolves to the environment's
+      # CIRCLECI_TOKEN because the fetch job declares that environment.
+      circleci-token: ${{ secrets.CIRCLECI_TOKEN }}
