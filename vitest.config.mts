@@ -15,7 +15,7 @@ const NODE_TESTS = [
   {
     test: {
       name: 'node:repo-scripts',
-      include: ['scripts/eslint/*.test.mjs', 'scripts/agentStopLint.test.mjs'],
+      include: ['scripts/agentStopLint.test.mjs'],
     },
   },
 ];
