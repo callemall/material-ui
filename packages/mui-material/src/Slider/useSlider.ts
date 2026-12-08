@@ -19,26 +19,13 @@ import type {
   UseSliderThumbSlotProps,
 } from './useSlider.types';
 import type { EventHandlers } from '../utils/types';
+import areArraysEqual from '../utils/areArraysEqual';
 import contains from '../utils/contains';
 import getActiveElement from '../utils/getActiveElement';
-import {
-  addDecimalValues,
-  areValuesEqual,
-  asc,
-  axisProps,
-  findClosest,
-  focusThumb,
-  getDraggedRange,
-  getNewValue,
-  getRawValueAtFinger,
-  Identity,
-  roundValueToStep,
-  setValueIndex,
-  trackFinger,
-  valueToPercent,
-} from './utils';
-
-export { Identity, valueToPercent };
+import addDecimalValues from './utils/addDecimalValues';
+import getDecimalPrecision from './utils/getDecimalPrecision';
+import getDraggedRange from './utils/getDraggedRange';
+import getRawValueAtFinger from './utils/getRawValueAtFinger';
 
 const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
 const TRACK_DRAG_THRESHOLD_PX = 4;
@@ -51,6 +38,161 @@ interface RangeDrag {
   lastRange: [number, number];
   pendingTap: { coordinate: number; newValue: number | number[]; activeIndex: number } | null;
 }
+
+function getNewValue(
+  currentValue: number,
+  step: number,
+  direction: 1 | -1,
+  min: number,
+  max: number,
+): number {
+  const precision = Math.max(getDecimalPrecision(currentValue), getDecimalPrecision(step));
+  const newValue = Number((currentValue + direction * step).toFixed(precision));
+  return direction === 1 ? Math.min(newValue, max) : Math.max(newValue, min);
+}
+
+function asc(a: number, b: number) {
+  return a - b;
+}
+
+function findClosest(values: number[], currentValue: number, preferredIndex = -1) {
+  const closestValue =
+    values.reduce<{ distance: number; index: number } | null>(
+      (acc, value: number, index: number) => {
+        const distance = Math.abs(currentValue - value);
+
+        if (acc == null || distance <= acc.distance) {
+          return {
+            distance,
+            index,
+          };
+        }
+
+        return acc;
+      },
+      null,
+    ) ?? (EMPTY_OBJ as { index?: number | undefined });
+  const { index: closestIndex } = closestValue;
+
+  if (closestIndex == null) {
+    return closestIndex;
+  }
+
+  if (preferredIndex >= 0 && values[preferredIndex] === values[closestIndex]) {
+    return preferredIndex;
+  }
+
+  return closestIndex;
+}
+
+function trackFinger(
+  event: TouchEvent | PointerEvent | React.PointerEvent,
+  touchIdRef: React.RefObject<number | undefined>,
+) {
+  // The event is TouchEvent
+  if (touchIdRef.current != null && (event as TouchEvent).changedTouches) {
+    const touchEvent = event as TouchEvent;
+    for (let i = 0; i < touchEvent.changedTouches.length; i += 1) {
+      const touch = touchEvent.changedTouches[i];
+      if (touch.identifier === touchIdRef.current) {
+        return {
+          x: touch.clientX,
+          y: touch.clientY,
+        };
+      }
+    }
+
+    return false;
+  }
+
+  // The event is PointerEvent or MouseEvent
+  return {
+    x: (event as MouseEvent).clientX,
+    y: (event as MouseEvent).clientY,
+  };
+}
+
+export function valueToPercent(value: number, min: number, max: number) {
+  return ((value - min) * 100) / (max - min);
+}
+
+function roundValueToStep(value: number, step: number, min: number) {
+  const nearest = Math.round((value - min) / step) * step + min;
+  // The step grid starts at `min`, so keep the decimals of both.
+  const precision = Math.max(getDecimalPrecision(step), getDecimalPrecision(min));
+  return Number(nearest.toFixed(precision));
+}
+
+function setValueIndex(values: number[], newValue: number, index: number) {
+  const output = values.slice();
+  output[index] = newValue;
+  return output.sort(asc);
+}
+
+function focusThumb(
+  sliderRef: React.RefObject<HTMLSpanElement | null>,
+  activeIndex: number,
+  setActive?: ((num: number) => void) | undefined,
+  focusVisible?: boolean | undefined,
+) {
+  const doc = ownerDocument(sliderRef.current);
+  const activeElement = getActiveElement(doc);
+  if (
+    !contains(sliderRef.current, activeElement) ||
+    Number(activeElement?.getAttribute('data-index')) !== activeIndex
+  ) {
+    const input = sliderRef.current?.querySelector(
+      `[type="range"][data-index="${activeIndex}"]`,
+    ) as HTMLInputElement | null;
+    if (input != null) {
+      if (focusVisible == null) {
+        input.focus({ preventScroll: true });
+      } else {
+        input.focus({
+          preventScroll: true,
+          // Prevent pointer-driven focus rings in browsers that support this option.
+          // Chrome 144+ supports `focusVisible` in `HTMLElement.focus()` options.
+          focusVisible,
+          // Cast can be removed once TypeScript >= 6.0 (added `focusVisible` to lib.dom FocusOptions).
+        } as FocusOptions & { focusVisible?: boolean | undefined });
+      }
+    }
+  }
+
+  if (setActive) {
+    setActive(activeIndex);
+  }
+}
+
+function areValuesEqual(
+  newValue: number | ReadonlyArray<number>,
+  oldValue: number | ReadonlyArray<number>,
+): boolean {
+  if (typeof newValue === 'number' && typeof oldValue === 'number') {
+    return newValue === oldValue;
+  }
+  if (typeof newValue === 'object' && typeof oldValue === 'object') {
+    return areArraysEqual(newValue, oldValue);
+  }
+  return false;
+}
+
+const axisProps = {
+  horizontal: {
+    offset: (percent: number) => ({ left: `${percent}%` }),
+    leap: (percent: number) => ({ width: `${percent}%` }),
+  },
+  'horizontal-reverse': {
+    offset: (percent: number) => ({ right: `${percent}%` }),
+    leap: (percent: number) => ({ width: `${percent}%` }),
+  },
+  vertical: {
+    offset: (percent: number) => ({ bottom: `${percent}%` }),
+    leap: (percent: number) => ({ height: `${percent}%` }),
+  },
+};
+
+export const Identity = (x: number) => x;
 
 export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue {
   const {

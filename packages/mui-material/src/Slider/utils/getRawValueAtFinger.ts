@@ -1,5 +1,4 @@
 import type { Axis } from '../useSlider.types';
-import percentToValue from './percentToValue';
 
 /**
  * Converts viewport coordinates to an unsnapped slider value using the element's current bounds.
@@ -21,5 +20,5 @@ export default function getRawValueAtFinger(
 
   const offset = axis === 'vertical' ? bottom - finger.y : finger.x - left;
   const percent = offset / length;
-  return percentToValue(axis === 'horizontal-reverse' ? 1 - percent : percent, min, max);
+  return (max - min) * (axis === 'horizontal-reverse' ? 1 - percent : percent) + min;
 }

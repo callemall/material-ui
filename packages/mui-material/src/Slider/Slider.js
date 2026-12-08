@@ -6,8 +6,7 @@ import chainPropTypes from '@mui/utils/chainPropTypes';
 import composeClasses from '@mui/utils/composeClasses';
 import { useRtl } from '@mui/system/RtlProvider';
 import isHostComponent from '@mui/utils/isHostComponent';
-import { useSlider } from './useSlider';
-import { Identity, valueToPercent } from './utils';
+import { useSlider, valueToPercent } from './useSlider';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
@@ -18,6 +17,10 @@ import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFil
 import BaseSliderValueLabel from './SliderValueLabel';
 import sliderClasses, { getSliderUtilityClass } from './sliderClasses';
 import { getTransitionStyles } from '../transitions/utils';
+
+function Identity(x) {
+  return x;
+}
 
 export const SliderRoot = styled('span', {
   name: 'MuiSlider',
