@@ -2019,7 +2019,7 @@ describe.skipIf(isJsdom())('density contract', () => {
         });
       });
 
-      test(`${density.id}: Menu2 group labels in a replaced popup list use small gutters`, () => {
+      test(`${density.id}: Menu2 group labels keep xSmall gutters in a replaced popup list`, () => {
         renderIn(
           THEMES[density.id],
           <Menu2 defaultOpen modal={false}>
@@ -2030,10 +2030,9 @@ describe.skipIf(isJsdom())('density contract', () => {
             </Menu2Popup>
           </Menu2>,
         );
-        // Only the default Menu2 list sets the xSmall label gutters.
         const label = css('[data-testid="label"]');
-        const small = `${density.step.small}px`;
-        expect([label.paddingLeft, label.paddingRight]).to.deep.equal([small, small]);
+        const xSmall = `${density.step.xSmall}px`;
+        expect([label.paddingLeft, label.paddingRight]).to.deep.equal([xSmall, xSmall]);
       });
 
       test(`${density.id}: Menu2 item parts sit xSmall apart, whatever the start adornment width`, () => {

@@ -465,10 +465,6 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     },
   });
-  // The Menu2 list is not a MuiList, so the MuiList menu rule does not reach it.
-  addStyleOverride(enhanced.components, 'MuiMenu2Popup', 'list', {
-    '--_subheaderInline': spacing('xSmall'),
-  });
   addStyleOverride(enhanced.components, 'MuiMenu2GroupLabel', 'root', {
     fontSize: enhanced.typography?.body2?.fontSize,
     lineHeight: touchTarget,
@@ -476,7 +472,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       // The inset variants come last, so they replace the start gutter.
       {
         props: { disableGutters: false },
-        style: { paddingInline: `var(--_subheaderInline, ${spacing('small')})` },
+        style: { paddingInline: spacing('xSmall') },
       },
       { props: { inset: true }, style: { paddingLeft: menu2TextStart } },
       { props: { inset: true, disableGutters: true }, style: { paddingLeft: menu2TextIndent } },
