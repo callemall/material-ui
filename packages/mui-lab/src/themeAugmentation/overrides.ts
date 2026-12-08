@@ -23,7 +23,7 @@ export interface LabComponentNameToClassKey {
   MuiTimelineItem: TimelineItemClassKey;
   MuiTimelineOppositeContent: TimelineOppositeContentClassKey;
   MuiTimelineSeparator: TimelineSeparatorClassKey;
-}
+};
 
 declare module '@mui/material/styles' {
   interface ComponentNameToClassKey extends LabComponentNameToClassKey {}

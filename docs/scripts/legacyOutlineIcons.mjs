@@ -1,0 +1,27 @@
+// These 23 icons were removed in v9 because their SVG paths duplicated *Outlined icons.
+// eslint-disable-next-line import/prefer-default-export
+export const LEGACY_OUTLINE_ICONS = [
+  'AddCircleOutline',
+  'ChatBubbleOutline',
+  'CheckCircleOutline',
+  'DeleteOutline',
+  'DoneOutline',
+  'DriveFileMoveOutline',
+  'ErrorOutline',
+  'HelpOutline',
+  'InfoOutline',
+  'LabelImportantOutline',
+  'LightbulbOutline',
+  'LockOutline',
+  'MailOutline',
+  'ModeEditOutline',
+  'PauseCircleOutline',
+  'PeopleOutline',
+  'PersonOutline',
+  'PieChartOutline',
+  'PlayCircleOutline',
+  'RemoveCircleOutline',
+  'StarOutline',
+  'WorkOutline',
+  'WorkspacesOutline',
+];
