@@ -20,9 +20,10 @@ const Color = styled(Grid)(({ theme }) => ({
 }));
 
 export default function Intentions() {
+  // @focus-start @padding 1
   const theme = useTheme();
 
-  const item = (color, name) => (
+  const item = (color: string, name: string) => (
     <Color size={{ xs: 12, sm: 6, md: 4 }}>
       <div style={{ backgroundColor: color }} />
       <div>
@@ -74,4 +75,5 @@ export default function Intentions() {
       </Grid>
     </Box>
   );
+  // @focus-end
 }

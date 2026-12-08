@@ -16,6 +16,12 @@ const NODE_TESTS = [
       include: ['test/moduleAugmentation/*.test.ts'],
     },
   },
+  {
+    test: {
+      name: 'node:scripts',
+      include: ['scripts/*.test.mts'],
+    },
+  },
 ];
 
 function getProjects() {

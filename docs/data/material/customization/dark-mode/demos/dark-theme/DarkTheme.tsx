@@ -28,7 +28,7 @@ const Color = styled(Grid)(({ theme }) => ({
 function Demo() {
   const theme = useTheme();
 
-  const item = (color, name, expanded = false, border = false) => (
+  const item = (color: string, name: string, expanded = false, border = false) => (
     <Color size={{ xs: 12, sm: 6, md: expanded ? 8 : 4 }}>
       <div
         style={{
@@ -106,9 +106,11 @@ const darkTheme = createTheme({
 export default function DarkTheme() {
   return (
     <Box sx={{ width: '100%' }}>
+      {/* @focus-start */}
       <ThemeProvider theme={darkTheme}>
         <Demo />
       </ThemeProvider>
+      {/* @focus-end */}
     </Box>
   );
 }

@@ -28,9 +28,9 @@
     "url": "https://opencollective.com/mui-org"
   },
   "dependencies": {
-    "@babel/core": "^8.1.4",
+    "@babel/core": "^8.1.5",
     "@babel/runtime": "^7.29.7 || ^8.0.5",
-    "@babel/traverse": "^8.1.4",
+    "@babel/traverse": "^8.1.5",
     "@mui/material-v5": "npm:@mui/material@5.18.0",
     "jscodeshift": "^17.4.0",
     "jscodeshift-add-imports": "^1.0.11",
