@@ -491,6 +491,9 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   if (disabled && active !== -1) {
     setActive(-1);
   }
+  if (disabled && dragging) {
+    setDragging(false);
+  }
   if (disabled && focusedThumbIndex !== -1) {
     setFocusedThumbIndex(-1);
   }
@@ -519,9 +522,15 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       return null;
     }
     const { width, height, bottom, left } = slider.getBoundingClientRect();
-    let percent;
+    const isVertical = axis.startsWith('vertical');
+    if ((isVertical ? height : width) === 0) {
+      // Without a measurable axis the pointer can't map to a value.
+      // A single thumb can still receive focus.
+      return range ? null : { newValue: values[0], activeIndex: 0 };
+    }
 
-    if (axis.startsWith('vertical')) {
+    let percent;
+    if (isVertical) {
       percent = (bottom - finger.y) / height;
     } else {
       percent = (finger.x - left) / width;
@@ -623,34 +632,30 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     const finger = trackFinger(nativeEvent, touchIdRef);
-    setDragging(false);
-
     if (!finger) {
       return;
     }
 
-    const newFingerValue = getValueAtFinger(finger);
-
+    setDragging(false);
     setActive(-1);
-    if (nativeEvent.type === 'touchend') {
+    if (nativeEvent.type === 'touchend' || nativeEvent.type === 'touchcancel') {
       setOpen(-1);
     }
 
-    if (newFingerValue && onChangeCommitted) {
-      onChangeCommitted(nativeEvent, lastChangedValueRef.current ?? newFingerValue.newValue);
+    if (onChangeCommitted) {
+      if (nativeEvent.type === 'pointercancel' || nativeEvent.type === 'touchcancel') {
+        // A canceled gesture has no reliable release position, but any value already
+        // reported through onChange stays applied, so commit it.
+        if (lastChangedValueRef.current != null) {
+          onChangeCommitted(nativeEvent, lastChangedValueRef.current);
+        }
+      } else {
+        const newFingerValue = getValueAtFinger(finger);
+        if (newFingerValue) {
+          onChangeCommitted(nativeEvent, lastChangedValueRef.current ?? newFingerValue.newValue);
+        }
+      }
     }
-
-    // Release pointer capture if applicable
-    if (
-      'pointerType' in nativeEvent &&
-      sliderRef.current?.hasPointerCapture(nativeEvent.pointerId)
-    ) {
-      sliderRef.current.releasePointerCapture(nativeEvent.pointerId);
-    }
-
-    touchIdRef.current = undefined;
-    activePointerIdRef.current = -1;
-    lastChangedValueRef.current = null;
 
     // eslint-disable-next-line @typescript-eslint/no-use-before-define
     stopListening();
@@ -678,34 +683,54 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       touchIdRef.current = touch.identifier;
     }
     const finger = trackFinger(nativeEvent, touchIdRef);
-    if (finger !== false) {
-      previousIndexRef.current = -1;
-      const newFingerValue = getValueAtFinger(finger);
-      if (newFingerValue) {
-        focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
-        lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
+    if (finger === false) {
+      return;
+    }
+    previousIndexRef.current = -1;
+    const newFingerValue = getValueAtFinger(finger);
+    // Don't start a gesture when the press can't map to a value, e.g. a zero-length axis.
+    if (!newFingerValue) {
+      touchIdRef.current = undefined;
+      return;
+    }
 
-        setValueState(newFingerValue.newValue);
+    focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
+    lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
 
-        if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-          handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
-        }
-      }
+    setValueState(newFingerValue.newValue);
+
+    if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
+      handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
     }
 
     moveCountRef.current = 0;
     const doc = ownerDocument(sliderRef.current);
     doc.addEventListener('touchmove', handleTouchMove, { passive: true });
     doc.addEventListener('touchend', handleTouchEnd, { passive: true });
+    doc.addEventListener('touchcancel', handleTouchEnd, { passive: true });
   });
 
-  const stopListening = React.useCallback(() => {
-    const doc = ownerDocument(sliderRef.current);
-    doc.removeEventListener('pointermove', handleTouchMove);
-    doc.removeEventListener('pointerup', handleTouchEnd);
-    doc.removeEventListener('touchmove', handleTouchMove);
-    doc.removeEventListener('touchend', handleTouchEnd);
-  }, [handleTouchEnd, handleTouchMove]);
+  // Ends the current gesture: removes the document listeners and resets its state.
+  // Pass the document explicitly on unmount, when sliderRef is already detached.
+  const stopListening = React.useCallback(
+    (doc: Document = ownerDocument(sliderRef.current)) => {
+      doc.removeEventListener('pointermove', handleTouchMove);
+      doc.removeEventListener('pointerup', handleTouchEnd);
+      doc.removeEventListener('pointercancel', handleTouchEnd);
+      doc.removeEventListener('touchmove', handleTouchMove);
+      doc.removeEventListener('touchend', handleTouchEnd);
+      doc.removeEventListener('touchcancel', handleTouchEnd);
+
+      const pointerId = activePointerIdRef.current;
+      if (pointerId !== -1 && sliderRef.current?.hasPointerCapture?.(pointerId)) {
+        sliderRef.current.releasePointerCapture(pointerId);
+      }
+      activePointerIdRef.current = -1;
+      touchIdRef.current = undefined;
+      lastChangedValueRef.current = null;
+    },
+    [handleTouchEnd, handleTouchMove],
+  );
 
   React.useEffect(() => {
     const slider = sliderRef.current;
@@ -720,7 +745,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       slider.removeEventListener('touchstart', handleTouchStart);
 
       cancelFocusFrame();
-      stopListening();
+      stopListening(slider.ownerDocument);
     };
   }, [stopListening, handleTouchStart, cancelFocusFrame]);
 
@@ -728,7 +753,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     if (disabled) {
       stopListening();
       cancelFocusFrame();
-      lastChangedValueRef.current = null;
     }
   }, [disabled, stopListening, cancelFocusFrame]);
 
@@ -748,40 +772,43 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       }
 
       const finger = trackFinger(event, touchIdRef);
-      if (finger !== false) {
-        previousIndexRef.current = -1;
-        const newFingerValue = getValueAtFinger(finger);
-        if (newFingerValue) {
-          const thumbInput = sliderRef.current?.querySelector(
-            `input[type="range"][data-index="${newFingerValue.activeIndex}"]`,
-          );
-          const doc = ownerDocument(sliderRef.current);
-          const pressedOnFocusedThumb = thumbInput != null && thumbInput === getActiveElement(doc);
+      if (finger === false) {
+        return;
+      }
+      previousIndexRef.current = -1;
+      const newFingerValue = getValueAtFinger(finger);
+      // Don't start a gesture when the press can't map to a value, e.g. a zero-length axis.
+      if (!newFingerValue) {
+        return;
+      }
 
-          setActive(newFingerValue.activeIndex);
-          lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
+      const thumbInput = sliderRef.current?.querySelector(
+        `input[type="range"][data-index="${newFingerValue.activeIndex}"]`,
+      );
+      const doc = ownerDocument(sliderRef.current);
+      const pressedOnFocusedThumb = thumbInput != null && thumbInput === getActiveElement(doc);
 
-          if (pressedOnFocusedThumb) {
-            event.preventDefault();
-          } else {
-            cancelFocusFrame();
-            focusFrameRef.current = requestAnimationFrame(() => {
-              focusFrameRef.current = null;
-              focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
-            });
-          }
+      setActive(newFingerValue.activeIndex);
+      lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
 
-          setValueState(newFingerValue.newValue);
+      if (pressedOnFocusedThumb) {
+        event.preventDefault();
+      } else {
+        cancelFocusFrame();
+        focusFrameRef.current = requestAnimationFrame(() => {
+          focusFrameRef.current = null;
+          focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
+        });
+      }
 
-          if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-            handleChange(event, newFingerValue.newValue, newFingerValue.activeIndex);
-          }
-        }
+      setValueState(newFingerValue.newValue);
+
+      if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
+        handleChange(event, newFingerValue.newValue, newFingerValue.activeIndex);
       }
 
       moveCountRef.current = 0;
       activePointerIdRef.current = event.pointerId;
-      const doc = ownerDocument(sliderRef.current);
 
       // Use pointer capture for reliable drag tracking
       try {
@@ -795,6 +822,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
       doc.addEventListener('pointermove', handleTouchMove, { passive: true });
       doc.addEventListener('pointerup', handleTouchEnd);
+      doc.addEventListener('pointercancel', handleTouchEnd);
     };
 
   const trackOffset = valueToPercent(range ? values[0] : min, min, max);

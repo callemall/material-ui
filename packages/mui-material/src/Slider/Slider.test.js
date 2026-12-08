@@ -303,6 +303,41 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   describe('range', () => {
+    it.each([
+      ['horizontal', 0, 100],
+      ['vertical', 100, 0],
+    ])(
+      'ignores a pointer press on a %s slider with a zero-length axis',
+      async (orientation, width, height) => {
+        const handleChange = spy();
+        const handleChangeCommitted = spy();
+        const { container, user } = render(
+          <Slider
+            defaultValue={[20, 60]}
+            orientation={orientation}
+            onChange={handleChange}
+            onChangeCommitted={handleChangeCommitted}
+          />,
+        );
+        const root = container.firstChild;
+        const bounds = stub(root, 'getBoundingClientRect').returns(
+          new DOMRect(0, 0, width, height),
+        );
+
+        await user.pointer({
+          keys: '[MouseLeft>]',
+          target: root,
+          coords: { clientX: 35, clientY: 35 },
+        });
+        bounds.returns(new DOMRect(0, 0, 100, 100));
+        await user.pointer({ target: root, coords: { clientX: 45, clientY: 45 } });
+        await user.pointer({ keys: '[/MouseLeft]', target: root });
+
+        expect(handleChange.callCount).to.equal(0);
+        expect(handleChangeCommitted.callCount).to.equal(0);
+      },
+    );
+
     it('should support keyboard', () => {
       render(<Slider defaultValue={[20, 30]} />);
       const [slider1, slider2] = screen.getAllByRole('slider');
@@ -694,7 +729,90 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     });
   });
 
+  describe('canceled gestures', () => {
+    it('ends a pointer drag on pointercancel and commits the last changed value', () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container } = render(
+        <Slider defaultValue={20} onChange={onChange} onChangeCommitted={onChangeCommitted} />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+      fireEvent.pointerDown(root, { pointerId: 1, button: 0, clientX: 30 });
+      [35, 40, 45].forEach((clientX) => {
+        fireEvent.pointerMove(document, { pointerId: 1, buttons: 1, clientX });
+      });
+      expect(root).to.have.class(classes.dragging);
+      expect(screen.getByRole('slider').parentElement).to.have.class(classes.active);
+
+      fireEvent.pointerCancel(document, { pointerId: 1 });
+      expect(root).not.to.have.class(classes.dragging);
+      expect(screen.getByRole('slider').parentElement).not.to.have.class(classes.active);
+      expect(onChangeCommitted.callCount).to.equal(1);
+      expect(onChangeCommitted.firstCall.args[1]).to.equal(45);
+
+      // The canceled gesture no longer listens to the document.
+      fireEvent.pointerMove(document, { pointerId: 1, buttons: 1, clientX: 60 });
+      fireEvent.pointerUp(document, { pointerId: 1, clientX: 60 });
+      expect(onChange.lastCall.args[1]).to.equal(45);
+      expect(onChangeCommitted.callCount).to.equal(1);
+    });
+
+    it('does not commit a canceled pointer press that did not change the value', () => {
+      const onChangeCommitted = spy();
+      const { container } = render(
+        <Slider defaultValue={20} onChangeCommitted={onChangeCommitted} />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+      fireEvent.pointerDown(root, { pointerId: 1, button: 0, clientX: 20 });
+      fireEvent.pointerCancel(document, { pointerId: 1 });
+      expect(onChangeCommitted.callCount).to.equal(0);
+    });
+
+    it('ends a touch drag on touchcancel and commits the last changed value', () => {
+      const onChange = spy();
+      const onChangeCommitted = spy();
+      const { container } = render(
+        <Slider defaultValue={20} onChange={onChange} onChangeCommitted={onChangeCommitted} />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+      fireEvent.touchStart(root, createTouches([{ identifier: 1, clientX: 30, clientY: 5 }]));
+      fireEvent.touchMove(document, createTouches([{ identifier: 1, clientX: 40, clientY: 5 }]));
+      fireEvent.touchCancel(document, createTouches([{ identifier: 1, clientX: 40, clientY: 5 }]));
+      expect(onChangeCommitted.callCount).to.equal(1);
+      expect(onChangeCommitted.firstCall.args[1]).to.equal(40);
+
+      fireEvent.touchMove(document, createTouches([{ identifier: 1, clientX: 60, clientY: 5 }]));
+      expect(onChange.lastCall.args[1]).to.equal(40);
+    });
+  });
+
   describe('prop: disabled', () => {
+    it('ends an in-progress drag when it becomes disabled', () => {
+      const onChangeCommitted = spy();
+      const { container, setProps } = render(
+        <Slider defaultValue={20} onChangeCommitted={onChangeCommitted} />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+      fireEvent.pointerDown(root, { pointerId: 1, button: 0, clientX: 30 });
+      [35, 40, 45].forEach((clientX) => {
+        fireEvent.pointerMove(document, { pointerId: 1, buttons: 1, clientX });
+      });
+      expect(root).to.have.class(classes.dragging);
+
+      setProps({ disabled: true });
+      expect(root).not.to.have.class(classes.dragging);
+      fireEvent.pointerUp(document, { pointerId: 1, clientX: 45 });
+      expect(onChangeCommitted.callCount).to.equal(0);
+    });
+
     it('should render the disabled classes', () => {
       const { container } = render(<Slider disabled value={0} />);
       expect(container.firstChild).to.have.class(classes.disabled);
