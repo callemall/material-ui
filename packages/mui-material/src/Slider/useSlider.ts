@@ -874,19 +874,15 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   }, [disabled, stopListening, cancelFocusFrame]);
 
   React.useEffect(() => {
-    const startRange = rangeDragRef.current?.startRange;
-    // Discard a track drag if the original pair no longer fits or the slider stops
-    // supporting track dragging. A later release could otherwise commit a stale range.
-    if (
-      startRange &&
-      (!draggableTrack || values.length !== 2 || startRange[0] < min || startRange[1] > max)
-    ) {
+    // Discard a track drag when the slider stops supporting it during the press,
+    // so a later release can't commit a range the slider no longer drags.
+    if (!draggableTrack && rangeDragRef.current) {
       stopListening();
       rangeDragRef.current = null;
       lastChangedValueRef.current = null;
       setDragging(false);
     }
-  }, [draggableTrack, values.length, min, max, stopListening]);
+  }, [draggableTrack, stopListening]);
 
   const createHandlePointerDown =
     (otherHandlers: EventHandlers) => (event: React.PointerEvent<HTMLSpanElement>) => {

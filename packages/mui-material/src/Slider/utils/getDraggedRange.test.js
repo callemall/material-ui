@@ -15,6 +15,11 @@ describe('getDraggedRange', () => {
     expect(getDraggedRange([0, 100], 10, 0, 100, 1)).to.deep.equal([0, 100]);
   });
 
+  it('shifts the starting range back inside bounds that shrank during the drag', () => {
+    expect(getDraggedRange([20, 60], 0, 0, 50, 1)).to.deep.equal([10, 50]);
+    expect(getDraggedRange([20, 60], 0, 30, 100, 1)).to.deep.equal([30, 70]);
+  });
+
   it('snaps the displacement in whole steps from the starting values', () => {
     expect(getDraggedRange([2.5, 6.5], 0.9, 0.5, 11.5, 2)).to.deep.equal([2.5, 6.5]);
     expect(getDraggedRange([2.5, 6.5], 1.1, 0.5, 11.5, 2)).to.deep.equal([4.5, 8.5]);
