@@ -111,7 +111,7 @@ Previously, `aria-labelledby` took precedence and the thumb label was ignored, s
 The thumbs are now named "Price Minimum" and "Price Maximum" instead of "Price".
 To build the combined name, each thumb input gets a generated `id` unless you set one with `slotProps.input`.
 
-A range slider with `aria-labelledby` also has `role="group"` on its root, labelled by the same element.
+A range slider with `aria-labelledby` also has `role="group"` on its root, labeled by the same element.
 
 Update tests that query the thumbs by their previous name:
 
