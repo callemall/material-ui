@@ -37,9 +37,12 @@ const aliasEntries: ReadonlyArray<readonly [string, string]> = [
 
 const turbopackResolveAlias: Record<string, string> = {
   ...Object.fromEntries(aliasEntries.map(([name, rel]) => [name, `../${rel}`])),
-  // Bare `@mui/icons-material` → ESM index for namespace interop; deep imports
-  // (`@mui/icons-material/Add`) fall through to the installed package.
+  // Bare `@mui/icons-material` → ESM index for namespace interop.
   '@mui/icons-material': '../packages/mui-icons-material/lib/index.mjs',
+  // Deep imports (`@mui/icons-material/Add`) from the docs source are resolved by the
+  // tsconfig `paths`, but those don't apply to dependencies importing icons from
+  // `node_modules` (for example `@mui/x-scheduler`).
+  '@mui/icons-material/*': '../packages/mui-icons-material/lib/*',
   // Mirrors the `docs` alias from babel.config.mjs / babel-plugin-module-resolver.
   docs: '.',
 };
@@ -327,6 +330,9 @@ export default withDeploymentConfig({
     '@mui/x-date-pickers',
     '@mui/x-date-pickers-pro',
     '@mui/x-data-grid-generator',
+    '@mui/x-scheduler',
+    '@mui/x-scheduler-premium',
+    '@mui/x-scheduler-internals',
   ],
   distDir: 'export',
   // Next.js provides a `defaultPathMap` argument, we could simplify the logic.

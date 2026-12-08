@@ -7,8 +7,9 @@ import GradientText from 'docs/src/components/typography/GradientText';
 import XComponentsSwitcher from 'docs/src/components/productX/XComponentsSwitcher';
 import XGridFullDemo from 'docs/src/components/productX/XGridFullDemo';
 import XDateRangeDemo from 'docs/src/components/productX/XDateRangeDemo';
-import XTreeViewDemo from 'docs/src/components/productX/XTreeViewDemo';
 import XChartsDemo from 'docs/src/components/productX/XChartsDemo';
+import XSchedulerDemo from 'docs/src/components/productX/XSchedulerDemo';
+import XTreeViewDemo from 'docs/src/components/productX/XTreeViewDemo';
 
 export default function XComponents() {
   const [componentIndex, setComponentIndex] = React.useState(0);
@@ -36,9 +37,10 @@ export default function XComponents() {
         >
           <React.Fragment>
             {componentIndex === 0 && <XGridFullDemo />}
-            {componentIndex === 1 && <XDateRangeDemo />}
-            {componentIndex === 2 && <XChartsDemo />}
-            {componentIndex === 3 && <XTreeViewDemo />}
+            {componentIndex === 1 && <XChartsDemo />}
+            {componentIndex === 2 && <XSchedulerDemo />}
+            {componentIndex === 3 && <XDateRangeDemo />}
+            {componentIndex === 4 && <XTreeViewDemo />}
           </React.Fragment>
         </Grid>
       </Grid>
