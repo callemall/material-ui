@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
+import { OverridableStringUnion } from '@mui/types';
 import { Theme } from '../styles';
 import { TransitionProps } from '../transitions/types';
 import { AccordionClasses } from './accordionClasses';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
-import { ExtendPaperTypeMap, PaperProps } from '../Paper/Paper';
+import { ExtendPaperTypeMap, PaperOwnProps, PaperProps } from '../Paper/Paper';
 import { CreateSlotsAndSlotProps, SlotComponentProps, SlotProps } from '../utils/types';
 
 export interface AccordionSlots {
@@ -70,6 +71,8 @@ export type AccordionSlotsAndSlotProps = CreateSlotsAndSlotProps<
   }
 >;
 
+export interface AccordionPropsVariantOverrides {}
+
 export interface AccordionOwnProps {
   /**
    * The content of the component.
@@ -110,6 +113,13 @@ export interface AccordionOwnProps {
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
+  /**
+   * The variant to use.
+   * @default 'elevation'
+   */
+  variant?:
+    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, AccordionPropsVariantOverrides>
+    | undefined;
 }
 
 export type AccordionTypeMap<
@@ -120,7 +130,7 @@ export type AccordionTypeMap<
     props: AdditionalProps & AccordionOwnProps & AccordionSlotsAndSlotProps;
     defaultComponent: RootComponent;
   },
-  'onChange' | 'classes'
+  'onChange' | 'classes' | 'variant'
 >;
 
 /**
