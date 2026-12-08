@@ -158,6 +158,26 @@ describe('grid generator', () => {
         }),
       ).to.deep.equal({
         '--Grid-columns': 12,
+        '> *': {
+          '--Grid-parent-columns': 12,
+        },
+        '@media (min-width:1200px)': {
+          '--Grid-columns': 16,
+          '> *': {
+            '--Grid-parent-columns': 16,
+          },
+        },
+      });
+    });
+
+    it('inherits the columns of the parent if the smallest breakpoint is not specified in a nested container', () => {
+      expect(
+        generateGridColumnsStyles({
+          theme: { breakpoints },
+          ownerState: { container: true, unstable_level: 1, columns: { lg: 16 } },
+        }),
+      ).to.deep.equal({
+        '--Grid-columns': 12,
         '@media (min-width:1200px)': {
           '--Grid-columns': 16,
           '> *': {
@@ -263,6 +283,42 @@ describe('grid generator', () => {
         },
       });
     });
+
+    it('has default of 0 if the smallest breakpoint is not specified', () => {
+      expect(
+        generateGridRowSpacingStyles({
+          theme: { breakpoints, spacing },
+          ownerState: { container: true, rowSpacing: { md: 2 } },
+        }),
+      ).to.deep.equal({
+        '--Grid-rowSpacing': '0px',
+        '> *': {
+          '--Grid-parent-rowSpacing': '0px',
+        },
+        '@media (min-width:900px)': {
+          '--Grid-rowSpacing': '16px',
+          '> *': {
+            '--Grid-parent-rowSpacing': '16px',
+          },
+        },
+      });
+    });
+
+    it('inherits the spacing of the parent if the smallest breakpoint is not specified in a nested container', () => {
+      expect(
+        generateGridRowSpacingStyles({
+          theme: { breakpoints, spacing },
+          ownerState: { container: true, unstable_level: 1, rowSpacing: { md: 2 } },
+        }),
+      ).to.deep.equal({
+        '@media (min-width:900px)': {
+          '--Grid-rowSpacing': '16px',
+          '> *': {
+            '--Grid-parent-rowSpacing': '16px',
+          },
+        },
+      });
+    });
   });
 
   describe('generateGridColumnSpacingStyles', () => {
@@ -339,6 +395,42 @@ describe('grid generator', () => {
           '--Grid-columnSpacing': '0px',
           '> *': {
             '--Grid-parent-columnSpacing': '0px',
+          },
+        },
+      });
+    });
+
+    it('has default of 0 if the smallest breakpoint is not specified', () => {
+      expect(
+        generateGridColumnSpacingStyles({
+          theme: { breakpoints, spacing },
+          ownerState: { container: true, columnSpacing: { md: 2 } },
+        }),
+      ).to.deep.equal({
+        '--Grid-columnSpacing': '0px',
+        '> *': {
+          '--Grid-parent-columnSpacing': '0px',
+        },
+        '@media (min-width:900px)': {
+          '--Grid-columnSpacing': '16px',
+          '> *': {
+            '--Grid-parent-columnSpacing': '16px',
+          },
+        },
+      });
+    });
+
+    it('inherits the spacing of the parent if the smallest breakpoint is not specified in a nested container', () => {
+      expect(
+        generateGridColumnSpacingStyles({
+          theme: { breakpoints, spacing },
+          ownerState: { container: true, unstable_level: 1, columnSpacing: { md: 2 } },
+        }),
+      ).to.deep.equal({
+        '@media (min-width:900px)': {
+          '--Grid-columnSpacing': '16px',
+          '> *': {
+            '--Grid-parent-columnSpacing': '16px',
           },
         },
       });

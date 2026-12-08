@@ -114,6 +114,29 @@ describe('System <Grid />', () => {
     });
   });
 
+  describe('responsive values without the smallest breakpoint', () => {
+    // Need full CSS resolution
+    it.skipIf(isJsdom())(
+      'should size the items with the default columns and spacing',
+      function test() {
+        render(
+          <div style={{ width: 400 }}>
+            <Grid container columns={{ xl: 16 }}>
+              <Grid data-testid="columns-item" size={6} />
+            </Grid>
+            <Grid container spacing={{ xl: 2 }}>
+              <Grid data-testid="spacing-item" size={6} />
+            </Grid>
+          </div>,
+        );
+
+        // The viewport is narrower than the `xl` breakpoint, so 12 columns and no spacing apply.
+        expect(screen.getByTestId('columns-item')).toHaveComputedStyle({ width: '200px' });
+        expect(screen.getByTestId('spacing-item')).toHaveComputedStyle({ width: '200px' });
+      },
+    );
+  });
+
   describe('spacing', () => {
     it.skipIf(isJsdom())('should generate the right values', function test() {
       const parentWidth = 500;
