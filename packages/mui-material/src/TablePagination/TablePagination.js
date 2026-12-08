@@ -522,12 +522,6 @@ TablePagination.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
-  /**
-   * Specify the cell type.
-   * The prop defaults to the value inherited from the parent TableFooter component.
-   */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */
-    .oneOfType([PropTypes.oneOf(['body', 'footer', 'head']), PropTypes.string]),
 };
 
 export default TablePagination;
