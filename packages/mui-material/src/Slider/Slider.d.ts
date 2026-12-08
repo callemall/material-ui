@@ -116,8 +116,10 @@ export type SliderSlotsAndSlotProps = CreateSlotsAndSlotProps<
 
 export interface SliderOwnerState extends SliderProps {
   dragging: boolean;
+  draggingRange: boolean;
   marked: boolean;
   focusedThumbIndex: number;
+  trackDraggable: boolean;
 }
 
 export interface SliderOwnProps<Value extends number | readonly number[]> {

@@ -1,9 +1,6 @@
 import type { Axis } from '../useSlider.types';
 
-/**
- * Converts viewport coordinates to an unsnapped slider value using the element's current bounds.
- * A pointer outside the slider can produce a value beyond `min` or `max`.
- */
+/** Returns the unsnapped value, which can be beyond `min` or `max`. */
 export default function getRawValueAtFinger(
   finger: { x: number; y: number },
   slider: Element,

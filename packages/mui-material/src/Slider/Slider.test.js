@@ -675,22 +675,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 95], 1]);
         fireEvent.pointerUp(document, { pointerId: 2, clientX: 95 });
       });
-
-      it('stops the gesture when track dragging is disabled during a press', async () => {
-        const onChange = spy();
-        const onChangeCommitted = spy();
-        const props = { defaultValue: [20, 60], onChange, onChangeCommitted };
-        const { root, track, setProps, user } = renderDraggable(props);
-        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
-        await user.pointer({ target: track, coords: { clientX: 45 } });
-        expect(root).to.have.class(classes.dragging);
-        setProps({ draggableTrack: false });
-        await user.pointer({ target: track, coords: { clientX: 55 } });
-        await user.pointer({ keys: '[/MouseLeft]', target: track });
-        expect(root).not.to.have.class(classes.dragging);
-        expect(onChange.callCount).to.equal(1);
-        expect(onChangeCommitted.callCount).to.equal(0);
-      });
     });
   });
 

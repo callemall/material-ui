@@ -193,6 +193,10 @@ export interface UseSliderReturnValue {
    */
   draggingRange: boolean;
   /**
+   * If `true`, pressing the track between the two thumbs can drag the whole range.
+   */
+  trackDraggable: boolean;
+  /**
    * The orientation of the slider.
    */
   axis: Axis;

@@ -28,15 +28,18 @@ import getDraggedRange from './utils/getDraggedRange';
 import getRawValueAtFinger from './utils/getRawValueAtFinger';
 
 const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
+// A track press that moves less than this is a tap.
 const TRACK_DRAG_THRESHOLD_PX = 4;
 const EMPTY_MARKS: readonly Mark[] = [];
 const EMPTY_OBJ = {};
 
+// Moves are measured from the press, so snapping can't accumulate.
 interface RangeDrag {
   startValue: number;
   startRange: [number, number];
+  // A controlled parent may not have applied it yet.
   lastRange: [number, number];
-  // The press position, kept until the pointer moves past the drag threshold.
+  // Null once the pointer moves past the tap threshold.
   tapFinger: { x: number; y: number } | null;
 }
 
@@ -195,7 +198,7 @@ const axisProps = {
 
 export const Identity = (x: number) => x;
 
-// A thumb is the element that renders a hidden range input, so custom thumb slots still match.
+// Matches custom thumb slots too.
 function isThumbTarget(slider: Element, target: EventTarget | null) {
   return Array.from(slider.querySelectorAll('input[type="range"]')).some(
     (input) => input.parentElement?.contains(target as Node | null) ?? false,
@@ -233,7 +236,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   const [active, setActive] = React.useState(-1);
   const [open, setOpen] = React.useState(-1);
   const [dragging, setDragging] = React.useState(false);
-  // Both thumbs are active while a track drag moves the whole range.
   const [draggingRange, setDraggingRange] = React.useState(false);
   const moveCountRef = React.useRef(0);
   // Ref (not state) because setActive() always accompanies updates, providing the re-render.
@@ -244,8 +246,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   // Tracks which pointer owns the current drag session, so stray pointerup/pointermove
   // events from a second pointer don't interfere.
   const activePointerIdRef = React.useRef<number>(-1);
-  // Measure every move from the original press so snapping cannot accumulate across moves.
-  // lastRange tracks the latest proposed pair even if a controlled parent delays updating value.
   const rangeDragRef = React.useRef<RangeDrag | null>(null);
   const cancelFocusFrame = useEventCallback(() => {
     if (focusFrameRef.current != null) {
@@ -303,6 +303,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     return sortedValues;
   }, [valueDerived, min, max]);
 
+  const trackDraggable = draggableTrack && values.length === 2;
+
   const marks = React.useMemo<readonly Mark[]>(() => {
     if (marksProp === true && step != null) {
       const generatedMarks = new Array<Mark>(Math.floor((max - min) / step) + 1);
@@ -323,8 +325,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     return markValues;
   }, [marks]);
 
-  // A marks-only range needs to look up the matching upper endpoint for each candidate lower mark.
-  // Like getValueAtFinger, treat a step of 0 as marks-only.
+  // Like getValueAtFinger, a step of 0 means marks only.
   const rangeDragSteps = React.useMemo(() => step || new Set(marksValues), [step, marksValues]);
 
   const [focusedThumbIndex, setFocusedThumbIndex] = React.useState(-1);
@@ -574,7 +575,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   };
 
   const isPendingTap = (drag: RangeDrag, finger: { x: number; y: number }) =>
-    // Measure along the slider in CSS pixels so the drag threshold is independent of step size.
     drag.tapFinger != null &&
     Math.abs(finger[axisCoordinate] - drag.tapFinger[axisCoordinate]) <= TRACK_DRAG_THRESHOLD_PX;
 
@@ -593,10 +593,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     );
   };
 
-  /**
-   * Moves the whole range to follow the finger once it leaves the tap threshold.
-   * Returns true when the range changed.
-   */
+  // Returns true when the range changed.
   const moveRange = (
     drag: RangeDrag,
     finger: { x: number; y: number },
@@ -605,7 +602,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     if (isPendingTap(drag, finger)) {
       return false;
     }
-    // Crossing the threshold consumes the tap, even if snapping keeps the range in place.
+    // No longer a tap, even if snapping keeps the range in place.
     drag.tapFinger = null;
     const nextRange = getRangeAtFinger(drag, finger);
     if (!nextRange || areValuesEqual(nextRange, drag.lastRange)) {
@@ -614,7 +611,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     drag.lastRange = nextRange;
     setValueState(nextRange);
     if (onChange) {
-      // Both thumbs moved, so there is no single active thumb index.
       handleChange(event, nextRange, -1);
     }
     return true;
@@ -643,7 +639,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
     const rangeDrag = rangeDragRef.current;
     if (rangeDrag) {
-      // Flush synchronously, like a thumb drag below, to move the range with the pointer.
       ReactDOM.flushSync(() => {
         if (moveRange(rangeDrag, finger, nativeEvent)) {
           setDragging(true);
@@ -699,11 +694,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     const rangeDrag = rangeDragRef.current;
     if (rangeDrag) {
       let value: number | number[] = rangeDrag.lastRange;
-      // A hover after a missed pointerup can't tell us where the user released.
+      // After a missed pointerup, the hover position isn't where the user released.
       if (rangeDrag.tapFinger && nativeEvent.type !== 'pointermove') {
         if (isPendingTap(rangeDrag, finger)) {
-          // A tap moves the nearest thumb to the original press position. Compute it now,
-          // against the current value, in case a controlled parent changed it during the press.
+          // Use the current value, in case a controlled parent changed it during the press.
           previousIndexRef.current = -1;
           const tap = getValueAtFinger(rangeDrag.tapFinger);
           if (tap) {
@@ -716,7 +710,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
             }
           }
         } else {
-          // The release is the first event past the threshold, so it moves the whole range.
+          // The release is the first event past the threshold.
           moveRange(rangeDrag, finger, nativeEvent);
           value = rangeDrag.lastRange;
         }
@@ -746,12 +740,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     stopListening();
   });
 
-  /**
-   * A press on a draggable track saves its position for a tap on release.
-   * A drag uses the original endpoints and unsnapped press value to shift the whole range.
-   * Other presses update the nearest thumb immediately.
-   * Returns true when the caller should attach move, end, and cancel listeners to the document.
-   */
+  // Returns true when the caller should listen for move and end events.
   const startDrag = (event: TouchEvent | React.PointerEvent<HTMLSpanElement>) => {
     const finger = trackFinger(event, touchIdRef);
     const slider = sliderRef.current;
@@ -760,7 +749,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     previousIndexRef.current = -1;
-    // A gesture that ended without a release event can't leave its range drag behind.
+    // The previous gesture may have ended without a release event.
     rangeDragRef.current = null;
     setDraggingRange(false);
     const newFingerValue = getValueAtFinger(finger);
@@ -769,12 +758,9 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
     const { rawValue, activeIndex, newValue } = newFingerValue;
 
-    // A press strictly between the thumbs drags the range, wherever it lands: the track,
-    // a mark, or the root's padding. A press on a thumb still adjusts that end.
-    // Use the unsnapped position so the area ends at the thumbs even with coarse steps.
+    // The unsnapped value makes the area end at the thumbs, even with coarse steps.
     if (
-      draggableTrack &&
-      values.length === 2 &&
+      trackDraggable &&
       rawValue > values[0] &&
       rawValue < values[1] &&
       !isThumbTarget(slider, event.target)
@@ -788,7 +774,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
         tapFinger: finger,
       };
       if ('pointerId' in event) {
-        // Keep keyboard focus on the previously focused element during a track drag.
+        // Keep focus where it is.
         event.preventDefault();
       }
       return true;
@@ -881,18 +867,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       lastChangedValueRef.current = null;
     }
   }, [disabled, stopListening, cancelFocusFrame]);
-
-  React.useEffect(() => {
-    // Discard a track drag when the slider stops supporting it during the press,
-    // so a later release can't commit a range the slider no longer drags.
-    if (!draggableTrack && rangeDragRef.current) {
-      stopListening();
-      rangeDragRef.current = null;
-      lastChangedValueRef.current = null;
-      setDragging(false);
-      setDraggingRange(false);
-    }
-  }, [draggableTrack, stopListening]);
 
   const createHandlePointerDown =
     (otherHandlers: EventHandlers) => (event: React.PointerEvent<HTMLSpanElement>) => {
@@ -1067,6 +1041,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     open,
     range,
     rootRef: handleRef,
+    trackDraggable,
     trackLeap,
     trackOffset,
     values,

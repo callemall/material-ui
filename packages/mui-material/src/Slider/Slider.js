@@ -644,6 +644,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     range,
     dragging,
     draggingRange,
+    trackDraggable,
     marks,
     values,
     trackOffset,
@@ -657,8 +658,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
-  // Only a normal track between exactly two thumbs can be dragged.
-  ownerState.trackDraggable = draggableTrack && track === 'normal' && values.length === 2;
+  ownerState.trackDraggable = trackDraggable;
   ownerState.draggingRange = draggingRange;
   ownerState.focusedThumbIndex = focusedThumbIndex;
 
