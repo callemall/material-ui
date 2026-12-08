@@ -277,10 +277,16 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       // https://github.com/mui/material-ui/issues/13485#issuecomment-676048492
       // Clone the event to not override `target` of the original event.
       const nativeEvent = 'nativeEvent' in event ? event.nativeEvent : event;
-      const clonedEvent = new (nativeEvent.constructor as typeof Event)(
-        nativeEvent.type,
-        nativeEvent as EventInit,
-      );
+      let clonedEvent: Event;
+      try {
+        clonedEvent = new (nativeEvent.constructor as typeof Event)(
+          nativeEvent.type,
+          nativeEvent as EventInit,
+        );
+      } catch {
+        // Some event types, e.g. TextEvent, can't be constructed.
+        clonedEvent = new Event(nativeEvent.type, nativeEvent);
+      }
 
       Object.defineProperty(clonedEvent, 'target', {
         writable: true,
@@ -469,13 +475,13 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
           const incrementKeys = [isRtl ? 'ArrowLeft' : 'ArrowRight', 'ArrowUp', 'PageUp', 'End'];
 
           if (decrementKeys.includes(event.key)) {
-            if (currentMarkIndex === 0) {
+            if (event.key === 'Home' || currentMarkIndex === 0) {
               newValue = marksValues[0];
             } else {
               newValue = getAdjacentMarkValue(marksValues, value, -1);
             }
           } else if (incrementKeys.includes(event.key)) {
-            if (currentMarkIndex === marksValues.length - 1) {
+            if (event.key === 'End' || currentMarkIndex === marksValues.length - 1) {
               newValue = maxMarksValue;
             } else {
               newValue = getAdjacentMarkValue(marksValues, value, 1);
