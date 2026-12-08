@@ -628,6 +628,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     focusedThumbIndex,
     range,
     dragging,
+    draggingRange,
     marks,
     values,
     trackOffset,
@@ -779,6 +780,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
         const style = axisProps[axis].offset(percent);
 
         const ValueLabelComponent = valueLabelDisplay === 'off' ? Forward : ValueLabelSlot;
+        const thumbActive = active === index || draggingRange;
 
         return (
           /* TODO v6: Change component structure. It will help in avoiding the complicated React.cloneElement API added in SliderValueLabel component. Should be: Thumb -> Input, ValueLabel. Follow Joy UI's Slider structure. */
@@ -792,7 +794,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
                   ? valueLabelFormat(scale(value), index)
                   : valueLabelFormat,
               index,
-              open: open === index || active === index || valueLabelDisplay === 'on',
+              open: open === index || thumbActive || valueLabelDisplay === 'on',
               disabled,
             })}
             {...valueLabelProps}
@@ -801,7 +803,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
               data-index={index}
               {...thumbProps}
               className={clsx(classes.thumb, thumbProps.className, {
-                [classes.active]: active === index,
+                [classes.active]: thumbActive,
                 [classes.focusVisible]: focusedThumbIndex === index,
               })}
               style={{

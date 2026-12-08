@@ -339,6 +339,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       },
     );
 
+    it('activates both thumbs and their value labels during a track drag', async () => {
+      const { container, user } = render(
+        <Slider draggableTrack defaultValue={[20, 60]} valueLabelDisplay="auto" />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      const activeThumbs = () => container.querySelectorAll(`.${classes.thumb}.${classes.active}`);
+      const openLabels = () => container.querySelectorAll(`.${classes.valueLabelOpen}`);
+
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      // A press that may still be a tap doesn't activate the thumbs.
+      expect(activeThumbs()).to.have.length(0);
+      expect(openLabels()).to.have.length(0);
+
+      await user.pointer({ target: track, coords: { clientX: 45 } });
+      expect(activeThumbs()).to.have.length(2);
+      expect(openLabels()).to.have.length(2);
+
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+      expect(activeThumbs()).to.have.length(0);
+      expect(openLabels()).to.have.length(0);
+    });
+
     it('applies a tap at the original press position on release', async () => {
       const onChange = spy();
       const onChangeCommitted = spy();

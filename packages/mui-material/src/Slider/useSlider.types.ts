@@ -186,6 +186,10 @@ export interface UseSliderReturnValue {
    */
   active: number;
   /**
+   * If `true`, a track drag is moving the whole range, so every thumb is active.
+   */
+  draggingRange: boolean;
+  /**
    * The orientation of the slider.
    */
   axis: Axis;

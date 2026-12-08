@@ -233,6 +233,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   const [active, setActive] = React.useState(-1);
   const [open, setOpen] = React.useState(-1);
   const [dragging, setDragging] = React.useState(false);
+  // Both thumbs are active while a track drag moves the whole range.
+  const [draggingRange, setDraggingRange] = React.useState(false);
   const moveCountRef = React.useRef(0);
   // Ref (not state) because setActive() always accompanies updates, providing the re-render.
   const lastUsedThumbIndexRef = React.useRef(-1);
@@ -500,6 +502,9 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   if (disabled && active !== -1) {
     setActive(-1);
   }
+  if (disabled && draggingRange) {
+    setDraggingRange(false);
+  }
   if (disabled && focusedThumbIndex !== -1) {
     setFocusedThumbIndex(-1);
   }
@@ -641,6 +646,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       ReactDOM.flushSync(() => {
         if (moveRange(rangeDrag, finger, nativeEvent)) {
           setDragging(true);
+          setDraggingRange(true);
         }
       });
       return;
@@ -684,6 +690,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     setActive(-1);
+    setDraggingRange(false);
     if (nativeEvent.type === 'touchend') {
       setOpen(-1);
     }
@@ -754,6 +761,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     previousIndexRef.current = -1;
     // A gesture that ended without a release event can't leave its range drag behind.
     rangeDragRef.current = null;
+    setDraggingRange(false);
     const newFingerValue = getValueAtFinger(finger);
     if (!newFingerValue) {
       return false;
@@ -881,6 +889,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       rangeDragRef.current = null;
       lastChangedValueRef.current = null;
       setDragging(false);
+      setDraggingRange(false);
     }
   }, [draggableTrack, stopListening]);
 
@@ -1048,6 +1057,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     axis,
     axisProps,
     dragging,
+    draggingRange,
     focusedThumbIndex,
     getHiddenInputProps,
     getRootProps,
