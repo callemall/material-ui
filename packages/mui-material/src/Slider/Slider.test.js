@@ -509,7 +509,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([20, 60]);
     });
 
-    it('commits a marks-only range on touch release using the initiating finger', () => {
+    it('commits a marks-only range on touch release', () => {
       const onChangeCommitted = spy();
       const { container } = render(
         <Slider
@@ -524,45 +524,30 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 10, 100));
       const track = container.querySelector(`.${classes.track}`);
       fireEvent.touchStart(track, createTouches([{ identifier: 1, clientY: 65 }]));
-      fireEvent.touchStart(track, createTouches([{ identifier: 2, clientY: 70 }]));
-      fireEvent.touchEnd(document, createTouches([{ identifier: 2, clientY: 70 }]));
-      expect(onChangeCommitted.callCount).to.equal(0);
       fireEvent.touchMove(document, createTouches([{ identifier: 1, clientY: 57 }]));
       fireEvent.touchEnd(document, createTouches([{ identifier: 1, clientY: 65 }]));
       expect(onChangeCommitted.callCount).to.equal(1);
       expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([30, 70]);
     });
 
-    it('ends a canceled pen drag and accepts the next press', () => {
+    it('starts a normal press after a track drag that never received its release', () => {
       const onChange = spy();
-      const onChangeCommitted = spy();
       const { container } = render(
-        <Slider
-          draggableTrack
-          defaultValue={[20, 60]}
-          onChange={onChange}
-          onChangeCommitted={onChangeCommitted}
-        />,
+        <Slider draggableTrack defaultValue={[20, 60]} onChange={onChange} />,
       );
       stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
       const track = container.querySelector(`.${classes.track}`);
-      const pen = { pointerType: 'pen', pointerId: 1, button: 0 };
-      fireEvent.pointerDown(track, { ...pen, clientX: 35 });
-      fireEvent.pointerDown(track, { ...pen, pointerId: 2, clientX: 40 });
-      fireEvent.pointerMove(document, { ...pen, clientX: 45, buttons: 1 });
-      fireEvent.pointerCancel(document, pen);
-      fireEvent.pointerMove(document, { ...pen, clientX: 55, buttons: 1 });
-      fireEvent.pointerUp(document, pen);
-      expect(onChange.callCount).to.equal(1);
-      expect(onChangeCommitted.callCount).to.equal(0);
-      fireEvent.pointerDown(track, { ...pen, clientX: 45 });
-      fireEvent.pointerCancel(document, pen);
-      expect(onChange.callCount).to.equal(1);
-      expect(onChangeCommitted.callCount).to.equal(0);
-      fireEvent.pointerDown(track, { ...pen, clientX: 45 });
-      fireEvent.pointerUp(document, { ...pen, clientX: 45 });
-      expect(onChangeCommitted.callCount).to.equal(1);
-      expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([45, 70]);
+      const rail = container.querySelector(`.${classes.rail}`);
+      fireEvent.pointerDown(track, { pointerId: 1, button: 0, clientX: 35 });
+      fireEvent.pointerMove(document, { pointerId: 1, buttons: 1, clientX: 45 });
+      expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+
+      // No pointerup arrives for the first pointer, e.g. because the browser canceled it.
+      fireEvent.pointerDown(rail, { pointerId: 2, button: 0, clientX: 90 });
+      expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 90], 1]);
+      fireEvent.pointerMove(document, { pointerId: 2, buttons: 1, clientX: 95 });
+      expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 95], 1]);
+      fireEvent.pointerUp(document, { pointerId: 2, clientX: 95 });
     });
 
     it('stops the gesture when track dragging is disabled during a press', async () => {
@@ -608,41 +593,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   describe('range', () => {
-    it.each([
-      ['horizontal', 0, 100],
-      ['vertical', 100, 0],
-    ])(
-      'ignores a pointer press on a %s slider with a zero-length axis',
-      async (orientation, width, height) => {
-        const handleChange = spy();
-        const handleChangeCommitted = spy();
-        const { container, user } = render(
-          <Slider
-            defaultValue={[20, 60]}
-            orientation={orientation}
-            onChange={handleChange}
-            onChangeCommitted={handleChangeCommitted}
-          />,
-        );
-        const root = container.firstChild;
-        const bounds = stub(root, 'getBoundingClientRect').returns(
-          new DOMRect(0, 0, width, height),
-        );
-
-        await user.pointer({
-          keys: '[MouseLeft>]',
-          target: root,
-          coords: { clientX: 35, clientY: 35 },
-        });
-        bounds.returns(new DOMRect(0, 0, 100, 100));
-        await user.pointer({ target: root, coords: { clientX: 45, clientY: 45 } });
-        await user.pointer({ keys: '[/MouseLeft]', target: root });
-
-        expect(handleChange.callCount).to.equal(0);
-        expect(handleChangeCommitted.callCount).to.equal(0);
-      },
-    );
-
     it.skipIf(isJsdom())(
       'moves the nearest thumb on track press and commits on release',
       async () => {
