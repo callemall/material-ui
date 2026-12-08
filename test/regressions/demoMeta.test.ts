@@ -10,6 +10,14 @@ describe('parseRoute', () => {
     });
   });
 
+  it('parses an experimental-api docs route into its experimental-api path', () => {
+    expect(parseRoute('/docs-experimental-api-enhance-density/TouchTargetDemo')).to.deep.equal({
+      path: 'docs/data/material/experimental-api/enhance-density/TouchTargetDemo',
+      slug: 'enhance-density',
+      demo: 'TouchTargetDemo',
+    });
+  });
+
   it('returns null for a screenshot-only regression fixture route', () => {
     expect(parseRoute('/regression-Rating/FocusVisibleRating')).to.equal(null);
   });
@@ -435,6 +443,19 @@ describe('getMinReactMajor', () => {
   it('matches a11y fixture and regression fixture routes by their source path', () => {
     expect(getMinReactMajor('/a11y-accordion/AccordionA11yNonNative')).to.equal(18);
     expect(getMinReactMajor('/regression-AppSearch/SearchModal')).to.equal(18);
+  });
+
+  it('marks the enhance-density demos that call React.useId as needing React 18', () => {
+    expect(getMinReactMajor('/docs-experimental-api-enhance-density/AllComponentsDemo')).to.equal(
+      18,
+    );
+    expect(getMinReactMajor('/docs-experimental-api-enhance-density/EnhanceDensityDemo')).to.equal(
+      18,
+    );
+    expect(getMinReactMajor('/docs-experimental-api-enhance-density/TouchTargetDemo')).to.equal(18);
+    expect(getMinReactMajor('/docs-experimental-api-enhance-density/DensityRecipesDemo')).to.equal(
+      0,
+    );
   });
 
   it('leaves routes without a rule unconstrained', () => {

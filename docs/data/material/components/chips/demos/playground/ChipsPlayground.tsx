@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { ChipProps } from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
 import FormControl from '@mui/material/FormControl';
 import FormLabel from '@mui/material/FormLabel';
@@ -12,7 +13,14 @@ import DoneIcon from '@mui/icons-material/Done';
 import { HighlightedCode } from '@mui/internal-core-docs/HighlightedCode';
 
 function ChipsPlayground() {
-  const [state, setState] = React.useState({
+  const [state, setState] = React.useState<{
+    color: ChipProps['color'] | 'custom';
+    onDelete: 'none' | 'default' | 'custom';
+    avatar: 'none' | 'letter' | 'img';
+    icon: 'none' | 'default';
+    variant: ChipProps['variant'];
+    size: ChipProps['size'];
+  }>({
     color: 'default',
     onDelete: 'none',
     avatar: 'none',
@@ -20,9 +28,10 @@ function ChipsPlayground() {
     variant: 'filled',
     size: 'medium',
   });
+
   const { color, onDelete, avatar, icon, variant, size } = state;
 
-  const handleChange = (event) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setState({
       ...state,
       [event.target.name]: event.target.value,
@@ -38,6 +47,7 @@ function ChipsPlayground() {
   const variantToCode = variant !== 'filled' ? `variant="${variant}" ` : '';
 
   let onDeleteToCode;
+
   switch (onDelete) {
     case 'none':
       onDeleteToCode = '';
@@ -52,6 +62,7 @@ function ChipsPlayground() {
 
   let iconToCode;
   let iconToPlayground;
+
   switch (icon) {
     case 'none':
       iconToCode = '';
@@ -64,6 +75,7 @@ function ChipsPlayground() {
 
   let avatarToCode;
   let avatarToPlayground;
+
   switch (avatar) {
     case 'none':
       avatarToCode = '';
@@ -96,11 +108,11 @@ function ChipsPlayground() {
           <Grid sx={(theme) => ({ height: theme.spacing(10) })}>
             <Chip
               label="Chip Component"
-              color={color}
+              color={color === 'custom' ? undefined : color}
               deleteIcon={onDelete === 'custom' ? <DoneIcon /> : undefined}
               onDelete={onDelete !== 'none' ? handleDeleteExample : undefined}
-              avatar={avatarToPlayground}
-              icon={iconToPlayground}
+              avatar={avatarToPlayground ?? undefined}
+              icon={iconToPlayground ?? undefined}
               variant={variant}
               size={size}
             />
@@ -288,4 +300,5 @@ function ChipsPlayground() {
     </Grid>
   );
 }
+
 export default ChipsPlayground;

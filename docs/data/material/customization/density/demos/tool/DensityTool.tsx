@@ -19,24 +19,27 @@ const minSpacing = 0;
 const maxSpacing = 20;
 
 export default function DensityTool() {
+  // @focus-start @padding 1
   const [spacingUnit, setSpacingUnit] = React.useState(8);
   const dispatch = React.useContext(DispatchContext);
   const themeOptions = React.useContext(ThemeOptionsContext);
-  const handleDensityChange = (event) => {
+
+  const handleDensityChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     dispatch({
       type: 'SET_DENSE',
       payload: event.target.checked,
     });
   };
 
-  const handleSpacingChange = (event, value) => {
-    let spacing = value || +event.target.value;
+  const handleSpacingChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    let spacing = +event.target.value;
 
     //  If the entered value is greater than maxSpacing, setting up maxSpacing as value
     if (spacing > maxSpacing) {
       spacing = maxSpacing;
     }
     //  If the entered value is less than minSpacing, setting up minSpacing as value
+
     if (spacing < minSpacing) {
       spacing = minSpacing;
     }
@@ -118,4 +121,5 @@ export default function DensityTool() {
       </Button>
     </Box>
   );
+  // @focus-end
 }

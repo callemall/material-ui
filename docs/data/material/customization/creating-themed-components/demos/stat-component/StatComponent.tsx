@@ -29,9 +29,11 @@ const StatUnit = styled('div')(({ theme }) => ({
 
 export default function StatComponent() {
   return (
+    // @focus-start @padding 2
     <StatRoot>
       <StatValue>19,267</StatValue>
       <StatUnit>Active users / month</StatUnit>
     </StatRoot>
+    // @focus-end
   );
 }

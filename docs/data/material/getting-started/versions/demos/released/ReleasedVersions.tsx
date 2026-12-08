@@ -11,7 +11,11 @@ import { VersionsContext } from '@mui/internal-core-docs/DocsApp';
 const GITHUB_RELEASE_BASE_URL = 'https://github.com/mui/material-ui/releases/tag/';
 
 function ReleasedVersions() {
-  const versions = React.useContext(VersionsContext) ?? [];
+  const versions = (React.useContext(VersionsContext) ?? []) as Array<{
+    version: string;
+    url: string;
+    noReleaseNotes?: boolean;
+  }>;
 
   return (
     <Box sx={{ minHeight: 33 * 11, overflow: 'auto', width: '100%' }}>
@@ -23,7 +27,7 @@ function ReleasedVersions() {
                 <Typography variant="body2">
                   {doc.version}
                   {doc.version.startsWith(
-                    `v${process.env.LIB_VERSION.split('.')[0]}`,
+                    `v${(process.env.LIB_VERSION ?? '0.0.0').split('.')[0]}`,
                   )
                     ? ' ✓'
                     : ''}

@@ -81,6 +81,7 @@ const ColorSwatch = styled('div')(({ theme }) => ({
 export default function HighContrastTokens() {
   return (
     <Box sx={{ width: '100%', overflowX: 'auto' }}>
+      {/* @focus-start */}
       <Table>
         <thead>
           <tr>
@@ -106,6 +107,7 @@ export default function HighContrastTokens() {
           ))}
         </tbody>
       </Table>
+      {/* @focus-end */}
     </Box>
   );
 }
