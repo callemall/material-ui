@@ -36,30 +36,6 @@ for (const markdownFile of markdownFiles) {
 
 const relative = (file: string) => path.relative(DOCS_DATA, file);
 
-// New demos must be authored in TypeScript. Do not add entries here.
-const LEGACY_JAVASCRIPT_DEMOS = new Set([
-  'material/components/badges/demos/alignment',
-  'material/components/chips/demos/playground',
-  'material/components/material-icons/demos/search-icons',
-  'material/components/popover/demos/anchor-playground',
-  'material/components/popper/demos/scroll-playground',
-  'material/customization/color/demos/color',
-  'material/customization/color/demos/tool',
-  'material/customization/creating-themed-components/demos/stat-component',
-  'material/customization/creating-themed-components/demos/stat-slots',
-  'material/customization/dark-mode/demos/dark-theme',
-  'material/customization/default-theme/demos/default-theme',
-  'material/customization/density/demos/tool',
-  'material/customization/palette/demos/high-contrast-tokens',
-  'material/customization/palette/demos/intentions',
-  'material/customization/shadow-dom/demos/demo-no-snap',
-  'material/customization/typography/demos/responsive-font-sizes-chart',
-  'material/getting-started/supported-components/demos/material-ui-components',
-  'material/getting-started/versions/demos/latest',
-  'material/getting-started/versions/demos/released',
-  'system/components/grid/demos/custom-breakpoints',
-]);
-
 describe('docs demos', () => {
   it('finds demos to check', () => {
     expect(demoIndexFiles.length).to.be.greaterThan(100);
@@ -102,12 +78,9 @@ describe('docs demos', () => {
     const invalid = demoIndexFiles
       .filter((indexFile) => {
         const source = fs.readFileSync(indexFile, 'utf8');
-        const extension = LEGACY_JAVASCRIPT_DEMOS.has(relative(path.dirname(indexFile)))
-          ? 'js'
-          : 'tsx';
         const componentImports = [...source.matchAll(/^import (\w+) from '\.\/(\w+)';$/gm)]
           .filter(([, , file]) => file !== 'client')
-          .map(([, , file]) => path.join(path.dirname(indexFile), `${file}.${extension}`));
+          .map(([, , file]) => path.join(path.dirname(indexFile), `${file}.tsx`));
         return !(
           source.includes(
             "import { createDemo } from '@mui/internal-core-docs/utils/createDemo';",

@@ -1,6 +1,8 @@
 import Box from '@mui/material/Box';
 import { styled, useTheme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import * as colors from '@mui/material/colors';
+import * as React from 'react';
 
 const mainColors = [
   'Red',
@@ -47,16 +49,27 @@ const ColorBlock = styled('li', { name: 'ColorBlock' })(
   ({ theme }) => theme.typography.body2,
 );
 
-function getColorBlock(theme, colorName, colorValue, colorTitle) {
-  const bgColor = colors[colorName][colorValue];
+function getColorBlock(
+  theme: Theme,
+  colorName: string,
+  colorValue: number | string,
+  colorTitle = false,
+) {
+  const palette: Record<
+    string,
+    Record<string | number, string>
+  > = Object.fromEntries(Object.entries(colors));
+
+  const bgColor = palette[colorName][colorValue];
   const fgColor = theme.palette.getContrastText(bgColor);
 
   let blockTitle;
+
   if (colorTitle) {
     blockTitle = <Box sx={{ mb: '60px' }}>{colorName}</Box>;
   }
 
-  let rowStyle = {
+  let rowStyle: React.CSSProperties = {
     backgroundColor: bgColor,
     color: fgColor,
     listStyle: 'none',
@@ -87,19 +100,25 @@ function getColorBlock(theme, colorName, colorValue, colorTitle) {
   );
 }
 
-function getColorGroup(options) {
+function getColorGroup(options: {
+  theme: Theme;
+  color: string;
+  showAltPalette: boolean;
+}) {
   const { theme, color, showAltPalette } = options;
+
   const cssColor = color
     .replace(' ', '')
     .replace(color.charAt(0), color.charAt(0).toLowerCase());
+
   let colorsList = [];
   colorsList = mainPalette.map((mainValue) =>
-    getColorBlock(theme, cssColor, mainValue),
+    getColorBlock(theme, cssColor, mainValue, false),
   );
 
   if (showAltPalette) {
     altPalette.forEach((altValue) => {
-      colorsList.push(getColorBlock(theme, cssColor, altValue));
+      colorsList.push(getColorBlock(theme, cssColor, altValue, false));
     });
   }
 

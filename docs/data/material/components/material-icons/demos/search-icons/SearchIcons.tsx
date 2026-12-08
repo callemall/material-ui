@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { styled } from '@mui/material/styles';
+import type { SvgIconProps } from '@mui/material/SvgIcon';
 import MuiPaper from '@mui/material/Paper';
 import copy from 'clipboard-copy';
 import InputBase from '@mui/material/InputBase';
 import Typography from '@mui/material/Typography';
-import PropTypes from 'prop-types';
 import Grid from '@mui/material/Grid';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -16,12 +16,12 @@ import InputAdornment from '@mui/material/InputAdornment';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Button from '@mui/material/Button';
+import ButtonBase from '@mui/material/ButtonBase';
 import MiniSearch from 'minisearch';
 import SearchIcon from '@mui/icons-material/Search';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import RadioGroup from '@mui/material/RadioGroup';
 import Radio from '@mui/material/Radio';
-import SvgIcon from '@mui/material/SvgIcon';
 import * as mui from '@mui/icons-material';
 import { Link } from '@mui/internal-core-docs/Link';
 import { useTranslate } from '@mui/internal-core-docs/i18n';
@@ -50,6 +50,18 @@ import useQueryParameterState from 'docs/src/modules/utils/useQueryParameterStat
 // import DeleteForeverSharp from '@mui/icons-material/DeleteForeverSharp';
 import { HighlightedCode } from '@mui/internal-core-docs/HighlightedCode';
 import synonyms from './synonyms';
+
+interface IconData {
+  importName: string;
+  name: string;
+  theme: string;
+  Component: React.ElementType<SvgIconProps>;
+}
+
+interface SearchDocument {
+  id: string;
+  searchable: string;
+}
 
 // const mui = {
 //   ExitToApp,
@@ -82,15 +94,15 @@ if (process.env.NODE_ENV !== 'production') {
   });
 }
 
-function selectNode(node) {
+function selectNode(node: Node) {
   // Clear any current selection
   const selection = window.getSelection();
-  selection.removeAllRanges();
+  selection?.removeAllRanges();
 
   // Select code
   const range = document.createRange();
   range.selectNodeContents(node);
-  selection.addRange(range);
+  selection?.addRange(range);
 }
 
 const iconWidth = 35;
@@ -131,7 +143,7 @@ const StyledIcon = styled('div')(({ theme }) => ({
   },
 }));
 
-const handleIconClick = (icon) => () => {
+const handleIconClick = (icon: IconData) => () => {
   window.gtag('event', 'material-icons', {
     eventAction: 'click',
     eventLabel: icon.name,
@@ -142,30 +154,44 @@ const handleIconClick = (icon) => () => {
   });
 };
 
-function handleLabelClick(event) {
+function handleLabelClick(event: React.MouseEvent<HTMLDivElement>) {
   selectNode(event.currentTarget);
 }
 
-function isElmVisible(elm, margin = 0) {
+function isElmVisible(elm: Element, margin = 0) {
   const rect = elm.getBoundingClientRect();
+
   return rect.bottom >= -margin && rect.top <= window.innerHeight + margin;
 }
 
-function Icon(props) {
+interface IconProps {
+  icon: IconData;
+  onOpenClick: React.MouseEventHandler<SVGSVGElement>;
+  initiallyVisible?: boolean;
+}
+
+function Icon(props: IconProps) {
   const { icon, onOpenClick, initiallyVisible = false } = props;
 
-  const rootRef = React.useRef(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = React.useState(initiallyVisible);
 
   // Virtualize the icons to reduce page size and React rendering time.
   // Only render the icons after they become visible in the viewport.
   React.useEffect(() => {
     const margin = 200;
-    const root = /** @type {SVGElement} */ (rootRef.current);
+    const root = rootRef.current;
+
+    if (!root) {
+      return undefined;
+    }
+
     if (initiallyVisible || isElmVisible(root, margin)) {
       setIsVisible(true);
+
       return () => {};
     }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (isElmVisible(entries[0].target, margin)) {
@@ -174,7 +200,9 @@ function Icon(props) {
       },
       { rootMargin: `${margin}px 0px` },
     );
+
     observer.observe(root);
+
     return () => {
       observer.disconnect();
     };
@@ -185,15 +213,14 @@ function Icon(props) {
     <StyledIcon
       key={icon.importName}
       ref={rootRef}
-      onClick={Math.random() < 0.1 ? handleIconClick(icon) : null}
+      onClick={Math.random() < 0.1 ? handleIconClick(icon) : undefined}
     >
       {isVisible ? (
-        <SvgIcon
-          component={icon.Component}
+        <icon.Component
           className={SVG_ICON_CLASS}
           tabIndex={-1}
           onClick={onOpenClick}
-          title={icon.importName}
+          data-icon={icon.importName}
         />
       ) : (
         <div className={SVG_ICON_CLASS} />
@@ -207,7 +234,12 @@ function Icon(props) {
   );
 }
 
-const Icons = React.memo(function Icons(props) {
+interface IconsProps {
+  icons: IconData[];
+  handleOpenClick: React.MouseEventHandler<SVGSVGElement>;
+}
+
+const Icons = React.memo(function Icons(props: IconsProps) {
   const { icons, handleOpenClick } = props;
 
   return (
@@ -224,11 +256,6 @@ const Icons = React.memo(function Icons(props) {
     </div>
   );
 });
-
-Icons.propTypes = {
-  handleOpenClick: PropTypes.func.isRequired,
-  icons: PropTypes.array.isRequired,
-};
 
 const ImportLink = styled(Link)(({ theme }) => ({
   textAlign: 'right',
@@ -276,13 +303,23 @@ const CanvasComponent = styled('div')(({ theme }) => ({
   }),
 }));
 
-const FontSizeComponent = styled('span')(({ theme }) => ({
-  margin: theme.spacing(2),
-}));
+const FontSizeComponent = styled('span')<{ fontSize?: SvgIconProps['fontSize'] }>(
+  ({ theme }) => ({
+    margin: theme.spacing(2),
+  }),
+);
 
 const ContextComponent = styled('div', {
   shouldForwardProp: (prop) => prop !== 'contextColor' && prop !== 'as',
-})(({ theme }) => ({
+})<{
+  contextColor:
+    | 'primary'
+    | 'primaryInverse'
+    | 'textPrimary'
+    | 'textPrimaryInverse'
+    | 'textSecondary'
+    | 'textSecondaryInverse';
+}>(({ theme }) => ({
   margin: theme.spacing(0.5),
   padding: theme.spacing(1, 2),
   borderRadius: theme.shape.borderRadius,
@@ -342,19 +379,26 @@ const ContextComponent = styled('div', {
   ],
 }));
 
-const DialogDetails = React.memo(function DialogDetails(props) {
+interface DialogDetailsProps {
+  open: boolean;
+  selectedIcon: IconData | null;
+  handleClose: () => void;
+}
+
+const DialogDetails = React.memo(function DialogDetails(props: DialogDetailsProps) {
   const { open, selectedIcon, handleClose } = props;
 
   const t = useTranslate();
   const [copied1, setCopied1] = React.useState(false);
   const [copied2, setCopied2] = React.useState(false);
 
-  const handleClick = (tooltip) => async (event) => {
-    await copy(event.currentTarget.textContent);
-    const setCopied = tooltip === 1 ? setCopied1 : setCopied2;
+  const handleClick =
+    (tooltip: 1 | 2) => async (event: React.MouseEvent<HTMLElement>) => {
+      await copy(event.currentTarget.textContent);
+      const setCopied = tooltip === 1 ? setCopied1 : setCopied2;
 
-    setCopied(true);
-  };
+      setCopied(true);
+    };
 
   return (
     <Dialog
@@ -383,7 +427,7 @@ const DialogDetails = React.memo(function DialogDetails(props) {
                 },
               }}
             >
-              <Title component="span" variant="inherit" onClick={handleClick(1)}>
+              <Title variant="inherit" onClick={handleClick(1)}>
                 {selectedIcon.importName}
               </Title>
             </Tooltip>
@@ -395,18 +439,23 @@ const DialogDetails = React.memo(function DialogDetails(props) {
               transition: { onExited: () => setCopied2(false) },
             }}
           >
-            <Markdown
-              copyButtonHidden
+            <ButtonBase
+              component="div"
               onClick={handleClick(2)}
-              code={`import ${selectedIcon.importName}Icon from '@mui/icons-material/${selectedIcon.importName}';`}
-              language="js"
-              sx={{
-                '& pre': {
-                  whiteSpace: 'pre-wrap',
-                  wordBreak: 'break-all',
-                },
-              }}
-            />
+              sx={{ display: 'block', width: '100%', textAlign: 'left' }}
+            >
+              <Markdown
+                copyButtonHidden
+                code={`import ${selectedIcon.importName}Icon from '@mui/icons-material/${selectedIcon.importName}';`}
+                language="js"
+                sx={{
+                  '& pre': {
+                    whiteSpace: 'pre-wrap',
+                    wordBreak: 'break-all',
+                  },
+                }}
+              />
+            </ButtonBase>
           </Tooltip>
           <ImportLink
             color="text.secondary"
@@ -500,20 +549,22 @@ const DialogDetails = React.memo(function DialogDetails(props) {
   );
 });
 
-DialogDetails.propTypes = {
-  handleClose: PropTypes.func.isRequired,
-  open: PropTypes.bool.isRequired,
-  selectedIcon: PropTypes.object,
-};
-
 const Form = styled('form')(({ theme }) => ({
   position: 'sticky',
   top: 80,
   marginBottom: theme.spacing(2),
 }));
 
-const SearchIconsFilter = React.memo(function SearchIconsFilter(props) {
+interface SearchIconsFilterProps {
+  theme: string;
+  setTheme: (value: string) => void;
+}
+
+const SearchIconsFilter = React.memo(function SearchIconsFilter(
+  props: SearchIconsFilterProps,
+) {
   const { theme, setTheme } = props;
+
   return (
     <Form>
       <Typography sx={{ fontWeight: 500, mb: 1 }}>Filter the style</Typography>
@@ -539,11 +590,6 @@ const SearchIconsFilter = React.memo(function SearchIconsFilter(props) {
   );
 });
 
-SearchIconsFilter.propTypes = {
-  setTheme: PropTypes.func.isRequired,
-  theme: PropTypes.string.isRequired,
-};
-
 const Paper = styled(MuiPaper)(({ theme }) => ({
   position: 'sticky',
   top: 80,
@@ -557,7 +603,7 @@ const Paper = styled(MuiPaper)(({ theme }) => ({
   boxShadow: 'none',
 }));
 
-function formatNumber(value) {
+function formatNumber(value: number) {
   return new Intl.NumberFormat('en-US').format(value);
 }
 
@@ -565,13 +611,18 @@ const Input = styled(InputBase)({
   flex: 1,
 });
 
-const allIconsMap = {};
+const iconComponents = mui as Record<string, React.ElementType<SvgIconProps>>;
+const synonymsByName = synonyms as Record<string, string>;
+const allIconsMap: Record<string, IconData> = {};
 // Theme -> icon name -> icon, to map search results to the selected theme.
-const allIconsByTheme = {};
+
+const allIconsByTheme: Record<string, Record<string, IconData>> = {};
 // The five themes of an icon share the same name and synonyms, so each icon is indexed once.
-const searchDocuments = [];
+
+const searchDocuments: SearchDocument[] = [];
 const indexedNames = new Set();
-for (const importName of Object.keys(mui).sort()) {
+
+for (const importName of Object.keys(iconComponents).sort()) {
   let theme = 'Filled';
   let name = importName;
 
@@ -582,31 +633,35 @@ for (const importName of Object.keys(mui).sort()) {
       break;
     }
   }
+
   const icon = {
     importName,
     name,
     theme,
-    Component: mui[importName],
+    Component: iconComponents[importName],
   };
+
   allIconsMap[importName] = icon;
   allIconsByTheme[theme] ??= {};
   allIconsByTheme[theme][name] = icon;
+
   if (!indexedNames.has(name)) {
     searchDocuments.push({
       id: name,
-      searchable: synonyms[name] ? `${name} ${synonyms[name]}` : name,
+      searchable: synonymsByName[name] ? `${name} ${synonymsByName[name]}` : name,
     });
     indexedNames.add(name);
   }
 }
 
-function addSuffixes(term, minLength) {
+function addSuffixes(term: string, minLength: number) {
   const lowerCaseTerm = term.toLowerCase();
   const tokens = [lowerCaseTerm];
 
   for (let i = 0; i <= lowerCaseTerm.length - minLength; i += 1) {
     tokens.push(lowerCaseTerm.slice(i));
   }
+
   return tokens;
 }
 
@@ -627,10 +682,11 @@ const miniSearch = new MiniSearch({
 // Longest stretch of indexing work before giving the main thread back.
 const WORK_BUDGET_MS = 10;
 
-function yieldToMain() {
+function yieldToMain(): Promise<void> {
   if (globalThis.scheduler?.yield) {
     return globalThis.scheduler.yield();
   }
+
   return new Promise((resolve) => {
     setTimeout(resolve, 0);
   });
@@ -641,48 +697,53 @@ function yieldToMain() {
 // https://calendar.perfplanet.com/2024/breaking-up-with-long-tasks-or-how-i-learned-to-group-loops-and-wield-the-yield/
 async function indexIcons() {
   let deadline = performance.now() + WORK_BUDGET_MS;
+
   for (const document of searchDocuments) {
     if (performance.now() > deadline) {
       // eslint-disable-next-line no-await-in-loop -- yielding between batches is the point
       await yieldToMain();
       deadline = performance.now() + WORK_BUDGET_MS;
     }
+
     miniSearch.add(document);
   }
 }
 
-let indexation = null;
+let indexation: Promise<void> | null = null;
 
 // Started once the page is interactive, so indexing doesn't compete with hydration.
 function getIndexation() {
   indexation ??= indexIcons();
+
   return indexation;
 }
 
 /**
  * Returns the last defined value that has been passed in [value]
  */
-function useLatest(value) {
-  const latest = React.useRef(value);
+function useLatest<T>(value: T | null): T | null {
+  const latest = React.useRef<T | null>(value);
   React.useEffect(() => {
     if (value !== undefined && value !== null) {
       latest.current = value;
     }
   }, [value]);
+
   return value ?? latest.current;
 }
 
 export default function SearchIcons() {
+  // @focus-start @padding 1
   const [theme, setTheme] = useQueryParameterState('theme', 'Filled');
   const [selectedIcon, setSelectedIcon] = useQueryParameterState('selected', '');
   const [query, setQuery] = useQueryParameterState('query', '');
 
   // Names of the icons matching the query, null while there is no query.
-  const [matchedNames, setMatchedNames] = React.useState(null);
+  const [matchedNames, setMatchedNames] = React.useState<string[] | null>(null);
 
   const handleOpenClick = React.useCallback(
-    (event) => {
-      setSelectedIcon(event.currentTarget.getAttribute('title'));
+    (event: React.MouseEvent<SVGSVGElement>) => {
+      setSelectedIcon(event.currentTarget.getAttribute('data-icon') ?? '');
     },
     [setSelectedIcon],
   );
@@ -698,6 +759,7 @@ export default function SearchIcons() {
   React.useEffect(() => {
     if (query === '') {
       setMatchedNames(null);
+
       return undefined;
     }
 
@@ -708,6 +770,7 @@ export default function SearchIcons() {
         setMatchedNames(miniSearch.search(query).map((result) => result.id));
       }
     });
+
     return () => {
       active = false;
     };
@@ -715,9 +778,11 @@ export default function SearchIcons() {
 
   const icons = React.useMemo(() => {
     const themeIcons = allIconsByTheme[theme];
+
     if (query === '' || matchedNames === null) {
       return Object.values(themeIcons);
     }
+
     return matchedNames.map((name) => themeIcons[name]).filter(Boolean);
   }, [query, theme, matchedNames]);
 
@@ -779,4 +844,5 @@ export default function SearchIcons() {
       />
     </Grid>
   );
+  // @focus-end
 }

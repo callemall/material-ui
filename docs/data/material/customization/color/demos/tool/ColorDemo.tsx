@@ -1,5 +1,5 @@
-import PropTypes from 'prop-types';
 import { useTheme } from '@mui/material/styles';
+import type { PaletteColor } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
@@ -9,31 +9,39 @@ import MenuIcon from '@mui/icons-material/Menu';
 import Typography from '@mui/material/Typography';
 import AddIcon from '@mui/icons-material/Add';
 
-function ColorDemo(props) {
-  const { data } = props;
+interface ColorDemoProps {
+  data: {
+    primary: string;
+    secondary: string;
+    primaryShade: number;
+    secondaryShade: number;
+    primaryHue: string;
+    secondaryHue: string;
+  };
+}
+
+function ColorDemo({ data }: ColorDemoProps) {
   const theme = useTheme();
-  const primary = theme.palette.augmentColor({
-    color: {
-      main: data.primary,
-      output:
-        data.primaryShade === 4
-          ? `${data.primaryHue}`
-          : `{
+
+  const primary = {
+    ...theme.palette.augmentColor({ color: { main: data.primary } }),
+    output:
+      data.primaryShade === 4
+        ? data.primaryHue
+        : `{
       main: '${data.primary}',
     }`,
-    },
-  });
-  const secondary = theme.palette.augmentColor({
-    color: {
-      main: data.secondary,
-      output:
-        data.secondaryShade === 11
-          ? `${data.secondaryHue}`
-          : `{
+  } as PaletteColor & { output: string };
+
+  const secondary = {
+    ...theme.palette.augmentColor({ color: { main: data.secondary } }),
+    output:
+      data.secondaryShade === 11
+        ? data.secondaryHue
+        : `{
       main: '${data.secondary}',
     }`,
-    },
-  });
+  } as PaletteColor & { output: string };
 
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden' }}>
@@ -86,9 +94,5 @@ function ColorDemo(props) {
     </Box>
   );
 }
-
-ColorDemo.propTypes = {
-  data: PropTypes.object.isRequired,
-};
 
 export default ColorDemo;
