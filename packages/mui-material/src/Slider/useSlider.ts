@@ -198,11 +198,19 @@ const axisProps = {
 
 export const Identity = (x: number) => x;
 
-// Matches custom thumb slots too.
-function isThumbTarget(slider: Element, target: EventTarget | null) {
-  return Array.from(slider.querySelectorAll('input[type="range"]')).some(
-    (input) => input.parentElement?.contains(target as Node | null) ?? false,
-  );
+// Uses the thumb's own box, not its larger touch area, so a short range can still be dragged.
+// A thumb is the parent of a range input, which also matches custom thumb slots.
+function isOnThumb(slider: Element, finger: { x: number; y: number }) {
+  return Array.from(slider.querySelectorAll('input[type="range"]')).some((input) => {
+    const rect = input.parentElement?.getBoundingClientRect();
+    return (
+      rect != null &&
+      finger.x >= rect.left &&
+      finger.x <= rect.right &&
+      finger.y >= rect.top &&
+      finger.y <= rect.bottom
+    );
+  });
 }
 
 export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue {
@@ -763,7 +771,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       trackDraggable &&
       rawValue > values[0] &&
       rawValue < values[1] &&
-      !isThumbTarget(slider, event.target)
+      !isOnThumb(slider, finger)
     ) {
       cancelFocusFrame();
       const startRange: [number, number] = [values[0], values[1]];

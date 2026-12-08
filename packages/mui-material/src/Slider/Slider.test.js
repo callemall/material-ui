@@ -386,8 +386,32 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         await user.pointer({ keys: '[/MouseLeft]', target: track });
       });
 
+      it('drags the range from the inner touch area of a thumb, outside its visible box', async () => {
+        const onChange = spy();
+        const { container, user } = renderDraggable({ onChange });
+        const thumb = container.querySelector(`.${classes.thumb}`);
+        // The thumb's box spans 15–25, while its touch area reaches further.
+        stub(thumb, 'getBoundingClientRect').returns(new DOMRect(15, 0, 10, 10));
+
+        await user.pointer({
+          keys: '[MouseLeft>]',
+          target: thumb,
+          coords: { clientX: 24, clientY: 5 },
+        });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[24, 60], 0]);
+        await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+
+        await user.pointer({
+          keys: '[MouseLeft>]',
+          target: thumb,
+          coords: { clientX: 26, clientY: 5 },
+        });
+        await user.pointer({ target: thumb, coords: { clientX: 36, clientY: 5 } });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[34, 70], -1]);
+        await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+      });
+
       it.each([
-        ['thumb', [20, 60], 'normal', [25, 60]],
         ['root', [20, 60], false, [25, 60]],
         ['track', [30, 30], 'normal', [25, 30]],
         ['track', [20, 60], 'inverted', [25, 60]],

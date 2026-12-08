@@ -76,6 +76,7 @@ Drag either thumb to adjust one end of the range.
 The range keeps its width while you drag it.
 Both thumbs move by whole steps, so thumbs that start between steps stay between steps.
 With `step={null}`, the range only moves to positions where both thumbs land on marks.
+In the meeting time demo below, a one-hour range can move from 9:00 to 12:00 or 15:00, but not to 10:00, because there is no 11:00 mark.
 
 During a track drag, `onChange` receives `-1` as its `activeThumb` argument.
 If your handler branches on `activeThumb`, like the [minimum distance](#minimum-distance) demo, handle `-1` too.
