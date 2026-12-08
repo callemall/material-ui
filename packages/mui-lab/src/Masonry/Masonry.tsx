@@ -143,18 +143,67 @@ export const getStyle = ({ ownerState, theme }: any) => {
     breakpoints: theme.breakpoints.values,
   });
 
-  const spacingStyleFromPropValue = (propValue: any) => {
-    let spacing: any;
+  const columnValues = resolveBreakpointValues({
+    values: ownerState.columns,
+    breakpoints: theme.breakpoints.values,
+  });
+
+  const getSpacing = (propValue: any) => {
     // in case of string/number value
     if (
       (typeof propValue === 'string' && !Number.isNaN(Number(propValue))) ||
       typeof propValue === 'number'
     ) {
-      const themeSpacingValue = Number(propValue);
-      spacing = theme.spacing(themeSpacingValue);
-    } else {
-      spacing = propValue;
+      return theme.spacing(Number(propValue));
     }
+    return propValue;
+  };
+
+  const getWidth = (column: any, spacing: any) =>
+    `calc(${(100 / Number(column)).toFixed(2)}% - ${spacing})`;
+
+  if (typeof columnValues !== 'object') {
+    styles = deepmerge(styles, {
+      '& > *': {
+        width: getWidth(
+          columnValues,
+          typeof spacingValues === 'object' ? '0px' : getSpacing(spacingValues),
+        ),
+      },
+    });
+  }
+
+  // The width depends on both the columns and the spacing, so resolve both at every breakpoint
+  // where either of them changes. Also, keep the media queries in ascending order.
+  if (typeof columnValues === 'object' || typeof spacingValues === 'object') {
+    const widthValues: Record<string, string> = {};
+    let column = typeof columnValues === 'object' ? undefined : columnValues;
+    let spacing = typeof spacingValues === 'object' ? '0px' : getSpacing(spacingValues);
+
+    theme.breakpoints.keys.forEach((breakpoint: string) => {
+      const columnValue = typeof columnValues === 'object' ? columnValues[breakpoint] : undefined;
+      const spacingValue =
+        typeof spacingValues === 'object' ? spacingValues[breakpoint] : undefined;
+
+      if (columnValue !== undefined) {
+        column = columnValue;
+      }
+      if (spacingValue !== undefined) {
+        spacing = getSpacing(spacingValue);
+      }
+      if ((columnValue !== undefined || spacingValue !== undefined) && column !== undefined) {
+        widthValues[breakpoint] = getWidth(column, spacing);
+      }
+    });
+
+    styles = deepmerge(
+      styles,
+      handleBreakpoints({ theme }, widthValues, (width: string) => ({ '& > *': { width } })),
+    );
+  }
+
+  const spacingStyleFromPropValue = (propValue: any) => {
+    const spacing = getSpacing(propValue);
 
     return {
       margin: `calc(0px - (${spacing} / 2))`,
@@ -171,52 +220,6 @@ export const getStyle = ({ ownerState, theme }: any) => {
     styles,
     handleBreakpoints({ theme }, spacingValues, spacingStyleFromPropValue),
   );
-
-  const columnValues = resolveBreakpointValues({
-    values: ownerState.columns,
-    breakpoints: theme.breakpoints.values,
-  });
-
-  const columnStyleFromPropValue = (propValue: any) => {
-    const columnValue = Number(propValue);
-    const width = `${(100 / columnValue).toFixed(2)}%`;
-    const spacing =
-      (typeof spacingValues === 'string' && !Number.isNaN(Number(spacingValues))) ||
-      typeof spacingValues === 'number'
-        ? theme.spacing(Number(spacingValues))
-        : '0px';
-    return {
-      '& > *': { width: `calc(${width} - ${spacing})` },
-    };
-  };
-
-  styles = deepmerge(styles, handleBreakpoints({ theme }, columnValues, columnStyleFromPropValue));
-
-  // configure width for responsive spacing values
-  if (typeof spacingValues === 'object') {
-    styles = deepmerge(
-      styles,
-      handleBreakpoints({ theme }, spacingValues, (propValue: any, breakpoint: any) => {
-        if (breakpoint) {
-          const lastBreakpoint = Object.keys(columnValues).pop();
-          const spacing =
-            (typeof propValue === 'string' && !Number.isNaN(Number(propValue))) ||
-            typeof propValue === 'number'
-              ? theme.spacing(Number(propValue))
-              : propValue;
-          const column =
-            typeof columnValues === 'object'
-              ? columnValues[breakpoint] || columnValues[lastBreakpoint as string]
-              : columnValues;
-          const width = `${(100 / column).toFixed(2)}%`;
-          return {
-            '& > *': { width: `calc(${width} - ${spacing})` },
-          };
-        }
-        return null;
-      }),
-    );
-  }
 
   return styles;
 };

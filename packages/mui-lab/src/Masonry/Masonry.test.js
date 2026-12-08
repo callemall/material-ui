@@ -418,6 +418,58 @@ describe('<Masonry />', () => {
       });
     });
 
+    it('should subtract a unit-string spacing from the width of the items', () => {
+      const styles = getStyle({
+        ownerState: { columns: 4, spacing: '16px', maxColumnHeight },
+        theme,
+      });
+
+      expect(styles['& > *'].margin).to.equal('calc(16px / 2)');
+      expect(styles['& > *'].width).to.equal('calc(25.00% - 16px)');
+    });
+
+    it('should resolve the columns and the spacing at every breakpoint where either changes', () => {
+      const styles = getStyle({
+        ownerState: {
+          columns: { xs: 1, sm: 2 },
+          spacing: { xs: 1, md: 2 },
+          maxColumnHeight,
+        },
+        theme,
+      });
+      const xs = `@media (min-width:${theme.breakpoints.values.xs}px)`;
+      const sm = `@media (min-width:${theme.breakpoints.values.sm}px)`;
+      const md = `@media (min-width:${theme.breakpoints.values.md}px)`;
+
+      expect(Object.keys(styles).filter((key) => key.startsWith('@media'))).to.deep.equal([
+        xs,
+        sm,
+        md,
+      ]);
+      expect(styles[xs]['& > *'].width).to.equal(`calc(100.00% - ${theme.spacing(1)})`);
+      expect(styles[sm]['& > *'].width).to.equal(`calc(50.00% - ${theme.spacing(1)})`);
+      expect(styles[md]['& > *'].width).to.equal(`calc(50.00% - ${theme.spacing(2)})`);
+      expect(styles[md]['& > *'].margin).to.equal(`calc(${theme.spacing(2)} / 2)`);
+    });
+
+    it('should carry the columns over the breakpoints where only the spacing changes', () => {
+      const styles = getStyle({
+        ownerState: {
+          columns: { xs: 2, md: 4 },
+          spacing: { xs: 1, sm: 2 },
+          maxColumnHeight,
+        },
+        theme,
+      });
+
+      expect(styles[`@media (min-width:${theme.breakpoints.values.sm}px)`]['& > *'].width).to.equal(
+        `calc(50.00% - ${theme.spacing(2)})`,
+      );
+      expect(styles[`@media (min-width:${theme.breakpoints.values.md}px)`]['& > *'].width).to.equal(
+        `calc(25.00% - ${theme.spacing(2)})`,
+      );
+    });
+
     it('should support zero spacing with CSS theme variables', () => {
       const ownerState = { columns: 4, spacing: 0, maxColumnHeight };
       const styles = getStyle({ ownerState, theme: cssVarsTheme });
