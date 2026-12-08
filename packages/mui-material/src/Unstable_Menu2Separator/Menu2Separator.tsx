@@ -15,8 +15,8 @@ import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
-import type { Menu2SeparatorClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2SeparatorUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2SeparatorClasses } from './menu2SeparatorClasses';
+import { getMenu2SeparatorUtilityClass } from './menu2SeparatorClasses';
 
 const useUtilityClasses = (ownerState: Menu2SeparatorProps) => {
   const { classes } = ownerState;

@@ -11,14 +11,13 @@ import type {
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
   getMenu2ItemAdornments,
-  getMenu2ItemOwnerState,
+  getMenu2ItemClassName,
   getMenu2NativeButton,
   Menu2ItemRootSlot,
-  mergeMenu2ItemClassName,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
-import type { Menu2ItemClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2ItemUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2ItemClasses } from './menu2ItemClasses';
+import { getMenu2ItemUtilityClass } from './menu2ItemClasses';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
@@ -64,7 +63,9 @@ const Menu2Item = React.forwardRef(function Menu2Item(
   } = props;
   const ownerState = {
     ...props,
-    ...getMenu2ItemOwnerState({ disabled, disableGutters, divider, inset }),
+    disableGutters,
+    divider,
+    inset,
     classes: classesProp,
   };
   const classes = useMenu2ItemUtilityClasses<Menu2ItemClasses>(
@@ -102,7 +103,7 @@ const Menu2Item = React.forwardRef(function Menu2Item(
           />
         );
       }}
-      className={mergeMenu2ItemClassName(className, classes, ownerState)}
+      className={(state) => getMenu2ItemClassName(classes, state, className)}
       disabled={disabled}
       nativeButton={nativeButton}
       style={style}

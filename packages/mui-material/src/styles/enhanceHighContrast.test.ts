@@ -9,13 +9,11 @@ import formLabelClasses from '../FormLabel/formLabelClasses';
 import inputClasses from '../Input/inputClasses';
 import listItemButtonClasses from '../ListItemButton/listItemButtonClasses';
 import menuItemClasses from '../MenuItem/menuItemClasses';
-import {
-  menu2CheckboxItemClasses,
-  menu2ItemClasses,
-  menu2LinkItemClasses,
-  menu2RadioItemClasses,
-  menu2SubmenuTriggerClasses,
-} from '../Unstable_Menu2/menu2Classes';
+import menu2CheckboxItemClasses from '../Unstable_Menu2CheckboxItem/menu2CheckboxItemClasses';
+import menu2ItemClasses from '../Unstable_Menu2Item/menu2ItemClasses';
+import menu2LinkItemClasses from '../Unstable_Menu2LinkItem/menu2LinkItemClasses';
+import menu2RadioItemClasses from '../Unstable_Menu2RadioItem/menu2RadioItemClasses';
+import menu2SubmenuTriggerClasses from '../Unstable_Menu2SubmenuTrigger/menu2SubmenuTriggerClasses';
 import nativeSelectClasses from '../NativeSelect/nativeSelectClasses';
 import outlinedInputClasses from '../OutlinedInput/outlinedInputClasses';
 import radioClasses from '../Radio/radioClasses';

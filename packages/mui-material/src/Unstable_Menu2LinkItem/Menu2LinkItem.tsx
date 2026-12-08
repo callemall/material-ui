@@ -16,12 +16,12 @@ import type {
 } from '../Unstable_Menu2/menu2ItemShared';
 import {
   getMenu2ItemAdornments,
+  getMenu2ItemClassName,
   Menu2ItemRootSlot,
-  mergeMenu2ItemClassName,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
-import type { Menu2LinkItemClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2LinkItemUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2LinkItemClasses } from './menu2LinkItemClasses';
+import { getMenu2LinkItemUtilityClass } from './menu2LinkItemClasses';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 
 const Menu2LinkItemRoot = styled(Menu2ItemBase, {
@@ -117,7 +117,7 @@ const Menu2LinkItem = React.forwardRef(function Menu2LinkItem(
           />
         );
       }}
-      className={mergeMenu2ItemClassName(className, classes, ownerState)}
+      className={(state) => getMenu2ItemClassName(classes, state, className)}
       style={style}
       {...other}
     />

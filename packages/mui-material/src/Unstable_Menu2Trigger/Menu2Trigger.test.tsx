@@ -1,7 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as React from 'react';
-import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import {
+  act,
+  createRenderer,
+  isJsdom,
+  reactMajor,
+  screen,
+  waitFor,
+} from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import ListItemButton from '@mui/material/ListItemButton';
@@ -23,7 +29,7 @@ describe('<Menu2Trigger />', () => {
   describeConformance(<Menu2Trigger render={<button type="button">Actions</button>} />, () => ({
     classes: menu2TriggerClasses,
     inheritComponent: 'button',
-    render: (node) => render(node, { wrapper: BaseMenu.Root }),
+    render: (node) => render(node, { wrapper: Menu2 }),
     refInstanceof: window.HTMLButtonElement,
     muiName: 'MuiMenu2Trigger',
     // This behavioral wrapper styles its render element through className, not a
@@ -32,9 +38,7 @@ describe('<Menu2Trigger />', () => {
   }));
 
   it('warns once for a fragment without a secondary missing-ref warning', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    try {
+    expect(() => {
       const { setProps } = render(
         <Menu2Trigger
           render={
@@ -44,41 +48,36 @@ describe('<Menu2Trigger />', () => {
             </React.Fragment>
           }
         />,
-        { wrapper: BaseMenu.Root },
+        { wrapper: Menu2 },
       );
       setProps({ 'aria-label': 'Updated actions' });
-
-      const warnings = error.mock.calls.filter(([message]) => String(message).startsWith('MUI:'));
-      expect(warnings).to.have.length(1);
-      expect(warnings[0][0]).to.contain('The `render` prop of `Menu2Trigger` cannot be a fragment');
-    } finally {
-      error.mockRestore();
-    }
+    }).toErrorDev([
+      'MUI: The `render` prop of `Menu2Trigger` cannot be a fragment',
+      // React 19 rejects the trigger props on the fragment at each render, and
+      // Base UI finds no <button> behind the fragment ref.
+      reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',
+      reactMajor >= 19 && 'Base UI: A component that acts as a button expected a native <button>',
+      reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',
+      reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',
+    ]);
   });
 
   it('warns once when a render element drops the ref', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const RefDroppingChild = React.forwardRef<HTMLButtonElement, React.ComponentProps<'button'>>(
       function RefDroppingChild(props, _ref) {
         return <button type="button" {...props} />;
       },
     );
 
-    try {
+    expect(() => {
       const { setProps } = render(
         <Menu2Trigger render={<RefDroppingChild>Actions</RefDroppingChild>} />,
-        { wrapper: BaseMenu.Root },
+        { wrapper: Menu2 },
       );
       setProps({ 'aria-label': 'Updated actions' });
-
-      const warnings = error.mock.calls.filter(([message]) => String(message).startsWith('MUI:'));
-      expect(warnings).to.have.length(1);
-      expect(warnings[0][0]).to.contain(
-        'The element rendered by the `render` prop of `Menu2Trigger` did not receive a ref',
-      );
-    } finally {
-      error.mockRestore();
-    }
+    }).toErrorDev([
+      'MUI: The element rendered by the `render` prop of `Menu2Trigger` did not receive a ref',
+    ]);
   });
 
   it('forwards props and merges render element refs and handlers without a wrapping element', async () => {
@@ -87,7 +86,7 @@ describe('<Menu2Trigger />', () => {
     const childClick = vi.fn();
     const triggerClick = vi.fn();
     const { user, unmount } = render(
-      <BaseMenu.Root>
+      <Menu2>
         <div data-testid="container">
           <Menu2Trigger
             ref={triggerRef}
@@ -105,7 +104,7 @@ describe('<Menu2Trigger />', () => {
         <Menu2Popup transitionDuration={0}>
           <Menu2Item>Item</Menu2Item>
         </Menu2Popup>
-      </BaseMenu.Root>,
+      </Menu2>,
     );
     const button = screen.getByRole('button', { name: 'Actions' });
     const container = screen.getByTestId('container');
@@ -133,14 +132,14 @@ describe('<Menu2Trigger />', () => {
 
   it('forwards Tooltip props and its ref to the render element', async () => {
     const { user } = render(
-      <BaseMenu.Root>
+      <Menu2>
         <Tooltip title="Document actions" describeChild enterDelay={0} leaveDelay={0}>
           <Menu2Trigger render={<Button disableRipple>Actions</Button>} />
         </Tooltip>
         <Menu2Popup transitionDuration={0}>
           <Menu2Item>Rename</Menu2Item>
         </Menu2Popup>
-      </BaseMenu.Root>,
+      </Menu2>,
     );
     const button = screen.getByRole('button', { name: 'Actions' });
 
@@ -158,7 +157,7 @@ describe('<Menu2Trigger />', () => {
 
   it('supports a non-native button render element', async () => {
     const { user } = render(
-      <BaseMenu.Root>
+      <Menu2>
         <Menu2Trigger
           nativeButton={false}
           render={
@@ -170,7 +169,7 @@ describe('<Menu2Trigger />', () => {
         <Menu2Popup transitionDuration={0}>
           <Menu2Item>Item</Menu2Item>
         </Menu2Popup>
-      </BaseMenu.Root>,
+      </Menu2>,
     );
     const button = screen.getByRole('button', { name: 'Actions' });
 
@@ -225,7 +224,7 @@ describe('<Menu2Trigger />', () => {
 
   it('passes children as content to the render element', () => {
     render(<Menu2Trigger render={<Button disableRipple />}>Actions</Menu2Trigger>, {
-      wrapper: BaseMenu.Root,
+      wrapper: Menu2,
     });
 
     expect(screen.getByRole('button', { name: 'Actions' })).to.have.class(menu2TriggerClasses.root);
@@ -235,7 +234,7 @@ describe('<Menu2Trigger />', () => {
     const triggerRef = React.createRef<HTMLElement>();
     const onClick = vi.fn();
     const { user } = render(
-      <BaseMenu.Root>
+      <Menu2>
         <Menu2Trigger
           ref={triggerRef}
           onClick={onClick}
@@ -249,7 +248,7 @@ describe('<Menu2Trigger />', () => {
         <Menu2Popup transitionDuration={0}>
           <Menu2Item>Item</Menu2Item>
         </Menu2Popup>
-      </BaseMenu.Root>,
+      </Menu2>,
     );
     const button = screen.getByRole('button', { name: 'Actions' });
 
@@ -275,32 +274,24 @@ describe('<Menu2Trigger />', () => {
   });
 
   it('warns when a render callback does not forward the ref', () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    try {
+    expect(() => {
       render(<Menu2Trigger render={() => <button type="button">Actions</button>} />, {
-        wrapper: BaseMenu.Root,
+        wrapper: Menu2,
       });
-
-      const warnings = error.mock.calls.filter(([message]) => String(message).startsWith('MUI:'));
-      expect(warnings).to.have.length(1);
-      expect(warnings[0][0]).to.contain(
-        'The element rendered by the `render` prop of `Menu2Trigger` did not receive a ref',
-      );
-    } finally {
-      error.mockRestore();
-    }
+    }).toErrorDev([
+      'MUI: The element rendered by the `render` prop of `Menu2Trigger` did not receive a ref',
+    ]);
   });
 
   it('does not open the menu from a disabled trigger', async () => {
     const changed = vi.fn();
     const { user } = render(
-      <BaseMenu.Root onOpenChange={changed}>
+      <Menu2 onOpenChange={changed}>
         <Menu2Trigger disabled render={<button type="button">Disabled</button>} />
         <Menu2Popup transitionDuration={0}>
           <Menu2Item>Item</Menu2Item>
         </Menu2Popup>
-      </BaseMenu.Root>,
+      </Menu2>,
     );
     const disabled = screen.getByRole('button', { name: 'Disabled' });
 
@@ -319,12 +310,12 @@ describe('<Menu2Trigger />', () => {
           <button type="button" onClick={() => setDisabled(false)}>
             Enable menu
           </button>
-          <BaseMenu.Root disabled={disabled}>
+          <Menu2 disabled={disabled}>
             <Menu2Trigger render={<button type="button">Actions</button>} />
             <Menu2Popup transitionDuration={0}>
               <Menu2Item>Item</Menu2Item>
             </Menu2Popup>
-          </BaseMenu.Root>
+          </Menu2>
         </React.Fragment>
       );
     }
@@ -346,7 +337,7 @@ describe('<Menu2Trigger />', () => {
   [false, true].forEach((openOnHover) => {
     it.skipIf(isJsdom())(`respects openOnHover=${openOnHover}`, async () => {
       const { user } = render(
-        <BaseMenu.Root>
+        <Menu2>
           <Menu2Trigger
             // A static id keeps the hover listeners on React 17. See the RFC known issues.
             id="trigger"
@@ -358,7 +349,7 @@ describe('<Menu2Trigger />', () => {
           <Menu2Popup transitionDuration={0}>
             <Menu2Item>Item</Menu2Item>
           </Menu2Popup>
-        </BaseMenu.Root>,
+        </Menu2>,
       );
       const trigger = screen.getByRole('button', { name: 'Actions' });
 

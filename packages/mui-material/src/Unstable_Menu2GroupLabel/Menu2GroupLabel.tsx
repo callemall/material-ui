@@ -15,8 +15,8 @@ import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
-import type { Menu2GroupLabelClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2GroupLabelUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2GroupLabelClasses } from './menu2GroupLabelClasses';
+import { getMenu2GroupLabelUtilityClass } from './menu2GroupLabelClasses';
 
 const useUtilityClasses = (ownerState: Menu2GroupLabelProps) => {
   const { classes } = ownerState;

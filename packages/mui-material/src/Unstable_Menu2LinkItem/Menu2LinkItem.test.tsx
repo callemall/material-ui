@@ -335,7 +335,7 @@ describe('<Menu2LinkItem />', () => {
     },
   );
 
-  renderCases.forEach(({ name, render: renderProp }) => {
+  renderCases.forEach(({ name, render: renderProp, slots }) => {
     it(`closes a ${name} with item-press when closeOnClick is true`, async () => {
       const onClick = spy((event: React.MouseEvent<HTMLAnchorElement>) => {
         expect(event.defaultPrevented).to.equal(false);
@@ -345,7 +345,13 @@ describe('<Menu2LinkItem />', () => {
       const { user } = render(
         <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
           <Menu2Popup anchor={document.body}>
-            <Menu2LinkItem href="/profile" closeOnClick onClick={onClick} render={renderProp}>
+            <Menu2LinkItem
+              href="/profile"
+              closeOnClick
+              onClick={onClick}
+              render={renderProp}
+              slots={slots}
+            >
               Profile
             </Menu2LinkItem>
           </Menu2Popup>

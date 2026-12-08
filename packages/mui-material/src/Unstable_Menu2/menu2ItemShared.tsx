@@ -10,12 +10,8 @@ import type { Theme } from '../styles';
 import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import mergeSlotProps from '../utils/mergeSlotProps';
 import useSlot from '../utils/useSlot';
-import type { Menu2RootSlotProps, Menu2RootSlots, StateClassName } from './menu2Utils';
-import {
-  getMenu2RootRender,
-  mergeStateClassName,
-  suppressButtonBaseKeyboardActivation,
-} from './menu2Utils';
+import type { Menu2RootSlotProps, Menu2RootSlots } from './menu2Utils';
+import { getMenu2RootRender, suppressButtonBaseKeyboardActivation } from './menu2Utils';
 
 export interface Menu2ItemRootSlotProps<OwnerState extends object, RenderState extends object> {
   /**
@@ -108,21 +104,6 @@ export function Menu2ItemRootSlot<OwnerState extends object, RenderState extends
   });
 }
 
-export function getMenu2ItemOwnerState(
-  props: Menu2ItemVisualProps<unknown> & {
-    checked?: boolean | undefined;
-    disabled?: boolean | undefined;
-  },
-): Menu2ItemBaseOwnerState {
-  return {
-    checked: props.checked,
-    disabled: props.disabled ?? false,
-    divider: props.divider ?? false,
-    disableGutters: props.disableGutters ?? false,
-    inset: props.inset ?? false,
-  };
-}
-
 // A root slot replaces `render`, so the render element counts only without a root slot.
 export function getMenu2NativeButton(
   nativeButton: boolean | undefined,
@@ -173,26 +154,15 @@ export function getMenu2ItemAdornments<OwnerState>(options: Menu2ItemAdornmentOp
 }
 
 export function useMenu2ItemUtilityClasses<Classes extends object>(
-  ownerState: Omit<Menu2ItemBaseOwnerState, 'disabled' | 'inset'> & {
-    disabled?: boolean | undefined;
-    inset?: boolean | undefined;
+  ownerState: Pick<Menu2ItemBaseOwnerState, 'divider' | 'disableGutters' | 'inset'> & {
     classes?: Partial<Classes> | undefined;
-    checked?: boolean | undefined;
-    open?: boolean | undefined;
   },
   getUtilityClass: (slot: string) => string,
 ) {
-  const { disabled, divider, disableGutters, inset, checked, open, classes } = ownerState;
+  const { divider, disableGutters, inset, classes } = ownerState;
   const slots = {
-    root: [
-      'root',
-      disabled && 'disabled',
-      !disableGutters && 'gutters',
-      divider && 'divider',
-      inset && 'inset',
-      checked && 'checked',
-      open && 'open',
-    ],
+    // `getMenu2ItemClassName` adds the state classes from the live Base UI state.
+    root: ['root', !disableGutters && 'gutters', divider && 'divider', inset && 'inset'],
     highlighted: ['highlighted'],
     disabled: ['disabled'],
     startAdornment: ['startAdornment'],
@@ -207,25 +177,19 @@ export function useMenu2ItemUtilityClasses<Classes extends object>(
   } as Classes;
 }
 
-export function getMenu2ItemClassName<State extends Menu2BaseItemState>(
-  classes: Partial<Record<'root' | 'highlighted' | 'disabled', string>>,
-  ownerState: Partial<Menu2ItemBaseOwnerState>,
-  state: State,
+// Use only the live Base UI state, so each state class appears one time.
+export function getMenu2ItemClassName(
+  classes: Partial<Record<'root' | keyof Menu2BaseItemState, string>>,
+  state: Menu2BaseItemState,
+  className: string | undefined,
 ) {
   return clsx(
     classes.root,
     state.highlighted && classes.highlighted,
-    state.disabled && !ownerState.disabled && classes.disabled,
-  );
-}
-
-export function mergeMenu2ItemClassName<State extends Menu2BaseItemState>(
-  className: StateClassName<State>,
-  classes: Partial<Record<'root' | 'highlighted' | 'disabled', string>>,
-  ownerState: Partial<Menu2ItemBaseOwnerState>,
-) {
-  return mergeStateClassName(className, (state) =>
-    getMenu2ItemClassName(classes, ownerState, state),
+    state.disabled && classes.disabled,
+    state.checked && classes.checked,
+    state.open && classes.open,
+    className,
   );
 }
 
@@ -283,6 +247,8 @@ export interface Menu2ItemVisualProps<Classes, Slots = never, SlotProps = never>
 }
 
 export interface Menu2BaseItemState {
+  checked?: boolean | undefined;
   disabled?: boolean | undefined;
   highlighted?: boolean | undefined;
+  open?: boolean | undefined;
 }

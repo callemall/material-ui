@@ -14,7 +14,7 @@ import memoTheme from '../utils/memoTheme';
 import type { Theme } from '../styles';
 import { Menu2ItemRootSlot } from '../Unstable_Menu2/menu2ItemShared';
 import { resolveMenu2SlotRender } from '../Unstable_Menu2/menu2Utils';
-import { menu2SubmenuTriggerClasses } from '../Unstable_Menu2/menu2Classes';
+import menu2SubmenuTriggerClasses from './menu2SubmenuTriggerClasses';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,

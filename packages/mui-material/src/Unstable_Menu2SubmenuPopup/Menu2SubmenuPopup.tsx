@@ -21,8 +21,8 @@ import {
   Menu2PositionerBase,
   Menu2RootBase,
 } from '../Unstable_Menu2/Menu2PopupSlotBases';
-import type { Menu2SubmenuPopupClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2SubmenuPopupUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2SubmenuPopupClasses } from './menu2SubmenuPopupClasses';
+import { getMenu2SubmenuPopupUtilityClass } from './menu2SubmenuPopupClasses';
 import Menu2SubmenuClosingContext from '../Unstable_Menu2/Menu2SubmenuClosingContext';
 
 const useUtilityClasses = (ownerState: Menu2SubmenuPopupOwnerState) => {
@@ -73,20 +73,30 @@ const Menu2SubmenuPopup = React.forwardRef(function Menu2SubmenuPopup(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const props = useDefaultProps({ props: inProps, name: 'MuiMenu2SubmenuPopup' });
-  const { children, ...other } = props;
+  const {
+    children,
+    side = 'inline-end',
+    align = 'start',
+    // A submenu overlaps its parent by a small amount, the way Base UI
+    // positions one. `alignOffset` cancels the list's 8px top padding, so
+    // the first item lines up with the trigger row.
+    sideOffset = -4,
+    alignOffset = -8,
+    ...other
+  } = props;
   const { onClosingChange } = React.useContext(Menu2SubmenuClosingContext);
 
-  const ownerState: Menu2SubmenuPopupOwnerState = {
-    side: 'inline-end',
-    align: 'start',
-    ...props,
-  };
+  const ownerState: Menu2SubmenuPopupOwnerState = { ...props, side, align };
   const classes = useUtilityClasses(ownerState);
 
   return (
     <Menu2PopupBase
       ref={ref}
       {...other}
+      side={side}
+      align={align}
+      sideOffset={sideOffset}
+      alignOffset={alignOffset}
       ownerState={ownerState}
       onClosingChange={onClosingChange}
       classes={classes}
@@ -95,15 +105,6 @@ const Menu2SubmenuPopup = React.forwardRef(function Menu2SubmenuPopup(
         portal: Menu2SubmenuPopupPortal,
         positioner: Menu2SubmenuPopupPositioner,
         list: Menu2SubmenuPopupList,
-      }}
-      defaultPositionerProps={{
-        side: 'inline-end',
-        align: 'start',
-        // A submenu overlaps its parent by a small amount, the way Base UI
-        // positions one. `alignOffset` cancels the list's 8px top padding, so
-        // the first item lines up with the trigger row.
-        sideOffset: -4,
-        alignOffset: -8,
       }}
     >
       {children}
@@ -122,7 +123,6 @@ export type Menu2SubmenuPopupPositionerState = BaseMenu.Positioner.State;
 export interface Menu2SubmenuPopupProps extends Omit<
   Menu2PopupSharedProps<Menu2SubmenuPopupOwnerState>,
   | 'classes'
-  | 'defaultPositionerProps'
   | 'defaultSlots'
   | 'ownerState'
   | 'modal'

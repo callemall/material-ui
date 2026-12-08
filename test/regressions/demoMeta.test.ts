@@ -53,7 +53,7 @@ describe('getConfig', () => {
       ['Menu2A11yNested', 'nested-menu'],
       ['Menu2A11yNonModal', 'non-modal-menu'],
     ]) {
-      const path = `test/regressions/a11y/fixtures/menus/${name}`;
+      const path = `test/regressions/a11y/fixtures/menu2/${name}`;
       expect(getConfig(A11Y_RULES, path)).to.deep.equal({
         test: path,
         enabled: true,

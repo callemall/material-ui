@@ -95,12 +95,6 @@ function Menu2ScrollLock({
   return null;
 }
 
-function setDefinedProp(props: Record<string, any>, key: string, value: unknown) {
-  if (value !== undefined) {
-    props[key] = value;
-  }
-}
-
 function omitProps<Props extends Record<string, any> | undefined>(
   props: Props,
   keys: readonly string[],
@@ -161,7 +155,6 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     slots,
     slotProps,
     defaultSlots,
-    defaultPositionerProps,
     sx,
     container,
     keepMounted,
@@ -272,22 +265,6 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   }, [finalFocus]);
   const rootStyle =
     style === undefined && rootSlotStyle === undefined ? undefined : { ...style, ...rootSlotStyle };
-  const positionerProps = {
-    ...defaultPositionerProps,
-  };
-
-  setDefinedProp(positionerProps, 'anchor', anchor);
-  setDefinedProp(positionerProps, 'positionMethod', positionMethod);
-  setDefinedProp(positionerProps, 'side', side);
-  setDefinedProp(positionerProps, 'sideOffset', sideOffset);
-  setDefinedProp(positionerProps, 'align', align);
-  setDefinedProp(positionerProps, 'alignOffset', alignOffset);
-  setDefinedProp(positionerProps, 'collisionBoundary', collisionBoundary);
-  setDefinedProp(positionerProps, 'collisionPadding', collisionPadding);
-  setDefinedProp(positionerProps, 'sticky', sticky);
-  setDefinedProp(positionerProps, 'disableAnchorTracking', disableAnchorTracking);
-  setDefinedProp(positionerProps, 'collisionAvoidance', collisionAvoidance);
-
   // `render` keeps the styled slot. A `slots.<slot>` replacement takes precedence.
   // Base UI reads the portal `id` from the element, so the portal uses the element form
   // and lifts the id of a render element. The portal state is empty, as in Base UI.
@@ -377,7 +354,17 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
       <BaseMenu.Positioner
         // Floating UI reads DOM direction separately from Base UI's context.
         dir={isRtl ? 'rtl' : 'ltr'}
-        {...positionerProps}
+        anchor={anchor}
+        positionMethod={positionMethod}
+        side={side}
+        sideOffset={sideOffset}
+        align={align}
+        alignOffset={alignOffset}
+        collisionBoundary={collisionBoundary}
+        collisionPadding={collisionPadding}
+        sticky={sticky}
+        disableAnchorTracking={disableAnchorTracking}
+        collisionAvoidance={collisionAvoidance}
         {...positionerSlotOtherProps}
         render={positionerRender}
         className={clsx(classes?.positioner, positionerSlotClassName)}
@@ -446,42 +433,13 @@ type ExternalSlotProps<Props> = Omit<Partial<Props>, 'className' | 'render' | 's
   style?: React.CSSProperties | undefined;
 };
 
+// Each public slots interface declares its slots again, with its own JSDoc.
 export interface Menu2PopupSharedSlots {
-  /**
-   * The transition applied to the popup element. Set to null to use CSS animations instead.
-   * @default Grow
-   */
   transition?: React.JSXElementConstructor<any> | null | undefined;
-  /**
-   * The component used for the portal element, which contains the menu and its backdrops.
-   * Takes precedence over `slotProps.portal.render`.
-   * @default 'div'
-   */
   portal?: React.ElementType | undefined;
-  /**
-   * The component used to position the menu surface.
-   * Takes precedence over `slotProps.positioner.render`.
-   * @default 'div'
-   */
   positioner?: React.ElementType | undefined;
-  /**
-   * The component used for the visual backdrop beneath the menu.
-   * It renders only when you set this slot or `slotProps.backdrop`. By default, it is transparent and lets clicks through.
-   * Takes precedence over `slotProps.backdrop.render`.
-   * Set to `null` to remove it. This removes only the visual layer: a modal menu still blocks outside clicks.
-   * @default 'div'
-   */
   backdrop?: React.ElementType | null | undefined;
-  /**
-   * The component used for the menu surface. The popup renders as this element.
-   * @default Paper
-   */
   root?: React.ElementType | undefined;
-  /**
-   * The component used for the presentational list wrapper.
-   * Takes precedence over `slotProps.list.render`.
-   * @default 'div'
-   */
   list?: React.ElementType | undefined;
 }
 
@@ -540,22 +498,16 @@ type Menu2PositionerProps = BaseMenu.Positioner.Props;
 
 type Menu2PortalProps = BaseMenu.Portal.Props;
 
-export type Menu2PopupSide = NonNullable<Menu2PositionerProps['side']>;
-
-export type Menu2PopupAlign = NonNullable<Menu2PositionerProps['align']>;
-
-/**
- * These positioning and portal props use Base UI types.
- * Pick limits the public API to the listed props.
- * Material UI additions and different defaults are declared below.
- */
+// Each public props interface declares these props again, with its own JSDoc.
 export interface Menu2PopupPublicProps
   extends
     Pick<
       Menu2PositionerProps,
       | 'anchor'
       | 'positionMethod'
+      | 'side'
       | 'sideOffset'
+      | 'align'
       | 'alignOffset'
       | 'collisionBoundary'
       | 'collisionPadding'
@@ -565,44 +517,11 @@ export interface Menu2PopupPublicProps
     >,
     Pick<Menu2PortalProps, 'container' | 'keepMounted'>,
     Pick<BaseMenu.Popup.Props, 'finalFocus'> {
-  /**
-   * The transition duration in milliseconds, or separate enter and exit durations.
-   * Set to 'auto' for height-dependent Grow timing, or 0 to disable the transition.
-   * Ignored when slots.transition is null.
-   * @default 'auto'
-   */
   transitionDuration?: GrowProps['timeout'] | undefined;
-  /**
-   * The menu items.
-   */
   children?: React.ReactNode;
-  /**
-   * CSS class applied to the root element.
-   */
   className?: string | undefined;
-  /**
-   * Inline styles applied to the root element.
-   */
   style?: React.CSSProperties | undefined;
-  /**
-   * Which side of the anchor element to align the popup against.
-   * @default 'bottom'
-   */
-  side?: Menu2PopupSide | undefined;
-  /**
-   * How to align the popup relative to the specified side.
-   * Defaults to `start` to match the classic Menu (Base UI defaults to `center`).
-   * @default 'start'
-   */
-  align?: Menu2PopupAlign | undefined;
-  /**
-   * The elevation of the menu surface.
-   * @default 8
-   */
   elevation?: number | undefined;
-  /**
-   * The element to render for the menu surface, or a function that returns it.
-   */
   render?:
     | React.ReactElement
     | ComponentRenderFn<Omit<HTMLProps, 'color'>, BaseMenu.Popup.State>
@@ -627,6 +546,5 @@ export interface Menu2PopupSharedProps<OwnerState>
     list: React.ElementType;
     backdrop?: React.ElementType | undefined;
   };
-  defaultPositionerProps?: Partial<BaseMenu.Positioner.Props> | undefined;
   sx?: SxProps<Theme> | undefined;
 }

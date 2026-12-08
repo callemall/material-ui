@@ -145,123 +145,106 @@ describe('<Menu2 />', () => {
         return <button type="button" ref={ref} {...props} />;
       },
     );
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
+        <Menu2Popup>
+          <Menu2Item render={<NativeButton />} nativeButton>
+            Item
+          </Menu2Item>
+          <Menu2CheckboxItem render={<NativeButton />} nativeButton>
+            Checkbox
+          </Menu2CheckboxItem>
+          <Menu2RadioGroup defaultValue="a">
+            <Menu2RadioItem render={<NativeButton />} nativeButton value="a">
+              Radio
+            </Menu2RadioItem>
+          </Menu2RadioGroup>
+          <Menu2Submenu>
+            <Menu2SubmenuTrigger render={<NativeButton />} nativeButton>
+              More
+            </Menu2SubmenuTrigger>
+            <Menu2SubmenuPopup>
+              <Menu2Item>Nested</Menu2Item>
+            </Menu2SubmenuPopup>
+          </Menu2Submenu>
+          <Menu2Item nativeButton render={<button type="button" />}>
+            Host slot
+          </Menu2Item>
+        </Menu2Popup>
+      </Menu2>,
+    );
 
-    try {
-      const { user } = render(
-        <Menu2>
-          <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-          <Menu2Popup>
-            <Menu2Item render={<NativeButton />} nativeButton>
-              Item
-            </Menu2Item>
-            <Menu2CheckboxItem render={<NativeButton />} nativeButton>
-              Checkbox
-            </Menu2CheckboxItem>
-            <Menu2RadioGroup defaultValue="a">
-              <Menu2RadioItem render={<NativeButton />} nativeButton value="a">
-                Radio
-              </Menu2RadioItem>
-            </Menu2RadioGroup>
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger render={<NativeButton />} nativeButton>
-                More
-              </Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Nested</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-            <Menu2Item nativeButton render={<button type="button" />}>
-              Host slot
-            </Menu2Item>
-          </Menu2Popup>
-        </Menu2>,
-      );
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+    await screen.findByRole('menu');
 
-      await user.click(screen.getByRole('button', { name: 'Options' }));
-      await screen.findByRole('menu');
-
-      // ButtonBase asks for `nativeButton` when it cannot infer a <button>.
-      expect(error).not.toHaveBeenCalled();
-      expect(screen.getByRole('menuitem', { name: 'Item' }).tagName).to.equal('BUTTON');
-      expect(screen.getByRole('menuitem', { name: 'Host slot' })).not.to.have.attribute(
-        'nativebutton',
-      );
-    } finally {
-      error.mockRestore();
-    }
+    // ButtonBase logs an error when it cannot infer a <button>. The test setup fails on it.
+    expect(screen.getByRole('menuitem', { name: 'Item' }).tagName).to.equal('BUTTON');
+    expect(screen.getByRole('menuitem', { name: 'Host slot' })).not.to.have.attribute(
+      'nativebutton',
+    );
   });
 
   it('derives native button behavior from host render elements', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger
+          {...{ nativeButton: false }}
+          render={
+            <div role="button" tabIndex={0}>
+              Options
+            </div>
+          }
+        />
+        <Menu2Popup>
+          <Menu2Item closeOnClick={false} render={<button type="button" />}>
+            Native item
+          </Menu2Item>
+          <Menu2CheckboxItem closeOnClick={false} render={<button type="button" />}>
+            Native checkbox
+          </Menu2CheckboxItem>
+          <Menu2RadioGroup defaultValue="small">
+            <Menu2RadioItem closeOnClick={false} render={<button type="button" />} value="large">
+              Native radio
+            </Menu2RadioItem>
+          </Menu2RadioGroup>
+          <Menu2Submenu>
+            <Menu2SubmenuTrigger render={<button type="button" />}>
+              Native submenu trigger
+            </Menu2SubmenuTrigger>
+            <Menu2SubmenuPopup>
+              <Menu2Item>Nested</Menu2Item>
+            </Menu2SubmenuPopup>
+          </Menu2Submenu>
+        </Menu2Popup>
+      </Menu2>,
+    );
 
-    try {
-      const { user } = render(
-        <Menu2>
-          <Menu2Trigger
-            {...{ nativeButton: false }}
-            render={
-              <div role="button" tabIndex={0}>
-                Options
-              </div>
-            }
-          />
-          <Menu2Popup>
-            <Menu2Item closeOnClick={false} render={<button type="button" />}>
-              Native item
-            </Menu2Item>
-            <Menu2CheckboxItem closeOnClick={false} render={<button type="button" />}>
-              Native checkbox
-            </Menu2CheckboxItem>
-            <Menu2RadioGroup defaultValue="small">
-              <Menu2RadioItem closeOnClick={false} render={<button type="button" />} value="large">
-                Native radio
-              </Menu2RadioItem>
-            </Menu2RadioGroup>
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger render={<button type="button" />}>
-                Native submenu trigger
-              </Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Nested</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-          </Menu2Popup>
-        </Menu2>,
-      );
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    expect(trigger.tagName).to.equal('DIV');
 
-      const trigger = screen.getByRole('button', { name: 'Options' });
-      expect(trigger.tagName).to.equal('DIV');
+    trigger.focus();
+    await user.keyboard('[Enter]');
 
-      trigger.focus();
-      await user.keyboard('[Enter]');
-
-      expect(await screen.findByRole('menuitem', { name: 'Native item' })).to.have.property(
-        'tagName',
-        'BUTTON',
-      );
-      expect(screen.getByRole('menuitemcheckbox', { name: 'Native checkbox' })).to.have.property(
-        'tagName',
-        'BUTTON',
-      );
-      expect(screen.getByRole('menuitemradio', { name: 'Native radio' })).to.have.property(
-        'tagName',
-        'BUTTON',
-      );
-      expect(screen.getByRole('menuitem', { name: 'Native submenu trigger' })).to.have.property(
-        'tagName',
-        'BUTTON',
-      );
-      expect(
-        error.mock.calls.some(([message]) => String(message).includes('nativeButton')),
-      ).to.equal(false);
-    } finally {
-      error.mockRestore();
-    }
+    expect(await screen.findByRole('menuitem', { name: 'Native item' })).to.have.property(
+      'tagName',
+      'BUTTON',
+    );
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Native checkbox' })).to.have.property(
+      'tagName',
+      'BUTTON',
+    );
+    expect(screen.getByRole('menuitemradio', { name: 'Native radio' })).to.have.property(
+      'tagName',
+      'BUTTON',
+    );
+    expect(screen.getByRole('menuitem', { name: 'Native submenu trigger' })).to.have.property(
+      'tagName',
+      'BUTTON',
+    );
   });
 
   it('allows nativeButton to override inference for custom render elements', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const CustomDivRoot = React.forwardRef<
       HTMLDivElement,
       React.ComponentPropsWithoutRef<'div'> & { ownerState?: unknown }
@@ -275,52 +258,45 @@ describe('<Menu2 />', () => {
       return <button ref={ref} type="button" {...props} />;
     });
 
-    try {
-      const { user } = render(
-        <Menu2>
-          <Menu2Trigger
-            {...{ nativeButton: false }}
-            render={
-              <CustomDivRoot role="button" tabIndex={0}>
-                Options
-              </CustomDivRoot>
-            }
-          />
-          <Menu2Popup>
-            <Menu2Item closeOnClick={false} nativeButton render={<CustomButtonRoot />}>
-              Custom native item
-            </Menu2Item>
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger nativeButton render={<CustomButtonRoot />}>
-                Custom native submenu trigger
-              </Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Nested</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-          </Menu2Popup>
-        </Menu2>,
-      );
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger
+          {...{ nativeButton: false }}
+          render={
+            <CustomDivRoot role="button" tabIndex={0}>
+              Options
+            </CustomDivRoot>
+          }
+        />
+        <Menu2Popup>
+          <Menu2Item closeOnClick={false} nativeButton render={<CustomButtonRoot />}>
+            Custom native item
+          </Menu2Item>
+          <Menu2Submenu>
+            <Menu2SubmenuTrigger nativeButton render={<CustomButtonRoot />}>
+              Custom native submenu trigger
+            </Menu2SubmenuTrigger>
+            <Menu2SubmenuPopup>
+              <Menu2Item>Nested</Menu2Item>
+            </Menu2SubmenuPopup>
+          </Menu2Submenu>
+        </Menu2Popup>
+      </Menu2>,
+    );
 
-      const trigger = screen.getByRole('button', { name: 'Options' });
-      expect(trigger.tagName).to.equal('DIV');
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    expect(trigger.tagName).to.equal('DIV');
 
-      trigger.focus();
-      await user.keyboard('[Enter]');
+    trigger.focus();
+    await user.keyboard('[Enter]');
 
-      expect(await screen.findByRole('menuitem', { name: 'Custom native item' })).to.have.property(
-        'tagName',
-        'BUTTON',
-      );
-      expect(
-        screen.getByRole('menuitem', { name: 'Custom native submenu trigger' }),
-      ).to.have.property('tagName', 'BUTTON');
-      expect(
-        error.mock.calls.some(([message]) => String(message).includes('nativeButton')),
-      ).to.equal(false);
-    } finally {
-      error.mockRestore();
-    }
+    expect(await screen.findByRole('menuitem', { name: 'Custom native item' })).to.have.property(
+      'tagName',
+      'BUTTON',
+    );
+    expect(
+      screen.getByRole('menuitem', { name: 'Custom native submenu trigger' }),
+    ).to.have.property('tagName', 'BUTTON');
   });
 
   it('passes the list props when the list renders another element', async () => {
@@ -1545,37 +1521,26 @@ describe('<Menu2 />', () => {
   });
 
   it('does not warn when a submenu trigger is disabled', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { user } = render(
+      <Menu2>
+        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
+        <Menu2Popup>
+          <Menu2Submenu>
+            <Menu2SubmenuTrigger disabled>Add-ons unavailable</Menu2SubmenuTrigger>
+            <Menu2SubmenuPopup>
+              <Menu2Item>Marketplace</Menu2Item>
+            </Menu2SubmenuPopup>
+          </Menu2Submenu>
+        </Menu2Popup>
+      </Menu2>,
+    );
 
-    try {
-      const { user } = render(
-        <Menu2>
-          <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-          <Menu2Popup>
-            <Menu2Submenu>
-              <Menu2SubmenuTrigger disabled>Add-ons unavailable</Menu2SubmenuTrigger>
-              <Menu2SubmenuPopup>
-                <Menu2Item>Marketplace</Menu2Item>
-              </Menu2SubmenuPopup>
-            </Menu2Submenu>
-          </Menu2Popup>
-        </Menu2>,
-      );
+    await user.click(screen.getByRole('button', { name: 'Options' }));
 
-      await user.click(screen.getByRole('button', { name: 'Options' }));
-
-      const submenuTrigger = await screen.findByRole('menuitem', {
-        name: 'Add-ons unavailable',
-      });
-      expect(submenuTrigger).to.have.attribute('aria-disabled', 'true');
-      expect(
-        warn.mock.calls.some(([message]) =>
-          String(message).includes('A disabled element was detected on <Menu.SubmenuTrigger>'),
-        ),
-      ).to.equal(false);
-    } finally {
-      warn.mockRestore();
-    }
+    const submenuTrigger = await screen.findByRole('menuitem', {
+      name: 'Add-ons unavailable',
+    });
+    expect(submenuTrigger).to.have.attribute('aria-disabled', 'true');
   });
 
   // A menu popup scrolls, so an outset ring gets clipped. The item takes an

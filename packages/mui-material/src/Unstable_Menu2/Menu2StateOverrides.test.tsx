@@ -8,16 +8,15 @@ import { StyledEngineProvider } from '@mui/styled-engine';
 import type { ThemeOptions } from '../styles';
 import { createTheme, ThemeProvider } from '../styles';
 import buttonBaseClasses from '../ButtonBase/buttonBaseClasses';
-import Menu2CheckboxItem from '../Unstable_Menu2CheckboxItem';
+import Menu2CheckboxItem, { menu2CheckboxItemClasses } from '../Unstable_Menu2CheckboxItem';
 import type { Menu2ItemProps } from '../Unstable_Menu2Item';
-import Menu2Item from '../Unstable_Menu2Item';
+import Menu2Item, { menu2ItemClasses } from '../Unstable_Menu2Item';
 import Menu2LinkItem from '../Unstable_Menu2LinkItem';
 import Menu2RadioGroup from '../Unstable_Menu2RadioGroup';
-import Menu2RadioItem from '../Unstable_Menu2RadioItem';
+import Menu2RadioItem, { menu2RadioItemClasses } from '../Unstable_Menu2RadioItem';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger, { menu2SubmenuTriggerClasses } from '../Unstable_Menu2SubmenuTrigger';
 import Menu2 from './Menu2';
-import { menu2CheckboxItemClasses, menu2ItemClasses, menu2RadioItemClasses } from './menu2Classes';
 
 // The render callback reports the highlighted state that it receives.
 const renderRoot: Menu2ItemProps['render'] = (props, state) => (
@@ -359,5 +358,131 @@ describe.skipIf(isJsdom())('Menu2 state style overrides', () => {
         }
       });
     });
+  });
+});
+
+describe('Menu2 item state classes', () => {
+  const { render } = createRenderer();
+
+  // `classList` drops repeated classes, so count the tokens of the attribute.
+  function countClass(element: Element, className: string) {
+    return element
+      .getAttribute('class')!
+      .split(' ')
+      .filter((token) => token === className).length;
+  }
+
+  function renderMenu(children: React.ReactNode, disabled = false) {
+    return (
+      <Menu2 defaultOpen modal={false} disabled={disabled}>
+        <Menu2Popup anchor={document.body}>{children}</Menu2Popup>
+      </Menu2>
+    );
+  }
+
+  it('adds the checked classes one time to a controlled checkbox item', () => {
+    const renderItem = (checked: boolean) =>
+      renderMenu(
+        <Menu2CheckboxItem checked={checked} classes={{ checked: 'custom-checked' }}>
+          Target
+        </Menu2CheckboxItem>,
+      );
+    const { rerender } = render(renderItem(true));
+    const item = screen.getByRole('menuitemcheckbox', { name: 'Target' });
+    expect(countClass(item, menu2CheckboxItemClasses.checked)).to.equal(1);
+    expect(countClass(item, 'custom-checked')).to.equal(1);
+
+    rerender(renderItem(false));
+    expect(item).not.to.have.class(menu2CheckboxItemClasses.checked);
+    expect(item).not.to.have.class('custom-checked');
+  });
+
+  it('adds the checked classes one time to an uncontrolled checkbox item', async () => {
+    const { user } = render(
+      renderMenu(
+        <Menu2CheckboxItem defaultChecked classes={{ checked: 'custom-checked' }}>
+          Target
+        </Menu2CheckboxItem>,
+      ),
+    );
+    const item = screen.getByRole('menuitemcheckbox', { name: 'Target' });
+    expect(countClass(item, menu2CheckboxItemClasses.checked)).to.equal(1);
+    expect(countClass(item, 'custom-checked')).to.equal(1);
+
+    await user.click(item);
+    expect(item).not.to.have.class(menu2CheckboxItemClasses.checked);
+    expect(item).not.to.have.class('custom-checked');
+  });
+
+  it('adds the checked classes one time to the checked radio item', async () => {
+    const { user } = render(
+      renderMenu(
+        <Menu2RadioGroup defaultValue="target">
+          <Menu2RadioItem value="target" classes={{ checked: 'custom-checked' }}>
+            Target
+          </Menu2RadioItem>
+          <Menu2RadioItem value="other">Other</Menu2RadioItem>
+        </Menu2RadioGroup>,
+      ),
+    );
+    const item = screen.getByRole('menuitemradio', { name: 'Target' });
+    expect(countClass(item, menu2RadioItemClasses.checked)).to.equal(1);
+    expect(countClass(item, 'custom-checked')).to.equal(1);
+
+    await user.click(screen.getByRole('menuitemradio', { name: 'Other' }));
+    expect(item).not.to.have.class(menu2RadioItemClasses.checked);
+    expect(item).not.to.have.class('custom-checked');
+  });
+
+  it('adds the open classes one time to an open submenu trigger', async () => {
+    const { user } = render(
+      renderMenu(
+        <Menu2Submenu>
+          <Menu2SubmenuTrigger openOnHover={false} classes={{ open: 'custom-open' }}>
+            Target
+          </Menu2SubmenuTrigger>
+          <Menu2SubmenuPopup transitionDuration={0}>
+            <Menu2Item>Nested</Menu2Item>
+          </Menu2SubmenuPopup>
+        </Menu2Submenu>,
+      ),
+    );
+    const trigger = screen.getByRole('menuitem', { name: 'Target' });
+    expect(trigger).not.to.have.class(menu2SubmenuTriggerClasses.open);
+    expect(trigger).not.to.have.class('custom-open');
+
+    await user.click(trigger);
+    expect(await screen.findByRole('menuitem', { name: 'Nested' })).not.to.equal(null);
+    expect(countClass(trigger, menu2SubmenuTriggerClasses.open)).to.equal(1);
+    expect(countClass(trigger, 'custom-open')).to.equal(1);
+  });
+
+  it('adds the disabled classes one time to a disabled item', () => {
+    render(
+      renderMenu(
+        <React.Fragment>
+          <Menu2Item disabled classes={{ disabled: 'custom-disabled' }}>
+            Target
+          </Menu2Item>
+          <Menu2Item classes={{ disabled: 'custom-disabled' }}>Enabled</Menu2Item>
+        </React.Fragment>,
+      ),
+    );
+    const item = screen.getByRole('menuitem', { name: 'Target' });
+    expect(countClass(item, menu2ItemClasses.disabled)).to.equal(1);
+    expect(countClass(item, 'custom-disabled')).to.equal(1);
+
+    const enabled = screen.getByRole('menuitem', { name: 'Enabled' });
+    expect(enabled).not.to.have.class(menu2ItemClasses.disabled);
+    expect(enabled).not.to.have.class('custom-disabled');
+  });
+
+  it('adds the disabled classes one time to an item in a disabled menu', () => {
+    render(
+      renderMenu(<Menu2Item classes={{ disabled: 'custom-disabled' }}>Target</Menu2Item>, true),
+    );
+    const item = screen.getByRole('menuitem', { name: 'Target' });
+    expect(countClass(item, menu2ItemClasses.disabled)).to.equal(1);
+    expect(countClass(item, 'custom-disabled')).to.equal(1);
   });
 });

@@ -1,7 +1,6 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import Menu2SubmenuClosingContext from '../Unstable_Menu2/Menu2SubmenuClosingContext';
@@ -18,12 +17,11 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
-  getMenu2ItemOwnerState,
   getMenu2NativeButton,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
-import type { Menu2SubmenuTriggerClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2SubmenuTriggerUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2SubmenuTriggerClasses } from './menu2SubmenuTriggerClasses';
+import { getMenu2SubmenuTriggerUtilityClass } from './menu2SubmenuTriggerClasses';
 import type { Menu2RootSlotProps, Menu2SlotRender } from '../Unstable_Menu2/menu2Utils';
 
 /**
@@ -65,7 +63,9 @@ const Menu2SubmenuTrigger = React.forwardRef(function Menu2SubmenuTrigger(
   } = props;
   const ownerState = {
     ...props,
-    ...getMenu2ItemOwnerState({ disabled, disableGutters, divider, inset }),
+    disableGutters,
+    divider,
+    inset,
     classes: classesProp,
   };
   const classes = useMenu2ItemUtilityClasses<Menu2SubmenuTriggerClasses>(
@@ -107,13 +107,7 @@ const Menu2SubmenuTrigger = React.forwardRef(function Menu2SubmenuTrigger(
           />
         );
       }}
-      className={(state) =>
-        clsx(
-          className,
-          getMenu2ItemClassName(classes, ownerState, state),
-          state.open && classes.open,
-        )
-      }
+      className={(state) => getMenu2ItemClassName(classes, state, className)}
       disabled={disabled}
       nativeButton={nativeButton}
       style={style}

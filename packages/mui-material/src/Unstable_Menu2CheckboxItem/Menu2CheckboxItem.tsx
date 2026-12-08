@@ -1,18 +1,17 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
-import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
 import Menu2ItemBase, { menu2ItemOverridesResolver } from '../internal/Menu2ItemBase';
 import CheckBoxIcon from '../internal/svg-icons/CheckBox';
 import CheckBoxOutlineBlankIcon from '../internal/svg-icons/CheckBoxOutlineBlank';
 import type { Menu2IndicatorSlotProps } from '../Unstable_Menu2/Menu2IndicatorBase';
-import Menu2IndicatorBase, { getMenu2IndicatorIcon } from '../Unstable_Menu2/Menu2IndicatorBase';
+import Menu2IndicatorBase, {
+  Menu2IndicatorItemRootSlot,
+} from '../Unstable_Menu2/Menu2IndicatorBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import { getMenu2SlotRender, resolveMenu2SlotRender } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
@@ -25,16 +24,13 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
-  getMenu2ItemOwnerState,
   getMenu2NativeButton,
-  Menu2ItemRootSlot,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
-import type { Menu2CheckboxItemClasses } from '../Unstable_Menu2/menu2Classes';
-import {
+import type { Menu2CheckboxItemClasses } from './menu2CheckboxItemClasses';
+import menu2CheckboxItemClasses, {
   getMenu2CheckboxItemUtilityClass,
-  menu2CheckboxItemClasses,
-} from '../Unstable_Menu2/menu2Classes';
+} from './menu2CheckboxItemClasses';
 
 const Menu2CheckboxItemRoot = styled(Menu2ItemBase, {
   name: 'MuiMenu2CheckboxItem',
@@ -63,141 +59,6 @@ const Menu2CheckboxItemIndicator = styled(Menu2IndicatorBase, {
 
 const defaultCheckedIcon = <CheckBoxIcon fontSize="small" />;
 const defaultIcon = <CheckBoxOutlineBlankIcon fontSize="small" />;
-
-interface Menu2CheckboxItemRootSlotProps extends Pick<
-  Menu2CheckboxItemProps,
-  | 'checkedIcon'
-  | 'disableRipple'
-  | 'endAdornment'
-  | 'icon'
-  | 'nativeButton'
-  | 'render'
-  | 'slotProps'
-  | 'slots'
-  | 'startAdornment'
-  | 'sx'
-> {
-  baseProps: HTMLProps;
-  ownerState: Menu2CheckboxItemOwnerState;
-  renderState: Menu2CheckboxItemState;
-}
-
-function Menu2CheckboxItemRootSlot(props: Menu2CheckboxItemRootSlotProps) {
-  const {
-    checkedIcon,
-    icon,
-    ownerState,
-    render: renderProp,
-    renderState,
-    slotProps,
-    slots,
-    ...other
-  } = props;
-  const { render: indicatorRender, props: resolvedIndicatorProps } = resolveMenu2SlotRender(
-    slotProps?.indicator,
-    ownerState,
-  );
-  const [IndicatorSlot, { keepMounted = true, ...indicatorProps }] = useSlot('indicator', {
-    elementType: Menu2CheckboxItemIndicator,
-    externalForwardedProps: { slots, slotProps: { indicator: resolvedIndicatorProps } },
-    ownerState,
-    // Add only the global state classes, so `classes.checked` applies to the root only.
-    className: clsx(
-      menu2CheckboxItemClasses.indicator,
-      ownerState.classes?.indicator,
-      ownerState.checked && menu2CheckboxItemClasses.checked,
-      ownerState.disabled && menu2CheckboxItemClasses.disabled,
-    ),
-  });
-
-  return (
-    <Menu2ItemRootSlot
-      {...other}
-      slots={slots}
-      slotProps={slotProps}
-      ownerState={ownerState}
-      elementType={Menu2CheckboxItemRoot}
-      internalRender={renderProp}
-      internalRenderState={renderState}
-      startIndicator={
-        <BaseMenu.CheckboxItemIndicator
-          keepMounted={keepMounted}
-          render={getMenu2SlotRender(
-            IndicatorSlot,
-            ownerState,
-            {
-              ...indicatorProps,
-              children:
-                indicatorProps.children ??
-                getMenu2IndicatorIcon(
-                  ownerState.checked ? checkedIcon : icon,
-                  clsx(menu2CheckboxItemClasses.indicatorIcon, ownerState.classes?.indicatorIcon),
-                ),
-            },
-            slots?.indicator ? undefined : indicatorRender,
-          )}
-        />
-      }
-    />
-  );
-}
-
-Menu2CheckboxItemRootSlot.propTypes /* remove-proptypes */ = {
-  // ┌────────────────────────────── Warning ──────────────────────────────┐
-  // │ These PropTypes are generated from the TypeScript type definitions. │
-  // │ To update them, edit the TypeScript types and run `pnpm proptypes`. │
-  // └─────────────────────────────────────────────────────────────────────┘
-  baseProps: PropTypes.object.isRequired,
-  /**
-   * The icon to display when the item is checked.
-   * @default <CheckBoxIcon fontSize="small" />
-   */
-  checkedIcon: PropTypes.node,
-  /**
-   * If `true`, the ripple effect is disabled.
-   * @default false
-   */
-  disableRipple: PropTypes.bool,
-  /**
-   * The icon to display when the item is unchecked.
-   * @default <CheckBoxOutlineBlankIcon fontSize="small" />
-   */
-  icon: PropTypes.node,
-  /**
-   * Whether the item renders a native `<button>` element.
-   * Inferred from `slots.root="button"` or a button element passed to `render`.
-   * Set to `true` for a custom component or render function that returns a button.
-   * @default false
-   */
-  nativeButton: PropTypes.bool,
-  ownerState: PropTypes.object.isRequired,
-  /**
-   * The element to render, or a function that returns it.
-   * Forward the props, ref, and children to preserve Material styles, the indicator, and ripple.
-   * Put content in the children prop of Menu2CheckboxItem. Replacing the supplied children can remove the indicator and ripple.
-   * Applies to the default root only. Use `slots.root` to replace the styled root.
-   */
-  render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
-  renderState: PropTypes.shape({
-    checked: PropTypes.bool.isRequired,
-    disabled: PropTypes.bool.isRequired,
-    highlighted: PropTypes.bool.isRequired,
-  }).isRequired,
-  /**
-   * The props used for each slot inside.
-   */
-  slotProps: PropTypes.shape({
-    indicator: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    root: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-  }),
-  /**
-   * The components used for each slot inside.
-   */
-  slots: PropTypes.shape({
-    indicator: PropTypes.elementType,
-    root: PropTypes.elementType,
-  }),
-} as any;
 
 /**
  *
@@ -243,13 +104,9 @@ const Menu2CheckboxItem = React.forwardRef(function Menu2CheckboxItem(
   } = props;
   const ownerState = {
     ...props,
-    ...getMenu2ItemOwnerState({
-      checked,
-      disabled,
-      disableGutters,
-      divider,
-      inset,
-    }),
+    disableGutters,
+    divider,
+    inset,
     classes: classesProp,
   };
   const classes = useMenu2ItemUtilityClasses<Menu2CheckboxItemClasses>(
@@ -264,15 +121,23 @@ const Menu2CheckboxItem = React.forwardRef(function Menu2CheckboxItem(
       render={(renderProps, state) => {
         const itemOwnerState = { ...ownerState, ...state };
         return (
-          <Menu2CheckboxItemRootSlot
+          <Menu2IndicatorItemRootSlot<
+            Menu2CheckboxItemOwnerState,
+            Menu2CheckboxItemState,
+            Menu2CheckboxItemIndicatorState
+          >
             baseProps={renderProps}
             ownerState={itemOwnerState}
-            renderState={state}
+            elementType={Menu2CheckboxItemRoot}
+            baseIndicator={BaseMenu.CheckboxItemIndicator}
+            indicatorElementType={Menu2CheckboxItemIndicator}
+            indicatorClasses={menu2CheckboxItemClasses}
             checkedIcon={checkedIcon}
-            disableRipple={disableRipple}
             icon={icon}
+            disableRipple={disableRipple}
             nativeButton={nativeButton}
-            render={renderProp}
+            internalRender={renderProp}
+            internalRenderState={state}
             slotProps={slotProps}
             slots={slots}
             sx={sx}
@@ -288,13 +153,7 @@ const Menu2CheckboxItem = React.forwardRef(function Menu2CheckboxItem(
           />
         );
       }}
-      className={(state) =>
-        clsx(
-          className,
-          getMenu2ItemClassName(classes, ownerState, state),
-          state.checked && classes.checked,
-        )
-      }
+      className={(state) => getMenu2ItemClassName(classes, state, className)}
       checked={checked}
       disabled={disabled}
       nativeButton={nativeButton}

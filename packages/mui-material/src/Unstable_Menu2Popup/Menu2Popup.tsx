@@ -24,8 +24,8 @@ import {
   Menu2PositionerBase,
   Menu2RootBase,
 } from '../Unstable_Menu2/Menu2PopupSlotBases';
-import type { Menu2PopupClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2PopupUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2PopupClasses } from './menu2PopupClasses';
+import { getMenu2PopupUtilityClass } from './menu2PopupClasses';
 
 const useUtilityClasses = (ownerState: Pick<Menu2PopupOwnerState, 'classes'>) => {
   const { classes } = ownerState;
@@ -53,7 +53,7 @@ const Menu2PopupBackdrop = styled('div', {
   backgroundColor: 'transparent',
   pointerEvents: 'none',
   WebkitTapHighlightColor: 'transparent',
-}) as any;
+});
 
 /**
  *
@@ -70,7 +70,7 @@ const Menu2Popup = React.forwardRef(function Menu2Popup(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const props = useDefaultProps({ props: inProps, name: 'MuiMenu2Popup' });
-  const { children, ...other } = props;
+  const { children, side = 'bottom', align = 'start', ...other } = props;
   const modal = React.useContext(Menu2ModalContext);
   const customFinalFocusRef = React.useContext(Menu2FinalFocusContext);
   // A custom `finalFocus` stops the root from focusing the trigger on an item press.
@@ -82,17 +82,15 @@ const Menu2Popup = React.forwardRef(function Menu2Popup(
     }
   }, [customFinalFocusRef, customFinalFocus]);
 
-  const ownerState: Menu2PopupOwnerState = {
-    side: 'bottom',
-    align: 'start',
-    ...props,
-  };
+  const ownerState: Menu2PopupOwnerState = { ...props, side, align };
   const classes = useUtilityClasses(ownerState);
 
   return (
     <Menu2PopupBase
       ref={ref}
       {...other}
+      side={side}
+      align={align}
       ownerState={ownerState}
       modal={modal}
       classes={classes}
@@ -102,10 +100,6 @@ const Menu2Popup = React.forwardRef(function Menu2Popup(
         positioner: Menu2PositionerBase,
         list: Menu2ListBase,
         backdrop: Menu2PopupBackdrop,
-      }}
-      defaultPositionerProps={{
-        side: 'bottom',
-        align: 'start',
       }}
     >
       {children}
@@ -126,7 +120,6 @@ export type Menu2PopupBackdropState = BaseMenu.Backdrop.State;
 export interface Menu2PopupProps extends Omit<
   Menu2PopupSharedProps<Menu2PopupOwnerState>,
   | 'classes'
-  | 'defaultPositionerProps'
   | 'defaultSlots'
   | 'ownerState'
   | 'modal'

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import Menu2 from '../Unstable_Menu2';
 import Menu2Item from '../Unstable_Menu2Item';
+import Menu2Trigger from '../Unstable_Menu2Trigger';
 import Menu2Popup, { getMenu2PopupUtilityClass, menu2PopupClasses } from './index';
 import describeConformance from '../../test/describeConformance';
 
@@ -21,6 +22,22 @@ describe('<Menu2Popup />', () => {
     Object.entries(expectedClasses).forEach(([slot, className]) => {
       expect(getMenu2PopupUtilityClass(slot)).to.equal(className);
     });
+  });
+
+  it('places the popup at the bottom start of the trigger by default', () => {
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Trigger render={<button type="button">Options</button>} />
+        <Menu2Popup>
+          <Menu2Item>Item</Menu2Item>
+        </Menu2Popup>
+      </Menu2>,
+    );
+
+    const positioner = screen.getByRole('menu').parentElement;
+    expect(positioner).to.have.class(menu2PopupClasses.positioner);
+    expect(positioner).to.have.attribute('data-side', 'bottom');
+    expect(positioner).to.have.attribute('data-align', 'start');
   });
 
   describeConformance(

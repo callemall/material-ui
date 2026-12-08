@@ -2,7 +2,8 @@
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import Paper from '../Paper';
-import { menu2PopupClasses, menu2SubmenuPopupClasses } from './menu2Classes';
+import menu2PopupClasses from '../Unstable_Menu2Popup/menu2PopupClasses';
+import menu2SubmenuPopupClasses from '../Unstable_Menu2SubmenuPopup/menu2SubmenuPopupClasses';
 
 // Keep the list padding visible when keyboard navigation scrolls an item into view.
 const listPadding = 'var(--Menu2-listPadding, 8px)';

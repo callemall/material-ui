@@ -1,5 +1,4 @@
 import * as React from 'react';
-import clsx from 'clsx';
 import appendOwnerState from '@mui/utils/appendOwnerState';
 import isHostComponent from '@mui/utils/isHostComponent';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
@@ -88,16 +87,6 @@ export function suppressButtonBaseKeyboardActivation(props?: {
       event.defaultMuiPrevented = true;
     },
   };
-}
-
-export type StateClassName<State> = string | ((state: State) => string | undefined) | undefined;
-
-export function mergeStateClassName<State>(
-  className: StateClassName<State>,
-  getClassName: (state: State) => string | undefined,
-) {
-  return (state: State) =>
-    clsx(getClassName(state), typeof className === 'function' ? className(state) : className);
 }
 
 export type Menu2SlotRender<State> =

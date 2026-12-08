@@ -1,4 +1,4 @@
 export { default } from './Menu2Item';
 export * from './Menu2Item';
-export { menu2ItemClasses, getMenu2ItemUtilityClass } from '../Unstable_Menu2/menu2Classes';
-export type { Menu2ItemClasses, Menu2ItemClassKey } from '../Unstable_Menu2/menu2Classes';
+export { default as menu2ItemClasses } from './menu2ItemClasses';
+export * from './menu2ItemClasses';

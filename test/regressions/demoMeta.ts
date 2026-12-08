@@ -167,17 +167,17 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
   { test: 'test/regressions/a11y/fixtures/**', enabled: false }, // A11y-only coverage fixtures
   // Wait for portal content so axe cannot pass on a trigger-only render.
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yOpen',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yOpen',
     enabled: false,
     waitForSelector: '[data-testid="root-menu"][data-open]',
   },
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yNested',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yNested',
     enabled: false,
     waitForSelector: '[data-testid="nested-menu"][data-open]',
   },
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yNonModal',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yNonModal',
     enabled: false,
     waitForSelector: '[data-testid="non-modal-menu"][data-open]',
   },
@@ -422,21 +422,21 @@ const TEXTFIELD_A11Y_DEMOS = [
  */
 export const A11Y_RULES: A11yRule[] = [
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yOpen',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yOpen',
     enabled: true,
     assertions: 'all',
     // Axe requires review of Base UI's focus guards. Keep the incomplete result in the report.
     skipAssertions: ['aria-hidden-focus'],
   },
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yNested',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yNested',
     enabled: true,
     assertions: 'all',
     // The same review check applies. Base UI 1.8 gives the owner span an allowed group role.
     skipAssertions: ['aria-hidden-focus'],
   },
   {
-    test: 'test/regressions/a11y/fixtures/menus/Menu2A11yNonModal',
+    test: 'test/regressions/a11y/fixtures/menu2/Menu2A11yNonModal',
     enabled: true,
     assertions: 'all',
     // Base UI's focus guards fail aria-hidden-focus. Keyboard interaction tests check focus movement.

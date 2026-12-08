@@ -6,14 +6,14 @@ import useForkRef from '@mui/utils/useForkRef';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import { menu2TriggerClasses } from '../Unstable_Menu2/menu2Classes';
+import menu2TriggerClasses from './menu2TriggerClasses';
 import {
   suppressButtonBaseKeyboardActivation,
   warnMenu2FragmentTrigger,
   warnMenu2TriggerRef,
 } from '../Unstable_Menu2/menu2Utils';
 
-export type { Menu2TriggerClasses } from '../Unstable_Menu2/menu2Classes';
+export type { Menu2TriggerClasses } from './menu2TriggerClasses';
 
 /**
  *

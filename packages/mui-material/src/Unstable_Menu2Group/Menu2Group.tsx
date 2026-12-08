@@ -12,8 +12,8 @@ import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
 import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
-import type { Menu2GroupClasses } from '../Unstable_Menu2/menu2Classes';
-import { getMenu2GroupUtilityClass } from '../Unstable_Menu2/menu2Classes';
+import type { Menu2GroupClasses } from './menu2GroupClasses';
+import { getMenu2GroupUtilityClass } from './menu2GroupClasses';
 
 const useUtilityClasses = (ownerState: Menu2GroupProps) => {
   const { classes } = ownerState;

@@ -1,4 +1,6 @@
 export { default } from './Menu2Trigger';
 export * from './Menu2Trigger';
-export { menu2TriggerClasses, getMenu2TriggerUtilityClass } from '../Unstable_Menu2/menu2Classes';
-export type { Menu2TriggerClassKey } from '../Unstable_Menu2/menu2Classes';
+export { default as menu2TriggerClasses } from './menu2TriggerClasses';
+// Menu2Trigger exports the Menu2TriggerClasses type for its API page.
+export { getMenu2TriggerUtilityClass } from './menu2TriggerClasses';
+export type { Menu2TriggerClassKey } from './menu2TriggerClasses';
