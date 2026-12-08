@@ -56,6 +56,7 @@ export default function TrackFalseSlider() {
       <Slider
         track={false}
         aria-labelledby={`${rangeId}-label`}
+        getAriaLabel={(index) => `Value ${index + 1}`}
         getAriaValueText={valuetext}
         defaultValue={[20, 37, 50]}
         marks={marks}

@@ -1430,6 +1430,139 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     expect(sliders[1]).to.have.attribute('aria-label', 'Label 1');
   });
 
+  describe('labelling', () => {
+    it('uses only the label of the slider when the thumb has no label', () => {
+      render(
+        <React.Fragment>
+          <span id="volume-label">Volume</span>
+          <Slider defaultValue={30} aria-labelledby="volume-label" />
+        </React.Fragment>,
+      );
+      const slider = screen.getByRole('slider', { name: 'Volume' });
+
+      expect(slider).to.have.attribute('aria-labelledby', 'volume-label');
+      expect(slider).not.to.have.attribute('id');
+      expect(screen.queryByRole('group')).to.equal(null);
+    });
+
+    it('combines aria-labelledby with getAriaLabel in a range slider', () => {
+      render(
+        <React.Fragment>
+          <span id="price-label">Price</span>
+          <Slider
+            defaultValue={[20, 50]}
+            aria-labelledby="price-label"
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />
+        </React.Fragment>,
+      );
+      const [min, max] = screen.getAllByRole('slider');
+
+      expect(min.id).not.to.equal(max.id);
+      expect(min).to.have.attribute('aria-labelledby', `price-label ${min.id}`);
+      expect(max).to.have.attribute('aria-labelledby', `price-label ${max.id}`);
+      expect(screen.getByRole('slider', { name: 'Price Minimum' })).to.equal(min);
+      expect(screen.getByRole('slider', { name: 'Price Maximum' })).to.equal(max);
+    });
+
+    it('combines aria-labelledby with aria-label', () => {
+      render(
+        <React.Fragment>
+          <span id="volume-label">Volume</span>
+          <Slider defaultValue={30} aria-labelledby="volume-label" aria-label="Music" />
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('slider', { name: 'Volume Music' })).not.to.equal(null);
+    });
+
+    it('uses the id from slotProps.input to combine the labels', () => {
+      render(
+        <React.Fragment>
+          <span id="volume-label">Volume</span>
+          <Slider
+            defaultValue={30}
+            aria-labelledby="volume-label"
+            aria-label="Music"
+            slotProps={{ input: { id: 'volume-input' } }}
+          />
+        </React.Fragment>,
+      );
+      const slider = screen.getByRole('slider', { name: 'Volume Music' });
+
+      expect(slider).to.have.attribute('id', 'volume-input');
+      expect(slider).to.have.attribute('aria-labelledby', 'volume-label volume-input');
+    });
+
+    it('does not reference itself twice', () => {
+      render(
+        <React.Fragment>
+          <span id="volume-label">Volume</span>
+          <Slider
+            defaultValue={30}
+            aria-label="Music"
+            slotProps={{
+              input: { id: 'volume-input', 'aria-labelledby': 'volume-label volume-input' },
+            }}
+          />
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('slider')).to.have.attribute(
+        'aria-labelledby',
+        'volume-label volume-input',
+      );
+    });
+
+    it('does not combine the labels when a range slider shares an id from slotProps.input', () => {
+      render(
+        <Slider
+          defaultValue={[20, 50]}
+          aria-labelledby="price-label"
+          getAriaLabel={(index) => `Thumb ${index}`}
+          slotProps={{ input: { id: 'price-input' } }}
+        />,
+      );
+
+      screen.getAllByRole('slider').forEach((slider) => {
+        expect(slider).to.have.attribute('aria-labelledby', 'price-label');
+      });
+    });
+
+    it('labels the group of thumbs in a range slider', () => {
+      render(
+        <React.Fragment>
+          <span id="price-label">Price</span>
+          <Slider
+            defaultValue={[20, 50]}
+            aria-labelledby="price-label"
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('group', { name: 'Price' })).to.have.class(classes.root);
+    });
+
+    it('does not add a group to a range slider without aria-labelledby', () => {
+      render(<Slider defaultValue={[20, 50]} getAriaLabel={(index) => `Thumb ${index}`} />);
+
+      expect(screen.queryByRole('group')).to.equal(null);
+    });
+
+    it('lets slotProps.root override the group role', () => {
+      render(
+        <Slider
+          defaultValue={[20, 50]}
+          aria-labelledby="price-label"
+          slotProps={{ root: { role: 'presentation' } }}
+        />,
+      );
+
+      expect(screen.queryByRole('group')).to.equal(null);
+    });
+  });
+
   it('should allow customization of the marks', () => {
     const { container } = render(
       <Slider

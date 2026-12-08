@@ -11,6 +11,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import useSlot from '../utils/useSlot';
+import useId from '../utils/useId';
 import slotShouldForwardProp from '../styles/slotShouldForwardProp';
 import capitalize from '../utils/capitalize';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
@@ -559,6 +560,29 @@ const useUtilityClasses = (ownerState) => {
 
 const Forward = ({ children }) => children;
 
+/**
+ * `aria-labelledby` takes precedence over `aria-label` in the accessible name computation.
+ * When a thumb has both, it also references itself so that its name combines the two,
+ * for example "Price range Minimum".
+ */
+function combineInputLabels(inputProps, defaultId, range) {
+  const labelledby = inputProps['aria-labelledby'];
+
+  // In a range slider, an `id` from `slotProps.input` is shared by every thumb,
+  // so it can't identify a single thumb.
+  if (!labelledby || !inputProps['aria-label'] || (range && inputProps.id != null)) {
+    return inputProps;
+  }
+
+  const id = inputProps.id ?? defaultId;
+
+  if (!id || labelledby.split(/\s+/).includes(id)) {
+    return inputProps;
+  }
+
+  return { ...inputProps, id, 'aria-labelledby': `${labelledby} ${id}` };
+}
+
 const Slider = React.forwardRef(function Slider(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiSlider' });
 
@@ -634,6 +658,8 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     getThumbStyle,
   } = useSlider({ ...ownerState, rootRef: ref });
 
+  const inputIdPrefix = useId();
+
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
   ownerState.focusedThumbIndex = focusedThumbIndex;
@@ -648,6 +674,9 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
   const [RootSlot, rootProps] = useSlot('root', {
     elementType: SliderRoot,
     getSlotProps: getRootProps,
+    // Groups the thumbs of a range slider under the slider's label.
+    additionalProps:
+      range && ariaLabelledby ? { role: 'group', 'aria-labelledby': ariaLabelledby } : undefined,
     externalForwardedProps: {
       ...externalForwardedProps,
       ...other,
@@ -806,15 +835,21 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
               }}
             >
               <InputSliderSlot
-                data-index={index}
-                aria-label={getAriaLabel ? getAriaLabel(index) : ariaLabel}
-                aria-valuenow={scale(value)}
-                aria-labelledby={ariaLabelledby}
-                aria-valuetext={
-                  getAriaValueText ? getAriaValueText(scale(value), index) : ariaValuetext
-                }
-                value={values[index]}
-                {...inputSliderProps}
+                {...combineInputLabels(
+                  {
+                    'data-index': index,
+                    'aria-label': getAriaLabel ? getAriaLabel(index) : ariaLabel,
+                    'aria-valuenow': scale(value),
+                    'aria-labelledby': ariaLabelledby,
+                    'aria-valuetext': getAriaValueText
+                      ? getAriaValueText(scale(value), index)
+                      : ariaValuetext,
+                    value: values[index],
+                    ...inputSliderProps,
+                  },
+                  inputIdPrefix && `${inputIdPrefix}-thumb-${index}`,
+                  range,
+                )}
               />
             </ThumbSlot>
           </ValueLabelComponent>
@@ -845,6 +880,9 @@ Slider.propTypes /* remove-proptypes */ = {
   }),
   /**
    * The id of the element containing a label for the slider.
+   * When a thumb also has a label (`aria-label` or `getAriaLabel`), its accessible name combines both,
+   * for example "Price range Minimum".
+   * In a range slider, it also labels the group of thumbs.
    */
   'aria-labelledby': PropTypes.string,
   /**
@@ -898,6 +936,7 @@ Slider.propTypes /* remove-proptypes */ = {
   /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
+   * When `aria-labelledby` is also provided, the name is appended to the slider's label.
    * @param {number} index The thumb label's index to format.
    * @returns {string}
    */

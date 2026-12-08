@@ -94,6 +94,35 @@ If you target these ids in CSS or tests, pass an explicit `id`:
 
 The ids are then `Actions-actions` for the actions container and `Actions-action-0`, `Actions-action-1`, and so on for each action.
 
+### Slider combines aria-labelledby with thumb labels
+
+When `Slider` receives both `aria-labelledby` and a thumb label (`getAriaLabel` or `aria-label`), each thumb's accessible name now combines the two.
+Previously, `aria-labelledby` took precedence and the thumb label was ignored, so every thumb of a range slider had the same name.
+
+```jsx
+<Typography id="price-label">Price</Typography>
+<Slider
+  defaultValue={[20, 50]}
+  aria-labelledby="price-label"
+  getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+/>
+```
+
+The thumbs are now named "Price Minimum" and "Price Maximum" instead of "Price".
+To build the combined name, each thumb input gets a generated `id` unless you set one with `slotProps.input`.
+
+A range slider with `aria-labelledby` also has `role="group"` on its root, labelled by the same element.
+
+Update tests that query the thumbs by their previous name:
+
+```diff
+-screen.getAllByRole('slider', { name: 'Price' });
++screen.getByRole('slider', { name: 'Price Minimum' });
++screen.getByRole('slider', { name: 'Price Maximum' });
+```
+
+If a test queries `getByRole('group')` on a page that contains a range slider, it may now match more than one element: pass the group's name, for example `getByRole('group', { name: 'Shipping' })`.
+
 ### InputBase disableInjectingGlobalStyles removed
 
 The deprecated `disableInjectingGlobalStyles` prop of InputBase has been removed.
