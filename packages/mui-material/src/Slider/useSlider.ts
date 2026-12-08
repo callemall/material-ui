@@ -589,6 +589,33 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     );
   };
 
+  /**
+   * Moves the whole range to follow the finger once it leaves the tap threshold.
+   * Returns true when the range changed.
+   */
+  const moveRange = (
+    drag: RangeDrag,
+    finger: { x: number; y: number },
+    event: TouchEvent | PointerEvent,
+  ) => {
+    if (getPendingTap(drag, finger)) {
+      return false;
+    }
+    // Crossing the threshold consumes the tap, even if snapping keeps the range in place.
+    drag.pendingTap = null;
+    const nextRange = getRangeAtFinger(drag, finger);
+    if (!nextRange || areValuesEqual(nextRange, drag.lastRange)) {
+      return false;
+    }
+    drag.lastRange = nextRange;
+    setValueState(nextRange);
+    if (onChange) {
+      // Both thumbs moved, so there is no single active thumb index.
+      handleChange(event, nextRange, -1);
+    }
+    return true;
+  };
+
   const handleTouchMove = useEventCallback((nativeEvent: TouchEvent | PointerEvent) => {
     // Ignore pointer events from a different pointer than the one that started the drag.
     if ('pointerId' in nativeEvent && nativeEvent.pointerId !== activePointerIdRef.current) {
@@ -612,23 +639,12 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
     const rangeDrag = rangeDragRef.current;
     if (rangeDrag) {
-      if (getPendingTap(rangeDrag, finger)) {
-        return;
-      }
-      // Crossing the threshold consumes the tap, even if snapping keeps the range in place.
-      rangeDrag.pendingTap = null;
-      const nextRange = getRangeAtFinger(rangeDrag, finger);
-      if (nextRange && !areValuesEqual(nextRange, rangeDrag.lastRange)) {
-        rangeDrag.lastRange = nextRange;
-        ReactDOM.flushSync(() => {
+      // Flush synchronously, like a thumb drag below, to move the range with the pointer.
+      ReactDOM.flushSync(() => {
+        if (moveRange(rangeDrag, finger, nativeEvent)) {
           setDragging(true);
-          setValueState(nextRange);
-          if (onChange) {
-            // Both thumbs moved, so there is no single active thumb index.
-            handleChange(nativeEvent, nextRange, -1);
-          }
-        });
-      }
+        }
+      });
       return;
     }
 
@@ -679,19 +695,22 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       let value: number | number[] = rangeDrag.lastRange;
       // A hover after a missed pointerup can't tell us where the user released.
       if (rangeDrag.pendingTap && nativeEvent.type !== 'pointermove') {
-        // A tap uses the original press position. If release is the first event past the
-        // threshold, use its position to calculate the full range movement.
         const tap = getPendingTap(rangeDrag, finger);
-        value = tap?.newValue ?? getRangeAtFinger(rangeDrag, finger) ?? value;
         if (tap) {
+          // A tap moves the nearest thumb to the original press position.
+          value = tap.newValue;
           lastUsedThumbIndexRef.current = tap.activeIndex;
           focusThumb(sliderRef, tap.activeIndex, undefined, false);
-        }
-        if (!areValuesEqual(value, rangeDrag.lastRange)) {
-          setValueState(value);
-          if (onChange) {
-            handleChange(nativeEvent, value, tap?.activeIndex ?? -1);
+          if (!areValuesEqual(value, rangeDrag.lastRange)) {
+            setValueState(value);
+            if (onChange) {
+              handleChange(nativeEvent, value, tap.activeIndex);
+            }
           }
+        } else {
+          // The release is the first event past the threshold, so it moves the whole range.
+          moveRange(rangeDrag, finger, nativeEvent);
+          value = rangeDrag.lastRange;
         }
       }
       onChangeCommitted?.(nativeEvent, value);
