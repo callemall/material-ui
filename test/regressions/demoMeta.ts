@@ -4,6 +4,8 @@
  * other. Each list is evaluated last-match-wins (no inheritance: an override
  * rule must restate every field it cares about) against the docs path
  * `docs/data/material/components/{slug}/{Demo}` (component demos),
+ * `docs/data/material/getting-started/templates/{slug}/{Demo}` (templates),
+ * `docs/data/material/experimental-api/{slug}/{Demo}` (experimental API demos),
  * `docs/src/components/product{Product}/{Name}` (landing-page composites), or
  * `test/regressions/a11y/fixtures/{slug}/{Demo}` (a11y-only fixtures).
  *
@@ -732,7 +734,13 @@ const A11Y_FIXTURE_ROUTE_REGEX = /^\/a11y-([^/]+)\/(.+)$/;
  * The template and experimental-api shapes are matched by their literal
  * prefix: `fixtures.js` joins the directory segments with `-`, so
  * `getting-started-templates-crud-dashboard` cannot be split back into
- * directories without knowing where the slug starts.
+ * directories without knowing where the slug starts. Keep pages under these
+ * shapes one directory deep: a nested `experimental-api/foo/bar/` page parses
+ * to `experimental-api/foo-bar/`.
+ *
+ * Template and experimental-api slugs have no directory under
+ * `docs/data/material/components/`, so the a11y reporter rejects them. Keep
+ * these routes screenshot-only until the reporter locates results from `path`.
  *
  * For a11y fixture routes the suite directory doubles as the slug. Name a
  * suite after an existing docs slug (lowercase, for example
