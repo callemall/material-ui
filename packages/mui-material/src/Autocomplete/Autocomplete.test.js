@@ -993,6 +993,98 @@ describe('<Autocomplete />', () => {
         await view.user.keyboard('{Enter}');
         expect(handleChange.callCount).to.equal(0);
       });
+
+      it('keeps the highlight across two same-length option updates in a row', async () => {
+        const handleChange = spy();
+        const view = render(
+          <Autocomplete
+            open
+            options={[]}
+            onChange={handleChange}
+            renderInput={(params) => <TextField {...params} autoFocus />}
+          />,
+        );
+
+        view.setProps({ options: ['Joanna', 'John', 'Johnny'] });
+        await view.user.keyboard('{ArrowDown}{ArrowDown}');
+        checkHighlightIs(screen.getByRole('listbox'), 'John');
+
+        // A later search response with the same length, and no other render in between
+        view.setProps({ options: ['John', 'Johnny', 'Johnson'] });
+        checkHighlightIs(screen.getByRole('listbox'), 'John');
+        checkHighlightedIndex(0);
+
+        await view.user.keyboard('{Enter}');
+        expect(handleChange.callCount).to.equal(1);
+        expect(handleChange.args[0][1]).to.equal('John');
+      });
+
+      it('keeps the highlight when the parent re-renders right after the options load', async () => {
+        const view = render(
+          <Autocomplete
+            open
+            loading
+            options={[]}
+            renderInput={(params) => <TextField {...params} autoFocus />}
+          />,
+        );
+
+        const loadedOptions = ['one', 'two', 'three'];
+        view.setProps({ options: loadedOptions });
+        await view.user.keyboard('{ArrowDown}{ArrowDown}');
+        checkHighlightedIndex(1);
+
+        // An unrelated re-render: the same options array, only `loading` changes
+        view.setProps({ options: loadedOptions, loading: false });
+        checkHighlightedIndex(1);
+      });
+    });
+
+    describe('keeps the listbox scroll position when the parent re-renders with the same options', () => {
+      const options = Array.from({ length: 100 }, (_, index) => `Option ${index + 1}`);
+      const listboxProps = { style: { maxHeight: '200px' } };
+
+      it.skipIf(isJsdom())('with a selected value', () => {
+        const view = render(
+          <Autocomplete
+            open
+            defaultValue="Option 51"
+            options={options}
+            renderInput={(params) => <TextField {...params} />}
+            slotProps={{ listbox: listboxProps }}
+          />,
+        );
+        const listbox = screen.getByRole('listbox');
+        expect(listbox.scrollTop).to.be.greaterThan(0);
+
+        listbox.scrollTop = 0;
+        // A new array with the same content, like `options={items.map(...)}` in the parent
+        view.setProps({ options: [...options] });
+
+        expect(listbox.scrollTop).to.equal(0);
+      });
+
+      it.skipIf(isJsdom())('with a keyboard highlight', async () => {
+        const view = render(
+          <Autocomplete
+            open
+            options={options}
+            renderInput={(params) => <TextField {...params} autoFocus />}
+            slotProps={{ listbox: listboxProps }}
+          />,
+        );
+        const listbox = screen.getByRole('listbox');
+        await view.user.keyboard('{ArrowDown}{ArrowDown}');
+        checkHighlightIs(listbox, 'Option 2');
+
+        listbox.scrollTop = 1500;
+        const scrollTop = listbox.scrollTop;
+        expect(scrollTop).to.be.greaterThan(0);
+        view.setProps({ options: [...options] });
+
+        expect(listbox.scrollTop).to.equal(scrollTop);
+        checkHighlightIs(listbox, 'Option 2');
+      });
     });
 
     it('should not update the highlight when multiple open and value change', () => {

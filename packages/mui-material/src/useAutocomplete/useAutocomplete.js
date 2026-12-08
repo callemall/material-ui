@@ -613,16 +613,23 @@ function useAutocomplete(props) {
     return getOptionLabel(a) === getOptionLabel(b);
   };
 
+  // The key an option's row is rendered with, see `getOptionProps`.
+  const getOptionRenderKey = (option) => getOptionKey?.(option) ?? getOptionLabel(option);
+
   const hasNewOptionsProp =
     previousProps.options !== undefined && previousProps.options !== options;
   const compareFilteredOption = hasNewOptionsProp
     ? isSameOptionIdentity
     : (a, b) => getOptionLabel(a) === getOptionLabel(b);
 
+  // Changed when an option or the key of its row changed. A new `options` array with the same
+  // content (for example derived inline) isn't a change, so the listbox scroll position is kept.
   const filteredOptionsChanged = !areArraysSame({
     array1: previousProps.filteredOptions,
     array2: filteredOptions,
-    isSame: compareFilteredOption,
+    isSame: (a, b) =>
+      getOptionRenderKey(a) === getOptionRenderKey(b) &&
+      (!hasNewOptionsProp || isSameOptionIdentity(a, b)),
   });
 
   const getPreviousHighlightedOptionIndex = () => {
@@ -645,6 +652,7 @@ function useAutocomplete(props) {
 
     if (
       highlightedIndexRef.current !== -1 &&
+      filteredOptionsChanged &&
       // Auto highlights aren't preserved, so they move to the new first option (#46489).
       USER_HIGHLIGHT_REASONS.includes(highlightReasonRef.current) &&
       previousProps.inputValue === inputValue &&
@@ -653,10 +661,6 @@ function useAutocomplete(props) {
           previousProps.value.every((val, i) => isSameValue(value[i], val))
         : isSameValue(previousProps.value, value))
     ) {
-      if (!filteredOptionsChanged) {
-        return hasNewOptionsProp ? highlightedIndexRef.current : -1;
-      }
-
       const previousHighlightedOption =
         previousProps.filteredOptions?.[highlightedIndexRef.current];
 
@@ -803,18 +807,27 @@ function useAutocomplete(props) {
     }, [componentName]);
   }
 
+  const highlightSyncedRef = React.useRef(false);
+
   React.useEffect(() => {
-    if (filteredOptionsChanged || hasNewOptionsProp || (popupOpen && !disableCloseOnSelect)) {
+    if (popupOpen && !disableCloseOnSelect) {
+      highlightSyncedRef.current = true;
       syncHighlightedIndex();
     }
-  }, [
-    syncHighlightedIndex,
-    filteredOptionsChanged,
-    hasNewOptionsProp,
-    popupOpen,
-    disableCloseOnSelect,
-    options,
-  ]);
+  }, [syncHighlightedIndex, popupOpen, disableCloseOnSelect]);
+
+  // Runs after every render and syncs only when the filtered options changed. Depending on
+  // `filteredOptionsChanged` instead would also re-run when it flips back to `false` on an
+  // unrelated render, and that dropped the user's highlight.
+  // Skip when the effect above already synced in this commit: a second sync would map the
+  // already updated index again.
+  React.useEffect(() => {
+    const synced = highlightSyncedRef.current;
+    highlightSyncedRef.current = false;
+    if (filteredOptionsChanged && !synced) {
+      syncHighlightedIndex();
+    }
+  });
 
   // Listen for browser window blur to detect when the user switches tabs or windows.
   // This helps prevent the popup from reopening automatically when the window regains focus.
@@ -1634,7 +1647,7 @@ function useAutocomplete(props) {
       const disabled = getOptionDisabled ? getOptionDisabled(option) : false;
 
       return {
-        key: getOptionKey?.(option) ?? getOptionLabel(option),
+        key: getOptionRenderKey(option),
         tabIndex: -1,
         role: 'option',
         id: `${id}-option-${index}`,
