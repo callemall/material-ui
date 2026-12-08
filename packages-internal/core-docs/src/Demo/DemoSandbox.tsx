@@ -165,7 +165,7 @@ function DemoIframe(props: DemoIframeProps) {
     // and "replay" the missed load event.
     // See https://github.com/react/react/pull/13862 for ongoing effort in React
     // (though not with iframes in mind).
-    if (document != null && document.readyState === 'complete' && loadCount === 0) {
+    if (document != null && document.readyState === 'complete' && loadCount <= 0) {
       onLoad();
     }
   }, [loadCount]);
