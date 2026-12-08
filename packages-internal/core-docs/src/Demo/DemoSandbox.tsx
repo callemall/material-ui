@@ -152,10 +152,12 @@ function DemoIframe(props: DemoIframeProps) {
 
   // If we portal content into the iframe before the load event then that content
   // is dropped in firefox.
-  const [iframeLoaded, onLoad] = React.useReducer(() => true, false);
+  // The initial about:blank load must not suppress the later srcdoc load.
+  const [iframeLoadEpoch, onLoad] = React.useReducer((epoch: number) => epoch + 1, 0);
 
   React.useEffect(() => {
     const document = frameRef.current!.contentDocument;
+
     // When we hydrate the iframe then the load event is already dispatched
     // once the iframe markup is parsed (maybe later but the important part is
     // that it happens before React can attach event listeners).
@@ -163,16 +165,17 @@ function DemoIframe(props: DemoIframeProps) {
     // and "replay" the missed load event.
     // See https://github.com/react/react/pull/13862 for ongoing effort in React
     // (though not with iframes in mind).
-    if (document != null && document.readyState === 'complete' && !iframeLoaded) {
+    if (document != null && document.readyState === 'complete' && iframeLoadEpoch === 0) {
       onLoad();
     }
-  }, [iframeLoaded]);
+  }, [iframeLoadEpoch]);
 
   const document = frameRef.current?.contentDocument;
+
   return (
     <React.Fragment>
       <Iframe onLoad={onLoad} ref={frameRef} title={`${name} demo`} {...other} srcDoc={SRC_DOC} />
-      {iframeLoaded !== false && document
+      {iframeLoadEpoch > 0 && document
         ? ReactDOM.createPortal(
             <FramedDemo document={document} isolated={isolated}>
               {children}
