@@ -7,32 +7,7 @@ import synonyms from 'docs/data/material/components/material-icons/demos/search-
 // eslint-disable-next-line import/no-relative-packages
 import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
 
-// Keep aligned with the icon removal list in builder.test.mjs.
-const LEGACY_OUTLINE_ICONS = [
-  'AddCircleOutline',
-  'ChatBubbleOutline',
-  'CheckCircleOutline',
-  'DeleteOutline',
-  'DoneOutline',
-  'DriveFileMoveOutline',
-  'ErrorOutline',
-  'HelpOutline',
-  'InfoOutline',
-  'LabelImportantOutline',
-  'LightbulbOutline',
-  'LockOutline',
-  'MailOutline',
-  'ModeEditOutline',
-  'PauseCircleOutline',
-  'PeopleOutline',
-  'PersonOutline',
-  'PieChartOutline',
-  'PlayCircleOutline',
-  'RemoveCircleOutline',
-  'StarOutline',
-  'WorkOutline',
-  'WorkspacesOutline',
-];
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mjs';
 
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
