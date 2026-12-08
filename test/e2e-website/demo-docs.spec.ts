@@ -34,6 +34,19 @@ async function clickForEffect(target: Locator, expectation: () => Promise<void>)
 }
 
 test.describe('Demo docs', () => {
+  test('renders iframe demos after client navigation', async ({ page }) => {
+    await page.goto('/material-ui/react-accordion/');
+    await page
+      .locator('nav[aria-label="documentation"]')
+      .getByRole('link', { name: 'App Bar', exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/material-ui\/react-app-bar\/$/);
+    await page.locator('#responsive-app-bar-with-drawer').scrollIntoViewIfNeeded();
+
+    const demo = page.getByTitle(/^Drawer(?:AppBar)? demo$/).contentFrame();
+    await expect(demo.getByRole('navigation').filter({ hasText: 'MUI' })).toBeVisible();
+  });
+
   test('mode toggle demos should work', async ({ page }) => {
     await page.goto('/experiments/docs/demos/');
 
