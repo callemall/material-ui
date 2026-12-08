@@ -33,12 +33,18 @@ describe.skipIf(isJsdom())('DemoSandbox', () => {
 
     const iframe = screen.getByTitle('reload demo') as HTMLIFrameElement;
     const preview = () => iframe.contentDocument?.querySelector('[data-testid="preview"]');
-    await waitFor(() => expect(preview()).to.have.text('Demo content'));
+
+    // An external font stylesheet can delay the iframe load beyond the test timeout.
+    iframe.srcdoc = '<!doctype html><body data-initial></body>';
+    await waitFor(() => {
+      expect(iframe.contentDocument?.body.hasAttribute('data-initial')).to.equal(true);
+      expect(preview()?.textContent).to.equal('Demo content');
+    });
 
     const firstDocument = iframe.contentDocument;
-    iframe.srcdoc = iframe.srcdoc.replace('<body>', '<body data-reloaded>');
+    iframe.srcdoc = '<!doctype html><body></body>';
 
     await waitFor(() => expect(iframe.contentDocument).not.to.equal(firstDocument));
-    await waitFor(() => expect(preview()).to.have.text('Demo content'));
+    await waitFor(() => expect(preview()?.textContent).to.equal('Demo content'));
   });
 });
