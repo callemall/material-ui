@@ -116,7 +116,8 @@ const synonyms = {
     'apply approvals approve certificate certification disapproval drive file impression ink mark postage stamp',
   Apps: 'all applications circles collection components dots grid homescreen icons interface squares ui ux',
   AppSettingsAlt: 'Android applications cell device gear hardware iOS mobile phone tablet',
-  AppShortcut: 'bookmarked favorite highlight important mobile saved software special star',
+  AppShortcut:
+    'Android bookmarked cell device favorite hardware highlight iOS important mirror mobile monitor phone saved screencast share software special star streaming tablet tv wireless',
   AppsOutage: 'all applications circles collection components dots grid interface squares ui ux',
   Architecture: 'art compass design drawing engineering geometric tool',
   Archive: 'inbox mail store',
@@ -207,7 +208,8 @@ const synonyms = {
   BackHand: 'fingers gesture raised',
   Backpack: 'bookbag knapsack storage travel',
   Backspace: 'arrow cancel clear correct delete erase remove',
-  Backup: 'arrow cloud data drive files folders point storage submit upload',
+  Backup:
+    'application arrow cloud connection data download drive files folders internet network point sky storage submit upload',
   BackupTable: 'drive files folders format layout stack storage',
   Badge:
     'account avatar card certified employee face human identification name people person profile security user work',
@@ -230,7 +232,7 @@ const synonyms = {
   BatteryAlert:
     '! attention caution cell charge danger error exclamation important mark mobile notification power symbol warning',
   BatteryChargingFull:
-    'cell charge electric energy instant lightening lightning mobile power thunderbolt',
+    'cell charge electric energy instant lightening lightning low mobile power thunderbolt',
   BatteryFull: '0 bar cell charge mobile power',
   BatterySaver: '+ add charge charging new plus power symbol',
   BatteryStd: 'cell charge mobile plus power standard',
@@ -403,7 +405,7 @@ const synonyms = {
   Chat: 'bubble comment communicate feedback message speech talk text',
   ChatBubble: 'comment communicate feedback message speech talk text',
   Check:
-    'DISABLE_IOS checkmark complete confirm correct disable_ios done enter okay purchased select success tick yes',
+    '! DISABLE_IOS alert attention caution checkmark complete confirm correct danger disable_ios done enter error exclamation notification okay purchased select success tick yes',
   CheckBox:
     'approved button checkmark component control form ok selected selection square success tick toggle ui yes',
   CheckBoxOutlineBlank:
@@ -450,10 +452,10 @@ const synonyms = {
   CloudSync:
     'application around backup connection drive files folders inprogress internet loading network refresh renew rotate sky storage turn upload',
   CloudUpload:
-    'application arrow backup connection download drive files folders internet network sky storage',
+    'application arrow backup connection data download drive files folders internet network sky storage',
   Co2: 'carbon chemical dioxide gas',
-  Code: 'brackets css developer engineering html parenthesis platform',
-  CodeOff: 'brackets css developer disabled enabled engineering html on platform slash',
+  Code: 'brackets coding css developer engineering html parenthesis platform',
+  CodeOff: 'brackets coding css developer disabled enabled engineering html on platform slash',
   Coffee: 'beverage cup drink mug plate set tea',
   CoffeeMaker: 'appliances beverage cup drink machine mug',
   Collections: 'album gallery image landscape library mountains photography picture stack',
@@ -622,7 +624,7 @@ const synonyms = {
   Diamond: 'fashion gems jewelry logo retail valuables',
   Difference: 'compare content copy cut document duplicate file multiple past stack',
   Dining: 'cafeteria cutlery diner eating fork room spoon',
-  DinnerDining: 'breakfast food fork lunch meal restaurant spaghetti utensils',
+  DinnerDining: 'breakfast food fork lunch meal pasta restaurant spaghetti utensils',
   Directions: 'arrow maps naviate right route sign traffic',
   DirectionsBike: 'bicycle human maps person public route transportation',
   DirectionsBoat: 'automobile cars ferry maps public transportation vehicle',
@@ -720,7 +722,8 @@ const synonyms = {
   EarbudsBattery: 'accessory audio charging earphone headphone listen music sound',
   East: 'arrow directional maps navigation right',
   EdgesensorHigh: 'Android cell device hardware iOS mobile move phone sensitivity tablet vibrate',
-  EdgesensorLow: 'Android cell device hardware iOS mobile move phone sensitivity tablet vibrate',
+  EdgesensorLow:
+    'Android cell device hardware high iOS mobile move phone sensitivity tablet vibrate',
   Edit: 'compose create editing input new pencil write writing',
   EditAttributes:
     'approve attribution check complete done mark ok select tick validate verified yes',
@@ -835,7 +838,7 @@ const synonyms = {
     'disabled editing effect emoji emotion enabled faces image natural photography settings slash tag',
   FactCheck: 'approve complete done list mark ok select tick validate verified yes',
   Factory: 'industry manufacturing warehouse',
-  FamilyRestroom: 'bathroom children father gender kids mother parents wc',
+  FamilyRestroom: 'bathroom children father gender human kids mother parents people person wc',
   Fastfood: 'drink hamburger maps meal places',
   FastForward: 'control ff media music play speed time tv video',
   FastRewind: 'back control media music play speed time tv video',
@@ -905,7 +908,7 @@ const synonyms = {
   FindReplace:
     'around arrows glass inprogress loading look magnifying refresh renew rotate search see',
   Fingerprint: 'biometrics identification identity reader thumbprint touchid verification',
-  FireExtinguisher: 'emergency water',
+  FireExtinguisher: 'emergency flame water',
   Fireplace: 'chimney flame home house living pit room warm winter',
   FirstPage: 'arrow back chevron left rewind',
   Fitbit: 'athlete athletic exercise fitness hobby logo',
@@ -1150,7 +1153,7 @@ const synonyms = {
   HighlightOff:
     'cancel circle clear click close delete disable exit focus no quit remove stop target times',
   HighQuality:
-    'alphabet character definition display font hq letters movies resolution screen symbol text tv type',
+    'alphabet character definition display font hq letters movies off resolution screen slash symbol text tv type',
   Hiking: 'backpacking bag climbing duffle mountain social sports stick trail travel walking',
   History:
     'arrow backwards clock date device home nest refresh renew reset restore reverse revert rotate schedule time turn undo',
@@ -1226,7 +1229,8 @@ const synonyms = {
   Instagram: 'brand logo social',
   InstallDesktop:
     'Android chrome device display fix hardware iOS mac monitor place pwa screen web window',
-  InstallMobile: 'Android cell device hardware iOS phone pwa tablet',
+  InstallMobile:
+    'Android arrows cell device direction download hardware iOS phone pwa system tablet update',
   IntegrationInstructions:
     'brackets clipboard code css developer document engineering html platform',
   Interests: 'circle heart shapes social square triangle',
@@ -1295,9 +1299,9 @@ const synonyms = {
   Layers: 'arrange disabled enabled interaction maps off overlay pages slash stack',
   LayersClear: 'arrange delete disabled enabled interaction maps off overlay pages slash',
   Leaderboard: 'analytics bars chart data diagram infographic measure metrics statistics tracking',
-  LeakAdd: 'connection data link network service signals synce wireless',
+  LeakAdd: 'connection data link network service signals sound synce wireless',
   LeakRemove:
-    'connection data disabled enabled link network offline service signals slash synce wireless',
+    'connection data disabled enabled link network offline service signals slash sound synce wireless',
   LegendToggle:
     'analytics chart data diagram infographic measure metrics monitoring stackdriver statistics tracking',
   Lens: 'angle circle eye fish full geometry image moon panorama photography picture wide',
@@ -1464,7 +1468,7 @@ const synonyms = {
   Mms: 'bubble chat comment communicate feedback image landscape message mountains multimedia photography picture speech',
   MobiledataOff: 'arrow disabled down enabled internet network on slash speed up wifi wireless',
   MobileFriendly:
-    'Android approve cell check complete device done hardware iOS mark ok phone select tablet tick validate verified yes',
+    'Android approve cell checkmark complete device done good hardware iOS ok phone security select tablet tick update validate verified yes',
   MobileOff: 'Android cell device disabled enabled hardware iOS phone silence slash tablet',
   MobileScreenShare:
     'Android arrow cell device hardware iOS mirror monitor phone screencast streaming tablet tv wireless',
@@ -1492,7 +1496,7 @@ const synonyms = {
   MoodBad:
     'disappointment dislike emoji emoticon emotions expressions face feelings person rating smiley social survey unhappiness unhappy unpleased unsmile unsmiling',
   Moped:
-    'automobile bike cars direction maps motorized public scooter transportation vehicle vespa',
+    'automobile bike cars delivery direction maps motorized public scooter transportation vehicle vespa',
   More: '3 archive badge bookmark dots etc favorite indent label remember save stamp sticker tab tag three',
   MoreHoriz:
     '3 DISABLE_IOS application components disable_ios dots etc horizontal interface pending screen status three ui ux website',
@@ -1547,7 +1551,7 @@ const synonyms = {
   NetworkWifi3Bar: 'cellular data internet mobile phone speed wireless',
   NewLabel: '+ add archive bookmark favorite library plus reading remember ribbon save symbol tag',
   NewReleases:
-    '! alert announcement approve attention award burst caution checkmark complete danger done error exclamation important notification ok select star symbol tick verification verified warning yes',
+    '! alert announcement approve attention award badge burst caution checkmark complete danger done error exclamation important notification ok select star symbol tick validate verification verified warning yes',
   Newspaper:
     'article data document drive file folders magazine media notes page sheet slide text writing',
   NextPlan: 'arrow circle right',
@@ -1616,8 +1620,9 @@ const synonyms = {
   NoTransfer:
     'automobile bus cars direction disabled enabled maps off public slash transportation vehicle',
   NotStarted: 'circle media pause play video',
-  Numbers: 'digit symbol',
-  OfflineBolt: 'circle electric energy fast flash instant lightning spark thunderbolt',
+  Numbers: 'digit hashtag key media pound social symbol trend',
+  OfflineBolt:
+    'adapter batteries charger circle device electric energy fast flash instant lightning nest power spark thunderbolt',
   OfflinePin: 'approve checkmark circle complete done ok select tick validate verified yes',
   OfflineShare:
     'Android arrow cell connect device direction hardware iOS link mobile multiple phone right tablet',
@@ -1739,7 +1744,7 @@ const synonyms = {
   PhonelinkLock:
     'Android cell connection device erase hardware iOS locked mobile password privacy private protection safety secure security tablet',
   PhonelinkOff:
-    'Android chrome computer connect desktop device disabled enabled hardware iOS mac mobile slash sync tablet web windows',
+    'Android chrome computer connect desktop device disabled enabled hardware iOS laptop mac mobile monitor offline slash sync tablet watch wearable web windows',
   PhonelinkRing:
     'Android cell connection data device hardware iOS mobile network service signal tablet wireless',
   PhonelinkSetup: 'Android call chat device hardware iOS information mobile settings tablet text',
@@ -1867,7 +1872,7 @@ const synonyms = {
   RadioButtonUnchecked: 'bullet circle deselected form off point record toggle',
   RailwayAlert:
     '! attention automobile bike cars caution danger direction error exclamation important maps mark notification public scooter subway symbol train transportation vehicle vespa warning',
-  RamenDining: 'breakfast dinner drink fastfood lunch meal noodles restaurant',
+  RamenDining: 'breakfast dinner drink fastfood japanese lunch meal noodles restaurant',
   RampLeft: 'arrows directions maps navigation path route sign traffic',
   RampRight: 'arrows directions maps navigation path route sign traffic',
   RateReview: 'chat comment feedback message pencil stars write',
@@ -1886,7 +1891,7 @@ const synonyms = {
     'approved circle confirm favorite gesture hand like reaction social support thumbs well',
   RecordVoiceOver:
     'account dictation face human people person profile recording sound speaking speech transcript user',
-  Rectangle: 'four parallelograms polygons quadrilaterals recangle shape sides',
+  Rectangle: 'crop four parallelograms polygons quadrilaterals recangle shape sides',
   Recycling: 'bio eco green loop recyclable recycle rotate sustainability sustainable trash',
   Reddit: 'brand logo social',
   Redeem:
@@ -1949,8 +1954,8 @@ const synonyms = {
   RMobiledata: 'alphabet character font letters symbol text type',
   Rocket: 'astronaut fast quick spaceship speed',
   RocketLaunch: 'astronaut fast quick spaceship speed takeoff',
-  RollerShades: 'blinds cover curtains nest open shutter sunshade',
-  RollerShadesClosed: 'blinds cover curtains nest shutter sunshade',
+  RollerShades: 'blinds closed cover curtains nest open shutter sunshade',
+  RollerShadesClosed: 'blinds cover curtains nest open shutter sunshade',
   RollerSkating: 'athlete athletic entertainment exercise hobby shoe skates social sports travel',
   Roofing:
     'architecture building chimney construction estate home house real residence residential service shelter',
@@ -1981,7 +1986,7 @@ const synonyms = {
     'arrow attach automobile automotive back cars connect direction left maps public right trailer transportation travel truck van vehicle',
   SafetyCheck: 'certified clock privacy private protection schedule security shield time verified',
   SafetyDivider: 'apart distance separate social space',
-  Sailing: 'entertainment fishing hobby ocean sailboat sea social sports travel water',
+  Sailing: 'boating entertainment fishing hobby ocean sailboat sea social sports travel water',
   Sanitizer: 'bacteria bottle clean covid disinfect germs pump',
   Satellite:
     'bluetooth connection connectivity data device image internet landscape location maps mountains network photography picture scan service signal symbol wifi wireless--',
@@ -2008,7 +2013,8 @@ const synonyms = {
     '2k alphabet analytics bars character chart data diagram digit font infographic letters measure metrics numbers statistics symbol text tracking type',
   Scoreboard: 'points sports',
   ScreenLockLandscape: 'Android device hardware iOS mobile phone rotate security tablet',
-  ScreenLockPortrait: 'Android device hardware iOS mobile phone rotate security tablet',
+  ScreenLockPortrait:
+    'Android cell connection device erase hardware iOS locked mobile password phonelink privacy private protection rotate safety secure security tablet',
   ScreenLockRotation: 'Android arrow device hardware iOS mobile phone rotate tablet turn',
   ScreenRotation: 'Android arrow device hardware iOS mobile phone rotate tablet turn',
   ScreenRotationAlt: 'Android arrow device hardware iOS mobile phone rotate tablet turn',
@@ -2027,7 +2033,8 @@ const synonyms = {
   SearchOff: 'cancel clear close disabled enabled find glass look magnifying on see slash stop x',
   Security: 'certified privacy private protection shield verified',
   SecurityUpdate: 'Android arrow device download hardware iOS mobile phone tablet',
-  SecurityUpdateGood: 'Android checkmark device hardware iOS mobile ok phone tablet tick',
+  SecurityUpdateGood:
+    'Android approve cell checkmark complete device done friendly hardware iOS mobile ok phone select tablet tick validate verified yes',
   SecurityUpdateWarning:
     '! Android alert attention caution danger device download error exclamation hardware iOS important mark mobile notification phone symbol tablet',
   Segment: 'alignment fonts format lines list paragraph part piece rules style text',
@@ -2118,11 +2125,13 @@ const synonyms = {
     'aperture camera duration image lens photography photos picture setting stop timer watch',
   Sick: 'covid discomfort emotions expressions face feelings fever flu ill mood pain person survey upset',
   SignalCellular0Bar: 'data internet mobile network phone speed wifi wireless',
-  SignalCellular4Bar: 'data internet mobile network phone speed wifi wireless',
+  SignalCellular4Bar: '0 data internet mobile network phone speed wifi wireless',
   SignalCellularAlt:
     'analytics bar chart data diagram infographic internet measure metrics mobile network phone statistics tracking wifi wireless',
-  SignalCellularAlt1Bar: 'data internet mobile network phone speed wifi wireless',
-  SignalCellularAlt2Bar: 'data internet mobile network phone speed wifi wireless',
+  SignalCellularAlt1Bar:
+    'analytics chart data diagram infographic internet measure metrics mobile network phone speed statistics tracking wifi wireless',
+  SignalCellularAlt2Bar:
+    'analytics chart data diagram infographic internet measure metrics mobile network phone speed statistics tracking wifi wireless',
   SignalCellularConnectedNoInternet0Bar:
     '! alert attention caution danger data error exclamation important mark mobile network notification phone symbol warning wifi wireless',
   SignalCellularConnectedNoInternet1Bar: 'network',
@@ -2232,7 +2241,7 @@ const synonyms = {
   Sports:
     'athlete athletic basketball blowing coach entertainment exercise game hobby instrument live referee soccer social sound trophy warning whistle',
   SportsBar: 'alcohol beer drink liquor pint places pub',
-  SportsBaseball: 'athlete athletic entertainment exercise game hobby social',
+  SportsBaseball: 'athlete athletic entertainment exercise game hobby social softball',
   SportsBasketball: 'athlete athletic entertainment exercise game hobby social',
   SportsCricket: 'athlete athletic ball bat entertainment exercise game hobby social',
   SportsEsports:
@@ -2276,9 +2285,11 @@ const synonyms = {
     'achievement bookmark circle favorite highlight important like love marked ranking rate rating reward saved shape special',
   Start: 'arrow keyboard next right',
   StayCurrentLandscape: 'Android device hardware iOS mobile phone tablet',
-  StayCurrentPortrait: 'Android device hardware iOS mobile phone tablet',
+  StayCurrentPortrait:
+    'Android call cellphone chat device hardware iOS mobile smartphone tablet text',
   StayPrimaryLandscape: 'Android current device hardware iOS mobile phone tablet',
-  StayPrimaryPortrait: 'Android current device hardware iOS mobile phone tablet',
+  StayPrimaryPortrait:
+    '! Android alert attention caution current danger device download error exclamation hardware iOS important mark mobile notification phone security symbol tablet update warning',
   StickyNote2: 'bookmark message paper text writing',
   Stop: 'arrow controls music pause player square video',
   StopCircle: 'controls music pause play square video',
@@ -2492,7 +2503,7 @@ const synonyms = {
   Try: 'bookmark bubble chat comment communicate favorite feedback highlight important marked message saved shape special speech star',
   Tsunami: 'crisis disaster flood ocean rain sea storm water wave weather',
   Tty: 'call cell contact deaf device hardware impaired mobile speech talk telephone text',
-  Tune: 'adjust audio controls customize editing filters instant mix music options settings sliders switches',
+  Tune: 'adjust audio configure controls customize editing faders filters instant levels levers mix music options settings sliders switches',
   Tungsten:
     'balance bright editing electricity indoor iridescent lamp lightbulb lighting settings white wp',
   TurnedIn: 'archive bookmark favorite item label library reading remember ribbon save submit tag',
