@@ -5190,6 +5190,25 @@ describe('<Autocomplete />', () => {
       expect(handleKeyDown.callCount).to.equal(1);
     });
 
+    it('should not create a new value on Enter when freeSolo=true', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          readOnly
+          freeSolo
+          inputValue="draft"
+          options={['one', 'two']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} />}
+        />,
+      );
+
+      await user.click(screen.getByRole('combobox'));
+      await user.keyboard('{Enter}');
+
+      expect(handleChange.callCount).to.equal(0);
+    });
+
     it('should make the input readonly', () => {
       render(
         <Autocomplete

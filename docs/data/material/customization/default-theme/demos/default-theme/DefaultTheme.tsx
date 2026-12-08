@@ -67,16 +67,17 @@ const StyledSwitch = styled(Switch)(({ theme }) => [
 
 function DefaultTheme() {
   const [checked, setChecked] = React.useState(false);
-  const [expandPaths, setExpandPaths] = React.useState(null);
+  const [expandPaths, setExpandPaths] = React.useState<string[] | null>(null);
   const t = useTranslate();
   const [darkTheme, setDarkTheme] = React.useState(false);
 
   React.useEffect(() => {
-    let expandPath;
+    let expandPath: string | undefined;
     decodeURI(document.location.search.slice(1))
       .split('&')
       .forEach((param) => {
         const [name, value] = param.split('=');
+
         if (name === 'expand-path') {
           expandPath = value;
         }
@@ -90,9 +91,10 @@ function DefaultTheme() {
       expandPath
         .replace('$.', '')
         .split('.')
-        .reduce((acc, path) => {
+        .reduce<string[]>((acc, path) => {
           const last = acc.length > 0 ? `${acc[acc.length - 1]}.` : '';
           acc.push(last + path);
+
           return acc;
         }, []),
     );
@@ -119,6 +121,7 @@ function DefaultTheme() {
     if (expandPaths !== null) {
       return expandPaths;
     }
+
     return checked ? allNodeIds : [];
   }, [checked, allNodeIds, expandPaths]);
 

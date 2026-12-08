@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { BadgeProps } from '@mui/material/Badge';
 import Badge from '@mui/material/Badge';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -11,15 +12,23 @@ import MailIcon from '@mui/icons-material/Mail';
 import { HighlightedCode } from '@mui/internal-core-docs/HighlightedCode';
 
 export default function BadgeAlignment() {
-  const [horizontal, setHorizontal] = React.useState('right');
-  const [vertical, setVertical] = React.useState('top');
+  // @focus-start @padding 1
+  const [horizontal, setHorizontal] =
+    React.useState<NonNullable<BadgeProps['anchorOrigin']>['horizontal']>('right');
 
-  const handleHorizontalChange = (event) => {
-    setHorizontal(event.target.value);
+  const [vertical, setVertical] =
+    React.useState<NonNullable<BadgeProps['anchorOrigin']>['vertical']>('top');
+
+  const handleHorizontalChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setHorizontal(
+      event.target.value as NonNullable<BadgeProps['anchorOrigin']>['horizontal'],
+    );
   };
 
-  const handleVerticalChange = (event) => {
-    setVertical(event.target.value);
+  const handleVerticalChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setVertical(
+      event.target.value as NonNullable<BadgeProps['anchorOrigin']>['vertical'],
+    );
   };
 
   const jsx = `
@@ -146,4 +155,5 @@ export default function BadgeAlignment() {
       <HighlightedCode code={jsx} language="jsx" />
     </Box>
   );
+  // @focus-end
 }

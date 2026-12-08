@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Input from '@mui/material/Input';
 import Radio from '@mui/material/Radio';
+import type { RadioProps } from '@mui/material/Radio';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
@@ -18,6 +19,7 @@ const defaults = {
   primary: '#2196f3',
   secondary: '#f50057',
 };
+
 const hues = [
   'red',
   'pink',
@@ -54,30 +56,56 @@ const shades = [
   'A100',
 ];
 
-const TooltipRadio = React.forwardRef(function TooltipRadio(props, ref) {
-  const {
-    'aria-labelledby': ariaLabelledBy,
-    'aria-label': ariaLabel,
-    inputProps,
-    ...other
-  } = props;
+type ColorIntent = 'primary' | 'secondary';
 
-  return (
-    <Radio
-      ref={ref}
-      {...other}
-      inputProps={{
-        ...inputProps,
-        'aria-labelledby': ariaLabelledBy,
-        'aria-label': ariaLabel,
-      }}
-    />
-  );
-});
+type ColorState = {
+  [key in ColorIntent | `${ColorIntent}Input`]: string;
+} & {
+  [key in `${ColorIntent}Hue`]: keyof typeof colors;
+} & {
+  [key in `${ColorIntent}Shade`]: number;
+};
+
+type TooltipRadioProps = RadioProps & {
+  'aria-labelledby'?: string;
+  'aria-label'?: string;
+  inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+};
+
+const colorValues: Record<
+  string,
+  Record<string | number, string>
+> = Object.fromEntries(Object.entries(colors));
+
+const TooltipRadio = React.forwardRef<HTMLButtonElement, TooltipRadioProps>(
+  function TooltipRadio(props, ref) {
+    const {
+      'aria-labelledby': ariaLabelledBy,
+      'aria-label': ariaLabel,
+      inputProps,
+      ...other
+    } = props;
+
+    return (
+      <Radio
+        ref={ref}
+        {...other}
+        slotProps={{
+          input: {
+            ...inputProps,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-label': ariaLabel,
+          },
+        }}
+      />
+    );
+  },
+);
 
 function ColorTool() {
   const theme = useTheme();
-  const [state, setState] = React.useState({
+
+  const [state, setState] = React.useState<ColorState>({
     primary: defaults.primary,
     secondary: defaults.secondary,
     primaryInput: defaults.primary,
@@ -88,66 +116,71 @@ function ColorTool() {
     secondaryShade: 11,
   });
 
-  const handleChangeColor = (name) => (event) => {
-    const isRgb = (string) =>
-      /rgb\([0-9]{1,3}\s*,\s*[0-9]{1,3}\s*,\s*[0-9]{1,3}\)/i.test(string);
+  const handleChangeColor =
+    (name: ColorIntent) => (event: React.ChangeEvent<HTMLInputElement>) => {
+      const isRgb = (string: string) =>
+        /rgb\([0-9]{1,3}\s*,\s*[0-9]{1,3}\s*,\s*[0-9]{1,3}\)/i.test(string);
 
-    const isHex = (string) => /^#?([0-9a-f]{3})$|^#?([0-9a-f]){6}$/i.test(string);
+      const isHex = (string: string) =>
+        /^#?([0-9a-f]{3})$|^#?([0-9a-f]){6}$/i.test(string);
 
-    let {
-      target: { value: color },
-    } = event;
+      let {
+        target: { value: color },
+      } = event;
 
-    setState((prevState) => ({
-      ...prevState,
-      [`${name}Input`]: color,
-    }));
-
-    let isValidColor = false;
-
-    if (isRgb(color)) {
-      isValidColor = true;
-    } else if (isHex(color)) {
-      isValidColor = true;
-      if (!color.includes('#')) {
-        color = `#${color}`;
-      }
-    }
-
-    if (isValidColor) {
       setState((prevState) => ({
         ...prevState,
-        [name]: color,
+        [`${name}Input`]: color,
       }));
-    }
-  };
 
-  const handleChangeHue = (name) => (event) => {
-    const hue = event.target.value;
-    const color = colors[hue][shades[state[`${name}Shade`]]];
+      let isValidColor = false;
 
-    setState({
-      ...state,
-      [`${name}Hue`]: hue,
-      [name]: color,
-      [`${name}Input`]: color,
-    });
-  };
+      if (isRgb(color)) {
+        isValidColor = true;
+      } else if (isHex(color)) {
+        isValidColor = true;
 
-  const handleChangeShade = (name) => (event, shade) => {
-    const color = colors[state[`${name}Hue`]][shades[shade]];
-    setState({
-      ...state,
-      [`${name}Shade`]: shade,
-      [name]: color,
-      [`${name}Input`]: color,
-    });
-  };
+        if (!color.includes('#')) {
+          color = `#${color}`;
+        }
+      }
+
+      if (isValidColor) {
+        setState((prevState) => ({
+          ...prevState,
+          [name]: color,
+        }));
+      }
+    };
+
+  const handleChangeHue =
+    (name: ColorIntent) => (event: React.ChangeEvent<HTMLInputElement>) => {
+      const hue = event.target.value;
+      const color = colorValues[hue][shades[state[`${name}Shade`]]];
+
+      setState({
+        ...state,
+        [`${name}Hue`]: hue,
+        [name]: color,
+        [`${name}Input`]: color,
+      });
+    };
+
+  const handleChangeShade =
+    (name: ColorIntent) => (_event: Event, shade: number | number[]) => {
+      const color = colorValues[state[`${name}Hue`]][shades[Number(shade)]];
+      setState({
+        ...state,
+        [`${name}Shade`]: shade,
+        [name]: color,
+        [`${name}Input`]: color,
+      });
+    };
 
   const handleChangeDocsColors = () => {
     const paletteColors = {
-      primary: { ...colors[state.primaryHue], main: state.primary },
-      secondary: { ...colors[state.secondaryHue], main: state.secondary },
+      primary: { ...colorValues[state.primaryHue], main: state.primary },
+      secondary: { ...colorValues[state.secondaryHue], main: state.secondary },
     };
 
     setDocsColors(paletteColors.primary, paletteColors.secondary);
@@ -163,7 +196,7 @@ function ColorTool() {
     document.cookie = 'paletteColors=;path=/;max-age=0';
   };
 
-  const colorBar = (color) => {
+  const colorBar = (color: string) => {
     const background = theme.palette.augmentColor({
       color: {
         main: color,
@@ -172,7 +205,7 @@ function ColorTool() {
 
     return (
       <Grid container sx={{ mt: 2 }}>
-        {['dark', 'main', 'light'].map((key) => (
+        {(['dark', 'main', 'light'] as const).map((key) => (
           <Box
             sx={{
               width: 64,
@@ -198,7 +231,7 @@ function ColorTool() {
     );
   };
 
-  const colorPicker = (intent) => {
+  const colorPicker = (intent: ColorIntent) => {
     const intentInput = state[`${intent}Input`];
     const intentShade = state[`${intent}Shade`];
     const color = state[`${intent}`];
@@ -239,7 +272,8 @@ function ColorTool() {
               intent === 'primary'
                 ? shades[state.primaryShade]
                 : shades[state.secondaryShade];
-            const backgroundColor = colors[hue][shade];
+
+            const backgroundColor = colorValues[hue][shade];
 
             return (
               <Tooltip placement="right" title={hue} key={hue} disableInteractive>

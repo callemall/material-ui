@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MuiPopper from '@mui/material/Popper';
+import type { PopperProps } from '@mui/material/Popper';
 import Paper from '@mui/material/Paper';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -18,7 +19,7 @@ import { HighlightedCode } from '@mui/internal-core-docs/HighlightedCode';
 
 const Popper = styled(MuiPopper, {
   shouldForwardProp: (prop) => prop !== 'arrow',
-})(({ theme }) => ({
+})<{ arrow: boolean }>(({ theme }) => ({
   zIndex: 1,
   '& > div': {
     position: 'relative',
@@ -173,10 +174,13 @@ const Arrow = styled('div')({
 });
 
 export default function ScrollPlayground() {
+  // @focus-start @padding 1
   const anchorRef = React.useRef(null);
   const [open, setOpen] = React.useState(false);
 
-  const [placement, setPlacement] = React.useState('bottom');
+  const [placement, setPlacement] =
+    React.useState<NonNullable<PopperProps['placement']>>('bottom');
+
   const [disablePortal, setDisablePortal] = React.useState(false);
 
   const [flip, setFlip] = React.useState({
@@ -184,6 +188,7 @@ export default function ScrollPlayground() {
     altBoundary: true,
     rootBoundary: 'document',
   });
+
   const [preventOverflow, setPreventOverflow] = React.useState({
     enabled: true,
     altAxis: true,
@@ -193,18 +198,23 @@ export default function ScrollPlayground() {
   });
 
   const [arrow, setArrow] = React.useState(false);
-  const [arrowRef, setArrowRef] = React.useState(null);
+  const [arrowRef, setArrowRef] = React.useState<HTMLDivElement | null>(null);
 
   const handleClickButton = () => {
     setOpen((prevOpen) => !prevOpen);
   };
 
-  const centerScroll = (element) => {
+  const centerScroll = (element: HTMLDivElement | null) => {
     if (!element) {
       return;
     }
 
     const container = element.parentElement;
+
+    if (!container) {
+      return;
+    }
+
     container.scrollTop = element.clientHeight / 4;
     container.scrollLeft = element.clientWidth / 4;
   };
@@ -244,7 +254,8 @@ export default function ScrollPlayground() {
   ]}
 >
   `;
-  const id = open ? 'scroll-playground' : null;
+
+  const id = open ? 'scroll-playground' : undefined;
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -347,7 +358,9 @@ export default function ScrollPlayground() {
               select
               value={placement}
               onChange={(event) => {
-                setPlacement(event.target.value);
+                setPlacement(
+                  event.target.value as NonNullable<PopperProps['placement']>,
+                );
               }}
               variant="standard"
               slotProps={{
@@ -583,4 +596,5 @@ export default function ScrollPlayground() {
       <HighlightedCode code={jsx} language="jsx" />
     </Box>
   );
+  // @focus-end
 }
