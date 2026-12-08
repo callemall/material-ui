@@ -31,8 +31,6 @@ export interface CreateTypeScriptProjectOptions {
    * Use an array to target more than one entrypoint.
    *
    * @example 'src/index.d.ts'
-   * @example ['src/index.d.ts', 'src/PigmentStack/PigmentStack.tsx']
-   *          `PigmentStack` cannot be included in the `index.d.ts` file because it is using Pigment CSS specific API.
    */
   entryPointPath?: string | string[];
   /**
