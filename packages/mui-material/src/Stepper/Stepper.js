@@ -273,7 +273,11 @@ Stepper.propTypes /* remove-proptypes */ = {
    * Use it to match custom variants in the theme.
    */
   variant: PropTypes /* @typescript-to-proptypes-ignore */
-    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
+    .oneOfType([
+      // TODO v10: remove 'elevation' and 'outlined' since Stepper no longer renders a Paper, see #49987
+      PropTypes.oneOf(['elevation', 'outlined']),
+      PropTypes.string,
+    ]),
 };
 
 export default Stepper;
