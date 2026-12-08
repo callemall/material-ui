@@ -72,7 +72,14 @@ Set `draggableTrack` to move both thumbs together.
 Press anywhere between the thumbs, such as on the filled track, a mark, or the slider's padding, and drag to move the range.
 Click or tap there without dragging to move the nearest thumb to the pressed position on release.
 Drag either thumb to adjust one end of the range.
+
+The range keeps its width while you drag it.
+Both thumbs move by whole steps, so thumbs that start between steps stay between steps.
+With `step={null}`, the range only moves to positions where both thumbs land on marks.
+
 During a track drag, `onChange` receives `-1` as its `activeThumb` argument.
+If your handler branches on `activeThumb`, like the [minimum distance](#minimum-distance) demo, handle `-1` too.
+A track drag keeps the distance between the thumbs, so you can usually accept the new value as is.
 
 {{"component": "file://./demos/draggable-track/index.ts"}}
 

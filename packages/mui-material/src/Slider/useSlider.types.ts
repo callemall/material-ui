@@ -19,7 +19,10 @@ export interface UseSliderParameters {
    * @default false
    */
   disableSwap?: boolean | undefined;
-  /** If true, dragging the track moves a two-thumb range. */
+  /**
+   * If `true`, dragging the track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
   draggableTrack?: boolean | undefined;
   /**
    * If `true` the Slider will be rendered right-to-left (with the lowest value on the right-hand side).

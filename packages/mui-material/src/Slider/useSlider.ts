@@ -324,7 +324,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   }, [marks]);
 
   // A marks-only range needs to look up the matching upper endpoint for each candidate lower mark.
-  const rangeDragSteps = React.useMemo(() => step ?? new Set(marksValues), [step, marksValues]);
+  // Like getValueAtFinger, treat a step of 0 as marks-only.
+  const rangeDragSteps = React.useMemo(() => step || new Set(marksValues), [step, marksValues]);
 
   const [focusedThumbIndex, setFocusedThumbIndex] = React.useState(-1);
 

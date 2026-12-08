@@ -582,6 +582,25 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([20, 60]);
     });
 
+    it('drags a range between marks when step is 0', async () => {
+      const onChange = spy();
+      const { container, user } = render(
+        <Slider
+          draggableTrack
+          defaultValue={[20, 40]}
+          step={0}
+          marks={[20, 40, 60].map((value) => ({ value }))}
+          onChange={onChange}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 30 } });
+      await user.pointer({ target: track, coords: { clientX: 50 } });
+      expect(onChange.lastCall.args.slice(1)).to.deep.equal([[40, 60], -1]);
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+    });
+
     it('commits a marks-only range on touch release', () => {
       const onChangeCommitted = spy();
       const { container } = render(
