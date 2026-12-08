@@ -760,12 +760,13 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     // The previous gesture may have ended without a release event.
     rangeDragRef.current = null;
     setDraggingRange(false);
+
     const newFingerValue = getValueAtFinger(finger);
     if (!newFingerValue) {
       return false;
     }
-    const { rawValue, activeIndex, newValue } = newFingerValue;
 
+    const { rawValue, activeIndex, newValue } = newFingerValue;
     // The unsnapped value makes the area end at the thumbs, even with coarse steps.
     if (
       trackDraggable &&
