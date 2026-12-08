@@ -4,10 +4,7 @@
 
 ## Menu v2 status
 
-Starting from v9.7, Material UI includes Menu v2 as an unstable component.
-Import it from the `Unstable_Menu2` subpaths.
-Its API can change in a minor release.
-
+Menu v2 is an [unstable component](/material-ui/react-menu2/), so its API can change in a minor release.
 The current Menu isn't deprecated or changed.
 You can adopt Menu v2 one menu at a time.
 
@@ -29,34 +26,26 @@ Menu v2 adds:
 Menu uses `Popover` and `Modal`, which cannot coordinate nested menus:
 
 1. **Backdrop.** Each menu renders a full-screen backdrop that captures clicks.
-   The submenu backdrop covers its parent, so clicking the parent closes the child.
+   The submenu backdrop covers its parent, so a click on the parent closes the child.
 2. **`aria-hidden`.** `ModalManager` applies it to everything except the topmost modal, so an open submenu hides its parent from screen readers.
 3. **Keys.** ArrowRight and ArrowLeft do nothing in a vertical list, and there's no hook to open a submenu.
 4. **Focus.** Each modal has its own focus trap, and the traps don't coordinate when a submenu closes.
-5. **Collision.** `Popover` doesn't flip, so a submenu near the edge of the screen is clipped.
+5. **Collision.** `Popover` doesn't flip, so the edge of the screen clips a submenu that opens near it.
 6. **State.** Each `MenuList` keeps its own keyboard state, and nested lists share none of it.
 
-Fixing this in place means rewriting `Menu`, `MenuList`, `MenuItem`, `Popover`, `Modal`, `ModalManager`, and `FocusTrap`.
-It also means replacing two models that `Dialog` and every `Popover` depend on: backdrop dismissal and per-modal focus traps.
-Three attempts along those lines were abandoned ([#14700](https://github.com/mui/material-ui/pull/14700), [#20591](https://github.com/mui/material-ui/pull/20591), [#37570](https://github.com/mui/material-ui/pull/37570)).
+A fix in place means a rewrite of `Menu`, `MenuList`, `MenuItem`, `Popover`, `Modal`, `ModalManager`, and `FocusTrap`.
+It also replaces two models that `Dialog` and every `Popover` depend on: backdrop dismissal and per-modal focus traps.
+Three attempts along those lines closed without a merge ([#14700](https://github.com/mui/material-ui/pull/14700), [#20591](https://github.com/mui/material-ui/pull/20591), [#37570](https://github.com/mui/material-ui/pull/37570)).
 
 Menu v2 uses [Base UI](https://base-ui.com/react/components/menu) for this behavior.
-It is included in `@mui/material`; no separate installation or import is needed.
-Apps that don't import Menu v2 don't bundle Base UI.
+To learn how `@mui/material` includes Base UI, see [Why a new menu component](/material-ui/react-menu2/#why-a-new-menu-component).
 
 ## How to upgrade
 
 :::warning
-Menu v2 uses a different API approach: build each menu only from Menu v2 parts.
-Do not put classic Menu and List components, such as `@mui/material/MenuItem`, `MenuList`, `Divider`, and `ListSubheader`, inside a Menu v2 menu:
-
-- A classic `MenuItem` inside `MenuPopup` throws an error, also when you pass it to `render`.
-- Menu v2 does not register other interactive components, such as `ListItemButton`, as items.
-  Arrow keys and typeahead skip them, and a click on them does not close the menu.
-- `Divider` and `ListSubheader` do not get the menu spacing or the group label relationship.
-
+Build each menu only from [Menu v2 parts](/material-ui/react-menu2/#introduction).
+Classic Menu and List components, such as `@mui/material/MenuItem`, `Divider`, and `ListSubheader`, don't work as menu parts: a classic `MenuItem` throws an error.
 To use another component, such as a router link, pass it to the `render` prop of a part.
-Menu v2 items also throw an error inside the classic `Menu`.
 :::
 
 ### Static menu lists
@@ -66,12 +55,12 @@ Menu v2 has no standalone list component.
 
 To change a static list into a popup, put `MenuTrigger` and `MenuPopup` inside `Menu`.
 `MenuPopup` replaces the `Paper` and `MenuList` wrapper.
-Then migrate the items as described in [Update the items](#6-update-the-items).
-Omitting `MenuTrigger` does not make Menu v2 a static list; `MenuPopup` still renders a positioned popup in a portal.
+Then migrate the items, as [Update the items](#6-update-the-items) describes.
+Without `MenuTrigger`, Menu v2 is still a popup: `MenuPopup` always renders a positioned popup in a portal.
 
 ### Context menus
 
-Menu v2 doesn't support context menus; keep using the [classic Menu demo](/material-ui/react-menu/#context-menu).
+Menu v2 doesn't support context menus; for them, keep the classic Menu, as in its [context menu demo](/material-ui/react-menu/#context-menu).
 
 ### 1. Update the imports
 
@@ -87,8 +76,7 @@ Each part is the default export of its own subpath:
 ```
 
 Other parts follow the `@mui/material/Unstable_Menu2<Part>` pattern, such as `Unstable_Menu2Separator`.
-The examples omit `2` from local names, but not from import paths.
-In the Menu v2 code, `MenuItem` is `Unstable_Menu2Item`, not `@mui/material/MenuItem`.
+The examples use [local names](/material-ui/react-menu2/#introduction) without `2`: `MenuItem` is `Unstable_Menu2Item`, not `@mui/material/MenuItem`.
 
 ### 2. Replace the anchor state with a trigger
 
@@ -132,8 +120,8 @@ const open = Boolean(anchorEl);
 </Menu>
 ```
 
-Selecting a `MenuItem` closes the menu by default, so its `onClick={handleClose}` is no longer necessary.
-Set `closeOnClick={false}` on a `MenuItem` to prevent that item press from closing the menu.
+A press on a `MenuItem` closes the menu by default, so its `onClick={handleClose}` is no longer necessary.
+For the `closeOnClick` defaults, see [Basic menu](/material-ui/react-menu2/#basic-menu).
 
 Pass your component to the required `render` prop of `MenuTrigger` to add the trigger behavior:
 
@@ -147,11 +135,12 @@ Pass your component to the required `render` prop of `MenuTrigger` to add the tr
 />
 ```
 
-- Forward props and ref from a wrapper component to the element it renders, the same as with `Tooltip`.
-  Otherwise, the menu doesn't open.
+- A wrapper component must forward props and ref to its element, the same as with `Tooltip`, or the menu doesn't open.
 - Set `nativeButton={false}` on `MenuTrigger` when the element doesn't render a native `<button>`.
 - Use `MenuSubmenuTrigger` to open a submenu, not a button.
   See [Submenu](/material-ui/react-menu2/#submenu).
+
+For the other trigger props and styles, see [Trigger](/material-ui/react-menu2/#trigger).
 
 To control the open state, keep `MenuTrigger` and pass `open` and `onOpenChange` to `Menu`.
 See [Controlled menu](/material-ui/react-menu2/#controlled-menu).
@@ -169,7 +158,7 @@ See [Without a trigger](/material-ui/react-menu2/#without-a-trigger).
 
 - Use `defaultOpen` for an uncontrolled menu.
 - `onClose(event, reason)` becomes `onOpenChange(open, eventDetails)`.
-  It fires for opening and closing.
+  It fires when the menu opens and when it closes.
   Call `eventDetails.cancel()` to prevent the change.
 
 Update any checks of the close reason:
@@ -181,22 +170,11 @@ Update any checks of the close reason:
 | `tabKeyDown`                                           | `focus-out`                   |
 | No reason; an item's `onClick` handler closed the menu | `item-press`                  |
 
-The `trigger-press` reason reports an open, and on a menu with `modal={false}` also a close.
-On a modal menu, the internal click layer covers the trigger.
-A second trigger click then closes the menu with `outside-press`, like the `backdropClick` reason of Menu.
-Check the `open` argument and both reasons before you run close-only logic:
-
-```js
-function handleOpenChange(open, eventDetails) {
-  const { reason } = eventDetails;
-  if (!open && (reason === 'trigger-press' || reason === 'outside-press')) {
-    saveDraft();
-  }
-}
-```
-
 Tab, Shift+Tab, and other focus changes can report `focus-out`.
 For Tab, `eventDetails.event` is a native `FocusEvent`; for Shift+Tab, it is a native `KeyboardEvent`.
+
+A trigger click that opens the menu reports `trigger-press`.
+On a modal menu, a second trigger click reports `outside-press`, like `backdropClick` in Menu; see [Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open).
 
 ### 4. Update the positioning props
 
@@ -211,24 +189,20 @@ For Tab, `eventDetails.event` is a native `FocusEvent`; for Shift+Tab, it is a n
 +<MenuPopup side="top" align="end">
 ```
 
-`MenuPopup` uses the `MenuTrigger` element as its anchor.
-Pass `anchor` to position the menu against another element, or when you omit `MenuTrigger`.
-
 - `anchorEl` becomes `anchor`.
   It also accepts refs and virtual elements.
+  Without `anchor`, `MenuPopup` uses the `MenuTrigger` element; see [Positioned menu](/material-ui/react-menu2/#positioned-menu).
 - `anchorOrigin` and `transformOrigin` become `side`, `align`, `sideOffset`, and `alignOffset`.
   The defaults are `side="bottom"` and `align="start"`.
 - `anchorReference="anchorPosition"` with `anchorPosition` becomes `anchor={virtualElement}`.
   Give the virtual element the position that you want.
   For context menus, see [Context menus](#context-menus).
 - `anchorReference="none"` has no direct equivalent.
-  Omitting `anchor` uses the trigger.
   Pass a virtual `anchor` at the position that you want.
 - `marginThreshold` (default 16) becomes `collisionPadding` on `MenuPopup` (default 5).
-- `action.updatePosition()` is removed, because the position updates automatically.
+- `action.updatePosition()` has no equivalent, because the position updates automatically.
   Use `disableAnchorTracking` to stop tracking layout shifts.
-  `actionsRef` provides `close()` and `unmount()`.
-- `PopoverClasses` is removed, because Menu v2 doesn't use `Popover`.
+  `actionsRef` on `Menu` provides `close()` and `unmount()`.
 - `collisionBoundary`, `sticky`, `collisionAvoidance`, and `positionMethod` are new props.
 
 Common origin pairs map to these values in left-to-right text:
@@ -302,46 +276,41 @@ Use the anchor height to move Menu v2 up by the same distance:
 
 This matches the resting position in left-to-right text, not the animation origin.
 Use `align="end"` in right-to-left text to keep physical left alignment.
-Collision handling can still move the popup near viewport edges.
+Collision avoidance can still move the popup near the viewport edges.
 
 ### 5. Check the transition
 
 Move the transition props to `MenuPopup`.
-They keep their names and defaults, except the `onEntered` and `onExited` callbacks:
+They keep their names and defaults, such as the `Grow` transition and `transitionDuration="auto"`, except these props:
 
 - `slotProps.transition.onEntered` and `onExited` become `onOpenChangeComplete(open)` on `Menu`.
   It fires after the animation, with `true` after the menu opens and `false` after it closes.
-- `slotProps.transition` no longer sets `in`, `appear`, `mountOnEnter`, `unmountOnExit`, or the unmount.
-  Base UI controls them.
+- `onTransitionExited` becomes `onOpenChangeComplete(false)`.
+- `onTransitionEnter` becomes a start callback of the transition, such as `slotProps.transition.onEnter`.
+- `closeAfterTransition` has no equivalent: a modal Menu v2 releases the scroll lock when the menu starts to close.
+- `slotProps.transition` no longer sets `in`, `appear`, `mountOnEnter`, or `unmountOnExit`, because Base UI controls them.
 
-`slots.transition` still defaults to `Grow`, and `transitionDuration` still defaults to `'auto'`, so the duration depends on the menu height.
-Set `slots.transition` to `null` to animate with CSS.
-The menu surface then has the `data-starting-style` and `data-ending-style` attributes.
-See [Transitions](/material-ui/react-menu2/#transitions).
+To animate with CSS, set `slots.transition` to `null` and use the `data-starting-style` and `data-ending-style` attributes; see [Transitions](/material-ui/react-menu2/#transitions).
 
 ### 6. Update the items
 
-Replace each classic component in the menu with a Menu v2 part or prop.
-Separators, groups, links, and checked items become dedicated parts:
+Replace each classic component in the menu with a Menu v2 part or prop:
 
-- `<Divider />` between items becomes `MenuSeparator`, which controls its own margins.
-  Items do not add margins to a plain `Divider`.
-- `ListSubheader` becomes `MenuGroup` with `MenuGroupLabel`, which adds the correct ARIA relationship.
+- `<Divider />` between items becomes `MenuSeparator`.
+- `ListSubheader` becomes `MenuGroup` with `MenuGroupLabel`, which adds `aria-labelledby`.
+  This also applies to the `subheader` prop of `MenuList`.
+  The label isn't sticky, so remove `disableSticky`.
 - Items with `href`, `LinkComponent`, or `component="a"` become `MenuLinkItem`, which renders a real `<a role="menuitem">`.
-  For a router link, use `render={<RouterLink to="/profile" />}` and forward props, ref, and children to an anchor.
+  For a router link, use `render={<RouterLink to="/profile" />}`; see [Link items](/material-ui/react-menu2/#link-items).
 - Items with `role="menuitemcheckbox"` become `MenuCheckboxItem`.
-  Its `checked` or `defaultChecked` prop replaces `selected`, and it reports the new state through `onCheckedChange(checked, eventDetails)`.
+  Its `checked` or `defaultChecked` prop replaces `selected`.
 - Items with `role="menuitemradio"` become `MenuRadioItem` inside a `MenuRadioGroup`.
   Give each item a `value`, and set the current value with `value` or `defaultValue` on the group.
-  The group reports the new value through `onValueChange(value, eventDetails)`.
 
-In both callbacks, `eventDetails.event` is a native event, not a React synthetic event.
-Its target can be a descendant of the item.
+For the `onCheckedChange` and `onValueChange` callbacks, see [Checkbox and radio items](/material-ui/react-menu2/#checkbox-and-radio-items).
+For the label and separator props, see [Labels and separators](/material-ui/react-menu2/#labels-and-separators).
 
-`MenuCheckboxItem`, `MenuRadioItem`, and `MenuLinkItem` keep the menu open by default.
-Set `closeOnClick` on these items to close the menu after selection.
-
-All item parts, groups, labels, separators, and popups use optional `render` instead of `component`.
+All item parts, groups, labels, separators, and popups take an optional `render` prop instead of `component`.
 Put custom component props on the supplied element:
 
 ```diff
@@ -349,50 +318,27 @@ Put custom component props on the supplied element:
 +<MenuItem render={<li />}>File</MenuItem>
 ```
 
-These parts share three customization options:
-
-- `render` changes the element or composes another component while keeping Material styles, theme overrides, and item ripple.
-- `slotProps.root` supplies root attributes, a ref, and `sx`.
-  Its callback receives the props and the live state; on popups, it receives only the props. The render function receives the Base UI state, as in Base UI.
-- `slots.root` replaces the styled root and takes precedence over `render`.
-  Utility classes and Base UI props remain, but Material styles, theme overrides, ripple, and `sx` processing are not added automatically.
-
-Forward props, ref, and children to preserve behavior, label associations, and any indicators or ripple.
-Root attributes can also go on the component or its render element.
-See [Item customization](/material-ui/react-menu2/#item) and [Group customization](/material-ui/react-menu2/#groups).
-
-Checkbox and radio items keep their `indicator` slot, `icon`, and `checkedIcon` props.
-`MenuSubmenuTrigger` keeps its `indicator` slot and accepts `slots={{ indicator: null }}` to omit it.
-
-Set label and separator visual props on the corresponding component, and use `sx` for other styles:
-
-- `MenuGroupLabel` accepts `color`, `disableGutters`, and `inset`.
-  Default labels are non-sticky; there is no `disableSticky` prop.
-- `MenuSeparator` accepts Divider visual props, such as `variant="inset"`.
-
-These visual props apply only to the default root, including with `render`.
-Provide appearance in a replacement `slots.root` component.
-The separator `orientation` still controls semantics with either root.
-See [Label and separator customization](/material-ui/react-menu2/#labels-and-separators).
+No part or slot takes `component`.
+To customize the parts, see [Render and root slots](/material-ui/react-menu2/#render-and-root-slots), [Item](/material-ui/react-menu2/#item), and [Groups](/material-ui/react-menu2/#groups).
 
 These item props work as before:
 
 - `disableGutters` and `divider` are unchanged.
 - `disabled` is unchanged on supported item parts, but disabled items now stay focusable.
   See [Behavior changes](#behavior-changes).
-  `MenuLinkItem` does not support this prop.
+  `MenuLinkItem` doesn't support this prop; see [Link items](/material-ui/react-menu2/#link-items).
 - `disableRipple` still controls ripple on the default `ButtonBase` root.
+  When you don't set it, the `MuiButtonBase` theme defaults apply.
 
 These `MenuList` props move or change:
 
 - `MenuList.disableListWrap` becomes `loopFocus` on `Menu` (default `true`), with the value inverted.
-- To replace `MenuList.disablePadding`, set `sx={{ '--Menu2-listPadding': '0px' }}` on `MenuPopup`.
-  The `list` slot is a plain `div`, so it has no `disablePadding` prop.
+- To replace `MenuList.disablePadding`, set `sx={{ '--Menu2-listPadding': '0px' }}` on `MenuPopup`; see [Max height menu](/material-ui/react-menu2/#max-height-menu).
 - `slotProps.list.component` becomes `slotProps.list.render`, for example `render: <section />`.
 - Naming attributes on `slotProps.list` move to `MenuPopup`.
   See [Move popup props to MenuPopup](#8-move-popup-props-to-menupopup).
 
-Removed item and `MenuList` props, such as `selected`, are listed in [Check the removed props](#9-check-the-removed-props).
+[Check the removed props](#9-check-the-removed-props) lists the removed item and `MenuList` props, such as `selected`.
 
 Move icons and shortcut hints to the item props:
 
@@ -412,11 +358,11 @@ Move icons and shortcut hints to the item props:
 ```
 
 `<ListItemText inset>` becomes `inset` on the item.
-Do not keep `ListItemIcon` and `ListItemText` as item children.
+Don't keep `ListItemIcon` and `ListItemText` as item children.
 They keep their List styles: `ListItemText` adds vertical margins, and `ListItemText inset` adds a 56px left padding.
 
 For a radio item with an existing icon, pass it to `icon` instead of `startAdornment` to keep a single leading column.
-Use a distinct `checkedIcon` so the current choice is visible without relying on color:
+Use a distinct `checkedIcon`, so that color isn't the only cue for the current choice:
 
 ```jsx
 <MenuRadioGroup defaultValue="list">
@@ -432,7 +378,7 @@ Use a distinct `checkedIcon` so the current choice is visible without relying on
 ### 7. Update the theme keys
 
 Copy menu styles from `MuiMenu` to `MuiMenu2Popup`, and item styles from `MuiMenuItem` to `MuiMenu2Item`.
-Keep the `MuiMenu` and `MuiMenuItem` keys while the app uses `Select`, `TablePagination`, or a classic `Menu`.
+Keep the `MuiMenu` and `MuiMenuItem` keys while the app uses `Select`, `TablePagination`, or a classic `Menu`, because `Select` and `TablePagination` still render the classic Menu.
 The `paper` slot is now the `root` slot:
 
 ```diff
@@ -465,38 +411,24 @@ The CSS classes use the same component names as the theme keys:
 For example, use `& .MuiMenu2Popup-list` for Menu v2 where you use `& .MuiMenu-list` for the classic Menu.
 The `menu2PopupClasses` and `menu2SubmenuPopupClasses` exports provide these class names from `@mui/material/Unstable_Menu2Popup` and `@mui/material/Unstable_Menu2SubmenuPopup`.
 
-The Menu v2 list is a plain `div`, so `MuiList` theme styles and default props do not apply to it.
-To keep these styles on the menu list, copy them to `styleOverrides.list` on `MuiMenu2Popup`.
-To replace a global `disablePadding` default, set `'--Menu2-listPadding': '0px'` on `MuiMenu2Popup.styleOverrides.root`.
-In the same way, `MuiListItemIcon` theme styles and default props do not apply to the start adornments and the checkbox and radio indicators.
-The `.MuiListItemIcon-root` selectors also do not match them, for example in item styles that you copy from `MuiMenuItem`.
-Copy these styles to `styleOverrides.startAdornment` on `MuiMenu2Item`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
-`MuiListSubheader` theme styles and default props also do not apply to the group labels.
-The `.MuiListSubheader-*` selectors do not match them; use `.MuiMenu2GroupLabel-root` instead.
-Copy the theme styles to `styleOverrides.root` on `MuiMenu2GroupLabel`, and the `color`, `disableGutters`, and `inset` defaults to its `defaultProps`.
-The group label has no state classes, so use `variants` with the matching props for state styles.
-For example, use `props: { inset: true }` for the `inset` style key, `props: { disableGutters: false }` for `gutters`, and `props: { color: 'primary' }` for `colorPrimary`.
+Menu v2 renders no List components.
+The popup list, the start adornments, the indicators, and the group labels are plain styled elements.
+`MuiList`, `MuiListItemIcon`, and `MuiListSubheader` theme styles, default props, and class selectors don't apply to them, so copy these styles:
 
-Menu v2 has separate theme keys for behavior and presentation:
+- `MuiList` styles go to `MuiMenu2Popup.styleOverrides.list`.
+  To replace a global `disablePadding` default, set `'--Menu2-listPadding': '0px'` in `MuiMenu2Popup.styleOverrides.root`.
+- `MuiListItemIcon` styles go to `MuiMenu2Item.styleOverrides.startAdornment`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
+  Also move the styles of `.MuiListItemIcon-root` selectors in the item styles that you copy from `MuiMenuItem`.
+- `MuiListSubheader` styles go to `MuiMenu2GroupLabel.styleOverrides.root`, and the `color`, `disableGutters`, and `inset` defaults go to `MuiMenu2GroupLabel.defaultProps`.
+  Replace the `.MuiListSubheader-*` selectors with `.MuiMenu2GroupLabel-root`.
+  The group label has no state classes, so use `variants` with the matching props for state styles.
+  For example, use `props: { inset: true }` for the `inset` style key, `props: { disableGutters: false }` for `gutters`, and `props: { color: 'primary' }` for `colorPrimary`.
 
-- `MuiMenu2` and `MuiMenu2Submenu` support `defaultProps` only.
-  `Menu` and `MenuSubmenu` render no DOM element, so they have no ref, `sx`, or slots.
-- `MuiMenu2Popup` and `MuiMenu2SubmenuPopup` style the popups.
-  `MuiMenu2Popup` styles also apply to the matching submenu popup slots.
-- Each item part has its own key, such as `MuiMenu2Item`.
-  `MuiMenu2Item` styles apply to the default styled item roots.
-- `MuiMenu2Trigger` supports `defaultProps` only, such as `openOnHover`.
-  The trigger element keeps its own styles.
-  Theme its component, or style the `.MuiMenu2Trigger-root` class.
-
-Component-specific styles apply after shared styles, including theme variants.
-For example, `MuiMenu2CheckboxItem` overrides apply after `MuiMenu2Item` overrides.
-`defaultProps` are not shared.
-Utility classes remain specific to each part.
+Move each `MuiMenu.defaultProps` entry to the key of the part that takes the Menu v2 prop, for example `side` and `align` to `MuiMenu2Popup`, and `modal` to `MuiMenu2`.
+For the other `MuiMenu2*` keys and the order of the shared styles, see [Shared theme styles](/material-ui/react-menu2/#shared-theme-styles).
 
 Copy item `variants` from `MuiMenuItem` to `MuiMenu2Item` with the `styleOverrides`.
-Variants that match `selected` no longer apply, because Menu v2 items don't have that prop.
-Match on `checked` under `MuiMenu2CheckboxItem` or `MuiMenu2RadioItem` instead.
+Variants that match `selected` no longer apply; see [Check the removed props](#9-check-the-removed-props).
 
 `MuiMenu2Popup` variants style only the menu surface, which is the `root` slot.
 They don't style the portal that replaces `.MuiMenu-root`.
@@ -504,43 +436,46 @@ If a `MuiMenu` variant uses a `& .MuiMenu-paper` selector, move those styles to 
 
 ### 8. Move popup props to MenuPopup
 
-Props that styled or named the menu surface now go on `MenuPopup`.
-Each prop targets one element:
+Move the props and slots of the menu surface from `Menu` to `MenuPopup`.
+On `MenuPopup`, `ref`, `className`, `style`, `sx`, event handlers, and HTML attributes target the menu surface; see [Slots](/material-ui/react-menu2/#slots).
 
-- `ref`, `className`, `style`, `sx`, event handlers, and HTML attributes target the menu surface, which is the `root` slot.
-  `elevation` sets its Paper elevation, with the default 8.
-  `PaperProps.component` becomes `render` on `MenuPopup`.
-- `side`, `align`, and `slotProps.positioner` target the positioned element.
-- `slotProps.portal` sets the stacking level for the menu and its modal interaction layer.
-- `slots` and `slotProps` also customize the `list`, `backdrop`, and `transition` slots.
-  There's no `trigger` slot: put trigger props on `MenuTrigger`.
+- `slots.paper` and `slotProps.paper` become `slots.root` and `slotProps.root`, or top-level `MenuPopup` props.
+  `slotProps.paper.component` becomes `render` on `MenuPopup`.
+  `elevation` stays, with the default 8.
+- On `Menu`, `className`, `style`, `sx`, `slots.root`, and `slotProps.root` target the Modal root, `.MuiMenu-root`.
+  Move these root styles to `slotProps.portal` and `slots.portal`, not to the same props on `MenuPopup`.
+  For example, set the stacking level with `slotProps.portal.sx.zIndex`.
+- The `list`, `transition`, and `backdrop` slots keep their names, and the `positioner` slot is new.
+- `container` and `keepMounted` move to `MenuPopup`.
+  For the `container` changes, see [Portal containers](#portal-containers).
 
 :::warning
 Move menu naming attributes, such as `aria-label` and `aria-labelledby`, from `slotProps.list` to `MenuPopup` or its `slotProps.root`.
-The list is now presentational, so a name on it is not announced.
+The list is now presentational, so screen readers don't announce a name on it.
+See [Accessibility](/material-ui/react-menu2/#accessibility).
 :::
 
 ### 9. Check the removed props
 
-Delete or replace each removed prop as shown in the tables.
+Delete or replace each removed prop, as the tables show.
 A row that says only "Delete it." has no replacement.
 The initial focus props, such as `autoFocus`, have none because Menu v2 sets the [initial highlight](#the-initial-highlight) itself.
 
 **Menu**
 
-| Props to remove        | What to do instead                                                                                                                                                                                        |
-| :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autoFocus`            | Delete it.                                                                                                                                                                                                |
-| `disableAutoFocusItem` | Delete it.                                                                                                                                                                                                |
-| `variant`              | Delete it. If you used `"selectedMenu"` to show the current value, use radio items. See [The selectedMenu variant is gone](#the-selectedmenu-variant-is-gone).                                            |
-| `disableAutoFocus`     | Delete it.                                                                                                                                                                                                |
-| `disableEnforceFocus`  | Delete it.                                                                                                                                                                                                |
-| `disableRestoreFocus`  | Use `finalFocus={false}` on `MenuPopup`.                                                                                                                                                                  |
-| `disableScrollLock`    | Use `modal={false}` on `Menu`. It also keeps the rest of the document interactive.                                                                                                                        |
-| `disablePortal`        | Delete it. Menu v2 always renders in a portal. Use `container` on `MenuPopup` to choose the portal target. In a Dialog, also set `positionMethod="fixed"`. See [Portal containers](#portal-containers).   |
-| `hideBackdrop`         | Delete it. The Menu backdrop is invisible, so this prop only stopped outside clicks from closing the menu. To keep that behavior, see [Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open). |
-| `action`               | Delete it. The position updates automatically. See [Update the positioning props](#4-update-the-positioning-props).                                                                                       |
-| `PopoverClasses`       | Delete it. Menu v2 doesn't use `Popover`.                                                                                                                                                                 |
+| Props to remove        | What to do instead                                                                                                                                                                                                                                                                                                           |
+| :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoFocus`            | Delete it.                                                                                                                                                                                                                                                                                                                   |
+| `disableAutoFocusItem` | Delete it.                                                                                                                                                                                                                                                                                                                   |
+| `variant`              | Delete it. If you used `"selectedMenu"` to show the current value, use radio items. See [The selectedMenu variant is gone](#the-selectedmenu-variant-is-gone).                                                                                                                                                               |
+| `disableAutoFocus`     | Delete it.                                                                                                                                                                                                                                                                                                                   |
+| `disableEnforceFocus`  | Delete it.                                                                                                                                                                                                                                                                                                                   |
+| `disableRestoreFocus`  | Use `finalFocus={false}` on `MenuPopup`, or a ref or a function for another target. To open a Dialog from an item, see [Open a dialog](/material-ui/react-menu2/#open-a-dialog).                                                                                                                                             |
+| `disableScrollLock`    | Use `modal={false}` on `Menu`. It also keeps the rest of the document interactive. See [Backdrop](/material-ui/react-menu2/#backdrop).                                                                                                                                                                                       |
+| `disablePortal`        | Delete it. Menu v2 always renders in a portal, so the popup renders only on the client. Use `container` on `MenuPopup` to choose the portal target; see [Portal containers](#portal-containers). In a Dialog, also set `positionMethod="fixed"`; see [Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog). |
+| `hideBackdrop`         | Delete it. The Menu backdrop is invisible, so this prop only stopped outside clicks from closing the menu. To keep that behavior, see [Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open).                                                                                                                    |
+| `action`               | Delete it. The position updates automatically. See [Update the positioning props](#4-update-the-positioning-props).                                                                                                                                                                                                          |
+| `PopoverClasses`       | Delete it. Menu v2 doesn't use `Popover`.                                                                                                                                                                                                                                                                                    |
 
 **MenuList**
 
@@ -554,115 +489,55 @@ The initial focus props, such as `autoFocus`, have none because Menu v2 sets the
 
 **MenuItem**
 
-| Props to remove         | What to do instead                                                                                                                                                                                                                                                                                                                                                                             |
-| :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `autoFocus`             | Delete it.                                                                                                                                                                                                                                                                                                                                                                                     |
-| `dense`                 | Delete it. Menu v2 has no dense mode.                                                                                                                                                                                                                                                                                                                                                          |
-| `selected`              | For one current value, use `MenuRadioItem` inside a `MenuRadioGroup`. The default role changes from `menuitem` to `menuitemradio`, so screen readers announce the checked state (`aria-checked`). Radio items add a leading indicator column. Add `closeOnClick` to close the menu on selection. For independent toggles, use `MenuCheckboxItem`. See [Update the items](#6-update-the-items). |
-| `focusVisibleClassName` | Use `.Mui-focusVisible` for the keyboard focus indicator. To style the highlighted item for both keyboard and pointer navigation, see [Shared theme styles](/material-ui/react-menu2/#shared-theme-styles).                                                                                                                                                                                    |
-| `onFocusVisible`        | Delete it.                                                                                                                                                                                                                                                                                                                                                                                     |
-| `action`                | Delete it. Menu v2 items have no `action` methods, such as `focusVisible()`.                                                                                                                                                                                                                                                                                                                   |
+| Props to remove         | What to do instead                                                                                                                                                                                                                                                                                                                                                                                       |
+| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoFocus`             | Delete it.                                                                                                                                                                                                                                                                                                                                                                                               |
+| `dense`                 | Delete it. Menu v2 has no dense mode.                                                                                                                                                                                                                                                                                                                                                                    |
+| `selected`              | For one current value, use `MenuRadioItem` in a `MenuRadioGroup`. It has the `menuitemradio` role and `aria-checked`, and it adds a leading indicator column. Add `closeOnClick` to close the menu on selection. For independent toggles, use `MenuCheckboxItem`. In theme `variants`, match `checked` under `MuiMenu2CheckboxItem` or `MuiMenu2RadioItem`. See [Update the items](#6-update-the-items). |
+| `focusVisibleClassName` | Use `.Mui-focusVisible` for the keyboard focus indicator. To style the highlighted item for both keyboard and pointer navigation, see [Shared theme styles](/material-ui/react-menu2/#shared-theme-styles).                                                                                                                                                                                              |
+| `onFocusVisible`        | Delete it.                                                                                                                                                                                                                                                                                                                                                                                               |
+| `action`                | Delete it. Menu v2 items have no `action` methods, such as `focusVisible()`.                                                                                                                                                                                                                                                                                                                             |
 
 ## Behavior changes
 
 These changes are intentional and mostly bring the menu in line with the [WAI-ARIA menu pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/).
 
 - **Opened with a pointer:** Menu highlights the selected item, or the first item.
-  Menu v2 highlights nothing.
-  See [The initial highlight](#the-initial-highlight).
+  Menu v2 highlights nothing; see [The initial highlight](#the-initial-highlight).
 - **Opened with a keyboard:** Menu highlights an item.
-  Menu v2 highlights the first enabled item, and ArrowUp highlights the last enabled item.
+  Menu v2 highlights the first enabled item, or the last enabled item with ArrowUp; see [Accessibility](/material-ui/react-menu2/#accessibility).
 - **Disabled items:** Menu skips them with the keyboard by default.
-  Menu v2 keeps them focusable with arrow keys and announces them as disabled, but they cannot be activated.
+  Menu v2 keeps them focusable, and screen readers announce them as disabled; see [Accessibility](/material-ui/react-menu2/#accessibility).
 - **Sibling content:** Menu hides it from screen readers with `aria-hidden`.
   Menu v2 keeps it in the accessibility tree.
-- **Backdrop:** Menu renders one by default.
-  Menu v2 renders a visual backdrop only when you configure it.
-  A modal menu blocks outside clicks with an internal layer.
-  See [Backdrop](#backdrop).
+- **Backdrop:** Menu renders an invisible backdrop that blocks outside clicks.
+  Menu v2 renders the `backdrop` slot only when you set it, and a modal menu blocks outside clicks with an internal layer; see [Backdrop](/material-ui/react-menu2/#backdrop).
+- **Scroll lock:** Menu locks the scroll of its `container`, the document body by default.
+  A modal Menu v2 always locks the document body, so a scrollable `container` can scroll under the open menu; see [Backdrop](/material-ui/react-menu2/#backdrop).
 - **Tab while open:** Menu closes, and focus returns to the trigger.
-  With `MenuTrigger`, Tab closes Menu v2 and moves focus to the next element. Shift+Tab closes it and returns focus to the trigger.
-  [Without a trigger](/material-ui/react-menu2/#without-a-trigger), Tab can move focus out of the menu without closing it.
+  With `MenuTrigger`, Menu v2 closes, and focus moves to the next element; see [Accessibility](/material-ui/react-menu2/#accessibility).
 - **Submenus:** Menu doesn't support them.
-  Menu v2 opens them on mouse hover after 100 ms, touch tap, or keyboard activation.
+  Menu v2 opens them on mouse hover after 100 ms, on a touch tap, or with the keyboard.
+  A mouse click doesn't skip the hover delay; see [Submenu](/material-ui/react-menu2/#submenu).
+- **Focus guards:** While a menu or submenu is open, Base UI renders hidden elements next to its trigger.
+  CSS sibling selectors near the trigger can match them; see [Trigger](/material-ui/react-menu2/#trigger).
+- **Height:** Menu limits its height to the viewport height minus 96px.
+  Menu v2 also limits it to the space at the anchor; see [Max height menu](/material-ui/react-menu2/#max-height-menu).
 
 Escape still closes the menu, and the default placement is still below the trigger, aligned to the start.
-
-A mouse click on a submenu trigger does not bypass the hover delay.
-Set `openOnHover={false}` on `MenuSubmenuTrigger` to disable hover opening and open with a mouse click instead.
-Touch taps and keyboard activation remain available.
-See [Submenu](/material-ui/react-menu2/#submenu).
-
-### Backdrop
-
-A modal menu renders a transparent internal layer that blocks outside clicks.
-It is absent when the menu opens on hover or has `modal={false}`.
-The `backdrop` slot on `MenuPopup` is a visual layer only, and it lets clicks through.
-Set `slots.backdrop` or `slotProps.backdrop` to render it, for example to dim the page.
-`slots={{ backdrop: null }}` removes only the visual layer.
-To let outside clicks reach the page, set `modal={false}`.
-
-### Scroll locking
-
-`modal` defaults to `true`, which locks page scrolling, also for touch input.
-Menus opened by hover are non-modal.
-
-### Retained menus in dialogs
-
-A `MenuPopup` with `keepMounted` inside a kept-mounted Material UI Dialog can remain under `aria-hidden="true"` with the default portal container.
-The visible menu can then be hidden from assistive technology.
-
-:::warning
-Leave `keepMounted` disabled on `MenuPopup` inside a kept-mounted Dialog.
-:::
-
-To keep `keepMounted`, pass a `container` inside the Dialog.
-Then set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup`.
-See [Portal containers](#portal-containers).
 
 ### Portal containers
 
 `container` on `MenuPopup` accepts an element or a ref, but not a function.
 Replace `container={() => element}` with `container={element}`.
 
-With `defaultOpen` or `keepMounted`, `MenuPopup` can read a `container` ref before its element is attached.
-The menu then renders in `document.body` instead of the container.
-Keep the container element in state with a callback ref, and pass that element to `container`.
-While the value is `null`, the portal waits.
-
-```jsx
-const [container, setContainer] = React.useState(null);
-
-<div ref={setContainer}>
-  <Menu defaultOpen>
-    <MenuTrigger render={<Button>Options</Button>} />
-    <MenuPopup container={container}>
-      <MenuItem>Profile</MenuItem>
-    </MenuPopup>
-  </Menu>
-</div>;
-```
-
-A `container` inside a positioned element that clips its overflow, such as the Dialog paper, also clips the menu.
-The menu then shrinks to the space that is left in that element.
-Submenus render in the same container, so they clip too.
-Set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup` to let the menus extend past that element:
-
-```jsx
-<MenuPopup container={container} positionMethod="fixed">
-  <MenuItem>Profile</MenuItem>
-  <MenuSubmenu>
-    <MenuSubmenuTrigger>More</MenuSubmenuTrigger>
-    <MenuSubmenuPopup positionMethod="fixed">
-      <MenuItem>Settings</MenuItem>
-    </MenuSubmenuPopup>
-  </MenuSubmenu>
-</MenuPopup>
-```
+Unlike Menu, whose Modal root uses `position: fixed`, Menu v2 can clip when the `container` is inside an element that clips its overflow, such as the Dialog paper.
+In a kept-mounted Dialog, a menu with `keepMounted` and the default portal container can also stay hidden from assistive technology.
+See [Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog) for both cases.
 
 ### The initial highlight
 
-When users open a menu with a pointer, Menu v2 highlights nothing, so pressing Enter can't activate an item they didn't choose.
+When users open a menu with a pointer, Menu v2 highlights nothing, so Enter can't activate an item that they didn't choose.
 Native desktop menus behave this way.
 
 This is a deliberate deviation from the ARIA Authoring Practices Guide (APG), which says that focus moves to an item when the menu opens, with no exception for pointer opens.
@@ -672,22 +547,8 @@ See the [Base UI discussion on initial focus](https://github.com/mui/base-ui/is
 ### The selectedMenu variant is gone
 
 `variant="selectedMenu"` selected which item took focus when the menu opened.
-`variant="menu"` focused the first item and, after a pointer open, hid its focus ring when another item was selected.
+`variant="menu"` focused the first item and, after a pointer open, hid its focus ring when another item had `selected`.
 The new foundation can't express either behavior.
 
 Radio items are the closest replacement, because they show the current value.
 They don't control the initial highlight: Enter, Space, and ArrowDown highlight the first enabled item, even if another item is checked.
-
-### Styling around triggers
-
-While a menu or submenu is open, Base UI renders hidden `span` elements next to its trigger to manage tab order and accessibility.
-The focus guards among them have a `data-base-ui-focus-guard` attribute.
-
-:::warning
-Sibling selectors in CSS (`+`, `~`, `:last-child`) near a trigger can match these hidden elements.
-Style each part directly instead.
-:::
-
-### Menu height
-
-Menu v2 keeps the classic height limit of the viewport minus 96px and also limits its height to the space available at the anchor.

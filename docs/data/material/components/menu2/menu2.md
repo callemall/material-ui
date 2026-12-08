@@ -40,39 +40,42 @@ The examples use local names such as `Menu` and `MenuItem`.
 The import paths, theme keys, and CSS classes keep their `Menu2` names.
 
 Build each menu only from these parts.
-Do not put classic Menu and List components, such as `@mui/material/MenuItem`, `Divider`, and `ListSubheader`, inside a Menu v2 menu.
-A classic `MenuItem` throws an error, also when you pass it to `render`.
+Do not put classic Menu and List components, such as `@mui/material/MenuItem`, `Divider`, and `ListSubheader`, inside a Menu v2 menu:
+
+- A classic `MenuItem` inside `MenuPopup` throws an error, also when you pass it to `render`. Menu v2 items also throw an error inside the classic Menu.
+- Base UI doesn't register other components, such as `ListItemButton`, as items. Arrow keys and typeahead skip them, and a click on them doesn't close the menu.
+- `Divider`, `ListSubheader`, `ListItemIcon`, and `ListItemText` keep their own styles and get no menu spacing or label relationship. Use `MenuSeparator`, `MenuGroup`, `MenuGroupLabel`, `startAdornment`, `endAdornment`, and `inset` instead.
+
 To use another component, such as a router link, pass it to the `render` prop of a part.
 See [Render and root slots](#render-and-root-slots).
 
 ## Why a new menu component
 
-Submenus are [one of the most requested Menu features since 2018](https://github.com/mui/material-ui/issues/11723), but the current modal-based Menu can't support them.
-Menu v2 uses [Base UI](https://base-ui.com/react/components/menu) to provide more menu building blocks and improve keyboard and screen reader support:
+The current Menu uses Popover and Modal, which can't coordinate nested menus.
+See [why Menu v2 is a new component](/material-ui/migration/upgrade-to-menu-v2/#why-its-a-new-component) and [what Menu v2 adds](/material-ui/migration/upgrade-to-menu-v2/#why-you-should-upgrade).
 
-- **Nested menus** coordinate focus and keyboard navigation. Positioning follows the anchor and flips to avoid collisions.
-- **Checkbox and radio items**, labeled groups, and link items provide built-in roles and ARIA attributes.
-- **Disabled items stay focusable**, and content outside the menu remains available to screen readers.
-- **The trigger component** handles the anchor, ARIA attributes, and keyboard opening.
+[Base UI](https://base-ui.com/react/components/menu) supplies the behavior, and Material UI supplies the styles and theming.
+`@mui/material` includes Base UI, so you don't install or import it separately.
+Apps that don't import Menu v2 don't bundle it.
 
-Material UI supplies the styles and theming.
-Base UI is included in `@mui/material`; no extra installation is needed, and apps that don't import Menu v2 don't bundle it.
-
-See [Upgrade to Menu v2](/material-ui/migration/upgrade-to-menu-v2/) for the architecture, prop mappings, and behavior changes.
+See [Upgrade to Menu v2](/material-ui/migration/upgrade-to-menu-v2/) for the prop mappings and behavior changes.
 
 ## Basic menu
 
 Put `MenuTrigger` and `MenuPopup` inside `Menu`.
-Pass the trigger element to the required `render` prop, and put the items inside `MenuPopup`.
+Pass the trigger element to the required `render` prop of `MenuTrigger`; see [Trigger](#trigger).
+Put the items inside `MenuPopup`.
 
 {{"component": "file://./demos/basic/index.ts"}}
 
 Selecting a `MenuItem` closes the menu by default.
-Set `closeOnClick={false}` to prevent that item press from closing the menu.
-Checkbox, radio, and link items stay open by default; set `closeOnClick` to close after selection.
+Set `closeOnClick={false}` on the item to keep the menu open.
+Checkbox, radio, and link items keep the menu open by default.
+Set `closeOnClick` on them to close the menu after a selection.
 
 :::warning
-A custom trigger component must forward props and ref to its element, the same as [Tooltip](/material-ui/react-tooltip/), or the menu doesn't open.
+A custom trigger component must forward the props and the ref to its element, or the menu doesn't open.
+See [Render and root slots](#render-and-root-slots).
 Set `nativeButton={false}` on `MenuTrigger` when the supplied element doesn't render a native `<button>`.
 :::
 
@@ -88,9 +91,9 @@ Tooltip uses its own `id` prop for the tooltip, not the button.
 
 ## Open a dialog
 
-Render the Dialog outside the menu and open it from the `onClick` handler of a menu item.
+Render the Dialog outside the menu, and open it from the `onClick` handler of an item.
 By default, the item press closes the menu and focuses the trigger before the Dialog opens.
-When the Dialog closes, focus returns to the trigger.
+When the Dialog closes, it returns focus to the trigger.
 
 To return focus to the item instead, keep the menu open behind the Dialog.
 Set `closeOnClick={false}` on the item so that selecting it doesn't close the menu:
@@ -120,49 +123,43 @@ Set `closeOnClick={false}` on the item so that selecting it doesn't close the me
 </>
 ```
 
-In Base UI 1.9.0, React Strict Mode can still close the menu when focus enters the Dialog during development.
-In that case, the item is no longer available to receive focus. See [Base UI PR #6435](https://github.com/mui/base-ui/pull/6435) for the fix.
+Without `MenuTrigger`, or when `finalFocus` on `MenuPopup` is `false`, a ref, or a function, the Dialog saves the item as its return target.
+If the menu removes or hides the item, focus moves to the page body when the Dialog closes.
+To prevent this, set `disableRestoreFocus` on the Dialog, and focus a visible trigger in its `slotProps.transition.onExited` callback.
 
-If the menu has no `MenuTrigger`, or if `MenuPopup` sets `finalFocus` to `false`, a ref, or a function, the Dialog can save the item as its return target even when the menu closes.
-If the menu removes or hides that item, focus can move to the page body.
-In that case, set `disableRestoreFocus` on Dialog and focus a trigger or anchor that stays visible:
+### Menu inside a dialog
 
-```jsx
-<Dialog
-  open={dialogOpen}
-  onClose={() => setDialogOpen(false)}
-  disableRestoreFocus
-  slotProps={{
-    transition: {
-      onExited: () => triggerRef.current?.focus({ preventScroll: true }),
-    },
-  }}
->
-  {/* Dialog content */}
-</Dialog>
-```
+Menu v2 positions popups with `position: absolute`.
+A `container` inside a positioned element that clips its overflow, such as the Dialog paper, clips the menu and its submenus.
+To let them extend past that element, set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup`.
+
+A `MenuPopup` with `keepMounted` inside a kept-mounted Dialog can stay under `aria-hidden="true"` with the default portal container, so assistive technology ignores it.
+Leave `keepMounted` off, or pass a `container` inside the Dialog and set `positionMethod="fixed"` on each popup level.
 
 ## Submenu
 
 Nest a `MenuSubmenu` in the item list.
 Put `MenuSubmenuTrigger` and `MenuSubmenuPopup` inside it, with the items inside the popup.
-The trigger can be wrapped in another component, but regular, link, checkbox, and radio items do not open a submenu.
+Only `MenuSubmenuTrigger` opens a submenu, and you can wrap it in another component.
+Set `disabled` and `label` on `MenuSubmenuTrigger`, because `MenuSubmenu` renders no item.
 
 {{"component": "file://./demos/submenu/index.ts"}}
 
-By default, a submenu opens on mouse hover after 100 ms; a click does not bypass this delay.
-Set `openOnHover={false}` on `MenuSubmenuTrigger` to open with a mouse click instead.
+By default, a submenu opens on mouse hover after 100 ms; a click doesn't bypass this delay.
+Set `openOnHover={false}` on `MenuSubmenuTrigger` to open it with a mouse click instead, and use `delay` and `closeDelay` to change the timing.
 Touch taps, Enter, Space, and ArrowRight also open it, or ArrowLeft in right-to-left text.
-See the [trigger API](/material-ui/api/menu-2-submenu-trigger/) for hover timing and arrow customization.
-If you remove the arrow, keep another visible cue that the item opens a submenu.
-
 Submenus nest to any depth and flip when they run out of room.
+
 Escape closes the innermost submenu and returns focus to its trigger.
 Pass `closeParentOnEsc` to `MenuSubmenu` to close the whole menu.
 
+The arrow is the `indicator` slot of `MenuSubmenuTrigger`, and a `slotProps.indicator.render` function receives the trigger state.
+The default arrow points left in right-to-left text, but custom arrow content doesn't mirror.
+`slots={{ indicator: null }}` removes the arrow; then keep another visible cue that the item opens a submenu.
+
 ## Icon menu
 
-Use `startAdornment` for an icon and `endAdornment` for a shortcut hint.
+Every item part takes `startAdornment` for an icon and `endAdornment` for a shortcut hint.
 The end adornment uses the secondary text color and moves to the end of the item.
 Set `inset` on an item without a start adornment to align its label with the other labels.
 
@@ -171,19 +168,15 @@ Set `inset` on an item without a start adornment to align its label with the oth
 ## Checkbox and radio items
 
 `MenuCheckboxItem` renders `role="menuitemcheckbox"` with its own indicator.
-For a single choice in a set, put `MenuRadioItem` components in a `MenuRadioGroup`.
-Both keep the menu open by default so users can change several options.
+For a single choice in a set, put `MenuRadioItem` components with a `value` in a `MenuRadioGroup`.
+For the `closeOnClick` default, see [Basic menu](#basic-menu).
 
 {{"component": "file://./demos/checkbox-radio/index.ts"}}
 
 Read the new value from the first callback argument: `onCheckedChange(checked, eventDetails)` or `onValueChange(value, eventDetails)`.
-For an uncontrolled item or group, use `defaultChecked` or `defaultValue`.
+Use `checked` or `defaultChecked` on a checkbox item, and `value` or `defaultValue` on a radio group.
+`eventDetails.event` is a native event, not a React synthetic event, and its target can be a descendant of the item.
 To change the icons, see [Checkbox and radio indicators](#checkbox-and-radio-indicators).
-
-:::info
-Menu v2 items do not have a `selected` prop.
-Use checkbox or radio items for checked state.
-:::
 
 ## Composed menu
 
@@ -201,14 +194,13 @@ Use `MenuSeparator` between groups.
 
 ## Link items
 
-`MenuLinkItem` renders a real anchor with `role="menuitem"`, so middle-click, right-click, and keyboard activation behave like a link.
+`MenuLinkItem` renders a real `<a role="menuitem">`, so middle-click, right-click, and keyboard activation behave like a link.
 
 {{"component": "file://./demos/link-items/index.ts"}}
 
-A link item doesn't close the menu on click by default.
-Set `closeOnClick` to close it, for example with client-side routing.
-
-Use `render` for a router link that forwards props, ref, and children to an anchor:
+For a router link, pass it to `render`.
+The router link must render an anchor and forward the props, the ref, and the children to it; see [Render and root slots](#render-and-root-slots).
+Set `closeOnClick` to close the menu with client-side routing:
 
 ```jsx
 <MenuLinkItem render={<RouterLink to="/projects" />} closeOnClick>
@@ -216,16 +208,16 @@ Use `render` for a router link that forwards props, ref, and children to an anch
 </MenuLinkItem>
 ```
 
-The render function receives anchor props and the item state.
-The [render and root-slot contracts](#render-and-root-slots) also apply; a custom root must forward props, ref, and children to an anchor.
+A render function receives the anchor props and the item state.
 
 :::warning
-Unlike a classic `MenuItem` with `href`, `MenuLinkItem` does not support `disabled`.
+Unlike a classic `MenuItem` with `href`, `MenuLinkItem` doesn't support `disabled`, and it has no direct replacement.
 :::
 
 ## Positioned menu
 
-The `MenuPopup` props `side` and `align` place the menu relative to its anchor, and `sideOffset` and `alignOffset` move it.
+`MenuPopup` uses the `MenuTrigger` element as its anchor, unless you set `anchor`.
+Its `side` and `align` props place the menu relative to the anchor, and `sideOffset` and `alignOffset` move it.
 The defaults are `side="bottom"` and `align="start"`.
 
 Use the logical `inline-start` and `inline-end` sides to get the correct direction in right-to-left text.
@@ -253,14 +245,12 @@ The popup inherits these CSS variables from the positioner:
 ## Open on hover
 
 Set `openOnHover` on `MenuTrigger` to open the menu when the pointer rests on the trigger.
+Use `delay` and `closeDelay` to change the timing.
+To open all menus on hover, set `openOnHover` in `MuiMenu2Trigger.defaultProps`.
 
 {{"component": "file://./demos/hover/index.ts"}}
 
-A menu that opens on hover isn't modal, so the rest of the page stays interactive.
-
-On React 17, a `MenuTrigger` with `openOnHover` needs a unique `id` from the first render, such as a string literal.
-An `id` that an effect sets later, such as one from `unstable_useId`, does not work.
-Without such an `id`, the menu does not open on hover.
+A menu that opens on hover isn't [modal](#backdrop), so the rest of the page stays interactive.
 
 ## Controlled menu
 
@@ -271,10 +261,9 @@ Keep `MenuTrigger` to connect the button to the popup and preserve keyboard navi
 
 ### Keep the menu open
 
-`onOpenChange` receives the reason for the change in `eventDetails.reason`.
-Call `eventDetails.cancel()` to prevent a close, for example on an outside press.
-This works for controlled and uncontrolled menus.
-On a modal menu, a second trigger click also reports `outside-press`, so the example below also keeps the menu open on a trigger click.
+`onOpenChange(open, eventDetails)` reports each open and close, with the reason in `eventDetails.reason`.
+Call `eventDetails.cancel()` to prevent the change, for example a close on an outside press.
+This works for controlled and uncontrolled menus:
 
 ```jsx
 <Menu
@@ -289,27 +278,33 @@ On a modal menu, a second trigger click also reports `outside-press`, so the exa
 </Menu>
 ```
 
+On a modal menu, the internal click layer covers the trigger, so a second trigger click reports `outside-press`, not `trigger-press`.
+The example above also keeps the menu open on that click.
+In logic that runs only on close, check the `open` argument and both reasons.
+
 ### Without a trigger
 
-Use `MenuTrigger` for the button that opens the menu. It can be anywhere inside the same `Menu` in the React tree, not just next to `MenuPopup`.
-If you cannot use a trigger, pass `anchor` to `MenuPopup` to set its position, as with `anchorEl` in the classic Menu.
-In that case, connect the element to the popup yourself:
+Use `MenuTrigger` for the button that opens the menu. It can be anywhere inside the same `Menu` in the React tree, not only next to `MenuPopup`.
+If you can't use a trigger, control the open state with `open` on `Menu`.
+Pass `anchor` to `MenuPopup` to set its position, as with `anchorEl` in the classic Menu.
+Then connect the element to the popup yourself:
 
 - Add `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` to the element. Set the matching `id` on `MenuPopup`.
 - Give `MenuPopup` an accessible name with `aria-label` or `aria-labelledby`.
-- Pass `finalFocus` to `MenuPopup` to return focus to the element when the menu closes. Otherwise, focus can move to an unrelated element. `finalFocus` does not move focus from an element outside the menu, for example from a field in a Dialog that an item opens.
+- Pass `finalFocus` to `MenuPopup` to return focus to the element when the menu closes. Otherwise, focus can move to an unrelated element. `finalFocus` doesn't move focus from an element outside the menu, for example from a field in a Dialog that an item opens.
 
 If the external button only uses `onClick` to open the menu, Enter focuses the menu container, not the first item.
-ArrowDown and ArrowUp do not open the menu.
+ArrowDown and ArrowUp don't open the menu.
 Without `MenuTrigger`, pressing Tab can move focus out of the menu without closing it.
-`finalFocus` does not change this behavior: it only controls where focus goes when the menu closes.
+`finalFocus` doesn't change this behavior: it only controls where focus goes when the menu closes.
 
 ## Max height menu
 
-The menu limits its height to the viewport and to the space available at the anchor, and scrolls its content.
-To set a smaller limit with the `sx` prop on `MenuPopup`, use `min(320px, var(--available-height))` to keep it within short screens.
+The menu height is the smaller of the viewport height minus 96px and the space available at the anchor (`--available-height`), and its content scrolls.
+For a smaller limit, use `min(320px, var(--available-height))` in the `sx` prop of `MenuPopup`, so the menu stays within short screens.
 
-Set the `--Menu2-listPadding` CSS variable on `MenuPopup` to change the padding above and below the items. The default is 8px.
+The `--Menu2-listPadding` CSS variable on `MenuPopup` sets the padding above and below the items, and the scroll inset. The default is 8px.
+Set it to `0px` to remove the padding, as `disablePadding` does on `MenuList`.
 Press End, then Home in this example. The 16px padding stays visible at both ends.
 
 {{"component": "file://./demos/long/index.ts"}}
@@ -321,12 +316,19 @@ See the [theme components](/material-ui/customization/theme-components/) guide f
 
 ### Slots
 
-`Menu` and `MenuSubmenu` render no element and have no slots, DOM ref, or `sx` prop.
-On `MenuPopup` and `MenuSubmenuPopup`, `ref`, `className`, `style`, `sx`, event handlers, and HTML attributes target the menu surface, which is the `root` slot.
-Use `slotProps.positioner` for the positioned element and `slotProps.portal` for the stacking layer.
-Set positioning props such as `side` and `align` on the popup.
+`Menu` and `MenuSubmenu` own the state and behavior and render no element, so they have no slots, DOM ref, or `sx` prop.
 
-The portal carries `theme.zIndex.modal` and keeps the menu and its modal interaction layer above other content, including Dialog.
+On `MenuPopup` and `MenuSubmenuPopup`, `ref`, `className`, `style`, `sx`, event handlers, and HTML attributes target the menu surface.
+The surface is the Paper with `role="menu"`, which is the `root` slot.
+The other popup slots are:
+
+- `positioner`: the positioned element. Set positioning props, such as `side` and `align`, on the popup.
+- `portal`: the stacking layer.
+- `list`: a presentational `div` around the items.
+- `transition`: the animation of the surface; see [Transitions](#transitions).
+- `backdrop`: an optional visual layer; see [Backdrop](#backdrop).
+
+The portal uses `theme.zIndex.modal`, so the menu, its click layer, and its backdrop stay above other content, including Dialog.
 Submenus stay within the root menu stacking context, so set `slotProps.portal.sx.zIndex` on `MenuPopup` to change the stacking level of the whole menu.
 
 :::warning
@@ -341,11 +343,10 @@ This demo wraps `MenuPopup` in `styled()` to set defaults, style the surface dir
 
 ### Trigger
 
-`MenuTrigger` merges its behavior into the element you supply through `render`.
-Style that element directly, or use a scoped state selector such as `.MuiMenu2Trigger-root.Mui-open`.
+`MenuTrigger` merges its behavior into the element that you pass to its required `render` prop.
+`render` also accepts a function that receives the props and the trigger state, `open` and `disabled`.
 Trigger props, event handlers, and the ref belong on `MenuTrigger` or the supplied element, not on `Menu`.
-The `render` prop also accepts a function with props and the trigger state as arguments.
-Spread those props, including the ref, onto the element returned by the function.
+Style that element directly, or use a scoped state selector such as `.MuiMenu2Trigger-root.Mui-open`.
 
 This example uses `open` to rotate an arrow when the menu opens.
 TypeScript infers the props and state types; no separate open state is needed.
@@ -354,10 +355,10 @@ The arrow transition follows [the reduced-motion setting](/material-ui/customiza
 {{"component": "file://./demos/trigger-state/index.ts"}}
 
 :::warning
-While a menu or submenu is open, Base UI renders hidden `span` elements next to its trigger for focus and accessibility.
-CSS sibling selectors (`+`, `~`, `:last-child`) can match these elements.
-Style each part directly instead.
-The focus guards have a `data-base-ui-focus-guard` attribute.
+While a menu or submenu is open, Base UI renders hidden `span` elements next to its trigger for tab order and accessibility.
+The focus guards among them have a `data-base-ui-focus-guard` attribute.
+Sibling and child-position selectors (`+`, `~`, `:last-child`) near a trigger can match these elements, so style each part directly.
+The focus guards use fixed positioning, so they add no flex or grid gap.
 :::
 
 ### Render and root slots
@@ -365,27 +366,42 @@ The focus guards have a `data-base-ui-focus-guard` attribute.
 Items (including submenu triggers), groups, labels, separators, and popups support two levels of replacement:
 
 - **`render`** changes the root element or composes another component while keeping Material styles, theme overrides, and `sx` processing. Items also keep their ripple.
-- **`slots.root`** replaces the entire styled root and takes precedence over `render`. It receives utility classes and Base UI behavior props, but no automatic Material styles, theme styles, ripple, or `sx` processing. Add these features in the replacement if needed.
-
-In both cases, forward the supplied props, ref, and children to the root element to preserve behavior and accessibility.
-Put item content in the item children.
-With `render`, forward `props.children` to keep the ripple and any indicator; children set on the render element can replace them.
-A root-slot replacement also receives the item content and indicator as children.
-On `MenuPopup` and `MenuSubmenuPopup`, `render` changes the menu surface. Forward `style` too, so that the transition works.
-The popup `portal`, `positioner`, `backdrop`, and `list` slots and the item `indicator` slots take `render` in their slot props, not `component`.
-It changes the slot element and keeps its styles. A replacement slot takes precedence over `render`.
+- **`slots.root`** replaces the entire styled root and takes precedence over `render`. It receives utility classes, Base UI behavior props, data attributes, and children, but no Material styles, theme styles, ripple, or `sx` processing. Add these features in the replacement if needed.
 
 Use `slotProps.root` for root attributes, a ref, and `sx`.
-Its callback receives the props and the live state.
-On `MenuPopup` and `MenuSubmenuPopup`, it receives only the props.
-The render function receives only the Base UI state of the part, as in Base UI.
-The sections below describe the state and visual options for each part.
+Root attributes can also go on the component or on the render element.
+
+The popup `portal`, `positioner`, `backdrop`, and `list` slots and the item `indicator` slots take `render` in their slot props.
+It changes the slot element and keeps the slot styles, and `slots.<slot>` takes precedence over it.
+For `aria-owns`, the menu reads the portal `id` from `slotProps.portal.id` or a render element, not from a render function.
+
+With `render` or `slots.root`, forward the supplied props, ref, and children to the root element.
+Otherwise, the behavior, the label associations, the indicators, and the item ripple break.
+The same rule applies to these elements:
+
+- The `MenuTrigger` element and the element that a trigger render function returns, as for [Tooltip](/material-ui/react-tooltip/) children. Otherwise, the menu doesn't open.
+- The popup `render` element, which is the menu surface. Also forward `style`, so that the transition works.
+- A replacement `portal`, `positioner`, `backdrop`, `list`, or `indicator` slot, including the state classes in `className`.
+- A custom link item root, which must also render an anchor.
+
+Put item content in the item children.
+With `render`, forward `props.children` to keep the ripple and the indicators; children on the render element replace them.
+A `slots.root` replacement also receives the item content and the indicator as children.
+
+A `render` function receives the props and the Base UI state of its part.
+`slotProps` callbacks and theme callbacks, such as `styleOverrides` and `variants`, receive the owner state.
+On items, the owner state contains the props and the live Base UI state, such as `highlighted`.
+On popups, it contains only the props, with the requested `side` and `align`, not the values after a collision flip.
+Material props, such as `inset`, are only in the owner state.
 
 ### Item
 
 `MenuItem` renders a styled `<div>` by default.
 A render function receives props and the Base UI item state: `highlighted` and `disabled`.
-For example, wrap the root element in a Tooltip:
+Checkbox and radio items also have `checked`, and submenu triggers have `open`.
+The `open` state becomes `false` when closing starts, also while the exit animation runs.
+
+To describe an item, wrap its root element in a Tooltip through a `render` function, and forward the props:
 
 ```jsx
 <MenuItem
@@ -399,8 +415,10 @@ For example, wrap the root element in a Tooltip:
 </MenuItem>
 ```
 
-An element such as `render={<button />}` or `slots={{ root: 'button' }}` sets `nativeButton` automatically.
-For a custom component or render function that returns a native button, set `nativeButton` explicitly.
+Disabled items get no pointer events, so a Tooltip on a disabled item opens on keyboard focus only.
+
+Items, checkbox and radio items, and submenu triggers infer `nativeButton` from a host element, such as `render={<button />}` or `slots={{ root: 'button' }}`.
+For a custom component or a render function that returns a native button, set `nativeButton`.
 
 Use the root-slot callback to style an item by state:
 
@@ -416,9 +434,7 @@ Use the root-slot callback to style an item by state:
 </MenuItem>
 ```
 
-Checkbox and radio items also expose `checked`; submenu triggers expose `open`.
-The `open` state becomes false when closing starts, even while the exit animation runs.
-Use `slots.indicator` and `slotProps.indicator` to customize the indicator separately.
+To customize the indicators, see [Checkbox and radio indicators](#checkbox-and-radio-indicators).
 
 ### Groups
 
@@ -440,8 +456,6 @@ Use `sx` for style overrides and `render` to change the element:
 </MenuGroupLabel>
 ```
 
-The default label stays non-sticky; there is no `disableSticky` prop.
-
 `MenuSeparator` uses a `Divider` rendered as a `<div>`, with menu spacing.
 Set `absolute`, `flexItem`, `textAlign`, and `variant` on `MenuSeparator` to use the corresponding Divider styles.
 The `inset` variant starts at the label column of items with a start adornment or `inset`.
@@ -460,22 +474,22 @@ The separator state contains `orientation`, which is `"horizontal"` or `"vertica
 
 ### Shared theme styles
 
-`MuiMenu2Popup.styleOverrides` also applies to matching submenu popup slots.
+`MuiMenu2Popup.styleOverrides` also applies to the matching submenu popup slots.
 `MuiMenu2Item.styleOverrides` applies to the default styled item roots, including link, checkbox, and radio items and submenu triggers.
 It also applies to their `startAdornment` and `endAdornment` slots.
 The `divider`, `gutters`, and `inset` overrides apply when the corresponding state matches.
-Use `styleOverrides.startAdornment` to change the color or the column width of the start adornment.
-The `indicator` slot of checkbox and radio items, and inset group labels and separators, use fixed offsets for the default width.
-Change these offsets too.
-Theme variants are shared too; menu variants apply only to the `root` slot.
+Theme variants are shared too; popup variants apply only to the `root` slot.
 
 Component-specific styles apply after shared styles, with `sx` last; CSS specificity still applies.
-Callbacks receive the owner state of the rendered component.
-On items, it contains the props and the live state. On popups, it contains only the props.
-Utility classes remain component-specific, and **`defaultProps` are not shared** between theme keys.
+Utility classes stay component-specific, and the theme keys **don't share `defaultProps`**.
+`MuiMenu2`, `MuiMenu2Submenu`, and `MuiMenu2Trigger` take `defaultProps` only.
 
-To change the background of the highlighted item for both keyboard and pointer navigation, target `[data-highlighted]` in the shared item root.
+Use `styleOverrides.startAdornment` to change the color or the column width of the start adornment.
+Inset group labels, inset separators, and the checkbox and radio indicators use fixed offsets for the default 36px column, so change these offsets too.
+
+To change the background of the highlighted item for both keyboard and pointer navigation, target `[data-highlighted]` in `MuiMenu2Item.styleOverrides.root`.
 This selector overrides the default focus and hover backgrounds.
+Use `.Mui-focusVisible` for the keyboard focus indicator only.
 
 ```jsx
 createTheme({
@@ -514,10 +528,8 @@ Triggers use `data-popup-open`, not `data-open`.
 On the root trigger, `data-pressed` follows the open state.
 `data-disabled` is present when you set `disabled` on `Menu` or on `MenuTrigger`.
 Disabled items can also have `data-highlighted`.
-Use `.Mui-focusVisible` to style the keyboard focus indicator.
 
 The `portal` and `list` slots and the submenu arrow have no automatic state attributes.
-Custom slots must forward the supplied props and ref.
 Internal `data-mui-*` markers are not part of this styling contract.
 
 For example, after the [Tailwind CSS v4 setup](/material-ui/integrations/tailwindcss/tailwindcss-v4/), style a checked item with a presence variant:
@@ -557,19 +569,18 @@ An `icon` or `checkedIcon` prop on an item replaces only the matching theme valu
 
 Use `slotProps.indicator` to customize the indicator container, or `slots.indicator` to replace it.
 Use `slotProps.indicator.render` to change the container element and keep its styles.
-A render function receives the Base UI indicator state.
+A render function receives the Base UI indicator state: `checked`, `disabled`, `highlighted`, and `transitionStatus`.
 If `slotProps.indicator.children` is neither `null` nor `undefined`, it replaces the icon.
-Slot callbacks receive the live checked, disabled, and highlighted state.
-A replacement must forward the supplied props and ref, including the state classes in `className`.
 
 Use `MuiMenu2CheckboxItem.styleOverrides.indicator` or `MuiMenu2RadioItem.styleOverrides.indicator` for the container, and `styleOverrides.indicatorIcon` for the icon.
-The indicator and the icon have no separate theme keys.
 The icon gets the `menu2CheckboxItemClasses.indicatorIcon` or `menu2RadioItemClasses.indicatorIcon` class, and the class from `classes.indicatorIcon`.
 
 ### Transitions
 
 `MenuPopup` uses the `Grow` transition, the same as the current Menu.
 With the default `transitionDuration="auto"`, the duration depends on the height of the menu.
+Only a transition that supports `auto`, such as `Grow`, uses this duration; other transitions use their own default.
+A `timeout` in `slotProps.transition` takes precedence over `transitionDuration`.
 Pass a different transition component to `slots.transition` on the popup, and its props to `slotProps.transition`:
 
 {{"component": "file://./demos/fade/index.ts"}}
@@ -587,7 +598,7 @@ Base UI controls mounting and can unmount the transition before its completion 
 :::
 
 Set `transitionDuration={0}` to remove the animation.
-To animate with CSS, set `slots.transition` to `null`.
+To animate with CSS, set `slots.transition` to `null`; `transitionDuration` then has no effect.
 The menu surface has `data-starting-style` for its initial style, then removes it to start the enter transition.
 It has `data-ending-style` while it leaves:
 
@@ -616,10 +627,12 @@ Without it, they unmount.
 
 ### Backdrop
 
-A modal menu renders a transparent internal layer inside the portal, behind the menu.
+`modal` on `Menu` defaults to `true`.
+A modal menu locks the page scroll and renders a transparent internal layer inside the portal, behind the menu.
 This layer blocks clicks outside the menu, so the first outside click only closes the menu.
 It has no slot, class, or theme key.
-It is absent when a menu opens on hover or has `modal={false}`, so outside clicks reach the page.
+Menus that open on hover aren't modal, and `modal={false}` removes the scroll lock and the layer, so outside clicks reach the page.
+To keep the menu open on an outside press, see [Keep the menu open](#keep-the-menu-open).
 
 The `backdrop` slot on `MenuPopup` is an optional visual layer below the internal layer.
 It renders only when you set `slots.backdrop` or `slotProps.backdrop`, on the component or in the theme `defaultProps`.
@@ -636,6 +649,9 @@ Set `slots={{ backdrop: null }}` to remove the visual backdrop, including when t
 This removes only the visual layer: a modal menu still blocks outside clicks and locks the page scroll.
 Submenus have no backdrop slot.
 
+Menu v2 uses the Modal scroll lock, so a menu and a Dialog on one page share one lock.
+It always locks the document body, also when you set `container`.
+
 ## Accessibility
 
 Menu v2 follows the [WAI-ARIA menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
@@ -644,9 +660,10 @@ It handles the trigger, the roles, the keyboard behavior, focus management, and 
 - The trigger gets `aria-haspopup`, `aria-expanded`, and `aria-controls`.
 - Opening with a pointer highlights no item. Enter, Space, and ArrowDown highlight the first enabled item; ArrowUp highlights the last enabled item.
 - Arrow keys move between items and respect right-to-left text. Home and End move to the first and the last item.
-- Typeahead moves the highlight to a matching item without filtering the list. It matches the item text, or the `label` prop if the content isn't plain text.
-- Disabled items stay focusable, and screen readers announce them as disabled.
+- Typeahead moves the highlight to a matching item at each level, without filtering the list. It matches the item text, or the `label` prop if the content isn't plain text.
+- Disabled items stay focusable with the arrow keys, and screen readers announce them as disabled. Users can't activate them.
 - Escape closes one level at a time and returns focus to the trigger of that level.
+- With `MenuTrigger`, Tab closes the menu and moves focus to the next element. Shift+Tab closes it and returns focus to the trigger. [Without a trigger](#without-a-trigger), Tab can leave the menu open.
 
 The menu takes its accessible name from the trigger.
 `aria-label` or `aria-labelledby` on `MenuPopup` or its `render` element replaces it, and an explicit `aria-labelledby` takes precedence over `aria-label`.
