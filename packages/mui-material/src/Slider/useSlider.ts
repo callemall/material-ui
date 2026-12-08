@@ -194,6 +194,13 @@ const axisProps = {
 
 export const Identity = (x: number) => x;
 
+// A thumb is the element that renders a hidden range input, so custom thumb slots still match.
+function isThumbTarget(slider: Element, target: EventTarget | null) {
+  return Array.from(slider.querySelectorAll('input[type="range"]')).some(
+    (input) => input.parentElement?.contains(target as Node | null) ?? false,
+  );
+}
+
 export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue {
   const {
     'aria-labelledby': ariaLabelledby,
@@ -734,17 +741,15 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
     const { rawValue, activeIndex, newValue } = newFingerValue;
 
-    const target = event.target as Element | null;
-    // The root receives presses in the padding beside the track. Use the unsnapped
-    // position there so the hit area ends at the thumbs even with coarse steps.
-    // A thumb's hit target can overlap that padding and should still start a thumb drag.
+    // A press strictly between the thumbs drags the range, wherever it lands: the track,
+    // a mark, or the root's padding. A press on a thumb still adjusts that end.
+    // Use the unsnapped position so the area ends at the thumbs even with coarse steps.
     if (
       draggableTrack &&
       values.length === 2 &&
-      values[0] !== values[1] &&
-      (target === slider
-        ? rawValue > values[0] && rawValue < values[1]
-        : contains(slider, target?.closest?.('[data-mui-slider-track]')))
+      rawValue > values[0] &&
+      rawValue < values[1] &&
+      !isThumbTarget(slider, event.target)
     ) {
       cancelFocusFrame();
       const startRange: [number, number] = [values[0], values[1]];

@@ -69,8 +69,8 @@ The slider can be used to set the start and end of a range by supplying an array
 ### Draggable track
 
 Set `draggableTrack` to move both thumbs together.
-Start the drag between the thumbs, either on the filled track or in the slider's padding alongside it.
-Click or tap the filled track to move the nearest thumb to the pressed position on release.
+Press anywhere between the thumbs, such as on the filled track, a mark, or the slider's padding, and drag to move the range.
+Click or tap there without dragging to move the nearest thumb to the pressed position on release.
 Drag either thumb to adjust one end of the range.
 During a track drag, `onChange` receives `-1` as its `activeThumb` argument.
 

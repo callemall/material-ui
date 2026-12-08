@@ -597,8 +597,6 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     ...other
   } = props;
 
-  const canDragTrack = draggableTrack && track === 'normal';
-
   const ownerState = {
     ...props,
     isRtl,
@@ -635,7 +633,11 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     trackOffset,
     trackLeap,
     getThumbStyle,
-  } = useSlider({ ...ownerState, rootRef: ref, draggableTrack: canDragTrack });
+  } = useSlider({
+    ...ownerState,
+    rootRef: ref,
+    draggableTrack: draggableTrack && track === 'normal',
+  });
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
@@ -670,7 +672,6 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     elementType: SliderTrack,
     externalForwardedProps,
     additionalProps: {
-      'data-mui-slider-track': canDragTrack ? '' : undefined,
       style: {
         ...axisProps[axis].offset(trackOffset),
         ...axisProps[axis].leap(trackLeap),
@@ -745,7 +746,6 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
             <React.Fragment key={index}>
               <MarkSlot
                 data-index={index}
-                data-mui-slider-track={canDragTrack && markActive ? '' : undefined}
                 {...markProps}
                 {...(!isHostComponent(MarkSlot) && {
                   markActive,

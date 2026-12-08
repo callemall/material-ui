@@ -568,9 +568,51 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(onChangeCommitted.callCount).to.equal(0);
     });
 
+    it.each(['track', 'mark', 'markLabel'])(
+      'drags the range from a press between the thumbs on the %s',
+      async (slot) => {
+        const onChange = spy();
+        const { container, user } = render(
+          <Slider
+            draggableTrack
+            defaultValue={[20, 60]}
+            marks={[{ value: 35, label: '35' }]}
+            onChange={onChange}
+          />,
+        );
+        stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+        const target = container.querySelector(`.${classes[slot]}`);
+        await user.pointer({ keys: '[MouseLeft>]', target, coords: { clientX: 35 } });
+        expect(onChange.callCount).to.equal(0);
+        await user.pointer({ target, coords: { clientX: 45 } });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+        await user.pointer({ keys: '[/MouseLeft]', target });
+      },
+    );
+
+    it('drags the range from a custom track slot that does not forward other props', async () => {
+      function CustomTrack({ className, style }) {
+        return <span className={className} style={style} />;
+      }
+      const onChange = spy();
+      const { container, user } = render(
+        <Slider
+          draggableTrack
+          defaultValue={[20, 60]}
+          slots={{ track: CustomTrack }}
+          onChange={onChange}
+        />,
+      );
+      stub(container.firstChild, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = container.querySelector(`.${classes.track}`);
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      await user.pointer({ target: track, coords: { clientX: 45 } });
+      expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+    });
+
     it.each([
       ['thumb', [20, 60], 'normal', [25, 60]],
-      ['rail', [20, 60], 'normal', [25, 60]],
       ['root', [20, 60], false, [25, 60]],
       ['track', [30, 30], 'normal', [25, 30]],
       ['track', [20, 60], 'inverted', [25, 60]],
