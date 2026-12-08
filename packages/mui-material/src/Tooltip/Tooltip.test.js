@@ -1084,47 +1084,6 @@ describe('<Tooltip />', () => {
       }
     });
 
-    it('stays open for an outside `mouseover` while the hovered element is still connected', () => {
-      function RemoveSibling() {
-        const [showSibling, setShowSibling] = React.useState(true);
-        return (
-          <div>
-            <Tooltip title="Hello">
-              <button type="button">
-                {showSibling && <svg data-testid="sibling" />}
-                <svg data-testid="hovered" />
-              </button>
-            </Tooltip>
-            <button type="button" data-testid="remove" onClick={() => setShowSibling(false)} />
-            <div data-testid="outside" />
-          </div>
-        );
-      }
-      render(<RemoveSibling />);
-
-      fireEvent.mouseOver(screen.getByTestId('sibling'));
-      fireEvent.click(screen.getByTestId('remove'));
-      fireEvent.mouseOver(screen.getByTestId('hovered'));
-      clock.tick(100);
-      fireEvent.mouseOver(screen.getByTestId('outside'));
-      clock.tick(0);
-
-      expect(isOpen()).to.equal(true);
-    });
-
-    it('does not keep removed elements after the pointer moved on', () => {
-      render(<SwapOnHover />);
-      fireEvent.mouseOver(screen.getByTestId('before'));
-      clock.tick(100);
-
-      // The swapped icon is the one the pointer is over now.
-      fireEvent.mouseOver(screen.getByTestId('after'));
-      fireEvent.mouseOver(document.body);
-      clock.tick(0);
-
-      expect(isOpen()).to.equal(true);
-    });
-
     it('stays open when a swapped child of a disabled trigger receives `mouseover`', () => {
       const { setProps } = render(<SwapOnHover />);
       fireEvent.mouseOver(screen.getByTestId('before'));
@@ -1386,27 +1345,6 @@ describe('<Tooltip />', () => {
       const second = tooltips.find((tooltip) => tooltip.textContent === 'Second');
       expect(first).to.have.class(classes.popperClose);
       expect(second).not.to.have.class(classes.popperClose);
-    });
-
-    it('ignores unrelated mouseover events elsewhere when nothing was removed under the pointer', () => {
-      render(
-        <React.Fragment>
-          <Tooltip title="Hello World" enterDelay={100} slotProps={{ transition: { timeout: 0 } }}>
-            <button>trigger</button>
-          </Tooltip>
-          <div data-testid="outside" />
-        </React.Fragment>,
-      );
-
-      fireEvent.mouseOver(screen.getByRole('button'));
-      // e.g. the real pointer resting elsewhere while the test simulates hovering
-      fireEvent.mouseOver(screen.getByTestId('outside'));
-      clock.tick(100);
-      expectOpen();
-
-      fireEvent.mouseOver(screen.getByTestId('outside'));
-      clock.tick(10);
-      expectOpen();
     });
 
     it('passes the native mouseover event to onClose', () => {

@@ -14,6 +14,7 @@ import capitalize from '../utils/capitalize';
 import createChainedFunction from '../utils/createChainedFunction';
 import Grow from '../Grow';
 import Popper from '../Popper';
+import ownerDocument from '../utils/ownerDocument';
 import useEventCallback from '../utils/useEventCallback';
 import useForkRef from '../utils/useForkRef';
 import useId from '../utils/useId';
@@ -259,6 +260,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   // `onOpen` was called but `open` hasn't been updated by a render yet.
   const openRequestedRef = React.useRef(false);
   const [, checkOpenRequest] = React.useReducer((count) => count + 1, 0);
+  const popperRef = React.useRef();
 
   const disableInteractive = disableInteractiveProp || followCursor;
 
@@ -290,94 +292,11 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
 
   React.useEffect(() => stopTouchInteraction, [stopTouchInteraction]);
 
-  // React derives `onMouseLeave` from `mouseout` events. When the element under the pointer is
-  // removed from the DOM (e.g. an icon inside the trigger swapped on hover or open), browsers
-  // don't dispatch `mouseout` for it, so React never fires `onMouseLeave` on the trigger and the
-  // tooltip would stay open. A native `mouseleave` listener on the trigger isn't enough either:
-  // Chromium and Firefox dispatch it, but WebKit sends no boundary events to the trigger when the
-  // hovered element itself was removed. While the pointer is over the trigger or the interactive
-  // popper, we remember the element it was last seen over and listen to `mouseover` on the
-  // document: a `mouseover` that wasn't handled by the trigger or the popper, after that element
-  // was removed, means the pointer is somewhere else.
-  // https://github.com/mui/material-ui/issues/47073
-  const hoverTrackingRef = React.useRef(null);
-
-  const handleDocumentMouseOver = useEventCallback((nativeEvent) => {
-    const tracking = hoverTrackingRef.current;
-    if (nativeEvent === tracking?.lastEvent) {
-      return;
-    }
-    // While the element the pointer was last seen over is still in the document `mouseout` wasn't
-    // lost and the regular leave handlers close the tooltip. Ignore unrelated `mouseover` events,
-    // e.g. a pointer resting elsewhere in the document.
-    if (!tracking || tracking.lastTarget.isConnected) {
-      return;
-    }
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    handleMouseLeave(nativeEvent);
-  });
-
-  const stopHoverTracking = useEventCallback(() => {
-    const tracking = hoverTrackingRef.current;
-    if (tracking) {
-      tracking.doc.removeEventListener('mouseover', handleDocumentMouseOver);
-      hoverTrackingRef.current = null;
-    }
-  });
-
-  // Records a `mouseover` the trigger or the popper handled (or deliberately ignored), so that the
-  // document listener doesn't treat it as the pointer having left.
-  const markHoverHandled = (event) => {
-    const tracking = hoverTrackingRef.current;
-    if (tracking && event.type === 'mouseover') {
-      const nativeEvent = event.nativeEvent ?? event;
-      tracking.lastEvent = nativeEvent;
-      tracking.lastTarget = nativeEvent.target;
-    }
-  };
-
-  const startHoverTracking = (event) => {
-    if (!title && title !== 0) {
-      // There is no tooltip to close.
-      return;
-    }
-    if (hoverTrackingRef.current) {
-      markHoverHandled(event);
-      return;
-    }
-    const nativeEvent = event.nativeEvent ?? event;
-    const doc = event.currentTarget?.ownerDocument ?? document;
-    doc.addEventListener('mouseover', handleDocumentMouseOver);
-    hoverTrackingRef.current = {
-      doc,
-      lastEvent: nativeEvent,
-      lastTarget: nativeEvent.target,
-    };
-  };
-
   // Runs after every render: once the parent rendered after `onOpen`, `open` is up to date, whether
   // it accepted the request or not.
   React.useEffect(() => {
     openRequestedRef.current = open;
   });
-
-  // Tracking starts on the first hover, before the tooltip is open, so that a pending open can
-  // be cancelled too. Once the tooltip is closed (by any route) or unmounted, stop listening.
-  React.useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-    return stopHoverTracking;
-  }, [open, stopHoverTracking]);
-
-  const hasTitle = Boolean(title) || title === 0;
-  React.useEffect(() => {
-    if (disableHoverListener || !hasTitle) {
-      stopHoverTracking();
-    }
-  }, [disableHoverListener, hasTitle, stopHoverTracking]);
-
-  React.useEffect(() => stopHoverTracking, [stopHoverTracking]);
 
   const handleOpen = (event) => {
     hystersisTimer.clear();
@@ -420,6 +339,57 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     },
   );
 
+  // React derives `onMouseLeave` from `mouseout`, which browsers don't dispatch when the hovered
+  // element is removed (e.g. an icon swapped on hover or open). A native `mouseleave` listener on
+  // the trigger isn't enough either: Chromium and Firefox dispatch it, but WebKit then sends no
+  // boundary events to the trigger at all. While the trigger or the popper is hovered, a
+  // `mouseover` on anything outside both means the pointer left.
+  // https://github.com/mui/material-ui/issues/47073
+  const stopHoverTrackingRef = React.useRef(null);
+  const stopHoverTracking = useEventCallback(() => {
+    stopHoverTrackingRef.current?.();
+    stopHoverTrackingRef.current = null;
+  });
+
+  const handleMouseLeave = (event) => {
+    stopHoverTracking();
+    enterTimer.clear();
+    leaveTimer.start(leaveDelay, () => {
+      handleClose(event);
+    });
+  };
+
+  const handleDocumentMouseOver = useEventCallback((event) => {
+    const path = event.composedPath();
+    const popperNode = popperRef.current?.state.elements.popper;
+    if (path.includes(childNode) || (popperNode && path.includes(popperNode))) {
+      return;
+    }
+    handleMouseLeave(event);
+  });
+
+  const hasTitle = Boolean(title) || title === 0;
+
+  const startHoverTracking = (event) => {
+    if (stopHoverTrackingRef.current || !hasTitle) {
+      return;
+    }
+    const doc = ownerDocument(event.currentTarget);
+    doc.addEventListener('mouseover', handleDocumentMouseOver, true);
+    stopHoverTrackingRef.current = () => {
+      doc.removeEventListener('mouseover', handleDocumentMouseOver, true);
+    };
+  };
+
+  // Stop once the tooltip closes by any route, the hover listener is disabled, or on unmount.
+  React.useEffect(() => (open ? stopHoverTracking : undefined), [open, stopHoverTracking]);
+  React.useEffect(() => {
+    if (disableHoverListener || !hasTitle) {
+      stopHoverTracking();
+    }
+  }, [disableHoverListener, hasTitle, stopHoverTracking]);
+  React.useEffect(() => stopHoverTracking, [stopHoverTracking]);
+
   const handleMouseOver = (event) => {
     if (ignoreNonTouchEvents.current && event.type !== 'touchstart') {
       return;
@@ -451,7 +421,6 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleTriggerMouseOver = (event) => {
-    markHoverHandled(event);
     if (childNode?.disabled && !isControlled) {
       // A disabled trigger can open the tooltip if it receives pointer events.
       // However, if the trigger became disabled while the tooltip was already open,
@@ -469,20 +438,11 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleInteractiveWrapperMouseOver = (event) => {
-    markHoverHandled(event);
     if (childNode?.disabled && !isControlled && !openedByDisabledTriggerRef.current) {
       return;
     }
 
     handleMouseOver(event);
-  };
-
-  const handleMouseLeave = (event) => {
-    stopHoverTracking();
-    enterTimer.clear();
-    leaveTimer.start(leaveDelay, () => {
-      handleClose(event);
-    });
   };
 
   const [, setChildIsFocusVisible] = React.useState(false);
@@ -596,8 +556,6 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   if (!title && title !== 0) {
     open = false;
   }
-
-  const popperRef = React.useRef();
 
   const handleMouseMove = (event) => {
     const childrenProps = children.props;
