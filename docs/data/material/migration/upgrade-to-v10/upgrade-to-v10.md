@@ -249,3 +249,31 @@ With the updated type, TypeScript can still infer a readonly array after a `!Arr
    }
  }
 ```
+
+### IconButton edge margins match the padding
+
+The negative margin that `edge="start"` and `edge="end"` add to IconButton now equals its padding at every size, so the icon lines up with the content above and below it.
+It was 12px at the default (medium) size, whose padding is 8px, and 3px with `size="small"`, whose padding is 5px.
+A medium edge button now sits 4px further inside its container, and a small one 2px further out.
+`size="large"` is unchanged.
+
+To keep the previous offsets, set them in the theme:
+
+```js
+const theme = createTheme({
+  components: {
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          variants: [
+            { props: { edge: 'start', size: 'medium' }, style: { marginLeft: -12 } },
+            { props: { edge: 'start', size: 'small' }, style: { marginLeft: -3 } },
+            { props: { edge: 'end', size: 'medium' }, style: { marginRight: -12 } },
+            { props: { edge: 'end', size: 'small' }, style: { marginRight: -3 } },
+          ],
+        },
+      },
+    },
+  },
+});
+```

@@ -79,25 +79,37 @@ const IconButtonRoot = styled(ButtonBase, {
       {
         props: { edge: 'start' },
         style: {
-          marginLeft: -12,
+          marginLeft: -8,
         },
       },
       {
         props: { edge: 'start', size: 'small' },
         style: {
-          marginLeft: -3,
+          marginLeft: -5,
+        },
+      },
+      {
+        props: { edge: 'start', size: 'large' },
+        style: {
+          marginLeft: -12,
         },
       },
       {
         props: { edge: 'end' },
         style: {
-          marginRight: -12,
+          marginRight: -8,
         },
       },
       {
         props: { edge: 'end', size: 'small' },
         style: {
-          marginRight: -3,
+          marginRight: -5,
+        },
+      },
+      {
+        props: { edge: 'end', size: 'large' },
+        style: {
+          marginRight: -12,
         },
       },
     ],
