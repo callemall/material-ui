@@ -407,6 +407,15 @@ function useAutocomplete(props) {
     }
   }
 
+  // Like `validOptionIndex`, but goes back to the nearest available option instead of wrapping.
+  function validOptionIndexWithoutWrap(index, direction) {
+    const nextIndex = validOptionIndex(index, direction);
+    const wrapped = direction === 'next' ? nextIndex < index : nextIndex > index;
+    return wrapped
+      ? validOptionIndex(index, direction === 'next' ? 'previous' : 'next')
+      : nextIndex;
+  }
+
   const syncHighlightedIndexToDOM = useEventCallback(
     ({ index, reason, preserveScroll = false }) => {
       // React can clear refs before pending passive effects run during unmount.
@@ -575,7 +584,10 @@ function useAutocomplete(props) {
         return newIndex;
       };
 
-      const nextIndex = validOptionIndex(getNextIndex(), direction);
+      const nextIndex =
+        disableListWrap || Math.abs(diff) > 1
+          ? validOptionIndexWithoutWrap(getNextIndex(), direction)
+          : validOptionIndex(getNextIndex(), direction);
       setHighlightedIndex({ index: nextIndex, reason, event, preserveScroll });
 
       // Sync the content of the input with the highlighted option.
