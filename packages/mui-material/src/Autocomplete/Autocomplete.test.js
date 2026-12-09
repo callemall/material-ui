@@ -3288,6 +3288,30 @@ describe('<Autocomplete />', () => {
       expect(screen.queryAllByRole('option').length).to.equal(2);
     });
 
+    it('does not mutate the `options` prop when `filterOptions` appends to the filtered result', () => {
+      const options = ['one', 'two'];
+      const filter = createFilterOptions();
+      render(
+        <Autocomplete
+          open
+          options={options}
+          filterOptions={(opts, state) => {
+            const filtered = filter(opts, state);
+            filtered.push('Add new');
+            return filtered;
+          }}
+          renderInput={(params) => <TextField {...params} />}
+        />,
+      );
+
+      expect(options).to.deep.equal(['one', 'two']);
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        'one',
+        'two',
+        'Add new',
+      ]);
+    });
+
     it('does not limit the amount of rendered options when `limit` is not set in `createFilterOptions`', () => {
       const filterOptions = createFilterOptions({});
       render(

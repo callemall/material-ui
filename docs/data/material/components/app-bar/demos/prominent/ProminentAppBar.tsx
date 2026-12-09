@@ -22,7 +22,7 @@ export default function ProminentAppBar() {
   return (
     <Box sx={{ flexGrow: 1 }}>
       {/* @focus-start */}
-      <AppBar position="static">
+      <AppBar position="relative">
         <StyledToolbar>
           <IconButton
             size="large"
