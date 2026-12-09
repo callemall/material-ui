@@ -4,6 +4,7 @@ import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import * as React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import Button from '@mui/material/Button';
 import { createTheme, ThemeProvider } from '../styles';
 import Menu2 from './Menu2';
 import Menu2Item from '../Unstable_Menu2Item';
@@ -170,4 +171,39 @@ describe.skipIf(isJsdom())('Menu2 placement', () => {
       });
     }
   }
+
+  it('keeps an --anchor-width popup as wide as its trigger when the container resizes', async () => {
+    const { container, user } = render(
+      <ThemeProvider theme={createTheme({ motion: { reducedMotion: 'always' } })}>
+        <Menu2>
+          <Menu2Trigger
+            render={
+              <Button variant="outlined" fullWidth sx={{ maxWidth: 320 }}>
+                Project actions
+              </Button>
+            }
+          />
+          <Menu2Popup sx={{ minWidth: 'var(--anchor-width)' }}>
+            <Menu2Item>Rename</Menu2Item>
+            <Menu2Item>Archive</Menu2Item>
+          </Menu2Popup>
+        </Menu2>
+      </ThemeProvider>,
+    );
+    container.style.width = '240px';
+    const trigger = screen.getByRole('button', { name: 'Project actions' });
+    await user.click(trigger);
+    const menu = await screen.findByRole('menu', { name: 'Project actions' });
+
+    function expectMatchingWidths(expectedWidth: number) {
+      const triggerWidth = trigger.getBoundingClientRect().width;
+      expect(triggerWidth).to.be.closeTo(expectedWidth, 1);
+      expect(menu.getBoundingClientRect().width).to.be.closeTo(triggerWidth, 1);
+    }
+
+    await waitFor(() => expectMatchingWidths(240));
+    container.style.width = '300px';
+    await waitFor(() => expectMatchingWidths(300));
+    expect(screen.getByRole('menu', { name: 'Project actions' })).to.equal(menu);
+  });
 });

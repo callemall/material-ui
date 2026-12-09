@@ -102,6 +102,13 @@ const parts = [
 
 const CustomIndicator = styled('span')({});
 
+const OwnerStateIndicator = React.forwardRef<
+  HTMLSpanElement,
+  React.HTMLAttributes<HTMLSpanElement> & { ownerState: { checked: boolean } }
+>(function OwnerStateIndicator({ ownerState, ...props }, ref) {
+  return <span {...props} ref={ref} data-owner-checked={String(ownerState.checked)} />;
+});
+
 describe('Menu2 indicator slots', () => {
   const { render } = createRenderer();
 
@@ -141,7 +148,7 @@ describe('Menu2 indicator slots', () => {
       ).forEach(({ slotName, indicator }) => {
         it(`passes state, classes, attributes, and refs to the ${slotName} slot`, () => {
           const ref = React.createRef<HTMLSpanElement>();
-          renderItem({
+          const { unmount } = renderItem({
             indicator,
             checked: true,
             checkedClassName: 'item-checked-class',
@@ -153,6 +160,7 @@ describe('Menu2 indicator slots', () => {
               ref,
               className: 'slot-indicator-class',
               title: 'Indicator title',
+              style: { marginLeft: '7px' },
               children: <span data-testid="custom-child" />,
               sx: { paddingLeft: '13px' },
             },
@@ -182,6 +190,7 @@ describe('Menu2 indicator slots', () => {
           expect(target).to.have.attribute('data-disabled');
           expect(target).to.have.attribute('aria-hidden', 'true');
           expect(target).to.have.attribute('title', 'Indicator title');
+          expect(target.style.marginLeft).to.equal('7px');
           expect(target).not.to.have.attribute('ownerState');
           expect(target).not.to.have.attribute('sx');
           expect(target).not.to.have.attribute('keepMounted');
@@ -190,6 +199,8 @@ describe('Menu2 indicator slots', () => {
           if (indicator !== 'i') {
             expect(getComputedStyle(target).paddingLeft).to.equal('13px');
           }
+          unmount();
+          expect(ref.current).to.equal(null);
         });
       });
 
@@ -406,7 +417,7 @@ describe('Menu2 indicator slots', () => {
         });
       });
 
-      it('provides live checked, disabled, and highlighted state to the slot callback', async () => {
+      it('provides live state to the slot callback and the custom slot owner state', async () => {
         const states: IndicatorState[] = [];
         const { user } = render(
           <Menu2>
@@ -414,7 +425,7 @@ describe('Menu2 indicator slots', () => {
             <Menu2Popup transitionDuration={0}>
               <Menu2Item>Before</Menu2Item>
               {createItem({
-                indicator: CustomIndicator,
+                indicator: OwnerStateIndicator,
                 indicatorProps: (state) => {
                   states.push(state);
                   return {};
@@ -441,12 +452,15 @@ describe('Menu2 indicator slots', () => {
         expect(indicator.className).not.to.include('highlighted');
         expect(indicator).to.have.attribute('data-highlighted');
         expect(states[states.length - 1].highlighted).to.equal(true);
+        expect(indicator).to.have.attribute('data-owner-checked', 'false');
+        expect(indicator).not.to.have.attribute('data-checked');
 
         await user.keyboard('[Space]');
         await waitFor(() => expect(item).to.have.attribute('aria-checked', 'true'));
         expect(states[states.length - 1].checked).to.equal(true);
         expect(indicator).to.have.class(itemClasses.checked);
         expect(indicator).to.have.attribute('data-checked');
+        expect(indicator).to.have.attribute('data-owner-checked', 'true');
 
         await user.keyboard('{ArrowDown}');
         await waitFor(() => expect(screen.getByRole('menuitem', { name: 'After' })).toHaveFocus());

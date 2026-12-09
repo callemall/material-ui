@@ -323,12 +323,14 @@ describe('<Menu2Trigger />', () => {
     const button = screen.getByRole('button', { name: 'Actions' });
 
     expect(button).to.have.attribute('disabled');
+    expect(button).to.have.attribute('data-disabled', '');
     expect(button).to.have.class(menu2TriggerClasses.disabled);
     await user.click(button);
     expect(screen.queryByRole('menu')).to.equal(null);
     await user.click(screen.getByRole('button', { name: 'Enable menu' }));
 
     expect(button).not.to.have.attribute('disabled');
+    expect(button).not.to.have.attribute('data-disabled');
     expect(button).not.to.have.class(menu2TriggerClasses.disabled);
     await user.click(button);
     expect(await screen.findByRole('menu', { name: 'Actions' })).not.to.equal(null);

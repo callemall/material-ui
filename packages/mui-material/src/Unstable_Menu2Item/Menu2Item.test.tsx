@@ -1,7 +1,6 @@
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Tooltip from '@mui/material/Tooltip';
 import { touchRippleClasses } from '@mui/material/ButtonBase';
@@ -11,6 +10,41 @@ import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
 import type { Menu2ItemOwnerState, Menu2ItemProps } from '@mui/material/Unstable_Menu2Item';
 import Menu2Item, { menu2ItemClasses as classes } from '@mui/material/Unstable_Menu2Item';
 import describeConformance from '../../test/describeConformance';
+
+const CustomButton = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { ownerState?: object; sx?: unknown }
+>(function CustomButton({ ownerState, sx, ...props }, ref) {
+  return <button {...props} ref={ref} />;
+});
+
+// Only the render element row calls it. The activation test clears it first.
+const onRenderClick = vi.fn();
+
+const renderCases: {
+  name: string;
+  render?: Menu2ItemProps['render'];
+  slots?: Menu2ItemProps['slots'];
+  nativeButton?: boolean;
+}[] = [
+  { name: 'default root' },
+  { name: 'render element', render: <div onClick={onRenderClick} /> },
+  { name: 'render callback', render: (props) => <div {...props} /> },
+  { name: 'native button', render: <button type="button" /> },
+  { name: 'root slot div', slots: { root: 'div' }, render: <button /> },
+  { name: 'root slot button', slots: { root: 'button' }, render: <div /> },
+  {
+    name: 'custom root slot button',
+    slots: { root: CustomButton },
+    render: <div />,
+    nativeButton: true,
+  },
+  {
+    name: 'native button callback',
+    render: (props) => <button {...props} type="button" />,
+    nativeButton: true,
+  },
+];
 
 describe('<Menu2Item />', () => {
   const { render } = createRenderer();
@@ -308,51 +342,6 @@ describe('<Menu2Item />', () => {
       expect(screen.getByRole('menuitem', { name: 'Item' })).to.equal(item);
     });
 
-    const CustomButton = React.forwardRef<
-      HTMLButtonElement,
-      React.ButtonHTMLAttributes<HTMLButtonElement> & { ownerState?: object; sx?: unknown }
-    >(function CustomButton({ ownerState, sx, ...props }, ref) {
-      return <button {...props} ref={ref} />;
-    });
-
-    (
-      [
-        { name: 'host div', root: 'div', nativeButton: undefined },
-        { name: 'host button', root: 'button', nativeButton: undefined },
-        { name: 'custom button', root: CustomButton, nativeButton: true },
-      ] as const
-    ).forEach(({ name, root, nativeButton }) => {
-      it(`merges handlers and activates once per key or click with a ${name}`, async () => {
-        const onClick = vi.fn();
-        const onSlotClick = vi.fn();
-        const { user } = render(
-          <Menu2 defaultOpen modal={false}>
-            <Menu2Popup anchor={document.body}>
-              <Menu2Item
-                nativeButton={nativeButton}
-                closeOnClick={false}
-                onClick={onClick}
-                render={root === 'div' ? <button /> : <div />}
-                slots={{ root }}
-                slotProps={{ root: { onClick: onSlotClick } }}
-              >
-                Item
-              </Menu2Item>
-            </Menu2Popup>
-          </Menu2>,
-        );
-
-        const item = screen.getByRole('menuitem', { name: 'Item' });
-        expect(item.tagName).to.equal(root === 'div' ? 'DIV' : 'BUTTON');
-        await act(async () => item.focus());
-        await user.keyboard('[Space][Enter]');
-        await user.click(item);
-        expect(onClick).toHaveBeenCalledTimes(3);
-        expect(onSlotClick).toHaveBeenCalledTimes(3);
-        expect(screen.getByRole('menu')).not.to.equal(null);
-      });
-    });
-
     it('closes by default when a replacement root is activated', async () => {
       const onOpenChange = vi.fn();
       const { user } = render(
@@ -512,7 +501,7 @@ describe('<Menu2Item />', () => {
     expect(screen.getByRole('menu')).not.to.equal(null);
   });
 
-  const renderCases: { name: string; render: NonNullable<Menu2ItemProps['render']> }[] = [
+  const rippleRenderCases: { name: string; render: NonNullable<Menu2ItemProps['render']> }[] = [
     { name: 'element', render: <div /> },
     { name: 'callback', render: (props) => <div {...props} /> },
     {
@@ -525,7 +514,7 @@ describe('<Menu2Item />', () => {
     },
   ];
 
-  renderCases.forEach(({ name, render: renderProp }) => {
+  rippleRenderCases.forEach(({ name, render: renderProp }) => {
     it.skipIf(isJsdom())(`keeps the first-press ripple with a ${name}`, async () => {
       const { user } = render(
         <Menu2 defaultOpen modal={false}>
@@ -562,65 +551,53 @@ describe('<Menu2Item />', () => {
     await user.pointer({ keys: '[/MouseLeft]', target: item });
   });
 
-  it('merges render-element handlers with menu handlers and activates once per key', async () => {
-    const onClick = vi.fn();
-    const renderOnClick = vi.fn();
-    const { user } = render(
-      <Menu2 defaultOpen modal={false}>
-        <Menu2Popup anchor={document.body}>
-          <Menu2Item
-            closeOnClick={false}
-            onClick={onClick}
-            render={<div onClick={renderOnClick} />}
-          >
-            Item
-          </Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-    const item = screen.getByRole('menuitem', { name: 'Item' });
-    await act(async () => item.focus());
-    await user.keyboard('[Space][Enter]');
-    await user.click(item);
-    expect(onClick).toHaveBeenCalledTimes(3);
-    expect(renderOnClick).toHaveBeenCalledTimes(3);
-    expect(screen.getByRole('menu')).not.to.equal(null);
-  });
-
   // The item root is a ButtonBase. Base UI and ButtonBase both emulate keyboard
   // activation on a non-native root, which used to fire the item twice.
-  it('fires once per activation without closing when closeOnClick is false', async () => {
-    const onClick = spy();
-    const { user } = render(
-      <Menu2 defaultOpen modal={false}>
-        <Menu2Popup anchor={document.body}>
-          <Menu2Item closeOnClick={false} onClick={onClick}>
-            Item
-          </Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
+  renderCases.forEach(({ name, render: renderProp, nativeButton, slots }) => {
+    it(`merges handlers and fires once per activation with a ${name} without closing`, async () => {
+      onRenderClick.mockClear();
+      const onClick = vi.fn();
+      const onSlotClick = vi.fn();
+      const { user } = render(
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Item
+              closeOnClick={false}
+              onClick={onClick}
+              render={renderProp}
+              nativeButton={nativeButton}
+              slots={slots}
+              slotProps={{ root: { onClick: onSlotClick } }}
+            >
+              Item
+            </Menu2Item>
+          </Menu2Popup>
+        </Menu2>,
+      );
 
-    const item = screen.getByRole('menuitem', { name: 'Item' });
-    await act(async () => {
-      item.focus();
+      const item = screen.getByRole('menuitem', { name: 'Item' });
+      // The rows that name a button render a button. A root slot takes precedence over render.
+      expect(item.tagName).to.equal(name.includes('button') ? 'BUTTON' : 'DIV');
+      await act(async () => item.focus());
+
+      await user.keyboard('[Space]');
+      expect(onClick).toHaveBeenCalledTimes(1);
+
+      await user.keyboard('[Enter]');
+      expect(onClick).toHaveBeenCalledTimes(2);
+
+      await user.click(item);
+      expect(onClick).toHaveBeenCalledTimes(3);
+      expect(onSlotClick).toHaveBeenCalledTimes(3);
+      expect(onRenderClick).toHaveBeenCalledTimes(name === 'render element' ? 3 : 0);
+      expect(screen.getByRole('menu')).not.to.equal(null);
     });
-
-    await user.keyboard('[Space]');
-    expect(onClick.callCount).to.equal(1);
-
-    await user.keyboard('[Enter]');
-    expect(onClick.callCount).to.equal(2);
-
-    await user.click(item);
-    expect(onClick.callCount).to.equal(3);
-    expect(screen.getByRole('menu')).not.to.equal(null);
   });
 
   (['pointer', 'Enter', 'Space'] as const).forEach((activation) => {
     it(`closes by default after ${activation} activation`, async () => {
-      const onClick = spy();
-      const onOpenChange = spy();
+      const onClick = vi.fn();
+      const onOpenChange = vi.fn();
       const { user } = render(
         <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
           <Menu2Popup anchor={document.body}>
@@ -630,7 +607,7 @@ describe('<Menu2Item />', () => {
       );
 
       const item = screen.getByRole('menuitem', { name: 'Item' });
-      onOpenChange.resetHistory();
+      onOpenChange.mockClear();
 
       if (activation === 'pointer') {
         await user.click(item);
@@ -641,15 +618,15 @@ describe('<Menu2Item />', () => {
         await user.keyboard(`[${activation}]`);
       }
 
-      expect(onClick.callCount).to.equal(1);
+      expect(onClick).toHaveBeenCalledTimes(1);
       await waitFor(() => {
         expect(screen.queryByRole('menu')).to.equal(null);
       });
-      expect(onOpenChange.callCount).to.equal(1);
-      expect(onOpenChange.args[0][0]).to.equal(false);
-      expect(onOpenChange.args[0][1].reason).to.equal('item-press');
-      expect(onOpenChange.args[0][1].event).to.be.instanceOf(Event);
-      expect(onOpenChange.args[0][1].event).to.equal(onClick.args[0][0].nativeEvent);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0][0]).to.equal(false);
+      expect(onOpenChange.mock.calls[0][1].reason).to.equal('item-press');
+      expect(onOpenChange.mock.calls[0][1].event).to.be.instanceOf(Event);
+      expect(onOpenChange.mock.calls[0][1].event).to.equal(onClick.mock.calls[0][0].nativeEvent);
     });
   });
 });

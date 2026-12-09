@@ -34,6 +34,29 @@ describe('<Menu2Submenu />', () => {
     expect(screen.getAllByRole('menu')).to.have.length(1);
   });
 
+  it('applies the MuiMenu2Submenu theme default props', async () => {
+    render(
+      <ThemeProvider
+        theme={createTheme({
+          components: { MuiMenu2Submenu: { defaultProps: { defaultOpen: true } } },
+        })}
+      >
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2Submenu>
+              <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
+              <Menu2SubmenuPopup>
+                <Menu2Item>Nested</Menu2Item>
+              </Menu2SubmenuPopup>
+            </Menu2Submenu>
+          </Menu2Popup>
+        </Menu2>
+      </ThemeProvider>,
+    );
+
+    expect(await screen.findByRole('menu', { name: 'More' })).not.to.equal(null);
+  });
+
   // The popup takes the focus in a frame callback, not with the render. A key
   // that arrives first lands on the body and is lost.
   async function waitForPopupFocus(popup: HTMLElement) {

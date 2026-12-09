@@ -1,7 +1,6 @@
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { spy } from 'sinon';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import type {
@@ -116,8 +115,8 @@ describe('<Menu2CheckboxItem />', () => {
   // activation on a non-native root, which used to toggle the item twice.
   renderCases.forEach(({ name, render: renderProp, nativeButton, slots }) => {
     it(`toggles once per activation with a ${name} and keeps the menu open by default`, async () => {
-      const onCheckedChange = spy();
-      const onOpenChange = spy();
+      const onCheckedChange = vi.fn();
+      const onOpenChange = vi.fn();
       const { user } = render(
         <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
           <Menu2Popup anchor={document.body}>
@@ -140,24 +139,24 @@ describe('<Menu2CheckboxItem />', () => {
       });
 
       await user.keyboard('[Space]');
-      expect(onCheckedChange.callCount).to.equal(1);
-      expect(onCheckedChange.lastCall.args[0]).to.equal(true);
+      expect(onCheckedChange).toHaveBeenCalledTimes(1);
+      expect(onCheckedChange.mock.lastCall![0]).to.equal(true);
       expect(item).to.have.attribute('aria-checked', 'true');
       expect(item).to.have.attribute('data-slot-checked', 'true');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       await user.keyboard('[Enter]');
-      expect(onCheckedChange.callCount).to.equal(2);
-      expect(onCheckedChange.lastCall.args[0]).to.equal(false);
+      expect(onCheckedChange).toHaveBeenCalledTimes(2);
+      expect(onCheckedChange.mock.lastCall![0]).to.equal(false);
       expect(item).to.have.attribute('aria-checked', 'false');
       expect(item).to.have.attribute('data-slot-checked', 'false');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       await user.click(item);
-      expect(onCheckedChange.callCount).to.equal(3);
-      expect(onCheckedChange.lastCall.args[0]).to.equal(true);
+      expect(onCheckedChange).toHaveBeenCalledTimes(3);
+      expect(onCheckedChange.mock.lastCall![0]).to.equal(true);
       expect(item).to.have.attribute('aria-checked', 'true');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(screen.getByRole('menu')).not.to.equal(null);
     });
   });

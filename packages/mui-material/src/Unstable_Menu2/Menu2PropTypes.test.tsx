@@ -4,6 +4,9 @@ import Menu2 from './Menu2';
 import Menu2Popup from '../Unstable_Menu2Popup';
 import Menu2SubmenuPopup from '../Unstable_Menu2SubmenuPopup';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
+import Fade from '../Fade';
+import Grow from '../Grow';
+import Zoom from '../Zoom';
 
 describe('Menu2 public popup prop validation', () => {
   [
@@ -64,6 +67,20 @@ describe('Menu2 public popup prop validation', () => {
         expect(() => checkProps({ transitionDuration: 'fast' })).toErrorDev(
           `Invalid prop \`transitionDuration\` supplied to \`${name}\``,
         );
+      });
+
+      it('accepts Material transitions and optional transition slot values', () => {
+        [Grow, Fade, Zoom, null, undefined].forEach((transition) => {
+          expect(() => checkProps({ slots: { transition } })).not.toErrorDev();
+        });
+      });
+
+      it('rejects transition slot values that are not component types', () => {
+        [42, {}, <div />].forEach((transition) => {
+          expect(() => checkProps({ slots: { transition } })).toErrorDev(
+            'Invalid prop `slots.transition`',
+          );
+        });
       });
 
       it('accepts DOM elements, refs, callbacks, and virtual anchors', () => {

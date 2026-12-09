@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
-import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { createRenderer, screen } from '@mui/internal-test-utils';
 import Menu2 from '../Unstable_Menu2';
 import Menu2Popup from '../Unstable_Menu2Popup';
 import Menu2Item from '../Unstable_Menu2Item';
@@ -53,37 +53,34 @@ describe('<Menu2SubmenuPopup />', () => {
     expect(positioner).to.have.attribute('data-align', 'start');
   });
 
-  // Base UI needs browser layout to open a submenu.
-  describe.skipIf(isJsdom())('conformance', () => {
-    describeConformance(
-      <Menu2SubmenuPopup>
-        <Menu2Item>Nested</Menu2Item>
-      </Menu2SubmenuPopup>,
-      () => ({
-        classes: menu2SubmenuPopupClasses,
-        render: (node) =>
-          render(
-            <Menu2 defaultOpen modal={false}>
-              <Menu2Popup anchor={document.body}>
-                <Menu2Submenu defaultOpen>
-                  <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-                  {node}
-                </Menu2Submenu>
-              </Menu2Popup>
-            </Menu2>,
-          ),
-        getRootElement: ({ baseElement }) =>
-          baseElement.querySelector(`.${menu2SubmenuPopupClasses.root}`),
-        skip: ['componentProp'],
-        refInstanceof: window.HTMLDivElement,
-        muiName: 'MuiMenu2SubmenuPopup',
-        testVariantProps: { align: 'center' },
-        slots: {
-          portal: { expectedClassName: menu2SubmenuPopupClasses.portal },
-          positioner: { expectedClassName: menu2SubmenuPopupClasses.positioner },
-          list: { expectedClassName: menu2SubmenuPopupClasses.list },
-        },
-      }),
-    );
-  });
+  describeConformance(
+    <Menu2SubmenuPopup>
+      <Menu2Item>Nested</Menu2Item>
+    </Menu2SubmenuPopup>,
+    () => ({
+      classes: menu2SubmenuPopupClasses,
+      render: (node) =>
+        render(
+          <Menu2 defaultOpen modal={false}>
+            <Menu2Popup anchor={document.body}>
+              <Menu2Submenu defaultOpen>
+                <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
+                {node}
+              </Menu2Submenu>
+            </Menu2Popup>
+          </Menu2>,
+        ),
+      getRootElement: ({ baseElement }) =>
+        baseElement.querySelector(`.${menu2SubmenuPopupClasses.root}`),
+      skip: ['componentProp'],
+      refInstanceof: window.HTMLDivElement,
+      muiName: 'MuiMenu2SubmenuPopup',
+      testVariantProps: { align: 'center' },
+      slots: {
+        portal: { expectedClassName: menu2SubmenuPopupClasses.portal },
+        positioner: { expectedClassName: menu2SubmenuPopupClasses.positioner },
+        list: { expectedClassName: menu2SubmenuPopupClasses.list },
+      },
+    }),
+  );
 });

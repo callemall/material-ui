@@ -1,7 +1,6 @@
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
@@ -107,8 +106,8 @@ describe('<Menu2RadioItem />', () => {
   // activation on a non-native root, which used to select the item twice.
   renderCases.forEach(({ name, render: renderProp, nativeButton, slots }) => {
     it(`selects once per activation with a ${name} and keeps the menu open by default`, async () => {
-      const onValueChange = spy();
-      const onOpenChange = spy();
+      const onValueChange = vi.fn();
+      const onOpenChange = vi.fn();
       const { user } = render(
         <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
           <Menu2Popup anchor={document.body}>
@@ -133,22 +132,22 @@ describe('<Menu2RadioItem />', () => {
       });
 
       await user.keyboard('[Space]');
-      expect(onValueChange.callCount).to.equal(1);
-      expect(onValueChange.lastCall.args[0]).to.equal('two');
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange.mock.lastCall![0]).to.equal('two');
       expect(item).to.have.attribute('aria-checked', 'true');
       expect(item).to.have.attribute('data-slot-checked', 'true');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       await user.keyboard('[Enter]');
-      expect(onValueChange.callCount).to.equal(2);
-      expect(onValueChange.lastCall.args[0]).to.equal('two');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onValueChange).toHaveBeenCalledTimes(2);
+      expect(onValueChange.mock.lastCall![0]).to.equal('two');
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       await user.click(item);
-      expect(onValueChange.callCount).to.equal(3);
-      expect(onValueChange.lastCall.args[0]).to.equal('two');
+      expect(onValueChange).toHaveBeenCalledTimes(3);
+      expect(onValueChange.mock.lastCall![0]).to.equal('two');
       expect(item).to.have.attribute('aria-checked', 'true');
-      expect(onOpenChange.callCount).to.equal(0);
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(screen.getByRole('menu')).not.to.equal(null);
     });
   });

@@ -531,6 +531,41 @@ describe('Menu2 popup contract', () => {
         expect(document.querySelector('[aria-owns="custom-portal"]')).not.to.equal(null);
       });
 
+      it('passes the list props when the list renders another element', async () => {
+        const listRef = React.createRef<HTMLDivElement>();
+        const handleClick = vi.fn();
+        const { user } = render(
+          <TestMenu
+            align="end"
+            slotProps={{
+              list: (state: Menu2PopupProps | Menu2SubmenuPopupProps) => ({
+                render: <ul />,
+                ref: listRef,
+                'data-align': state.align,
+                className: 'custom-list',
+                sx: { paddingLeft: '13px' },
+                onClick: handleClick,
+              }),
+            }}
+          >
+            <Menu2Item closeOnClick={false}>Alpha</Menu2Item>
+          </TestMenu>,
+        );
+
+        const list = (await openMenu(user)).querySelector<HTMLElement>(`.${popupClasses.list}`)!;
+        const item = screen.getByRole('menuitem', { name: 'Alpha' });
+        // The items are direct children of the list.
+        expect(item.parentElement).to.equal(list);
+        expect(list.tagName).to.equal('UL');
+        expect(listRef.current).to.equal(list);
+        expect(list).to.have.attribute('data-align', 'end');
+        expect(list).to.have.class('custom-list');
+        expect(list).toHaveComputedStyle({ paddingLeft: '13px' });
+
+        await user.click(item);
+        expect(handleClick).toHaveBeenCalledTimes(1);
+      });
+
       it('lets the portal, positioner, and list slots take precedence over render', async () => {
         const renderSpy = vi.fn((props: React.HTMLAttributes<HTMLElement>) => (
           <section {...props} />

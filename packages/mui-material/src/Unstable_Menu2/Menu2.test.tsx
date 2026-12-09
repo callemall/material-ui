@@ -1,11 +1,8 @@
 import Menu2Popup, { menu2PopupClasses } from '@mui/material/Unstable_Menu2Popup';
 import Menu2Trigger, { menu2TriggerClasses } from '@mui/material/Unstable_Menu2Trigger';
-import Menu2SubmenuPopup, {
-  menu2SubmenuPopupClasses,
-} from '@mui/material/Unstable_Menu2SubmenuPopup';
+import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import { buttonBaseClasses } from '@mui/material/ButtonBase';
@@ -299,45 +296,6 @@ describe('<Menu2 />', () => {
     ).to.have.property('tagName', 'BUTTON');
   });
 
-  it('passes the list props when the list renders another element', async () => {
-    const listRef = React.createRef<HTMLDivElement>();
-    const handleClick = vi.fn();
-    const { user } = render(
-      <Menu2>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        <Menu2Popup
-          align="end"
-          slotProps={{
-            list: (ownerState) => ({
-              render: <ul />,
-              ref: listRef,
-              'data-align': ownerState.align,
-              className: 'custom-list',
-              sx: { paddingLeft: '13px' },
-              onClick: handleClick,
-            }),
-          }}
-        >
-          <Menu2Item closeOnClick={false}>Profile</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-
-    // The items are direct children of the list.
-    const list = (await screen.findByRole('menuitem', { name: 'Profile' })).parentElement!;
-    expect(list.tagName).to.equal('UL');
-    expect(listRef.current).to.equal(list);
-    expect(list).to.have.attribute('data-align', 'end');
-    expect(list).to.have.class('custom-list');
-    expect(list).to.have.class(menu2PopupClasses.list);
-    expect(list).toHaveComputedStyle({ paddingLeft: '13px' });
-
-    await user.click(screen.getByRole('menuitem', { name: 'Profile' }));
-    expect(handleClick).toHaveBeenCalledTimes(1);
-  });
-
   // jsdom has no browser styles for a ul.
   it.skipIf(isJsdom())('keeps the list styles when the list renders a ul', () => {
     render(
@@ -410,49 +368,6 @@ describe('<Menu2 />', () => {
     expect(
       screen.getByRole('menuitemcheckbox').querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
     ).toHaveComputedStyle({ marginTop: '0px' });
-  });
-
-  it('passes callback list props and the owner state to a submenu list', async () => {
-    const listRef = React.createRef<HTMLDivElement>();
-    const handleClick = vi.fn();
-    const { user } = render(
-      <Menu2>
-        <Menu2Trigger render={<Button>Options</Button>} />
-        <Menu2Popup>
-          <Menu2Submenu>
-            <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
-            <Menu2SubmenuPopup
-              align="end"
-              slotProps={{
-                list: (ownerState) => ({
-                  render: <ul />,
-                  ref: listRef,
-                  className: 'custom-list',
-                  'data-align': ownerState.align,
-                  onClick: handleClick,
-                }),
-              }}
-            >
-              <Menu2Item closeOnClick={false}>Nested</Menu2Item>
-            </Menu2SubmenuPopup>
-          </Menu2Submenu>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-    await user.click(await screen.findByRole('menuitem', { name: 'More' }));
-
-    const list = (await screen.findByRole('menu', { name: 'More' })).querySelector(
-      `.${menu2SubmenuPopupClasses.list}`,
-    )!;
-    expect(list.tagName).to.equal('UL');
-    expect(listRef.current).to.equal(list);
-    expect(list).to.have.attribute('data-align', 'end');
-    expect(list).to.have.class('custom-list');
-
-    await user.click(screen.getByRole('menuitem', { name: 'Nested' }));
-    expect(handleClick).toHaveBeenCalledTimes(1);
   });
 
   it('passes the owner state and ref to a custom list slot', async () => {
@@ -553,26 +468,6 @@ describe('<Menu2 />', () => {
     expect(await screen.findByRole('menu', { name: 'Options' })).to.have.class(
       paperClasses.elevation4,
     );
-  });
-
-  it.skipIf(isJsdom())('animates the popup surface by default', async () => {
-    const { user } = render(
-      <Menu2>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        <Menu2Popup>
-          <Menu2Item>Profile</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-    const popup = await screen.findByRole('menu');
-
-    expect(popup).to.have.class(menu2PopupClasses.root);
-    await waitFor(() => expect(popup.getAnimations().length).to.be.greaterThan(0));
-    expect(window.getComputedStyle(popup).transitionProperty).to.contain('opacity');
-    expect(window.getComputedStyle(popup).transitionProperty).to.contain('transform');
-    await waitFor(() => expect(popup.getAnimations()).to.have.length(0));
   });
 
   it.skipIf(isJsdom())(
@@ -802,7 +697,7 @@ describe('<Menu2 />', () => {
   });
 
   it('supports controlled open state', async () => {
-    const handleOpenChange = spy();
+    const handleOpenChange = vi.fn();
 
     function ControlledMenu() {
       const [open, setOpen] = React.useState(false);
@@ -830,22 +725,22 @@ describe('<Menu2 />', () => {
     await user.click(trigger);
     await screen.findByRole('menu');
 
-    expect(handleOpenChange.callCount).to.equal(1);
-    expect(handleOpenChange.args[0][0]).to.equal(true);
-    expect(handleOpenChange.args[0][1].reason).to.equal('trigger-press');
+    expect(handleOpenChange).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange.mock.calls[0][0]).to.equal(true);
+    expect(handleOpenChange.mock.calls[0][1].reason).to.equal('trigger-press');
 
     await user.click(trigger);
     await waitFor(() => {
       expect(screen.queryByRole('menu')).to.equal(null);
     });
 
-    expect(handleOpenChange.callCount).to.equal(2);
-    expect(handleOpenChange.args[1][0]).to.equal(false);
-    expect(handleOpenChange.args[1][1].reason).to.equal('trigger-press');
+    expect(handleOpenChange).toHaveBeenCalledTimes(2);
+    expect(handleOpenChange.mock.calls[1][0]).to.equal(false);
+    expect(handleOpenChange.mock.calls[1][1].reason).to.equal('trigger-press');
   });
 
   it('supports cancelling an open state change', async () => {
-    const handleOpenChange = spy((open: boolean, eventDetails: any) => {
+    const handleOpenChange = vi.fn((open: boolean, eventDetails: any) => {
       expect(open).to.equal(true);
       expect(eventDetails.reason).to.equal('trigger-press');
       eventDetails.cancel();
@@ -864,26 +759,8 @@ describe('<Menu2 />', () => {
     await user.click(screen.getByRole('button', { name: 'Options' }));
 
     await waitFor(() => {
-      expect(handleOpenChange.callCount).to.equal(1);
+      expect(handleOpenChange).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByRole('menu')).to.equal(null);
-  });
-
-  it('does not open when the root is disabled', async () => {
-    const { user } = render(
-      <Menu2 disabled>
-        <Menu2Trigger render={<button type="button">Options</button>} />
-        <Menu2Popup>
-          <Menu2Item>Profile</Menu2Item>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    const trigger = screen.getByRole('button', { name: 'Options' });
-    expect(trigger).to.have.attribute('disabled');
-    expect(trigger).to.have.attribute('data-disabled', '');
-    expect(trigger).to.have.class(menu2TriggerClasses.disabled);
-    await user.click(trigger);
     expect(screen.queryByRole('menu')).to.equal(null);
   });
 
@@ -929,7 +806,7 @@ describe('<Menu2 />', () => {
   });
 
   it('reports dismissal reasons and native events for Escape and outside press', async () => {
-    const handleOpenChange = spy();
+    const handleOpenChange = vi.fn();
     const { user } = render(
       <React.Fragment>
         <button type="button">Outside</button>
@@ -945,38 +822,38 @@ describe('<Menu2 />', () => {
     const trigger = screen.getByRole('button', { name: 'Options' });
     await user.click(trigger);
     await screen.findByRole('menu');
-    handleOpenChange.resetHistory();
+    handleOpenChange.mockClear();
 
     await user.keyboard('[Escape]');
     await waitFor(() => {
       expect(screen.queryByRole('menu')).to.equal(null);
     });
-    expect(handleOpenChange.callCount).to.equal(1);
-    expect(handleOpenChange.args[0][0]).to.equal(false);
-    expect(handleOpenChange.args[0][1].reason).to.equal('escape-key');
-    expect(handleOpenChange.args[0][1].event).to.be.instanceOf(KeyboardEvent);
-    expect(handleOpenChange.args[0][1].event.type).to.equal('keydown');
-    expect(handleOpenChange.args[0][1].event).not.to.have.property('nativeEvent');
+    expect(handleOpenChange).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange.mock.calls[0][0]).to.equal(false);
+    expect(handleOpenChange.mock.calls[0][1].reason).to.equal('escape-key');
+    expect(handleOpenChange.mock.calls[0][1].event).to.be.instanceOf(KeyboardEvent);
+    expect(handleOpenChange.mock.calls[0][1].event.type).to.equal('keydown');
+    expect(handleOpenChange.mock.calls[0][1].event).not.to.have.property('nativeEvent');
     expect(document.activeElement).to.equal(trigger);
 
     await user.click(trigger);
     await screen.findByRole('menu');
-    handleOpenChange.resetHistory();
+    handleOpenChange.mockClear();
     await user.click(screen.getByRole('button', { name: 'Outside' }));
 
     await waitFor(() => {
       expect(screen.queryByRole('menu')).to.equal(null);
     });
-    expect(handleOpenChange.callCount).to.equal(1);
-    expect(handleOpenChange.args[0][0]).to.equal(false);
-    expect(handleOpenChange.args[0][1].reason).to.equal('outside-press');
-    expect(handleOpenChange.args[0][1].event).to.be.instanceOf(Event);
-    expect(handleOpenChange.args[0][1].event.type).to.equal('pointerdown');
-    expect(handleOpenChange.args[0][1].event).not.to.have.property('nativeEvent');
+    expect(handleOpenChange).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange.mock.calls[0][0]).to.equal(false);
+    expect(handleOpenChange.mock.calls[0][1].reason).to.equal('outside-press');
+    expect(handleOpenChange.mock.calls[0][1].event).to.be.instanceOf(Event);
+    expect(handleOpenChange.mock.calls[0][1].event.type).to.equal('pointerdown');
+    expect(handleOpenChange.mock.calls[0][1].event).not.to.have.property('nativeEvent');
   });
 
   it('supports cancelling a close state change', async () => {
-    const handleOpenChange = spy((open: boolean, eventDetails: any) => {
+    const handleOpenChange = vi.fn((open: boolean, eventDetails: any) => {
       expect(open).to.equal(false);
       expect(eventDetails.reason).to.equal('escape-key');
       eventDetails.cancel();
@@ -994,14 +871,14 @@ describe('<Menu2 />', () => {
     await user.keyboard('[Escape]');
 
     await waitFor(() => {
-      expect(handleOpenChange.callCount).to.equal(1);
+      expect(handleOpenChange).toHaveBeenCalledTimes(1);
     });
     expect(screen.getByRole('menu')).not.to.equal(null);
   });
 
   [true, false].forEach((modal) => {
     it.skipIf(isJsdom())(`reports focus-out when tabbing away with modal=${modal}`, async () => {
-      const handleOpenChange = spy();
+      const handleOpenChange = vi.fn();
       const { user } = render(
         <React.Fragment>
           <Menu2 modal={modal} onOpenChange={handleOpenChange}>
@@ -1021,18 +898,18 @@ describe('<Menu2 />', () => {
           screen.getByRole('menu', { name: 'Options' }).contains(document.activeElement),
         ).to.equal(true);
       });
-      handleOpenChange.resetHistory();
+      handleOpenChange.mockClear();
 
       await user.tab();
 
       await waitFor(() => {
         expect(screen.queryByRole('menu')).to.equal(null);
       });
-      expect(handleOpenChange.callCount).to.equal(1);
-      expect(handleOpenChange.args[0][0]).to.equal(false);
-      expect(handleOpenChange.args[0][1].reason).to.equal('focus-out');
-      expect(handleOpenChange.args[0][1].event).to.be.instanceOf(FocusEvent);
-      expect(handleOpenChange.args[0][1].event).not.to.have.property('nativeEvent');
+      expect(handleOpenChange).toHaveBeenCalledTimes(1);
+      expect(handleOpenChange.mock.calls[0][0]).to.equal(false);
+      expect(handleOpenChange.mock.calls[0][1].reason).to.equal('focus-out');
+      expect(handleOpenChange.mock.calls[0][1].event).to.be.instanceOf(FocusEvent);
+      expect(handleOpenChange.mock.calls[0][1].event).not.to.have.property('nativeEvent');
       expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
     });
   });
@@ -1055,7 +932,7 @@ describe('<Menu2 />', () => {
     expect(await screen.findByRole('menu')).not.to.equal(null);
   });
 
-  it('supports modal backdrop behavior', async () => {
+  it('renders the click blocker only for a modal menu', async () => {
     const { user } = render(
       <React.Fragment>
         <Menu2 modal>
@@ -1154,10 +1031,10 @@ describe('<Menu2 />', () => {
   });
 
   it('supports checkbox and radio item state', async () => {
-    const handleCheckboxChange = spy();
-    const handleCheckboxClick = spy();
-    const handleRadioChange = spy();
-    const handleRadioClick = spy();
+    const handleCheckboxChange = vi.fn();
+    const handleCheckboxClick = vi.fn();
+    const handleRadioChange = vi.fn();
+    const handleRadioClick = vi.fn();
 
     const { user } = render(
       <Menu2>
@@ -1185,13 +1062,13 @@ describe('<Menu2 />', () => {
 
     expect(checkbox).to.have.attribute('aria-checked', 'true');
     expect(checkbox).to.have.class(menu2CheckboxItemClasses.checked);
-    expect(handleCheckboxChange.callCount).to.equal(1);
-    expect(handleCheckboxChange.firstCall.args).to.have.length(2);
-    const [checked, checkedEventDetails] = handleCheckboxChange.firstCall.args;
+    expect(handleCheckboxChange).toHaveBeenCalledTimes(1);
+    expect(handleCheckboxChange.mock.calls[0]).to.have.length(2);
+    const [checked, checkedEventDetails] = handleCheckboxChange.mock.calls[0];
     expect(checked).to.equal(true);
     expect(checkedEventDetails.reason).to.equal('item-press');
     expect(checkedEventDetails.event).to.be.instanceOf(Event);
-    expect(checkedEventDetails.event).to.equal(handleCheckboxClick.firstCall.args[0].nativeEvent);
+    expect(checkedEventDetails.event).to.equal(handleCheckboxClick.mock.calls[0][0].nativeEvent);
 
     expect(screen.getByRole('menuitemradio', { name: /small/i })).to.have.attribute(
       'aria-checked',
@@ -1208,13 +1085,13 @@ describe('<Menu2 />', () => {
       'aria-checked',
       'true',
     );
-    expect(handleRadioChange.callCount).to.equal(1);
-    expect(handleRadioChange.firstCall.args).to.have.length(2);
-    const [value, valueEventDetails] = handleRadioChange.firstCall.args;
+    expect(handleRadioChange).toHaveBeenCalledTimes(1);
+    expect(handleRadioChange.mock.calls[0]).to.have.length(2);
+    const [value, valueEventDetails] = handleRadioChange.mock.calls[0];
     expect(value).to.equal('large');
     expect(valueEventDetails.reason).to.equal('item-press');
     expect(valueEventDetails.event).to.be.instanceOf(Event);
-    expect(valueEventDetails.event).to.equal(handleRadioClick.firstCall.args[0].nativeEvent);
+    expect(valueEventDetails.event).to.equal(handleRadioClick.mock.calls[0][0].nativeEvent);
   });
 
   it.skipIf(isJsdom())('gives the items a ripple, and disableRipple turns it off', async () => {

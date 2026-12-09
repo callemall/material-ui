@@ -405,59 +405,6 @@ describe('Menu2 live checked ownerState', () => {
           expect(item).to.have.attribute('aria-checked', String(!cancel));
         });
       }
-
-      it('passes live state, props, and refs to a custom indicator slot', async () => {
-        const indicatorRef = React.createRef<HTMLElement>();
-        const Indicator = React.forwardRef<
-          HTMLElement,
-          React.HTMLAttributes<HTMLElement> & {
-            ownerState: { checked: boolean };
-          }
-        >(function Indicator({ ownerState, ...props }, ref) {
-          return <span {...props} ref={ref} data-owner-checked={String(ownerState.checked)} />;
-        });
-        const itemProps = {
-          slots: { indicator: Indicator },
-          slotProps: {
-            indicator: {
-              ref: indicatorRef,
-              className: 'custom-indicator',
-              style: { marginLeft: '7px' },
-            },
-          },
-        };
-        const { user, unmount } = render(
-          <Menu2 defaultOpen modal={false}>
-            <Menu2Popup anchor={document.body}>
-              {kind === 'checkbox' ? (
-                <Menu2CheckboxItem {...itemProps}>One</Menu2CheckboxItem>
-              ) : (
-                <Menu2RadioGroup>
-                  <Menu2RadioItem value="one" {...itemProps}>
-                    One
-                  </Menu2RadioItem>
-                </Menu2RadioGroup>
-              )}
-            </Menu2Popup>
-          </Menu2>,
-        );
-
-        const indicator = queryIndicator()!;
-        expect(indicator).to.have.class('custom-indicator');
-        expect(indicator.style.marginLeft).to.equal('7px');
-        expect(indicator).not.to.have.attribute('keepMounted');
-        expect(indicator).to.have.attribute('data-owner-checked', 'false');
-        expect(indicator).not.to.have.attribute('data-checked');
-        expect(indicatorRef.current).to.equal(indicator);
-
-        await user.click(screen.getByRole(role, { name: 'One' }));
-        expect(indicator).to.have.attribute('data-owner-checked', 'true');
-        expect(indicator).to.have.attribute('data-checked');
-        expect(indicatorRef.current).to.equal(indicator);
-
-        unmount();
-        expect(indicatorRef.current).to.equal(null);
-      });
     });
   });
 });

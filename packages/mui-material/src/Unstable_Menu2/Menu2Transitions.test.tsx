@@ -1,8 +1,6 @@
 import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
-import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import * as React from 'react';
-import PropTypes from 'prop-types';
 import { describe, it, expect, vi } from 'vitest';
 import { act, createRenderer, screen, waitFor, isJsdom } from '@mui/internal-test-utils';
 import Menu2 from './Menu2';
@@ -12,31 +10,6 @@ import Fade from '../Fade';
 import Grow from '../Grow';
 import type { GrowProps } from '../Grow';
 import Zoom from '../Zoom';
-
-describe('Menu2 transition slot validation', () => {
-  [
-    { Component: Menu2Popup, name: 'Menu2Popup' },
-    { Component: Menu2SubmenuPopup, name: 'Menu2SubmenuPopup' },
-  ].forEach(({ Component, name }) => {
-    function checkTransition(transition: unknown) {
-      PropTypes.resetWarningCache();
-      // React 19 does not check propTypes when a component renders.
-      PropTypes.checkPropTypes(Component.propTypes, { slots: { transition } }, 'prop', name);
-    }
-
-    it(`${name} accepts Material transitions and optional slot values`, () => {
-      [Grow, Fade, Zoom, null, undefined].forEach((transition) => {
-        expect(() => checkTransition(transition)).not.toErrorDev();
-      });
-    });
-
-    it(`${name} rejects values that are not component types`, () => {
-      [42, {}, <div />].forEach((transition) => {
-        expect(() => checkTransition(transition)).toErrorDev('Invalid prop `slots.transition`');
-      });
-    });
-  });
-});
 
 describe.skipIf(isJsdom())('Menu2 transitions', () => {
   const { render } = createRenderer();
@@ -291,6 +264,8 @@ describe.skipIf(isJsdom())('Menu2 transitions', () => {
       await user.click(screen.getByRole('button', { name: 'Options' }));
       const popup = await screen.findByRole('menu');
       await waitFor(() => expect(popup.getAnimations().length).to.be.greaterThan(0));
+      expect(getComputedStyle(popup).transitionProperty).to.contain('opacity');
+      expect(getComputedStyle(popup).transitionProperty).to.contain('transform');
       expect(entering).toHaveBeenCalledTimes(1);
       expect(completed).not.toHaveBeenCalledWith(true);
       await waitFor(() => {
