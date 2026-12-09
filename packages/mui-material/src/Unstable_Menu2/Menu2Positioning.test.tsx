@@ -137,6 +137,22 @@ describe.skipIf(isJsdom())('Menu2 placement', () => {
     expect(surfaceRect.top).to.be.closeTo(anchorRect.bottom, 1);
   });
 
+  for (const width of [360, 120]) {
+    it(`caps a ${width}px popup at the width available inside the collision boundary`, async () => {
+      const boundary = { x: 160, y: 160, width: 240, height: 240 };
+      const padding = 12;
+      const { surfaceRect } = await openAndMeasure({
+        collisionBoundary: boundary,
+        collisionPadding: padding,
+        sx: { width },
+      });
+
+      expect(surfaceRect.width).to.be.closeTo(Math.min(width, boundary.width - 2 * padding), 1);
+      expect(surfaceRect.left).to.be.at.least(boundary.x + padding - 1);
+      expect(surfaceRect.right).to.be.at.most(boundary.x + boundary.width - padding + 1);
+    });
+  }
+
   for (const direction of ['ltr', 'rtl'] as const) {
     for (const triggerHeight of [36, 64]) {
       it(`covers a ${triggerHeight}px trigger with a negative sideOffset in ${direction}`, async () => {

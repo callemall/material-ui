@@ -42,6 +42,7 @@ export const Menu2RootBase = styled(Paper, { name: 'MuiMenu2Popup', slot: 'root'
   // The popup has no full-screen Modal. Limit its height to the viewport
   // and the space available at the anchor, not to its parent's height.
   maxHeight: 'min(calc(100vh - 96px), var(--available-height))',
+  maxWidth: 'var(--available-width)',
   overflowY: 'auto',
   scrollPaddingBlock: listPadding,
   // Grow uses the origin that Base UI sets on the positioner.
