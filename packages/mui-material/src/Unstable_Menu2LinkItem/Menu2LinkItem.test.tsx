@@ -28,6 +28,16 @@ const RouterLink = React.forwardRef<HTMLAnchorElement, RouterLinkProps>(function
   );
 });
 
+const ThemeLink = React.forwardRef<HTMLAnchorElement, React.ComponentPropsWithoutRef<'a'>>(
+  function ThemeLink(props, ref) {
+    return (
+      <a {...props} ref={ref} data-theme-link="">
+        {props.children}
+      </a>
+    );
+  },
+);
+
 const renderCases: {
   name: string;
   render?: Menu2LinkItemProps['render'];
@@ -189,6 +199,31 @@ describe('<Menu2LinkItem />', () => {
     expect(styles.paddingTop).to.equal('21px');
     expect(styles.paddingBottom).to.equal('19px');
     expect(styles.paddingLeft).to.equal('30px');
+  });
+
+  it('uses the theme LinkComponent with an href, as ButtonBase does', () => {
+    const theme = createTheme({
+      components: { MuiButtonBase: { defaultProps: { LinkComponent: ThemeLink } } },
+    });
+    render(
+      <ThemeProvider theme={theme}>
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body}>
+            <Menu2LinkItem href="/profile">Profile</Menu2LinkItem>
+            <Menu2LinkItem>Settings</Menu2LinkItem>
+          </Menu2Popup>
+        </Menu2>
+      </ThemeProvider>,
+    );
+
+    const item = screen.getByRole('menuitem', { name: 'Profile' });
+    expect(item).to.have.attribute('data-theme-link');
+    expect(item).to.have.attribute('href', '/profile');
+    expect(item).to.have.class(classes.root);
+    // Without `href`, the item keeps the plain anchor.
+    const itemWithoutHref = screen.getByRole('menuitem', { name: 'Settings' });
+    expect(itemWithoutHref.tagName).to.equal('A');
+    expect(itemWithoutHref).not.to.have.attribute('data-theme-link');
   });
 
   // An anchor without `href` takes the same non-native path as the other items,

@@ -198,7 +198,8 @@ Use `MenuSeparator` between groups.
 
 {{"component": "file://./demos/link-items/index.ts"}}
 
-For a router link, pass it to `render`.
+If the theme sets a [global link](/material-ui/integrations/routing/#global-theme-link), `MenuLinkItem` uses it for `href`, as `Button` does.
+For a router link on one item, pass it to `render`.
 The router link must render an anchor and forward the props, the ref, and the children to it; see [Render and root slots](#render-and-root-slots).
 Set `closeOnClick` to close the menu with client-side routing:
 
