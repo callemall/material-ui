@@ -72,6 +72,41 @@ describe('<Menu2Item />', () => {
     expect(received).not.to.include('internalRenderState');
   });
 
+  it.skipIf(isJsdom())(
+    'makes the full row clickable when rendered as a native button',
+    async () => {
+      const onClick = vi.fn();
+      const { user } = render(
+        <Menu2 defaultOpen modal={false}>
+          <Menu2Popup anchor={document.body} slots={{ transition: null }} sx={{ width: 320 }}>
+            <Menu2Item render={<button />} onClick={onClick}>
+              Save
+            </Menu2Item>
+            <Menu2Item render={<button />} sx={{ width: 96 }}>
+              Cancel
+            </Menu2Item>
+          </Menu2Popup>
+        </Menu2>,
+      );
+
+      const popup = screen.getByRole('menu');
+      const item = screen.getByRole('menuitem', { name: 'Save' });
+      const { top, height } = item.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        popup.getBoundingClientRect().right - 1,
+        top + height / 2,
+      );
+
+      expect(hit).to.equal(item);
+      expect(getComputedStyle(item).textAlign).to.equal('start');
+      expect(
+        screen.getByRole('menuitem', { name: 'Cancel' }).getBoundingClientRect().width,
+      ).to.equal(96);
+      await user.click(hit!);
+      expect(onClick).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('keeps Material styles, theme overrides, and sx on a rendered element', () => {
     const theme = createTheme({
       spacing: 10,
