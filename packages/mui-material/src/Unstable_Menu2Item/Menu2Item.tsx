@@ -2,7 +2,7 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
+import type { BaseUIEvent, ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import Menu2ItemRoot from '../internal/Menu2ItemBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import type {
@@ -19,7 +19,7 @@ import {
 } from '../Unstable_Menu2/menu2ItemShared';
 import type { Menu2ItemClasses } from './menu2ItemClasses';
 import { getMenu2ItemUtilityClass } from './menu2ItemClasses';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { SlotProps } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -131,13 +131,27 @@ export interface Menu2ItemSlots {
   root?: React.ElementType | undefined;
 }
 
+type CancellableHandler<Handler> =
+  Handler extends React.EventHandler<infer Event>
+    ? React.EventHandler<BaseUIEvent<Event>>
+    : Handler;
+
+type WithCancellableEvents<Props> = {
+  [Key in keyof Props]: Key extends `on${string}` ? CancellableHandler<Props[Key]> : Props[Key];
+};
+
 export interface Menu2ItemSlotProps {
-  root?: Menu2RootSlotProps<Menu2ItemOwnerState>['root'] | undefined;
+  root?:
+    | SlotProps<
+        WithCancellableEvents<React.ComponentPropsWithRef<'div'>> & Pick<Menu2ItemProps, 'sx'>,
+        Menu2ItemOwnerState
+      >
+    | undefined;
 }
 
 export interface Menu2ItemProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    WithCancellableEvents<Omit<React.HTMLAttributes<HTMLElement>, 'color'>>,
     Menu2ItemVisualProps<Menu2ItemClasses, Menu2ItemSlots, Menu2ItemSlotProps> {
   /**
    * The content of the component.

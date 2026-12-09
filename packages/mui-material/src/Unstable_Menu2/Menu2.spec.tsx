@@ -1226,11 +1226,21 @@ const menuItemSlotProps: Menu2ItemSlotProps = {
       title: 'Item',
       'data-highlighted': ownerState.highlighted,
       sx: { px: ownerState.divider ? 1 : 2 },
+      onPointerDownCapture: (event) => {
+        expectType<EventTarget & HTMLDivElement, typeof event.currentTarget>(event.currentTarget);
+        event.preventBaseUIHandler();
+      },
     };
   },
 };
 <Menu2Item slots={menuItemSlots} slotProps={menuItemSlotProps} />;
 <Menu2Item
+  onKeyDown={(event) => {
+    expectType<EventTarget & HTMLElement, typeof event.currentTarget>(event.currentTarget);
+    if (event.key === 'Enter') {
+      event.preventBaseUIHandler();
+    }
+  }}
   slotProps={{
     root: {
       id: 'custom-item',
@@ -1242,6 +1252,10 @@ const menuItemSlotProps: Menu2ItemSlotProps = {
       ref: (node) => expectType<HTMLDivElement | null, typeof node>(node),
       onClick: (event) => {
         expectType<EventTarget & HTMLDivElement, typeof event.currentTarget>(event.currentTarget);
+        expectType<boolean | undefined, typeof event.baseUIHandlerPrevented>(
+          event.baseUIHandlerPrevented,
+        );
+        event.preventBaseUIHandler();
       },
     },
   }}

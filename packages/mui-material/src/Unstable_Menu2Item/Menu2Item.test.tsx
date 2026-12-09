@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
 import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
-import type { BaseUIEvent } from '@base-ui/react/types';
 import Tooltip from '@mui/material/Tooltip';
 import { touchRippleClasses } from '@mui/material/ButtonBase';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -377,16 +376,21 @@ describe('<Menu2Item />', () => {
     it('lets a root slot handler cancel Base UI activation', async () => {
       const onClick = vi.fn();
       const onOpenChange = vi.fn();
-      const onSlotClick = vi.fn((event: React.MouseEvent<HTMLDivElement>) => {
-        (event as BaseUIEvent<typeof event>).preventBaseUIHandler();
-      });
+      const onSlotClick = vi.fn();
       const { user } = render(
         <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
           <Menu2Popup anchor={document.body}>
             <Menu2Item
               onClick={onClick}
               slots={{ root: 'div' }}
-              slotProps={{ root: { onClick: onSlotClick } }}
+              slotProps={{
+                root: {
+                  onClick: (event) => {
+                    event.preventBaseUIHandler();
+                    onSlotClick();
+                  },
+                },
+              }}
             >
               Item
             </Menu2Item>
@@ -424,6 +428,21 @@ describe('<Menu2Item />', () => {
       expect(onClick).not.toHaveBeenCalled();
       expect(screen.getByRole('menu')).not.to.equal(null);
     });
+  });
+
+  it('lets the item click handler prevent the menu from closing', async () => {
+    const onOpenChange = vi.fn();
+    const { user } = render(
+      <Menu2 defaultOpen modal={false} onOpenChange={onOpenChange}>
+        <Menu2Popup anchor={document.body}>
+          <Menu2Item onClick={(event) => event.preventBaseUIHandler()}>Item</Menu2Item>
+        </Menu2Popup>
+      </Menu2>,
+    );
+
+    await user.click(screen.getByRole('menuitem', { name: 'Item' }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).not.to.equal(null);
   });
 
   it.skipIf(isJsdom())('updates render state without replacing the focused item', async () => {
