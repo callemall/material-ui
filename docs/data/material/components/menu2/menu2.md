@@ -129,6 +129,10 @@ To prevent this, set `disableRestoreFocus` on the Dialog, and focus a visible tr
 
 ### Menu inside a dialog
 
+Render the whole `Menu` inside the Dialog in the React tree.
+The Dialog focus trap takes focus from a `MenuPopup` outside it, and the menu closes at once.
+[Without a trigger](#without-a-trigger), the menu stays open, but the arrow keys don't work and Escape closes the Dialog.
+
 Menu v2 positions popups with `position: absolute`.
 A `container` inside a positioned element that clips its overflow, such as the Dialog paper, clips the menu and its submenus.
 To let them extend past that element, set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup`.
