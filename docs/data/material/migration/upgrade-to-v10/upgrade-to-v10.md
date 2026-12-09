@@ -233,6 +233,23 @@ If `colorSchemes` has no `light` scheme, set `defaultColorScheme` too.
 Its `mode` also sets the default color scheme: with `palette: { mode: 'dark' }`, the theme defaults to `dark`, and has no `light` scheme unless `colorSchemes` defines one.
 Remove the top-level `palette` to keep the previous result, or move its values into `colorSchemes`.
 
+### Responsive style values accept readonly arrays
+
+The `ResponsiveStyleValue<T>` type exported from `@mui/system` now accepts readonly arrays.
+You can pass tuples declared with `as const` to the `direction` and `spacing` props of Stack.
+
+If you read a breakpoint property such as `xs`, check for that property directly.
+With the updated type, TypeScript can still infer a readonly array after a `!Array.isArray(value)` check.
+
+```diff
+ function getXsSpacing(value: ResponsiveStyleValue<number>) {
+-  if (typeof value === 'object' && !Array.isArray(value)) {
++  if (typeof value === 'object' && 'xs' in value) {
+     return value.xs;
+   }
+ }
+```
+
 ### Drawer ModalProps removed
 
 The deprecated `ModalProps` prop of Drawer and SwipeableDrawer has been removed.
