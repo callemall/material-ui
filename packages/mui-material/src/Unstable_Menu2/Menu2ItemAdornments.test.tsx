@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { describe, expect, it } from 'vitest';
-import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import { StyledEngineProvider } from '@mui/styled-engine';
+import Icon from '@mui/material/Icon';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 import { listItemIconClasses } from '@mui/material/ListItemIcon';
@@ -22,6 +23,7 @@ import Menu2SubmenuTrigger, {
 
 interface AdornmentTestProps {
   children?: React.ReactNode;
+  label?: string;
   startAdornment?: React.ReactNode;
   endAdornment?: React.ReactNode;
   inset?: boolean;
@@ -116,6 +118,25 @@ describe('Menu2 item adornments', () => {
 
   PARTS.forEach((part) => {
     describe(`${part.name}`, () => {
+      it('matches the item label during typeahead, not the text icon', async () => {
+        const { user } = renderInMenu(
+          <React.Fragment>
+            <Menu2Item>Start</Menu2Item>
+            {part.render({ label: 'History', children: 'Open recent' })}
+            {part.render({ startAdornment: <Icon>folder</Icon>, children: 'Open' })}
+            {part.render({ children: <span>Open folder</span> })}
+          </React.Fragment>,
+        );
+        await act(async () => screen.getByRole('menuitem', { name: 'Start' }).focus());
+
+        await user.keyboard('o');
+        await waitFor(() => expect(screen.getByRole(part.role, { name: 'Open' })).toHaveFocus());
+        await user.keyboard('o');
+        await waitFor(() =>
+          expect(screen.getByRole(part.role, { name: 'Open folder' })).toHaveFocus(),
+        );
+      });
+
       it('renders the parts in order', () => {
         renderInMenu(
           part.render({

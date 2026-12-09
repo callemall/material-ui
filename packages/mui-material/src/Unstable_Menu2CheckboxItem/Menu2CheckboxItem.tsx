@@ -24,6 +24,7 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
+  getMenu2ItemLabel,
   getMenu2NativeButton,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
@@ -160,6 +161,7 @@ const Menu2CheckboxItem = React.forwardRef(function Menu2CheckboxItem(
       onCheckedChange={onCheckedChange}
       style={style}
       {...other}
+      label={getMenu2ItemLabel(props)}
     >
       {children}
     </BaseMenu.CheckboxItem>

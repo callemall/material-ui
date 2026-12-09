@@ -23,6 +23,7 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
+  getMenu2ItemLabel,
   getMenu2NativeButton,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
@@ -154,6 +155,7 @@ const Menu2RadioItem = React.forwardRef(function Menu2RadioItem(
       nativeButton={nativeButton}
       style={style}
       {...other}
+      label={getMenu2ItemLabel(props)}
     >
       {children}
     </BaseMenu.RadioItem>

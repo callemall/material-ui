@@ -17,6 +17,7 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
+  getMenu2ItemLabel,
   Menu2ItemRootSlot,
   useMenu2ItemUtilityClasses,
 } from '../Unstable_Menu2/menu2ItemShared';
@@ -120,6 +121,7 @@ const Menu2LinkItem = React.forwardRef(function Menu2LinkItem(
       className={(state) => getMenu2ItemClassName(classes, state, className)}
       style={style}
       {...other}
+      label={getMenu2ItemLabel(props)}
     />
   );
 });

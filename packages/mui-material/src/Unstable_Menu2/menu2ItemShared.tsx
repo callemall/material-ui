@@ -118,6 +118,18 @@ export function getMenu2NativeButton(
   );
 }
 
+// Text icons and shortcuts are not part of a plain label. For rich children,
+// leave the label unset so Base UI can read the rendered text.
+export function getMenu2ItemLabel({
+  children,
+  label,
+}: {
+  children?: React.ReactNode;
+  label?: string | undefined;
+}) {
+  return label ?? (typeof children === 'string' ? children : undefined);
+}
+
 function hasAdornment(node: React.ReactNode) {
   return node != null && typeof node !== 'boolean' && node !== '';
 }

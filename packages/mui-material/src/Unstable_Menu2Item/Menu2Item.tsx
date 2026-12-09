@@ -12,6 +12,7 @@ import type {
 import {
   getMenu2ItemAdornments,
   getMenu2ItemClassName,
+  getMenu2ItemLabel,
   getMenu2NativeButton,
   Menu2ItemRootSlot,
   useMenu2ItemUtilityClasses,
@@ -108,6 +109,7 @@ const Menu2Item = React.forwardRef(function Menu2Item(
       nativeButton={nativeButton}
       style={style}
       {...other}
+      label={getMenu2ItemLabel(props)}
     />
   );
 });

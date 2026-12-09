@@ -660,7 +660,7 @@ It handles the trigger, the roles, the keyboard behavior, focus management, and 
 - The trigger gets `aria-haspopup`, `aria-expanded`, and `aria-controls`.
 - Opening with a pointer highlights no item. Enter, Space, and ArrowDown highlight the first enabled item; ArrowUp highlights the last enabled item.
 - Arrow keys move between items and respect right-to-left text. Home and End move to the first and the last item.
-- Typeahead moves the highlight to a matching item at each level, without filtering the list. It matches the item text, or the `label` prop if the content isn't plain text.
+- Typeahead moves the highlight to a matching item at each level, without filtering the list. It matches the `label` prop if set. Otherwise, it matches plain string children without their icons or shortcuts, or the rendered text for other content.
 - Disabled items stay focusable with the arrow keys, and screen readers announce them as disabled. Users can't activate them.
 - Escape closes one level at a time and returns focus to the trigger of that level.
 - With `MenuTrigger`, Tab closes the menu and moves focus to the next element. Shift+Tab closes it and returns focus to the trigger. [Without a trigger](#without-a-trigger), Tab can leave the menu open.
