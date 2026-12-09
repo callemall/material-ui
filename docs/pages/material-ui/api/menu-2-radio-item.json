@@ -56,7 +56,7 @@
     {
       "key": "checked",
       "className": "Mui-checked",
-      "description": "State class applied to the root element if `checked={true}`.",
+      "description": "State class applied to the root element if the item is checked.",
       "isGlobal": true
     },
     {

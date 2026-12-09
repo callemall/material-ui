@@ -2,6 +2,7 @@
   "componentDescription": "",
   "propDescriptions": {
     "absolute": { "description": "Absolutely position the element." },
+    "children": { "description": "The content of the separator." },
     "classes": { "description": "Override or extend the styles applied to the component." },
     "flexItem": {
       "description": "If <code>true</code>, a vertical divider will have the correct height when used in flex container. (By default, a vertical divider will have a calculated height of <code>0px</code> if it is the child of a flex container.)"

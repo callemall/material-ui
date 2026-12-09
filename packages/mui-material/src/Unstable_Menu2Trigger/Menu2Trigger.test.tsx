@@ -339,7 +339,8 @@ describe('<Menu2Trigger />', () => {
       const { user } = render(
         <Menu2>
           <Menu2Trigger
-            // A static id keeps the hover listeners on React 17. See the RFC known issues.
+            // TODO: Remove the static id when the minimum Base UI version includes
+            // https://github.com/mui/base-ui/pull/6359. A generated id drops the hover listeners on React 17.
             id="trigger"
             openOnHover={openOnHover}
             delay={0}

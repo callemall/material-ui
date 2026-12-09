@@ -152,8 +152,12 @@ export interface Menu2SeparatorSlotProps {
 export interface Menu2SeparatorProps
   extends
     Menu2DOMProps,
-    Pick<DividerOwnProps, 'absolute' | 'children' | 'flexItem' | 'textAlign' | 'variant'>,
+    Pick<DividerOwnProps, 'absolute' | 'flexItem' | 'textAlign' | 'variant'>,
     Pick<BaseSeparator.Props, 'orientation'> {
+  /**
+   * The content of the separator.
+   */
+  children?: React.ReactNode;
   /**
    * Override or extend the styles applied to the component.
    */
@@ -199,6 +203,9 @@ Menu2Separator.propTypes /* remove-proptypes */ = {
    * @default false
    */
   absolute: PropTypes.bool,
+  /**
+   * The content of the separator.
+   */
   children: PropTypes.node,
   /**
    * Override or extend the styles applied to the component.

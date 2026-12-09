@@ -7,7 +7,7 @@ export interface Menu2RadioItemClasses extends Menu2ItemClasses {
   indicator: string;
   /** Styles applied to the icon inside the indicator. */
   indicatorIcon: string;
-  /** State class applied to the root element if `checked={true}`. */
+  /** State class applied to the root element if the item is checked. */
   checked: string;
 }
 

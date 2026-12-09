@@ -37,8 +37,6 @@ export const Menu2PositionerBase = styled('div', { name: 'MuiMenu2Popup', slot: 
 
 export const Menu2RootBase = styled(Paper, { name: 'MuiMenu2Popup', slot: 'root' })({
   outline: 0,
-  // Support momentum scrolling on iOS versions before 13.
-  WebkitOverflowScrolling: 'touch',
   // The popup has no full-screen Modal. Limit its height to the viewport
   // and the space available at the anchor, not to its parent's height.
   maxHeight: 'min(calc(100vh - 96px), var(--available-height))',

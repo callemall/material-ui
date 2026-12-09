@@ -133,7 +133,7 @@ export interface Menu2SubmenuTriggerSlots {
    * The component that renders the submenu indicator.
    * Set to `null` to omit the indicator. Custom indicators are not mirrored in RTL.
    * Takes precedence over `slotProps.indicator.render`.
-   * @default 'span'
+   * @default Menu2SubmenuTriggerIndicator
    */
   indicator?: React.ElementType | null | undefined;
 }

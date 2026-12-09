@@ -487,13 +487,12 @@ export default function enhanceHighContrast<
         ],
         // Shared by all item parts. Active roots opt out of forced colors.
         startAdornment: [
-          // User overrides come last, so they can replace this rule.
+          c?.MuiMenu2Item?.styleOverrides?.startAdornment,
           {
             [HCM]: {
               color: 'inherit',
             },
           },
-          c?.MuiMenu2Item?.styleOverrides?.startAdornment,
         ],
         endAdornment: [
           c?.MuiMenu2Item?.styleOverrides?.endAdornment,

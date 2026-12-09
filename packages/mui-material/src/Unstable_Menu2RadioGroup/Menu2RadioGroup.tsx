@@ -23,10 +23,7 @@ const useUtilityClasses = (ownerState: Menu2RadioGroupProps) => {
     disabled: ['disabled'],
   };
 
-  return {
-    ...classes,
-    ...composeClasses(slots, getMenu2RadioGroupUtilityClass, classes),
-  };
+  return composeClasses(slots, getMenu2RadioGroupUtilityClass, classes);
 };
 
 const Menu2RadioGroupRoot = styled('div', {

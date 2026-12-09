@@ -39,7 +39,7 @@
     "checked": {
       "description": "State class applied to {{nodeName}} if {{conditions}}.",
       "nodeName": "the root element",
-      "conditions": "<code>checked={true}</code>"
+      "conditions": "the item is checked"
     },
     "disabled": {
       "description": "State class applied to {{nodeName}} if {{conditions}}.",

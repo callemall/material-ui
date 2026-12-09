@@ -1,6 +1,7 @@
 {
   "props": {
     "absolute": { "type": { "name": "bool" }, "default": "false" },
+    "children": { "type": { "name": "node" } },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "flexItem": { "type": { "name": "bool" }, "default": "false" },
     "orientation": {

@@ -13,7 +13,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import type { Theme } from '../styles';
 import { Menu2ItemRootSlot } from '../Unstable_Menu2/menu2ItemShared';
-import { resolveMenu2SlotRender } from '../Unstable_Menu2/menu2Utils';
+import { getMenu2RootRender, resolveMenu2SlotRender } from '../Unstable_Menu2/menu2Utils';
 import menu2SubmenuTriggerClasses from './menu2SubmenuTriggerClasses';
 import {
   Menu2ItemEndAdornment,
@@ -138,7 +138,11 @@ function Menu2SubmenuTriggerRootSlot(
       elementType={Menu2SubmenuTriggerRoot}
       internalRender={renderProp}
       internalRenderState={renderState}
-      endIndicator={slots?.indicator === null ? null : <IndicatorSlot {...indicatorProps} />}
+      endIndicator={
+        slots?.indicator === null
+          ? null
+          : getMenu2RootRender(IndicatorSlot, ownerState, indicatorProps)
+      }
     />
   );
 }

@@ -517,6 +517,33 @@ describe('<Menu2SubmenuTrigger />', () => {
     ).to.equal(null);
   });
 
+  it('does not forward sx to a host indicator slot', () => {
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Popup anchor={document.body}>
+          <Menu2Submenu>
+            <Menu2SubmenuTrigger
+              slots={{ indicator: 'span' }}
+              slotProps={{ indicator: { sx: { color: 'red' } } }}
+            >
+              More
+            </Menu2SubmenuTrigger>
+            <Menu2SubmenuPopup>
+              <Menu2Item>Nested</Menu2Item>
+            </Menu2SubmenuPopup>
+          </Menu2Submenu>
+        </Menu2Popup>
+      </Menu2>,
+    );
+    const indicator = screen
+      .getByRole('menuitem', { name: 'More' })
+      .querySelector(`.${classes.indicator}`)!;
+    expect(indicator.tagName).to.equal('SPAN');
+    expect(indicator).to.have.attribute('aria-hidden', 'true');
+    expect(indicator).not.to.have.attribute('sx');
+    expect(indicator).not.to.have.attribute('ownerState');
+  });
+
   it('can omit the indicator through theme defaults and restore it per trigger', () => {
     const theme = createTheme({
       components: { MuiMenu2SubmenuTrigger: { defaultProps: { slots: { indicator: null } } } },
@@ -532,7 +559,7 @@ describe('<Menu2SubmenuTrigger />', () => {
               </Menu2SubmenuPopup>
             </Menu2Submenu>
             <Menu2Submenu>
-              <Menu2SubmenuTrigger slots={{ indicator: 'span' }}>Visible</Menu2SubmenuTrigger>
+              <Menu2SubmenuTrigger slots={{ indicator: undefined }}>Visible</Menu2SubmenuTrigger>
               <Menu2SubmenuPopup>
                 <Menu2Item>Nested</Menu2Item>
               </Menu2SubmenuPopup>
@@ -550,6 +577,8 @@ describe('<Menu2SubmenuTrigger />', () => {
       .querySelector(`.${classes.indicator}`)!;
     expect(visible).to.have.attribute('aria-hidden', 'true');
     expect(visible.querySelector('[data-testid="KeyboardArrowRightIcon"]')).not.to.equal(null);
+    // `undefined` restores the styled default. A plain 'span' loses its layout.
+    expect(getComputedStyle(visible).paddingLeft).to.equal('8px');
   });
 
   it('can remove and restore the indicator without changing the trigger or its refs', async () => {

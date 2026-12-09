@@ -788,7 +788,7 @@ describe('enhanceHighContrast', () => {
       );
     });
 
-    test('MuiMenu2Item start adornments inherit the item colors before a custom override', () => {
+    test('MuiMenu2Item start adornments inherit the item colors after a custom override', () => {
       const custom = { color: '#111' };
       const themeInput = createTheme({
         components: { MuiMenu2Item: { styleOverrides: { startAdornment: custom } } },
@@ -796,8 +796,8 @@ describe('enhanceHighContrast', () => {
       const theme = enhanceHighContrast(themeInput);
 
       expect(theme.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal([
-        { [HCM]: { color: 'inherit' } },
         custom,
+        { [HCM]: { color: 'inherit' } },
       ]);
       expect(themeInput.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal(
         custom,
