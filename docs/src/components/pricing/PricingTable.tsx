@@ -380,6 +380,7 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'data-grid/edit-cell': (
     <ColumnHead label="Cell editing" href="/x/react-data-grid/editing/#cell-editing" />
   ),
+  'data-grid/undo-redo': <ColumnHead label="Undo and redo" href="/x/react-data-grid/undo-redo/" />,
   'data-grid/file-csv': (
     <ColumnHead label="CSV export" href="/x/react-data-grid/export/#csv-export" />
   ),
@@ -410,6 +411,13 @@ const rowHeaders: Record<string, React.ReactNode> = {
       href="/x/react-data-grid/virtualization/#row-virtualization"
     />
   ),
+  'data-grid/list-view': <ColumnHead label="List view" href="/x/react-data-grid/list-view/" />,
+  'data-grid/server-side-lazy-loading': (
+    <ColumnHead
+      label="Server-side lazy loading"
+      href="/x/react-data-grid/server-side-data/lazy-loading/"
+    />
+  ),
   'data-grid/tree-data': <ColumnHead label="Tree data" href="/x/react-data-grid/tree-data/" />,
   'data-grid/master-detail': (
     <ColumnHead label="Master detail" href="/x/react-data-grid/master-detail/" />
@@ -422,6 +430,12 @@ const rowHeaders: Record<string, React.ReactNode> = {
   ),
   'data-grid/pivoting': <ColumnHead label="Pivoting" href="/x/react-data-grid/pivoting/" />,
   'data-grid/formulas': <ColumnHead label="Formulas" href="/x/react-data-grid/formulas/" />,
+  'data-grid/charts-integration': (
+    <ColumnHead label="Charts integration" href="/x/react-data-grid/charts-integration/" />
+  ),
+  'data-grid/ai-assistant': (
+    <ColumnHead label="AI Assistant" href="/x/react-data-grid/ai-assistant/" />
+  ),
   'data-grid/accessibility': (
     <ColumnHead label="Accessibility" href="/x/react-data-grid/accessibility/" />
   ),
@@ -811,6 +825,7 @@ const communityData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': no,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -820,12 +835,16 @@ const communityData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': no,
+  'data-grid/list-view': no,
+  'data-grid/server-side-lazy-loading': no,
   'data-grid/tree-data': no,
   'data-grid/master-detail': no,
   'data-grid/grouping': no,
   'data-grid/aggregation': no,
   'data-grid/pivoting': no,
   'data-grid/formulas': no,
+  'data-grid/charts-integration': no,
+  'data-grid/ai-assistant': no,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -956,6 +975,7 @@ const proData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': no,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -965,12 +985,16 @@ const proData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': no,
   'data-grid/aggregation': no,
   'data-grid/pivoting': no,
   'data-grid/formulas': no,
+  'data-grid/charts-integration': no,
+  'data-grid/ai-assistant': no,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -1102,6 +1126,7 @@ const premiumData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': yes,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -1111,12 +1136,16 @@ const premiumData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': yes,
   'data-grid/aggregation': yes,
   'data-grid/pivoting': yes,
   'data-grid/formulas': yes,
+  'data-grid/charts-integration': yes,
+  'data-grid/ai-assistant': yes,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -1247,6 +1276,7 @@ const enterpriseData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': yes,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -1256,12 +1286,16 @@ const enterpriseData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': yes,
   'data-grid/aggregation': yes,
   'data-grid/pivoting': yes,
   'data-grid/formulas': yes,
+  'data-grid/charts-integration': yes,
+  'data-grid/ai-assistant': yes,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -1747,6 +1781,8 @@ export default function PricingTable({
           {divider}
           {renderNestedRow('data-grid/edit-cell')}
           {divider}
+          {renderNestedRow('data-grid/undo-redo')}
+          {divider}
           <RowCategory>Import & export</RowCategory>
           {renderNestedRow('data-grid/file-csv')}
           {divider}
@@ -1764,6 +1800,10 @@ export default function PricingTable({
           {renderNestedRow('data-grid/virtualize-column')}
           {divider}
           {renderNestedRow('data-grid/virtualize-row')}
+          {divider}
+          {renderNestedRow('data-grid/list-view')}
+          {divider}
+          {renderNestedRow('data-grid/server-side-lazy-loading')}
           {divider}
           <RowCategory>Group & pivot</RowCategory>
           {renderNestedRow('data-grid/tree-data')}
@@ -1784,6 +1824,10 @@ export default function PricingTable({
           {renderNestedRow('data-grid/keyboard-nav')}
           {divider}
           {renderNestedRow('data-grid/localization')}
+          {divider}
+          {renderNestedRow('data-grid/charts-integration')}
+          {divider}
+          {renderNestedRow('data-grid/ai-assistant')}
         </StyledCollapse>
         {divider}
         {renderRow('date-picker/simple')}
