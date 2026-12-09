@@ -21,7 +21,7 @@ The columns can be configured with multiple breakpoints to specify the column sp
 The grid system is implemented with the `Grid` component:
 
 - It uses [CSS Flexbox](https://www.w3.org/TR/css-flexbox-1/) (rather than CSS Grid) for high flexibility.
-- The grid is always a flex item. Use the `container` prop to add a flex container.
+- A Grid is a flex item when it is an in-flow child of a flex container. The `container` prop makes the Grid a flex container for its own children.
 - Item widths are set in percentages, so they're always fluid and sized relative to their parent element.
 - There are five default grid breakpoints: xs, sm, md, lg, and xl. If you need custom breakpoints, check out [custom breakpoints grid](#custom-breakpoints).
 - You can give integer values for each breakpoint, to indicate how many of the 12 available columns are occupied by the component when the viewport width satisfies the [breakpoint constraints](/material-ui/customization/breakpoints/#default-breakpoints).
@@ -41,7 +41,7 @@ Fluid grids use columns that scale and resize content. A fluid grid's layout can
 ### Basic grid
 
 In order to create a grid layout, you need a container.
-Use the `container` prop to create a grid container that wraps the grid items (the `Grid` is always an item).
+Use the `container` prop to create a grid container that wraps the grid items.
 
 Column widths are integer values between 1 and 12.
 For example, an item with `size={6}` occupies half of the grid container's width.
