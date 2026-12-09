@@ -32,8 +32,8 @@ const OPENING_MOUSE_UP_BOUNDARY_OFFSET = 2;
 const SELECTED_MOUSE_UP_DELAY = 400;
 const UNSELECTED_MOUSE_UP_DELAY = 200;
 // A release that didn't move away from the press, like a touchpad tap whose mouseup is
-// delayed, shouldn't select an unselected item that opened under the pointer.
-const UNSELECTED_MOUSE_UP_DISTANCE = 4;
+// delayed, shouldn't change the value through an item that opened under the pointer.
+const OPENING_MOUSE_UP_DISTANCE = 4;
 const TYPEAHEAD_RESET_MS = 750;
 const SPACE = ' ';
 const ARROW_UP = 'ArrowUp';
@@ -591,10 +591,9 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
 
     const mouseDown = openingMouseDownRef.current;
     if (
-      !selected &&
-      (!mouseDown ||
-        (Math.abs(event.clientX - mouseDown.clientX) <= UNSELECTED_MOUSE_UP_DISTANCE &&
-          Math.abs(event.clientY - mouseDown.clientY) <= UNSELECTED_MOUSE_UP_DISTANCE))
+      (!selected || multiple) &&
+      Math.abs(event.clientX - mouseDown.clientX) <= OPENING_MOUSE_UP_DISTANCE &&
+      Math.abs(event.clientY - mouseDown.clientY) <= OPENING_MOUSE_UP_DISTANCE
     ) {
       return;
     }

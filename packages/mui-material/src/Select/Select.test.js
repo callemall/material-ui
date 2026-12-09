@@ -338,6 +338,40 @@ describe('<Select />', () => {
       expect(screen.queryByRole('listbox', { hidden: false })).not.to.equal(null);
     });
 
+    it('does not toggle a selected multiple select option when the opening mouseup lands on it without moving', async () => {
+      const onChange = spy();
+      const { user } = render(
+        <Select multiple defaultValue={[20]} onChange={onChange}>
+          <MenuItem value={10}>Ten</MenuItem>
+          <MenuItem value={20}>Twenty</MenuItem>
+          <MenuItem value={30}>Thirty</MenuItem>
+        </Select>,
+      );
+
+      const trigger = screen.getByRole('combobox');
+      await user.pointer({
+        keys: '[MouseLeft>]',
+        target: trigger,
+        coords: { clientX: 20, clientY: 20 },
+      });
+
+      await act(async () => {
+        await sleep(700);
+      });
+      await user.pointer({
+        keys: '[/MouseLeft]',
+        target: screen.getByRole('option', { name: 'Twenty' }),
+        coords: { clientX: 20, clientY: 20 },
+      });
+
+      expect(trigger).to.have.text('Twenty');
+      expect(onChange.callCount).to.equal(0);
+      expect(screen.getByRole('option', { name: 'Twenty' })).to.have.attribute(
+        'aria-selected',
+        'true',
+      );
+    });
+
     it('does not double-toggle a multiple select option on a regular click', async () => {
       const onChange = spy();
       const { user } = render(
