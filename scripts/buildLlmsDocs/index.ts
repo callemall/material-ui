@@ -64,7 +64,7 @@ import { hideBin } from 'yargs/helpers';
 import { kebabCase } from 'es-toolkit/string';
 import { processMarkdownFile, processApiFile } from '@mui/internal-scripts/generate-llms-txt';
 import type { ComponentInfo, ProjectSettings } from '@mui/internal-api-docs-builder';
-import { findComponents, findPagesMarkdown } from '@mui/internal-api-docs-builder';
+import { findComponents } from '@mui/internal-api-docs-builder';
 import { getHeaders } from '@mui/internal-markdown';
 
 // Determine the host based on environment variables
@@ -231,57 +231,64 @@ function findNonComponentMarkdownFiles(
   const pathnameRegex = /pathname:\s*['"`]([^'"`]+)['"`]/g;
   const matches = Array.from(pagesContent.matchAll(pathnameRegex));
 
-  // Get all markdown files using the existing findPagesMarkdown utility
-  const allMarkdownFiles = findPagesMarkdown();
-
+  const workspaceRoot = process.cwd();
   const files: Array<{ markdownPath: string; outputPath: string }> = [];
+
+  const ignoredPaths = [
+    '/material-ui/experimental-api/',
+    '/material-ui/migration/migrating-to-pigment-css',
+    '/material-ui/about-the-lab',
+    // Its component lists are React components, which can't be rendered to markdown. The index
+    // lists every component page already.
+    '/material-ui/all-components',
+  ];
 
   for (const match of matches) {
     const pathname = match[1];
-    const parsedPathname = pathname
-      .replace('/material-ui/', '/material/')
-      .replace('/react-', '/components/');
-    // Apply grep filter if specified
-    if (grep) {
-      const fileName = path.basename(parsedPathname);
-      if (!grep.test(fileName) && !grep.test(parsedPathname)) {
-        continue;
-      }
-    }
-
-    const ignoredPaths = [
-      '/material-ui/experimental-api/',
-      '/material-ui/migration/migrating-to-pigment-css',
-      '/material-ui/about-the-lab',
-    ];
 
     // Filter out external links and special patterns
     if (
-      pathname.startsWith('/material-ui/') &&
-      !ignoredPaths.some((ignored) => pathname.startsWith(ignored))
+      !pathname.startsWith('/material-ui/') ||
+      ignoredPaths.some((ignored) => pathname.startsWith(ignored))
     ) {
-      // findPagesMarkdown returns the file's parent directory as its pathname. Match the
-      // filename too to avoid collisions between files in the same directory (for example,
-      // upgrade-to-v7.md and upgrade-to-native-color.md).
-      const lastSegment = path.posix.basename(parsedPathname);
-      const findPage = (expectedPathname: string) =>
-        allMarkdownFiles.find((page) => {
-          const fileBasename = path.basename(page.filename).replace(/\.mdx?$/, '');
-          return fileBasename === lastSegment && page.pathname === expectedPathname;
-        });
-
-      // First support the directory-named layout, where nextjs/nextjs.md has the pathname
-      // /material/integrations/nextjs. Then support the sibling-file layout, where
-      // css-theme-variables/overview.md has the pathname /material/customization/css-theme-variables.
-      const page = findPage(parsedPathname) ?? findPage(path.posix.dirname(parsedPathname));
-
-      if (page) {
-        files.push({
-          markdownPath: page.filename,
-          outputPath: `${pathname.startsWith('/') ? pathname.slice(1) : pathname}.md`,
-        });
-      }
+      continue;
     }
+
+    // Use the markdown file that the page renders, as imported by its file in docs/pages.
+    // Its location in docs/data doesn't always follow the pathname, for example
+    // /material-ui/migration/v5-style-changes renders migration/migration-v4/v5-style-changes.md.
+    // Pathnames without a page file (groups) or without a markdown import (API and template
+    // pages) aren't markdown pages.
+    const pageFile = [`${pathname}.js`, `${pathname}/index.js`]
+      .map((file) => path.join(workspaceRoot, 'docs/pages', file))
+      .find((file) => fs.existsSync(file));
+    if (!pageFile) {
+      continue;
+    }
+    const markdownImport = fs
+      .readFileSync(pageFile, 'utf-8')
+      .match(/['"](docs\/data\/[^'"?]+\.md)\?muiMarkdown['"]/)?.[1];
+    if (!markdownImport) {
+      continue;
+    }
+
+    // Apply grep filter if specified
+    if (grep && !grep.test(pathname) && !grep.test(markdownImport)) {
+      continue;
+    }
+
+    const markdownPath = path.join(workspaceRoot, markdownImport);
+    if (!fs.existsSync(markdownPath)) {
+      throw new Error(
+        `MUI: The page ${pathname} imports ${markdownImport}, which doesn't exist.\n` +
+          'The page would be missing from the llms docs.\n' +
+          `Fix the import in ${path.relative(workspaceRoot, pageFile)}.`,
+      );
+    }
+    files.push({
+      markdownPath,
+      outputPath: `${pathname.slice(1)}.md`,
+    });
   }
 
   return files;
@@ -293,13 +300,15 @@ function findNonComponentMarkdownFiles(
 async function processComponent(
   component: ComponentDocInfo,
   options: { includeExtraFiles?: boolean } = {},
-): Promise<string | null> {
+): Promise<string> {
   // Processing component: ${component.name}
 
-  // Skip if no markdown file found
   if (!component.markdownPath) {
-    console.error(`Warning: No markdown file found for component: ${component.name}`);
-    return null;
+    throw new Error(
+      `MUI: No markdown file found for the ${component.name} component.\n` +
+        'The component would be missing from the llms docs.\n' +
+        'Make sure a demo page in docs/data lists it in its `components` frontmatter.',
+    );
   }
 
   // Process the markdown file with demo replacement
@@ -500,10 +509,6 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
   for (const component of components) {
     // eslint-disable-next-line no-await-in-loop
     const processedMarkdown = await processComponent(component, demoOptions);
-
-    if (!processedMarkdown) {
-      continue;
-    }
 
     // Use the component's demo pathname to create the output structure
     // e.g., /material-ui/react-accordion/ -> material-ui/react-accordion.md
