@@ -6,6 +6,7 @@ import chainPropTypes from '@mui/utils/chainPropTypes';
 import composeClasses from '@mui/utils/composeClasses';
 import { useRtl } from '@mui/system/RtlProvider';
 import isHostComponent from '@mui/utils/isHostComponent';
+import resolveComponentProps from '@mui/utils/resolveComponentProps';
 import { useSlider, valueToPercent } from './useSlider';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
@@ -565,12 +566,12 @@ const Forward = ({ children }) => children;
  * When a thumb has both, it also references itself so that its name combines the two,
  * for example "Price range Minimum".
  */
-function combineInputLabels(inputProps, defaultId, range) {
+function combineInputLabels(inputProps, defaultId, multiThumb) {
   const labelledby = inputProps['aria-labelledby'];
 
-  // In a range slider, an `id` from `slotProps.input` is shared by every thumb,
+  // With several thumbs, an `id` from `slotProps.input` is shared by every thumb,
   // so it can't identify a single thumb.
-  if (!labelledby || !inputProps['aria-label'] || (range && inputProps.id != null)) {
+  if (!labelledby || !inputProps['aria-label'] || (multiThumb && inputProps.id != null)) {
     return inputProps;
   }
 
@@ -659,6 +660,33 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
   } = useSlider({ ...ownerState, rootRef: ref });
 
   const inputIdPrefix = useId();
+  // `range` is true for any array value, even with a single thumb.
+  const multiThumb = values.length > 1;
+
+  if (process.env.NODE_ENV !== 'production') {
+    const hasGetAriaLabel = getAriaLabel != null;
+    // Survives the effect re-run of strict mode, so the warning is only logged once.
+    // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const warnedSharedThumbNameRef = React.useRef(false);
+    // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    React.useEffect(() => {
+      if (!multiThumb || !ariaLabelledby || hasGetAriaLabel) {
+        warnedSharedThumbNameRef.current = false;
+      } else if (!warnedSharedThumbNameRef.current) {
+        warnedSharedThumbNameRef.current = true;
+        console.error(
+          [
+            'MUI: Every thumb of the Slider has the same accessible name, from `aria-labelledby`.',
+            'Screen reader users cannot tell the thumbs apart.',
+            "Use the `getAriaLabel` prop to name each thumb, for example `getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}`.",
+            'Each thumb is then named by the `aria-labelledby` label followed by its own name.',
+          ].join('\n'),
+        );
+      }
+    }, [multiThumb, ariaLabelledby, hasGetAriaLabel]);
+  }
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
@@ -671,12 +699,26 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     slotProps,
   };
 
+  // Groups the thumbs under the slider's label. A custom root element keeps its own role,
+  // for example a list item, and a label set on the root takes precedence.
+  let rootGroupProps;
+  if (multiThumb && ariaLabelledby) {
+    const rootSlotProps = resolveComponentProps(slotProps.root, ownerState);
+    const hasCustomRootElement =
+      other.component != null || slots.root != null || rootSlotProps?.component != null;
+
+    if (!hasCustomRootElement) {
+      rootGroupProps = { role: 'group' };
+      if (rootSlotProps?.['aria-label'] == null && rootSlotProps?.['aria-labelledby'] == null) {
+        rootGroupProps['aria-labelledby'] = ariaLabelledby;
+      }
+    }
+  }
+
   const [RootSlot, rootProps] = useSlot('root', {
     elementType: SliderRoot,
     getSlotProps: getRootProps,
-    // Groups the thumbs of a range slider under the slider's label.
-    additionalProps:
-      range && ariaLabelledby ? { role: 'group', 'aria-labelledby': ariaLabelledby } : undefined,
+    additionalProps: rootGroupProps,
     externalForwardedProps: {
       ...externalForwardedProps,
       ...other,
@@ -848,7 +890,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
                     ...inputSliderProps,
                   },
                   inputIdPrefix && `${inputIdPrefix}-thumb-${index}`,
-                  range,
+                  multiThumb,
                 )}
               />
             </ThumbSlot>
@@ -882,7 +924,7 @@ Slider.propTypes /* remove-proptypes */ = {
    * The id of the element containing a label for the slider.
    * When a thumb also has a label (`aria-label` or `getAriaLabel`), its accessible name combines both,
    * for example "Price range Minimum".
-   * In a range slider, it also labels the group of thumbs.
+   * With more than one thumb, it also labels the group of thumbs.
    */
   'aria-labelledby': PropTypes.string,
   /**
@@ -919,6 +961,11 @@ Slider.propTypes /* remove-proptypes */ = {
       PropTypes.oneOf(['primary', 'secondary', 'error', 'info', 'success', 'warning']),
       PropTypes.string,
     ]),
+  /**
+   * The component used for the root node.
+   * Either a string to use a HTML element or a component.
+   */
+  component: PropTypes.elementType,
   /**
    * The default value. Use when the component is not controlled.
    */

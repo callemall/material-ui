@@ -111,7 +111,12 @@ Previously, `aria-labelledby` took precedence and the thumb label was ignored, s
 The thumbs are now named "Price Minimum" and "Price Maximum" instead of "Price".
 To build the combined name, each thumb input gets a generated `id` unless you set one with `slotProps.input`.
 
-A range slider with `aria-labelledby` also has `role="group"` on its root, labeled by the same element.
+On a slider with more than one thumb, an `id` set with `slotProps.input` is shared by every thumb, so it can't identify a single thumb and the labels aren't combined.
+In the example above, adding `slotProps={{ input: { id: 'price-input' } }}` would keep both thumbs named "Price".
+Remove the `id` to get the combined names.
+
+A slider with more than one thumb and `aria-labelledby` also has `role="group"` on its root, labeled by the same element.
+The root keeps its own label when you set `aria-label` or `aria-labelledby` with `slotProps.root`, and keeps its own role when you render a different element with `component` or `slots.root`.
 
 Update tests that query the thumbs by their previous name:
 
