@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { expectType } from '@mui/types';
 import type { Menu as BaseMenu } from '@base-ui/react/menu';
+import type { BaseUIEvent } from '@base-ui/react/types';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
@@ -363,13 +364,13 @@ function ControlledMenu2Items() {
 // The root still accepts a DOM change handler.
 <Menu2CheckboxItem
   onChange={(event) => {
-    expectType<React.ChangeEvent<HTMLElement>, typeof event>(event);
+    expectType<BaseUIEvent<React.ChangeEvent<HTMLElement>>, typeof event>(event);
   }}
 />;
 <Menu2RadioItem
   value="one"
   onChange={(event) => {
-    expectType<React.ChangeEvent<HTMLElement>, typeof event>(event);
+    expectType<BaseUIEvent<React.ChangeEvent<HTMLElement>>, typeof event>(event);
   }}
 />;
 <Menu2RadioGroup
@@ -1298,6 +1299,7 @@ const menuItemSlotProps: Menu2ItemSlotProps = {
   href="/profile"
   onClick={(event) => {
     expectType<EventTarget & HTMLAnchorElement, typeof event.currentTarget>(event.currentTarget);
+    event.preventBaseUIHandler();
   }}
   render={(props, state) => {
     expectType<string | undefined, typeof props.href>(props.href);
@@ -1348,6 +1350,7 @@ const menuLinkItemSlotProps: Menu2LinkItemSlotProps = {
         expectType<EventTarget & HTMLAnchorElement, typeof event.currentTarget>(
           event.currentTarget,
         );
+        event.preventBaseUIHandler();
       },
     };
   },
@@ -1421,8 +1424,11 @@ const menuCheckboxItemSlotProps: Menu2CheckboxItemSlotProps = {
   slots={menuCheckboxItemSlots}
   slotProps={menuCheckboxItemSlotProps}
   render={<div />}
+  onClick={(event) => event.preventBaseUIHandler()}
 />;
-<Menu2CheckboxItem slotProps={{ root: { title: 'Checkbox' } }} />;
+<Menu2CheckboxItem
+  slotProps={{ root: { title: 'Checkbox', onClick: (event) => event.preventBaseUIHandler() } }}
+/>;
 // @ts-expect-error Use render or slots.root to select the checkbox item root.
 <Menu2CheckboxItem component="li" />;
 // @ts-expect-error Root slots require a component type, not an element.
@@ -1485,6 +1491,7 @@ const menuRadioItemSlotProps: Menu2RadioItemSlotProps = {
     ownerState.open;
     return {
       'data-checked': ownerState.checked,
+      onPointerDownCapture: (event) => event.preventBaseUIHandler(),
       ref: React.createRef<HTMLDivElement>(),
       sx: { opacity: ownerState.disabled ? 0.5 : 1 },
     };
@@ -1496,6 +1503,7 @@ const menuRadioItemSlotProps: Menu2RadioItemSlotProps = {
   slots={menuRadioItemSlots}
   slotProps={menuRadioItemSlotProps}
   render={<div />}
+  onClick={(event) => event.preventBaseUIHandler()}
 />;
 <Menu2RadioItem value="one" slotProps={{ root: { title: 'Radio' } }} />;
 // @ts-expect-error Use render or slots.root to select the radio item root.
@@ -1544,6 +1552,7 @@ const menuSubmenuTriggerSlotProps: Menu2SubmenuTriggerSlotProps = {
     expectType<string, typeof ownerState.open>(ownerState.open);
     return {
       'data-open': ownerState.open,
+      onKeyDown: (event) => event.preventBaseUIHandler(),
       ref: React.createRef<HTMLDivElement>(),
       sx: { opacity: ownerState.disabled ? 0.5 : 1 },
     };
@@ -1554,6 +1563,7 @@ const menuSubmenuTriggerSlotProps: Menu2SubmenuTriggerSlotProps = {
   slots={menuSubmenuTriggerSlots}
   slotProps={menuSubmenuTriggerSlotProps}
   render={<div />}
+  onKeyDown={(event) => event.preventBaseUIHandler()}
 />;
 <Menu2SubmenuTrigger slotProps={{ root: { title: 'More actions' } }} />;
 // @ts-expect-error Use render or slots.root to select the submenu trigger root.

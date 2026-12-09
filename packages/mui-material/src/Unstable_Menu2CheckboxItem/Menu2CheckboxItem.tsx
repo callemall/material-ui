@@ -12,7 +12,7 @@ import Menu2IndicatorBase, {
   Menu2IndicatorItemRootSlot,
 } from '../Unstable_Menu2/Menu2IndicatorBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -196,7 +196,7 @@ export interface Menu2CheckboxItemSlots {
 }
 
 export interface Menu2CheckboxItemSlotProps {
-  root?: Menu2RootSlotProps<Menu2CheckboxItemOwnerState>['root'] | undefined;
+  root?: Menu2ItemRootSlotValue<Menu2CheckboxItemOwnerState> | undefined;
   indicator?:
     | Menu2IndicatorSlotProps<Menu2CheckboxItemOwnerState, Menu2CheckboxItemIndicatorState>
     | undefined;
@@ -204,7 +204,7 @@ export interface Menu2CheckboxItemSlotProps {
 
 export interface Menu2CheckboxItemProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    Menu2ItemDOMProps,
     Menu2ItemVisualProps<
       Menu2CheckboxItemClasses,
       Menu2CheckboxItemSlots,

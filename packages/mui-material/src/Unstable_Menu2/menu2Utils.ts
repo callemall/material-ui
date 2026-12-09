@@ -4,7 +4,7 @@ import isHostComponent from '@mui/utils/isHostComponent';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
 import useForkRef from '@mui/utils/useForkRef';
 import { mergeProps } from '@base-ui/react/merge-props';
-import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
+import type { BaseUIEvent, ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import type { SxProps } from '@mui/system';
 import type { Theme } from '../styles';
 import type { MuiKeyboardEvent } from '../ButtonBase/useButtonBase';
@@ -118,6 +118,23 @@ interface Menu2RootVisualProps {
 export interface Menu2RootSlotProps<OwnerState, RootComponent extends React.ElementType = 'div'> {
   root?: SlotComponentProps<RootComponent, Menu2RootVisualProps, OwnerState> | undefined;
 }
+
+type CancellableHandler<Handler> =
+  Handler extends React.EventHandler<infer Event>
+    ? React.EventHandler<BaseUIEvent<Event>>
+    : Handler;
+
+type WithCancellableEvents<Props> = {
+  [Key in keyof Props]: Key extends `on${string}` ? CancellableHandler<Props[Key]> : Props[Key];
+};
+
+export type Menu2ItemDOMProps<Attributes = React.HTMLAttributes<HTMLElement>> =
+  WithCancellableEvents<Omit<Attributes, 'color'>>;
+
+export type Menu2ItemRootSlotValue<OwnerState, RootTag extends 'div' | 'a' = 'div'> = SlotProps<
+  WithCancellableEvents<React.ComponentPropsWithRef<RootTag>> & Menu2RootVisualProps,
+  OwnerState
+>;
 
 export function getMenu2RootRender<OwnerState>(
   RootSlot: React.ElementType,

@@ -11,7 +11,7 @@ import Menu2IndicatorBase, {
   Menu2IndicatorItemRootSlot,
 } from '../Unstable_Menu2/Menu2IndicatorBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -190,14 +190,14 @@ export interface Menu2RadioItemSlots {
 }
 
 export interface Menu2RadioItemSlotProps {
-  root?: Menu2RootSlotProps<Menu2RadioItemOwnerState>['root'] | undefined;
+  root?: Menu2ItemRootSlotValue<Menu2RadioItemOwnerState> | undefined;
   indicator?:
     Menu2IndicatorSlotProps<Menu2RadioItemOwnerState, Menu2RadioItemIndicatorState> | undefined;
 }
 
 export interface Menu2RadioItemProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    Menu2ItemDOMProps,
     Menu2ItemVisualProps<Menu2RadioItemClasses, Menu2RadioItemSlots, Menu2RadioItemSlotProps> {
   /**
    * The content of the component.

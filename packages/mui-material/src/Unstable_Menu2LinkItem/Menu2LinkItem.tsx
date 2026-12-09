@@ -23,7 +23,7 @@ import {
 } from '../Unstable_Menu2/menu2ItemShared';
 import type { Menu2LinkItemClasses } from './menu2LinkItemClasses';
 import { getMenu2LinkItemUtilityClass } from './menu2LinkItemClasses';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 
 const Menu2LinkItemRoot = styled(Menu2ItemBase, {
   name: 'MuiMenu2LinkItem',
@@ -146,12 +146,12 @@ export interface Menu2LinkItemSlots {
 }
 
 export interface Menu2LinkItemSlotProps {
-  root?: Menu2RootSlotProps<Menu2LinkItemOwnerState, 'a'>['root'] | undefined;
+  root?: Menu2ItemRootSlotValue<Menu2LinkItemOwnerState, 'a'> | undefined;
 }
 
 export interface Menu2LinkItemProps
   extends
-    Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'color'>,
+    Menu2ItemDOMProps<React.AnchorHTMLAttributes<HTMLAnchorElement>>,
     Menu2ItemVisualProps<Menu2LinkItemClasses, Menu2LinkItemSlots, Menu2LinkItemSlotProps> {
   /**
    * The content of the component.

@@ -23,7 +23,11 @@ import {
 } from '../Unstable_Menu2/menu2ItemShared';
 import type { Menu2SubmenuTriggerClasses } from './menu2SubmenuTriggerClasses';
 import { getMenu2SubmenuTriggerUtilityClass } from './menu2SubmenuTriggerClasses';
-import type { Menu2RootSlotProps, Menu2SlotRender } from '../Unstable_Menu2/menu2Utils';
+import type {
+  Menu2ItemDOMProps,
+  Menu2ItemRootSlotValue,
+  Menu2SlotRender,
+} from '../Unstable_Menu2/menu2Utils';
 
 /**
  *
@@ -145,7 +149,7 @@ export interface Menu2SubmenuTriggerOwnerState
 }
 
 export interface Menu2SubmenuTriggerSlotProps {
-  root?: Menu2RootSlotProps<Menu2SubmenuTriggerOwnerState>['root'] | undefined;
+  root?: Menu2ItemRootSlotValue<Menu2SubmenuTriggerOwnerState> | undefined;
   indicator?:
     | SlotProps<
         'span',
@@ -163,7 +167,7 @@ export interface Menu2SubmenuTriggerSlotProps {
 
 export interface Menu2SubmenuTriggerProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    Menu2ItemDOMProps,
     Menu2ItemVisualProps<
       Menu2SubmenuTriggerClasses,
       Menu2SubmenuTriggerSlots,
