@@ -238,6 +238,9 @@ function findNonComponentMarkdownFiles(
     '/material-ui/experimental-api/',
     '/material-ui/migration/migrating-to-pigment-css',
     '/material-ui/about-the-lab',
+    // Its component lists are React components, which can't be rendered to markdown. The index
+    // lists every component page already.
+    '/material-ui/all-components',
   ];
 
   for (const match of matches) {
