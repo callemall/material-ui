@@ -260,7 +260,7 @@ Common origin pairs map to these values in left-to-right text:
   </tbody>
 </table>
 
-Use the logical `inline-start` and `inline-end` sides to get the correct direction in right-to-left text.
+For right-to-left text, see [Positioned menu](/material-ui/react-menu2/#positioned-menu).
 
 #### Place the menu over its trigger
 
@@ -419,6 +419,7 @@ The popup list, the start adornments, the indicators, and the group labels are p
 
 - `MuiList` styles go to `MuiMenu2Popup.styleOverrides.list`.
   To replace a global `disablePadding` default, set `'--Menu2-listPadding': '0px'` in `MuiMenu2Popup.styleOverrides.root`.
+  For submenus, also set `alignOffset: 0` in `MuiMenu2SubmenuPopup.defaultProps`; see [Max height menu](/material-ui/react-menu2/#max-height-menu).
 - `MuiListItemIcon` styles go to `MuiMenu2Item.styleOverrides.startAdornment`, and to `styleOverrides.indicator` on `MuiMenu2CheckboxItem` and `MuiMenu2RadioItem`.
   Also move the styles of `.MuiListItemIcon-root` selectors in the item styles that you copy from `MuiMenuItem`.
 - `MuiListSubheader` styles go to `MuiMenu2GroupLabel.styleOverrides.root`, and the `color`, `disableGutters`, and `inset` defaults go to `MuiMenu2GroupLabel.defaultProps`.
@@ -508,6 +509,9 @@ These changes are intentional and mostly bring the menu in line with the [WAI-AR
   Menu v2 highlights nothing; see [The initial highlight](#the-initial-highlight).
 - **Opened with a keyboard:** Menu highlights an item.
   Menu v2 highlights the first enabled item, or the last enabled item with ArrowUp; see [Accessibility](/material-ui/react-menu2/#accessibility).
+- **Pointer after keyboard:** Menu keeps focus on the item that the keyboard reached.
+  Menu v2 moves focus and the highlight to the item under the pointer, so the focus style moves and Enter acts on that item.
+  To keep the classic behavior, set `highlightItemOnHover={false}` on `Menu` and on each `MenuSubmenu`, or in `MuiMenu2.defaultProps` and `MuiMenu2Submenu.defaultProps`.
 - **Disabled items:** Menu skips them with the keyboard by default.
   Menu v2 keeps them focusable, and screen readers announce them as disabled; see [Accessibility](/material-ui/react-menu2/#accessibility).
 - **Sibling content:** Menu hides it from screen readers with `aria-hidden`.
@@ -518,13 +522,12 @@ These changes are intentional and mostly bring the menu in line with the [WAI-AR
   A modal Menu v2 always locks the document body, so a scrollable `container` can scroll under the open menu; see [Backdrop](/material-ui/react-menu2/#backdrop).
 - **Tab while open:** Menu closes, and focus returns to the trigger.
   With `MenuTrigger`, Menu v2 closes, and focus moves to the next element; see [Accessibility](/material-ui/react-menu2/#accessibility).
-- **Submenus:** Menu doesn't support them.
-  Menu v2 opens them on mouse hover after 100 ms, on a touch tap, or with the keyboard.
-  A mouse click doesn't skip the hover delay; see [Submenu](/material-ui/react-menu2/#submenu).
 - **Focus guards:** While a menu or submenu is open, Base UI renders hidden elements next to its trigger.
   CSS sibling selectors near the trigger can match them; see [Trigger](/material-ui/react-menu2/#trigger).
 - **Height:** Menu limits its height to the viewport height minus 96px.
   Menu v2 also limits it to the space at the anchor; see [Max height menu](/material-ui/react-menu2/#max-height-menu).
+- **Long labels:** Menu keeps each label on one line and clips a label that doesn't fit.
+  Menu v2 wraps the label, so the item gets taller.
 
 Escape still closes the menu, and the default placement is still below the trigger, aligned to the start.
 
@@ -532,6 +535,9 @@ Escape still closes the menu, and the default placement is still below the trigg
 
 `container` on `MenuPopup` accepts an element or a ref, but not a function.
 Replace `container={() => element}` with `container={element}`.
+
+The `container` defaults in `MuiModal` and `MuiPopover` don't apply to Menu v2.
+Set `MuiMenu2Popup.defaultProps.container` instead, for example in a [shadow DOM](/material-ui/customization/shadow-dom/) app.
 
 Unlike Menu, whose Modal root uses `position: fixed`, Menu v2 can clip when the `container` is inside an element that clips its overflow, such as the Dialog paper.
 In a kept-mounted Dialog, a menu with `keepMounted` and the default portal container can also stay hidden from assistive technology.

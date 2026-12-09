@@ -14,23 +14,21 @@ import MenuItem from '@mui/material/Unstable_Menu2Item';
 import MenuSeparator from '@mui/material/Unstable_Menu2Separator';
 
 export default function AccountMenu2() {
-  // @focus-start @padding 1
-  const triggerId = React.useId();
-
   return (
+    // @focus-start @padding 2
     <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
       <Typography sx={{ minWidth: 100 }}>Contact</Typography>
       <Typography sx={{ minWidth: 100 }}>Profile</Typography>
       <Menu>
-        <MenuTrigger
-          render={
-            <Tooltip title="Account settings">
-              <IconButton id={triggerId} size="small" sx={{ ml: 2 }}>
+        <Tooltip title="Account settings">
+          <MenuTrigger
+            render={
+              <IconButton size="small" sx={{ ml: 2 }}>
                 <Avatar sx={{ width: 32, height: 32 }}>M</Avatar>
               </IconButton>
-            </Tooltip>
-          }
-        />
+            }
+          />
+        </Tooltip>
         <MenuPopup
           align="end"
           sideOffset={4}
@@ -51,6 +49,6 @@ export default function AccountMenu2() {
         </MenuPopup>
       </Menu>
     </Box>
+    // @focus-end
   );
-  // @focus-end
 }

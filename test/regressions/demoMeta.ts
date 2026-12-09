@@ -220,7 +220,7 @@ export const REACT_FLOOR_RULES: ReactFloorRule[] = [
     minReactMajor: 18,
   },
   { test: 'docs/data/material/components/autocomplete/GoogleMaps', minReactMajor: 18 },
-  { test: 'docs/data/material/components/menu2/{AccountMenu2,PositionedMenu2}', minReactMajor: 18 },
+  { test: 'docs/data/material/components/menu2/PositionedMenu2', minReactMajor: 18 },
   { test: 'docs/data/material/components/number-field/*', minReactMajor: 18 },
   {
     test: 'docs/data/material/components/progress/{LinearWithAriaValueText,LinearWithValueLabel}',

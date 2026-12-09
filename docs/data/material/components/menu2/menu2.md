@@ -81,11 +81,9 @@ Set `nativeButton={false}` on `MenuTrigger` when the supplied element doesn't re
 
 ## Account menu
 
-The trigger can be a composed element, such as an `IconButton` in a `Tooltip`.
+To label an icon-only trigger with a `Tooltip`, wrap `MenuTrigger` in the `Tooltip`.
+Do not pass the `Tooltip` to `render`: it takes the trigger `id`, so the menu loses its accessible name.
 `align="end"` on `MenuPopup` aligns the menu with the end of the trigger.
-
-Give the `IconButton` a unique `id` so the menu can use it as its accessible label.
-Tooltip uses its own `id` prop for the tooltip, not the button.
 
 {{"component": "file://./demos/account/index.ts"}}
 
@@ -298,6 +296,31 @@ Then connect the element to the popup yourself:
 - Give `MenuPopup` an accessible name with `aria-label` or `aria-labelledby`.
 - Pass `finalFocus` to `MenuPopup` to return focus to the element when the menu closes. Otherwise, focus can move to an unrelated element. `finalFocus` doesn't move focus from an element outside the menu, for example from a field in a Dialog that an item opens.
 
+```jsx
+const buttonRef = React.useRef(null);
+const [open, setOpen] = React.useState(false);
+
+<Button
+  ref={buttonRef}
+  aria-haspopup="menu"
+  aria-expanded={open}
+  aria-controls={open ? 'actions-menu' : undefined}
+  onClick={() => setOpen(true)}
+>
+  Actions
+</Button>
+<Menu open={open} onOpenChange={setOpen}>
+  <MenuPopup
+    id="actions-menu"
+    anchor={buttonRef}
+    aria-label="Actions"
+    finalFocus={buttonRef}
+  >
+    <MenuItem>Rename</MenuItem>
+  </MenuPopup>
+</Menu>
+```
+
 If the external button only uses `onClick` to open the menu, Enter focuses the menu container, not the first item.
 ArrowDown and ArrowUp don't open the menu.
 Without `MenuTrigger`, pressing Tab can move focus out of the menu without closing it.
@@ -309,10 +332,18 @@ The menu height is the smaller of the viewport height minus 96px and the space a
 For a smaller limit, use `min(320px, var(--available-height))` in the `sx` prop of `MenuPopup`, so the menu stays within short screens.
 
 The `--Menu2-listPadding` CSS variable on `MenuPopup` sets the padding above and below the items, and the scroll inset. The default is 8px.
-Set it to `0px` to remove the padding, as `disablePadding` does on `MenuList`.
+Set it to `0px` to remove the padding.
 Press End, then Home in this example. The 16px padding stays visible at both ends.
 
 {{"component": "file://./demos/long/index.ts"}}
+
+The `sx` prop of `MenuPopup` sets `--Menu2-listPadding` only for that popup.
+To also set it for the submenus, use `slotProps.portal.sx` on `MenuPopup`, or `MuiMenu2Popup.styleOverrides.root` for all menus.
+
+The default `alignOffset` of `MenuSubmenuPopup` is `-8`, so a submenu starts 8px above its trigger.
+This cancels the default padding, and the first submenu item aligns with the trigger.
+If you change the submenu padding, set `alignOffset` to the negative padding, for example `-16` for `16px` or `0` for `0px`.
+Set it on each `MenuSubmenuPopup`, or in `MuiMenu2SubmenuPopup.defaultProps`.
 
 ## Customization
 
@@ -331,7 +362,7 @@ The other popup slots are:
 - `portal`: the stacking layer.
 - `list`: a presentational `div` around the items.
 - `transition`: the animation of the surface; see [Transitions](#transitions).
-- `backdrop`: an optional visual layer; see [Backdrop](#backdrop).
+- `backdrop` (`MenuPopup` only): an optional visual layer; see [Backdrop](#backdrop).
 
 The portal uses `theme.zIndex.modal`, so the menu, its click layer, and its backdrop stay above other content, including Dialog.
 Submenus stay within the root menu stacking context, so set `slotProps.portal.sx.zIndex` on `MenuPopup` to change the stacking level of the whole menu.
@@ -388,6 +419,15 @@ The same rule applies to these elements:
 - The popup `render` element, which is the menu surface. Also forward `style`, so that the transition works.
 - A replacement `portal`, `positioner`, `backdrop`, `list`, or `indicator` slot, including the state classes in `className`.
 - A custom link item root, which must also render an anchor.
+
+A component that replaces the `root`, `portal`, `positioner`, `backdrop`, `list`, or `indicator` slot also receives the owner state in an `ownerState` prop.
+Remove it before you spread the props on a DOM element:
+
+```jsx
+const CustomRoot = React.forwardRef(({ ownerState, ...props }, ref) => (
+  <div ref={ref} {...props} />
+));
+```
 
 Put item content in the item children.
 With `render`, forward `props.children` to keep the ripple and the indicators; children on the render element replace them.
@@ -579,6 +619,8 @@ If `slotProps.indicator.children` is neither `null` nor `undefined`, it replaces
 
 Use `MuiMenu2CheckboxItem.styleOverrides.indicator` or `MuiMenu2RadioItem.styleOverrides.indicator` for the container, and `styleOverrides.indicatorIcon` for the icon.
 The icon gets the `menu2CheckboxItemClasses.indicatorIcon` or `menu2RadioItemClasses.indicatorIcon` class, and the class from `classes.indicatorIcon`.
+The default checked color uses a `[data-checked]` selector, so a plain `color` or a variant that matches `checked` doesn't change it.
+To change the checked color, set `color` in a `'&[data-checked]'` selector, in `styleOverrides.indicator` or in `slotProps.indicator.sx`.
 
 ### Transitions
 

@@ -54,6 +54,11 @@ const theme = createTheme({
         container: shadowRootElement,
       },
     },
+    MuiMenu2Popup: {
+      defaultProps: {
+        container: shadowRootElement,
+      },
+    },
   },
 });
 
@@ -65,6 +70,9 @@ const theme = createTheme({
 ```
 
 The `container` prop only needs to be set on the base components that render directly through the `Portal`: `Modal`, `Popover`, and `Popper`. Higher-level components (like `Dialog`, `Menu`, `Tooltip` etc.) render these base components internally and inherit the `container` prop automatically.
+
+[Menu v2](/material-ui/react-menu2/) doesn't use `Modal`, `Popover`, or `Popper`, so set the `container` default in `MuiMenu2Popup` too.
+Submenus render inside the portal of the root menu, so they don't need it.
 
 ### 3. CSS theme variables (optional)
 
