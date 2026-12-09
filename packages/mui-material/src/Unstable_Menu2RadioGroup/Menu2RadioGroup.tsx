@@ -11,7 +11,7 @@ import type { Theme } from '../styles';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2RadioGroupClasses } from './menu2RadioGroupClasses';
 import { getMenu2RadioGroupUtilityClass } from './menu2RadioGroupClasses';
 
@@ -96,6 +96,8 @@ const Menu2RadioGroup = React.forwardRef(function Menu2RadioGroup(
 
 export type Menu2RadioGroupState = BaseMenu.RadioGroup.State;
 
+export type Menu2RadioGroupChangeEventDetails = BaseMenu.RadioGroup.ChangeEventDetails;
+
 export interface Menu2RadioGroupOwnerState
   extends Omit<Menu2RadioGroupProps, 'disabled'>, Menu2RadioGroupState {}
 
@@ -112,7 +114,7 @@ export interface Menu2RadioGroupSlotProps {
   root?: Menu2RootSlotProps<Menu2RadioGroupOwnerState>['root'] | undefined;
 }
 
-export interface Menu2RadioGroupProps extends Omit<React.HTMLAttributes<HTMLElement>, 'color'> {
+export interface Menu2RadioGroupProps extends Menu2DOMProps {
   /**
    * The content of the component.
    */
@@ -138,7 +140,8 @@ export interface Menu2RadioGroupProps extends Omit<React.HTMLAttributes<HTMLElem
    * @param {any} value The new value.
    * @param {object} eventDetails The reason for the change and the native event.
    */
-  onValueChange?: BaseMenu.RadioGroup.Props['onValueChange'] | undefined;
+  onValueChange?:
+    ((value: any, eventDetails: Menu2RadioGroupChangeEventDetails) => void) | undefined;
   /**
    * The element to render, or a function that returns it.
    * Forward the props, ref, and children to preserve Material styles, the group label, and radio items.

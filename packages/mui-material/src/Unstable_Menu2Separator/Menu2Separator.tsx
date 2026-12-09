@@ -14,7 +14,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2SeparatorClasses } from './menu2SeparatorClasses';
 import { getMenu2SeparatorUtilityClass } from './menu2SeparatorClasses';
 
@@ -151,7 +151,7 @@ export interface Menu2SeparatorSlotProps {
 
 export interface Menu2SeparatorProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'color'>,
+    Menu2DOMProps,
     Pick<DividerOwnProps, 'absolute' | 'children' | 'flexItem' | 'textAlign' | 'variant'>,
     Pick<BaseSeparator.Props, 'orientation'> {
   /**

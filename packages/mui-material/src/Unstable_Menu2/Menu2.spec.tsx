@@ -6,7 +6,12 @@ import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
 import Link from '@mui/material/Link';
 import SvgIcon from '@mui/material/SvgIcon';
-import type { Menu2Props } from '@mui/material/Unstable_Menu2';
+import type {
+  Menu2Actions,
+  Menu2ChangeEventDetails,
+  Menu2ChangeEventReason,
+  Menu2Props,
+} from '@mui/material/Unstable_Menu2';
 import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2Trigger from '@mui/material/Unstable_Menu2Trigger';
 import type {
@@ -36,6 +41,7 @@ import Menu2SubmenuPopup, {
   menu2SubmenuPopupClasses,
 } from '@mui/material/Unstable_Menu2SubmenuPopup';
 import type {
+  Menu2CheckboxItemChangeEventDetails,
   Menu2CheckboxItemIndicatorState,
   Menu2CheckboxItemOwnerState,
   Menu2CheckboxItemSlotProps,
@@ -76,6 +82,7 @@ import type {
 } from '@mui/material/Unstable_Menu2LinkItem';
 import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
 import type {
+  Menu2RadioGroupChangeEventDetails,
   Menu2RadioGroupOwnerState,
   Menu2RadioGroupProps,
   Menu2RadioGroupSlotProps,
@@ -102,6 +109,7 @@ import type {
   Menu2SeparatorState,
 } from '@mui/material/Unstable_Menu2Separator';
 import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
+import type { Menu2SubmenuChangeEventDetails } from '@mui/material/Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger, {
   menu2SubmenuTriggerClasses,
 } from '@mui/material/Unstable_Menu2SubmenuTrigger';
@@ -196,7 +204,7 @@ function Menu2Composition() {
           },
           positioner: (ownerState) => {
             expectType<Menu2PopupProps['align'], typeof ownerState.align>(ownerState.align);
-            return { side: 'bottom', align: 'start', ref: React.createRef<HTMLDivElement>() };
+            return { ref: React.createRef<HTMLDivElement>() };
           },
           root: { elevation: 4 },
           list: {},
@@ -258,9 +266,7 @@ function Menu2Composition() {
             nativeButton={false}
             onCheckedChange={(checked, eventDetails) => {
               expectType<boolean, typeof checked>(checked);
-              expectType<BaseMenu.CheckboxItem.ChangeEventDetails, typeof eventDetails>(
-                eventDetails,
-              );
+              expectType<Menu2CheckboxItemChangeEventDetails, typeof eventDetails>(eventDetails);
               eventDetails.cancel();
             }}
           >
@@ -270,7 +276,7 @@ function Menu2Composition() {
             defaultValue="one"
             onValueChange={(value, eventDetails) => {
               expectType<any, typeof value>(value);
-              expectType<BaseMenu.RadioGroup.ChangeEventDetails, typeof eventDetails>(eventDetails);
+              expectType<Menu2RadioGroupChangeEventDetails, typeof eventDetails>(eventDetails);
               eventDetails.cancel();
             }}
           >
@@ -306,8 +312,10 @@ function Menu2Composition() {
           <Menu2Separator />
           <Menu2Submenu
             closeParentOnEsc
+            actionsRef={React.createRef<Menu2Actions>()}
             onOpenChange={(open, eventDetails) => {
               expectType<boolean, typeof open>(open);
+              expectType<Menu2SubmenuChangeEventDetails, typeof eventDetails>(eventDetails);
               eventDetails.cancel();
             }}
           >
@@ -375,9 +383,27 @@ function ControlledMenu2Items() {
 />;
 <Menu2RadioGroup
   onChange={(event) => {
-    expectType<React.ChangeEvent<HTMLElement>, typeof event>(event);
+    expectType<BaseUIEvent<React.ChangeEvent<HTMLElement>>, typeof event>(event);
   }}
 />;
+
+// Groups, labels, and separators also type their handlers with Base UI events.
+<Menu2Group onKeyDown={(event) => event.preventBaseUIHandler()} />;
+<Menu2GroupLabel onClick={(event) => event.preventBaseUIHandler()} />;
+<Menu2RadioGroup onKeyDown={(event) => event.preventBaseUIHandler()} />;
+<Menu2Separator onClick={(event) => event.preventBaseUIHandler()} />;
+
+// Only the checkbox item and the radio group take uncontrolled defaults.
+// @ts-expect-error Radio items get the checked state from the group.
+<Menu2RadioItem value="one" defaultChecked />;
+// @ts-expect-error Items have no uncontrolled value.
+<Menu2Item defaultValue="x" />;
+// @ts-expect-error Groups have no uncontrolled value.
+<Menu2Group defaultValue="x" />;
+// @ts-expect-error Labels have no uncontrolled value.
+<Menu2GroupLabel defaultValue="x" />;
+// @ts-expect-error Separators have no uncontrolled value.
+<Menu2Separator defaultValue="x" />;
 
 createTheme({
   components: {
@@ -470,8 +496,9 @@ createTheme({
     MuiMenu2Item: {
       styleOverrides: {
         root: { [`&.${menu2ItemClasses.highlighted}`]: { color: 'red' } },
-        // The shared key also styles link items, which have no disabled state, and submenu triggers.
+        // The shared key also styles the other item parts, so their own fields are optional.
         startAdornment: ({ ownerState }) => {
+          expectType<boolean | undefined, typeof ownerState.checked>(ownerState.checked);
           expectType<boolean | undefined, typeof ownerState.disabled>(ownerState.disabled);
           expectType<boolean | undefined, typeof ownerState.open>(ownerState.open);
           return {};
@@ -655,6 +682,15 @@ createTheme({
         {
           // @ts-expect-error Checked is a boolean, not a string.
           props: { checked: 'true' },
+          style: {},
+        },
+      ],
+    },
+    MuiMenu2LinkItem: {
+      variants: [
+        {
+          // @ts-expect-error Link items have no checked state.
+          props: { checked: true },
           style: {},
         },
       ],
@@ -867,6 +903,10 @@ createTheme({
 <Menu2Popup arrowPadding={8} />;
 // @ts-expect-error Arrow positioning is not part of this popup API.
 <Menu2SubmenuPopup arrowPadding={8} />;
+// @ts-expect-error Arrow positioning is not part of this popup API.
+<Menu2SubmenuPopup slotProps={{ positioner: { arrowPadding: 8 } }} />;
+// @ts-expect-error Set positioning props on the popup, not on the positioner slot.
+<Menu2Popup slotProps={{ positioner: { side: 'top' } }} />;
 
 <Menu2Submenu>
   <Menu2SubmenuPopup></Menu2SubmenuPopup>
@@ -1018,9 +1058,11 @@ createTheme({
 
 const controlledMenuProps: Menu2Props = {
   open: true,
+  actionsRef: React.createRef<Menu2Actions>(),
   onOpenChange: (open, eventDetails) => {
     expectType<boolean, typeof open>(open);
-    expectType<BaseMenu.Root.ChangeEventDetails, typeof eventDetails>(eventDetails);
+    expectType<Menu2ChangeEventDetails, typeof eventDetails>(eventDetails);
+    expectType<Menu2ChangeEventReason, typeof eventDetails.reason>(eventDetails.reason);
   },
 };
 const controlledPopupProps: Menu2PopupProps = {
@@ -1095,14 +1137,14 @@ const controlledPopupProps: Menu2PopupProps = {
     slots={{ positioner: 'div' }}
     slotProps={{
       portal: { ref: React.createRef<HTMLDivElement>(), sx: { zIndex: 1600 } },
-      positioner: { side: 'bottom', sideOffset: 8, sx: { outline: '1px solid' } },
+      positioner: { sx: { outline: '1px solid' } },
     }}
   ></Menu2Popup>
 </Menu2>;
 
 <Menu2Submenu>
   <Menu2SubmenuPopup
-    slotProps={{ positioner: { align: 'start', ref: React.createRef<HTMLDivElement>() } }}
+    slotProps={{ positioner: { ref: React.createRef<HTMLDivElement>() } }}
   ></Menu2SubmenuPopup>
 </Menu2Submenu>;
 
@@ -1580,7 +1622,7 @@ const menuSubmenuTriggerSlotProps: Menu2SubmenuTriggerSlotProps = {
 <Menu2Group
   render={undefined}
   ref={(node) => expectType<HTMLElement | null, typeof node>(node)}
-  onChange={(event) => expectType<React.ChangeEvent<HTMLElement>, typeof event>(event)}
+  onChange={(event) => expectType<BaseUIEvent<React.ChangeEvent<HTMLElement>>, typeof event>(event)}
 />;
 <Menu2Group
   render={<ul ref={(node) => expectType<HTMLUListElement | null, typeof node>(node)} />}

@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import exactProp from '@mui/utils/exactProp';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import useEventCallback from '@mui/utils/useEventCallback';
+import type { Menu2Actions } from '../Unstable_Menu2/Menu2';
 import Menu2SubmenuClosingContext from '../Unstable_Menu2/Menu2SubmenuClosingContext';
 import { useDefaultProps } from '../DefaultPropsProvider';
 
@@ -76,6 +77,8 @@ function Menu2Submenu(inProps: Menu2SubmenuProps) {
   );
 }
 
+export type Menu2SubmenuChangeEventDetails = BaseMenu.SubmenuRoot.ChangeEventDetails;
+
 /**
  * Controls a submenu without rendering an element.
  * Place `Menu2SubmenuTrigger` and `Menu2SubmenuPopup` inside this component.
@@ -91,7 +94,7 @@ export interface Menu2SubmenuProps extends Pick<
    *   Whether it leaves the DOM is decided by `keepMounted` on `Menu2SubmenuPopup`.
    * - `close`: Closes the menu imperatively when called.
    */
-  actionsRef?: BaseMenu.SubmenuRoot.Props['actionsRef'] | undefined;
+  actionsRef?: React.RefObject<Menu2Actions | null> | undefined;
   /**
    * The submenu trigger and popup.
    */
@@ -101,7 +104,8 @@ export interface Menu2SubmenuProps extends Pick<
    * @param {boolean} open The new open state.
    * @param {object} eventDetails The reason for the change and the native event.
    */
-  onOpenChange?: BaseMenu.SubmenuRoot.Props['onOpenChange'] | undefined;
+  onOpenChange?:
+    ((open: boolean, eventDetails: Menu2SubmenuChangeEventDetails) => void) | undefined;
   /**
    * Event handler called after the opening or closing animation completes.
    * @param {boolean} open Whether the submenu is open.

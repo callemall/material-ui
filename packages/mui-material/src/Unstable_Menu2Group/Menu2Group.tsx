@@ -11,7 +11,7 @@ import type { Theme } from '../styles';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2GroupClasses } from './menu2GroupClasses';
 import { getMenu2GroupUtilityClass } from './menu2GroupClasses';
 
@@ -105,7 +105,7 @@ export interface Menu2GroupSlotProps {
   root?: Menu2RootSlotProps<Menu2GroupOwnerState>['root'] | undefined;
 }
 
-export interface Menu2GroupProps extends Omit<React.HTMLAttributes<HTMLElement>, 'color'> {
+export interface Menu2GroupProps extends Menu2DOMProps {
   /**
    * The content of the group.
    */

@@ -109,6 +109,12 @@ function Menu2(inProps: Menu2Props) {
   );
 }
 
+export type Menu2ChangeEventDetails = BaseMenu.Root.ChangeEventDetails;
+
+export type Menu2ChangeEventReason = BaseMenu.Root.ChangeEventReason;
+
+export type Menu2Actions = BaseMenu.Root.Actions;
+
 /**
  * Controls a menu without rendering an element.
  * Place `Menu2Trigger` and `Menu2Popup` inside this component.
@@ -124,7 +130,7 @@ export interface Menu2Props extends Pick<
    *   Whether it leaves the DOM is decided by `keepMounted` on `Menu2Popup`.
    * - `close`: Closes the menu imperatively when called.
    */
-  actionsRef?: BaseMenu.Root.Props['actionsRef'] | undefined;
+  actionsRef?: React.RefObject<Menu2Actions | null> | undefined;
   /**
    * The menu trigger and popup.
    */
@@ -143,7 +149,7 @@ export interface Menu2Props extends Pick<
    * @param {boolean} open The new open state.
    * @param {object} eventDetails The reason for the change and the native event.
    */
-  onOpenChange?: BaseMenu.Root.Props['onOpenChange'] | undefined;
+  onOpenChange?: ((open: boolean, eventDetails: Menu2ChangeEventDetails) => void) | undefined;
   /**
    * Event handler called after the opening or closing animation completes.
    * @param {boolean} open Whether the menu is open.

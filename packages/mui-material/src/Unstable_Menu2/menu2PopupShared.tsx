@@ -352,6 +352,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
         />
       ) : null}
       <BaseMenu.Positioner
+        {...positionerSlotOtherProps}
         // Floating UI reads DOM direction separately from Base UI's context.
         dir={isRtl ? 'rtl' : 'ltr'}
         anchor={anchor}
@@ -365,7 +366,6 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
         sticky={sticky}
         disableAnchorTracking={disableAnchorTracking}
         collisionAvoidance={collisionAvoidance}
-        {...positionerSlotOtherProps}
         render={positionerRender}
         className={clsx(classes?.positioner, positionerSlotClassName)}
       >
@@ -475,7 +475,8 @@ export interface Menu2PopupSharedSlotProps<OwnerState> {
     | undefined;
   positioner?:
     | SlotProps<
-        Menu2RenderSlotProps<BaseMenu.Positioner.Props, BaseMenu.Positioner.State> & WithSx,
+        Menu2RenderSlotProps<React.ComponentPropsWithRef<'div'>, BaseMenu.Positioner.State> &
+          WithSx,
         OwnerState
       >
     | undefined;

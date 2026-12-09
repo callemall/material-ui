@@ -68,6 +68,7 @@ const triggerProps: Menu2TriggerProps = {
   render: <button type="button">Profile</button>,
   onClick: (event) => {
     expectType<EventTarget & HTMLElement, typeof event.currentTarget>(event.currentTarget);
+    event.preventBaseUIHandler();
   },
 };
 <Menu2Trigger {...triggerProps} ref={React.createRef<HTMLButtonElement>()} />;
@@ -162,6 +163,12 @@ createTheme({
 <Menu2Trigger
   // @ts-expect-error The render prop determines the element type.
   component="button"
+  render={<button type="button">Profile</button>}
+/>;
+
+<Menu2Trigger
+  // @ts-expect-error The trigger has no uncontrolled value.
+  defaultValue="x"
   render={<button type="button">Profile</button>}
 />;
 

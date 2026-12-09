@@ -14,7 +14,7 @@ import memoTheme from '../utils/memoTheme';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
-import type { Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2GroupLabelClasses } from './menu2GroupLabelClasses';
 import { getMenu2GroupLabelUtilityClass } from './menu2GroupLabelClasses';
 
@@ -164,7 +164,7 @@ export interface Menu2GroupLabelSlotProps {
   root?: Menu2RootSlotProps<Menu2GroupLabelOwnerState>['root'] | undefined;
 }
 
-export interface Menu2GroupLabelProps extends Omit<React.HTMLAttributes<HTMLElement>, 'color'> {
+export interface Menu2GroupLabelProps extends Menu2DOMProps {
   /**
    * The content of the label.
    */

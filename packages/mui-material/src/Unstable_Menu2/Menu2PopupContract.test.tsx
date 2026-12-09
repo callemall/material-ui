@@ -170,7 +170,6 @@ describe('Menu2 popup contract', () => {
               // The casts pass data-* without a DataAttributesOverrides augmentation.
               slotProps={{
                 positioner: {
-                  align: 'start',
                   ...({ 'data-custom': 'positioner' } as object),
                   className: 'custom-positioner',
                   ref: positionerRef,
@@ -197,7 +196,7 @@ describe('Menu2 popup contract', () => {
           expect(positioner).to.have.attribute('data-side');
           expect(popup.getAttribute('data-side')).to.equal(positioner.getAttribute('data-side'));
           [popup, positioner].forEach((element) => {
-            expect(element).to.have.attribute('data-align', 'start');
+            expect(element).to.have.attribute('data-align', 'end');
             expect(element).to.have.attribute('data-open', '');
             expect(element).not.to.have.attribute('data-closed');
             expect(element).not.to.have.attribute('ownerState');

@@ -12,7 +12,7 @@ import Menu2IndicatorBase, {
   Menu2IndicatorItemRootSlot,
 } from '../Unstable_Menu2/Menu2IndicatorBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -172,6 +172,8 @@ export type Menu2CheckboxItemState = BaseMenu.CheckboxItem.State;
 
 export type Menu2CheckboxItemIndicatorState = BaseMenu.CheckboxItemIndicator.State;
 
+export type Menu2CheckboxItemChangeEventDetails = BaseMenu.CheckboxItem.ChangeEventDetails;
+
 export interface Menu2CheckboxItemOwnerState
   extends Omit<Menu2CheckboxItemProps, keyof Menu2ItemBaseOwnerState>, Menu2ItemBaseOwnerState {
   /** Whether the item is currently checked, including uncontrolled selection. */
@@ -204,7 +206,7 @@ export interface Menu2CheckboxItemSlotProps {
 
 export interface Menu2CheckboxItemProps
   extends
-    Menu2ItemDOMProps,
+    Menu2DOMProps,
     Menu2ItemVisualProps<
       Menu2CheckboxItemClasses,
       Menu2CheckboxItemSlots,
@@ -242,7 +244,8 @@ export interface Menu2CheckboxItemProps
    * @param {boolean} checked The new checked state.
    * @param {object} eventDetails The reason for the change and the native event.
    */
-  onCheckedChange?: BaseMenu.CheckboxItem.Props['onCheckedChange'] | undefined;
+  onCheckedChange?:
+    ((checked: boolean, eventDetails: Menu2CheckboxItemChangeEventDetails) => void) | undefined;
   /**
    * Whether the component should ignore user interaction.
    * @default false

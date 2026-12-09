@@ -207,7 +207,6 @@ export function getMenu2ItemClassName(
 
 // The owner state from the props. Each part adds the live Base UI state.
 export interface Menu2ItemBaseOwnerState {
-  checked?: boolean | undefined;
   disabled: boolean;
   divider: boolean;
   disableGutters: boolean;

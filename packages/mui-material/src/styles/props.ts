@@ -147,6 +147,7 @@ export interface ComponentsOwnerStateList extends ComponentsPropsList {
   MuiMenu2CheckboxItem: Menu2CheckboxItemOwnerState;
   // The shared key also styles the other item parts, so their own fields are optional.
   MuiMenu2Item: Omit<Menu2ItemOwnerState, 'disabled'> & {
+    checked?: boolean | undefined;
     disabled?: boolean | undefined;
     open?: boolean | undefined;
   };

@@ -19,7 +19,7 @@ import {
 } from '../Unstable_Menu2/menu2ItemShared';
 import type { Menu2ItemClasses } from './menu2ItemClasses';
 import { getMenu2ItemUtilityClass } from './menu2ItemClasses';
-import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -137,7 +137,7 @@ export interface Menu2ItemSlotProps {
 
 export interface Menu2ItemProps
   extends
-    Menu2ItemDOMProps,
+    Menu2DOMProps,
     Menu2ItemVisualProps<Menu2ItemClasses, Menu2ItemSlots, Menu2ItemSlotProps> {
   /**
    * The content of the component.

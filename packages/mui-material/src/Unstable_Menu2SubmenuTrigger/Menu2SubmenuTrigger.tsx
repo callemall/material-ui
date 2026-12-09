@@ -24,7 +24,7 @@ import {
 import type { Menu2SubmenuTriggerClasses } from './menu2SubmenuTriggerClasses';
 import { getMenu2SubmenuTriggerUtilityClass } from './menu2SubmenuTriggerClasses';
 import type {
-  Menu2ItemDOMProps,
+  Menu2DOMProps,
   Menu2ItemRootSlotValue,
   Menu2SlotRender,
 } from '../Unstable_Menu2/menu2Utils';
@@ -167,7 +167,7 @@ export interface Menu2SubmenuTriggerSlotProps {
 
 export interface Menu2SubmenuTriggerProps
   extends
-    Menu2ItemDOMProps,
+    Menu2DOMProps,
     Menu2ItemVisualProps<
       Menu2SubmenuTriggerClasses,
       Menu2SubmenuTriggerSlots,

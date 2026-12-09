@@ -11,7 +11,7 @@ import Menu2IndicatorBase, {
   Menu2IndicatorItemRootSlot,
 } from '../Unstable_Menu2/Menu2IndicatorBase';
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { Menu2ItemDOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
+import type { Menu2DOMProps, Menu2ItemRootSlotValue } from '../Unstable_Menu2/menu2Utils';
 import {
   Menu2ItemEndAdornment,
   Menu2ItemStartAdornment,
@@ -197,7 +197,7 @@ export interface Menu2RadioItemSlotProps {
 
 export interface Menu2RadioItemProps
   extends
-    Menu2ItemDOMProps,
+    Menu2DOMProps,
     Menu2ItemVisualProps<Menu2RadioItemClasses, Menu2RadioItemSlots, Menu2RadioItemSlotProps> {
   /**
    * The content of the component.

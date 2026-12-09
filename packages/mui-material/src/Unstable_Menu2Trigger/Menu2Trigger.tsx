@@ -7,6 +7,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import menu2TriggerClasses from './menu2TriggerClasses';
+import type { Menu2DOMProps } from '../Unstable_Menu2/menu2Utils';
 import {
   suppressButtonBaseKeyboardActivation,
   warnMenu2FragmentTrigger,
@@ -71,7 +72,7 @@ export type Menu2TriggerState = BaseMenu.Trigger.State;
 
 export interface Menu2TriggerProps
   extends
-    Omit<React.HTMLAttributes<HTMLElement>, 'children' | 'color'>,
+    Omit<Menu2DOMProps, 'children'>,
     Pick<BaseMenu.Trigger.Props, 'disabled' | 'openOnHover' | 'delay' | 'closeDelay'> {
   /**
    * The content of the trigger.

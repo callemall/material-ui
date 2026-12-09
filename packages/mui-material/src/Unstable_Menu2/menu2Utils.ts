@@ -128,8 +128,11 @@ type WithCancellableEvents<Props> = {
   [Key in keyof Props]: Key extends `on${string}` ? CancellableHandler<Props[Key]> : Props[Key];
 };
 
-export type Menu2ItemDOMProps<Attributes = React.HTMLAttributes<HTMLElement>> =
-  WithCancellableEvents<Omit<Attributes, 'color'>>;
+// Like the Base UI part props: handlers can call `preventBaseUIHandler()`, and the type
+// removes the no-op `defaultChecked` and `defaultValue` props.
+export type Menu2DOMProps<Attributes = React.HTMLAttributes<HTMLElement>> = WithCancellableEvents<
+  Omit<Attributes, 'color' | 'defaultChecked' | 'defaultValue'>
+>;
 
 export type Menu2ItemRootSlotValue<OwnerState, RootTag extends 'div' | 'a' = 'div'> = SlotProps<
   WithCancellableEvents<React.ComponentPropsWithRef<RootTag>> & Menu2RootVisualProps,
