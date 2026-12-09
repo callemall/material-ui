@@ -346,6 +346,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   // `mouseover` on anything outside both means the pointer left.
   // https://github.com/mui/material-ui/issues/47073
   const stopHoverTrackingRef = React.useRef(null);
+  const hoverIsTrustedRef = React.useRef(false);
   const stopHoverTracking = useEventCallback(() => {
     stopHoverTrackingRef.current?.();
     stopHoverTrackingRef.current = null;
@@ -360,6 +361,12 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleDocumentMouseOver = useEventCallback((event) => {
+    // Only the kind of input that started the hover can end it: a real pointer resting elsewhere
+    // doesn't end a simulated hover (e.g. in browser tests), and a dispatched event doesn't end a
+    // real one.
+    if (event.isTrusted !== hoverIsTrustedRef.current) {
+      return;
+    }
     const path = event.composedPath();
     const popperNode = popperRef.current?.state.elements.popper;
     if (path.includes(childNode) || (popperNode && path.includes(popperNode))) {
@@ -374,6 +381,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     if (stopHoverTrackingRef.current || !hasTitle) {
       return;
     }
+    hoverIsTrustedRef.current = event.isTrusted;
     const doc = ownerDocument(event.currentTarget);
     doc.addEventListener('mouseover', handleDocumentMouseOver, true);
     stopHoverTrackingRef.current = () => {
