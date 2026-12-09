@@ -526,7 +526,8 @@ These changes are intentional and mostly bring the menu in line with the [WAI-AR
   CSS sibling selectors near the trigger can match them; see [Trigger](/material-ui/react-menu2/#trigger).
 - **Height:** Menu limits its height to the viewport height minus 96px.
   Menu v2 also limits it to the space at the anchor; see [Max height menu](/material-ui/react-menu2/#max-height-menu).
-- **Long labels:** Menu keeps each label on one line and clips a label that doesn't fit.
+- **Long labels:** Menu keeps each label on one line.
+  A label that doesn't fit can overlap a shortcut, and the menu clips any part past its edge.
   Menu v2 wraps the label, so the item gets taller.
 
 Escape still closes the menu, and the default placement is still below the trigger, aligned to the start.
