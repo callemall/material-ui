@@ -14,6 +14,10 @@ githubSource: packages/mui-material/src/Select
 
 {{"component": "@mui/internal-core-docs/ComponentLinkHeader"}}
 
+Use [`TextField` with the `select` prop](#textfield) for a standard form field with a label and optional helper text.
+It uses `Select` internally and connects the label and helper text for you.
+Use `Select` directly when you want to compose the field yourself, for example with your own `InputLabel` and `FormHelperText`.
+
 ## Basic select
 
 Menus are positioned under their emitting elements, unless they are close to the bottom of the viewport.
