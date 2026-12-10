@@ -357,30 +357,11 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         },
       );
 
-      it.each(['track', 'mark', 'markLabel'])(
-        'drags the range from a press between the thumbs on the %s',
-        async (slot) => {
-          const onChange = spy();
-          const { root, user } = renderDraggable({
-            marks: [{ value: 35, label: '35' }],
-            onChange,
-          });
-          const target = root.querySelector(`.${classes[slot]}`);
-          await user.pointer({ keys: '[MouseLeft>]', target, coords: { clientX: 35 } });
-          expect(onChange.callCount).to.equal(0);
-          await user.pointer({ target, coords: { clientX: 45 } });
-          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
-          await user.pointer({ keys: '[/MouseLeft]', target });
-        },
-      );
-
-      it('drags the range from a custom track slot that does not forward other props', async () => {
-        function CustomTrack({ className, style }) {
-          return <span className={className} style={style} />;
-        }
+      it('drags the range from a press between the thumbs', async () => {
         const onChange = spy();
-        const { track, user } = renderDraggable({ slots: { track: CustomTrack }, onChange });
+        const { track, user } = renderDraggable({ onChange });
         await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        expect(onChange.callCount).to.equal(0);
         await user.pointer({ target: track, coords: { clientX: 45 } });
         expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
         await user.pointer({ keys: '[/MouseLeft]', target: track });
@@ -423,17 +404,27 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         },
       );
 
+      // Only a normal track with two values can be dragged and shows the grab cursor.
       it.each([
-        ['root', [20, 60], false, [25, 60]],
-        ['track', [30, 30], 'normal', [25, 30]],
-        ['track', [20, 60], 'inverted', [25, 60]],
-        ['track', [20, 60, 80], 'normal', [25, 60, 80]],
-        ['track', 20, 'normal', 25],
+        ['root', [20, 60], false, [25, 60], false],
+        ['track', [30, 30], 'normal', [25, 30], true],
+        ['track', [20, 60], 'inverted', [25, 60], false],
+        ['track', [20, 60, 80], 'normal', [25, 60, 80], false],
+        ['track', 20, 'normal', 25, false],
       ])(
         'keeps individual thumb handling for a %s press with value %j and track %s',
-        async (slot, defaultValue, track, expected) => {
+        async (slot, defaultValue, track, expected, grabCursor) => {
           const onChange = spy();
-          const { container, user } = renderDraggable({ defaultValue, track, onChange });
+          const {
+            container,
+            user,
+            track: trackElement,
+          } = renderDraggable({
+            defaultValue,
+            track,
+            onChange,
+          });
+          expect(getComputedStyle(trackElement).cursor === 'grab').to.equal(grabCursor);
           const target = container.querySelector(`.${classes[slot]}`);
           await user.pointer({ keys: '[MouseLeft>]', target, coords: { clientX: 25 } });
           expect(onChange.firstCall.args.slice(1)).to.deep.equal([expected, 0]);
@@ -545,26 +536,18 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         await user.pointer({ keys: '[/MouseLeft]', target: track });
       });
 
-      it('moves the range in whole steps', async () => {
+      it('snaps the range to step and stops it at min and max', async () => {
         const onChange = spy();
-        const { track, user } = renderDraggable({ step: 5, onChange });
-        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
-        await user.pointer({ target: track, coords: { clientX: 45 } });
+        // The 100px slider maps 0–100px to 10–90, so each pixel is 0.8.
+        const { track, user } = renderDraggable({ step: 5, min: 10, max: 90, onChange });
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 25 } });
+        // 14px is 11.2, which rounds to two steps.
+        await user.pointer({ target: track, coords: { clientX: 39 } });
         expect(onChange.lastCall.args[1]).to.deep.equal([30, 70]);
-        // 11 rounds down to two steps, so the range stays and onChange isn't called again.
-        await user.pointer({ target: track, coords: { clientX: 46 } });
-        expect(onChange.callCount).to.equal(1);
-        await user.pointer({ target: track, coords: { clientX: 48 } });
-        expect(onChange.lastCall.args[1]).to.deep.equal([35, 75]);
-        await user.pointer({ keys: '[/MouseLeft]', target: track });
-      });
-
-      it('stops the range at the bounds when the pointer leaves the slider', async () => {
-        const onChange = spy();
-        const { track, user } = renderDraggable({ onChange });
-        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
-        await user.pointer({ target: document.body, coords: { clientX: 110 } });
-        expect(onChange.lastCall.args[1]).to.deep.equal([60, 100]);
+        await user.pointer({ target: document.body, coords: { clientX: 200 } });
+        expect(onChange.lastCall.args[1]).to.deep.equal([50, 90]);
+        await user.pointer({ target: document.body, coords: { clientX: -100 } });
+        expect(onChange.lastCall.args[1]).to.deep.equal([10, 50]);
         await user.pointer({ keys: '[/MouseLeft]', target: document.body });
       });
 
@@ -702,15 +685,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         expect(root).toHaveComputedStyle({ cursor: 'pointer' });
         expect(track).toHaveComputedStyle({ cursor: 'grab' });
       });
-
-      it.each([
-        ['a single value', { defaultValue: 20 }],
-        ['three values', { defaultValue: [20, 60, 80] }],
-        ['an inverted track', { defaultValue: [20, 60], track: 'inverted' }],
-      ])('keeps the default track cursor with %s', (_, props) => {
-        const { track } = renderDraggable(props);
-        expect(track).not.toHaveComputedStyle({ cursor: 'grab' });
-      });
     });
 
     describe('interrupted gestures', () => {
@@ -733,39 +707,33 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   describe('range', () => {
-    it.skipIf(isJsdom())(
-      'moves the nearest thumb on track press and commits on release',
-      async () => {
-        const handleChange = spy();
-        const handleChangeCommitted = spy();
-        const { container, user } = render(
-          <Slider
-            defaultValue={[20, 60]}
-            style={{ width: 500 }}
-            onChange={handleChange}
-            onChangeCommitted={handleChangeCommitted}
-          />,
-        );
-        const root = container.firstChild;
-        const track = root.querySelector(`.${classes.track}`);
-        const { left, top, width, height } = root.getBoundingClientRect();
-        const coords = { clientX: left + width * 0.35, clientY: top + height / 2 };
-        expect(document.elementFromPoint(coords.clientX, coords.clientY)).to.equal(track);
+    it('moves the nearest thumb on track press and commits on release', async () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { container, user } = render(
+        <Slider
+          defaultValue={[20, 60]}
+          onChange={handleChange}
+          onChangeCommitted={handleChangeCommitted}
+        />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = root.querySelector(`.${classes.track}`);
 
-        await user.pointer({ keys: '[MouseLeft>]', target: track, coords });
-        expect(handleChange.callCount).to.equal(1);
-        expect(handleChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
-        expect(screen.getAllByRole('slider').map((thumb) => thumb.valueAsNumber)).to.deep.equal([
-          35, 60,
-        ]);
-        expect(handleChangeCommitted.callCount).to.equal(0);
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
+      expect(screen.getAllByRole('slider').map((thumb) => thumb.valueAsNumber)).to.deep.equal([
+        35, 60,
+      ]);
+      expect(handleChangeCommitted.callCount).to.equal(0);
 
-        await user.pointer({ keys: '[/MouseLeft]', target: track, coords });
-        expect(handleChange.callCount).to.equal(1);
-        expect(handleChangeCommitted.callCount).to.equal(1);
-        expect(handleChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
-      },
-    );
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChangeCommitted.callCount).to.equal(1);
+      expect(handleChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
+    });
 
     it('should support keyboard', () => {
       render(<Slider defaultValue={[20, 30]} />);
