@@ -1,6 +1,7 @@
 import * as React from 'react';
 import styled from 'styled-components';
 import { breakpoints, display, compose, spacing, style, styled as muiStyled } from '@mui/system';
+import type { ResponsiveStyleValue } from '@mui/system';
 
 import createTheme from '@mui/system/createTheme';
 
@@ -71,4 +72,10 @@ function styleTypeTest() {
     React.ComponentProps<typeof display> & React.ComponentProps<typeof gap>
   >(compose(display, gap));
   <CustomComponentWithNoTheme display="flex" gap={3} />;
+}
+
+function responsiveStyleValueTest() {
+  // Same type as the one `sx` uses, so readonly arrays are accepted.
+  const directions = ['column', 'row'] as const;
+  const direction: ResponsiveStyleValue<'column' | 'row'> = directions;
 }

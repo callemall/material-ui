@@ -1,0 +1,36 @@
+{
+  "name": "material-ui",
+  "owner": {
+    "name": "MUI",
+    "url": "https://mui.com"
+  },
+  "description": "Material UI agent skills",
+  "plugins": [
+    {
+      "name": "material-ui",
+      "displayName": "Material UI",
+      "description": "Material UI agent skills for styling (sx, styled, theme overrides, global CSS), theming and design tokens (createTheme, colorSchemes, CSS variables), Next.js App/Pages Router integration, and Tailwind CSS v4/v3 interoperability. Use when building or customizing @mui/material UI.",
+      "source": "./skills",
+      "author": {
+        "name": "MUI",
+        "url": "https://mui.com"
+      },
+      "homepage": "https://mui.com/material-ui/",
+      "repository": "https://github.com/mui/material-ui",
+      "license": "MIT",
+      "keywords": [
+        "material-ui",
+        "mui",
+        "react",
+        "material-design",
+        "design-system",
+        "styling",
+        "theming",
+        "nextjs",
+        "tailwind",
+        "coding-agents"
+      ],
+      "category": "development"
+    }
+  ]
+}

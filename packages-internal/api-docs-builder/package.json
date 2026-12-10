@@ -7,7 +7,7 @@
   "scripts": {
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/internal-api-docs-builder\"",
     "typescript": "tsc -p tsconfig.json",
-    "build": "code-infra build --tsgo --flat --skipBabelRuntimeCheck"
+    "build": "code-infra build-new"
   },
   "repository": {
     "type": "git",
@@ -15,16 +15,16 @@
     "directory": "packages-internal/api-docs-builder"
   },
   "dependencies": {
-    "@babel/core": "^8.1.2",
-    "@babel/preset-typescript": "^8.0.7",
-    "@babel/traverse": "^8.1.2",
+    "@babel/core": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
+    "@babel/traverse": "^8.1.5",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-markdown": "workspace:^",
     "@typescript/typescript6": "^6.0.2",
     "doctrine": "^3.0.0",
     "es-toolkit": "^1.53.2",
     "fast-glob": "^3.3.3",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "react-docgen": "^8.0.4",
     "recast": "^0.24.3",
     "remark": "^15.0.1",

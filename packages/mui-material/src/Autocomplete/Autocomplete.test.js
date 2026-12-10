@@ -3288,6 +3288,30 @@ describe('<Autocomplete />', () => {
       expect(screen.queryAllByRole('option').length).to.equal(2);
     });
 
+    it('does not mutate the `options` prop when `filterOptions` appends to the filtered result', () => {
+      const options = ['one', 'two'];
+      const filter = createFilterOptions();
+      render(
+        <Autocomplete
+          open
+          options={options}
+          filterOptions={(opts, state) => {
+            const filtered = filter(opts, state);
+            filtered.push('Add new');
+            return filtered;
+          }}
+          renderInput={(params) => <TextField {...params} />}
+        />,
+      );
+
+      expect(options).to.deep.equal(['one', 'two']);
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        'one',
+        'two',
+        'Add new',
+      ]);
+    });
+
     it('does not limit the amount of rendered options when `limit` is not set in `createFilterOptions`', () => {
       const filterOptions = createFilterOptions({});
       render(
@@ -5188,6 +5212,25 @@ describe('<Autocomplete />', () => {
       expect(textbox).to.have.value('one');
       expect(handleChange.callCount).to.equal(0);
       expect(handleKeyDown.callCount).to.equal(1);
+    });
+
+    it('should not create a new value on Enter when freeSolo=true', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          readOnly
+          freeSolo
+          inputValue="draft"
+          options={['one', 'two']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} />}
+        />,
+      );
+
+      await user.click(screen.getByRole('combobox'));
+      await user.keyboard('{Enter}');
+
+      expect(handleChange.callCount).to.equal(0);
     });
 
     it('should make the input readonly', () => {
