@@ -30,6 +30,7 @@ import getRawValueAtFinger from './utils/getRawValueAtFinger';
 const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
 // A track press that moves less than this is a tap.
 const TRACK_DRAG_THRESHOLD_PX = 4;
+const MIN_THUMB_HIT_SIZE_PX = 24;
 const EMPTY_MARKS: readonly Mark[] = [];
 const EMPTY_OBJ = {};
 
@@ -199,16 +200,19 @@ const axisProps = {
 export const Identity = (x: number) => x;
 
 // Uses the thumb's own box, not its larger touch area, so a short range can still be dragged.
+// The box grows to at least 24px (WCAG 2.5.8 target size), so small thumbs stay easy to grab.
 // A thumb is the parent of a range input, which also matches custom thumb slots.
 function isOnThumb(slider: Element, finger: { x: number; y: number }) {
   return Array.from(slider.querySelectorAll('input[type="range"]')).some((input) => {
     const rect = input.parentElement?.getBoundingClientRect();
+    if (rect == null) {
+      return false;
+    }
+    const halfWidth = Math.max(rect.width, MIN_THUMB_HIT_SIZE_PX) / 2;
+    const halfHeight = Math.max(rect.height, MIN_THUMB_HIT_SIZE_PX) / 2;
     return (
-      rect != null &&
-      finger.x >= rect.left &&
-      finger.x <= rect.right &&
-      finger.y >= rect.top &&
-      finger.y <= rect.bottom
+      Math.abs(finger.x - (rect.left + rect.width / 2)) <= halfWidth &&
+      Math.abs(finger.y - (rect.top + rect.height / 2)) <= halfHeight
     );
   });
 }

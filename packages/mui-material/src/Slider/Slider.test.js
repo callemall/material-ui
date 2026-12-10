@@ -386,30 +386,42 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         await user.pointer({ keys: '[/MouseLeft]', target: track });
       });
 
-      it('drags the range from the inner touch area of a thumb, outside its visible box', async () => {
-        const onChange = spy();
-        const { container, user } = renderDraggable({ onChange });
-        const thumb = container.querySelector(`.${classes.thumb}`);
-        // The thumb's box spans 15–25, while its touch area reaches further.
-        stub(thumb, 'getBoundingClientRect').returns(new DOMRect(15, 0, 10, 10));
+      it.each([
+        // Thumbs smaller than 24px get a 24px hit box: it spans 8–32 around the lower thumb.
+        [12, 32],
+        [20, 32],
+        // Larger thumbs use their own box, 5–35.
+        [30, 35],
+      ])(
+        'drags the range from the inner touch area of a %ipx thumb, past its hit box edge at %i',
+        async (size, edge) => {
+          const onChange = spy();
+          const { container, user } = renderDraggable({ onChange });
+          const thumb = container.querySelector(`.${classes.thumb}`);
+          // Centered on the lower value, 20.
+          stub(thumb, 'getBoundingClientRect').returns(
+            new DOMRect(20 - size / 2, 5 - size / 2, size, size),
+          );
 
-        await user.pointer({
-          keys: '[MouseLeft>]',
-          target: thumb,
-          coords: { clientX: 24, clientY: 5 },
-        });
-        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[24, 60], 0]);
-        await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+          await user.pointer({
+            keys: '[MouseLeft>]',
+            target: thumb,
+            coords: { clientX: edge, clientY: 5 },
+          });
+          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[edge, 60], 0]);
+          await user.pointer({ keys: '[/MouseLeft]', target: thumb });
 
-        await user.pointer({
-          keys: '[MouseLeft>]',
-          target: thumb,
-          coords: { clientX: 26, clientY: 5 },
-        });
-        await user.pointer({ target: thumb, coords: { clientX: 36, clientY: 5 } });
-        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[34, 70], -1]);
-        await user.pointer({ keys: '[/MouseLeft]', target: thumb });
-      });
+          // The stubbed box stays at 20, so this press is just past its edge.
+          await user.pointer({
+            keys: '[MouseLeft>]',
+            target: thumb,
+            coords: { clientX: edge + 1, clientY: 5 },
+          });
+          await user.pointer({ target: thumb, coords: { clientX: edge + 11, clientY: 5 } });
+          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[edge + 10, 70], -1]);
+          await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+        },
+      );
 
       it.each([
         ['root', [20, 60], false, [25, 60]],
