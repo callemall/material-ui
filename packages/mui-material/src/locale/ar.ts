@@ -1,9 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ar-SA');
+const formatNumber = buildFormatNumber('ar');
 
-export const arSA: Localization = {
+export const ar: Localization = {
   components: {
     MuiBreadcrumbs: {
       defaultProps: {
@@ -14,20 +14,20 @@ export const arSA: Localization = {
       defaultProps: {
         getItemAriaLabel: (type) => {
           if (type === 'first') {
-            return 'الانتقال إلى الصفحة الأولى';
+            return 'انتقل إلى الصفحة الأولى';
           }
           if (type === 'last') {
-            return 'الانتقال إلى الصفحة الأخيرة';
+            return 'انتقل إلى الصفحة الأخيرة';
           }
           if (type === 'next') {
-            return 'الانتقال إلى الصفحة التالية';
+            return 'انتقل إلى الصفحة التالية';
           }
           // if (type === 'previous') {
-          return 'الانتقال إلى الصفحة السابقة';
+          return 'انتقل إلى الصفحة السابقة';
         },
         labelRowsPerPage: 'عدد الصفوف في الصفحة:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : ` أكثر من${formatNumber(to)}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : `أكثر من ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {
@@ -41,7 +41,7 @@ export const arSA: Localization = {
         clearText: 'مسح',
         closeText: 'إغلاق',
         loadingText: 'جار التحميل…',
-        noOptionsText: 'لا توجد خيارات',
+        noOptionsText: 'لا يوجد خيارات',
         openText: 'فتح',
       },
     },
@@ -55,19 +55,19 @@ export const arSA: Localization = {
         'aria-label': 'التنقل عبر الصفحات',
         getItemAriaLabel: (type, page, selected) => {
           if (type === 'page') {
-            return `${selected ? '' : 'الانتقال إلى '} صفحة ${page}`;
+            return `${selected ? '' : 'انتقل إلى '} صفحة ${page}`;
           }
           if (type === 'first') {
-            return 'الانتقال إلى الصفحة الأولى';
+            return 'انتقل إلى الصفحة الأولى';
           }
           if (type === 'last') {
-            return 'الانتقال الي الصفحة الأخيرة';
+            return 'انتقل إلى الصفحة الأخيرة';
           }
           if (type === 'next') {
-            return 'الانتقال إلى الصفحة التالية';
+            return 'انتقل إلى الصفحة التالية';
           }
           // if (type === 'previous') {
-          return 'الانتقال إلى الصفحة السابقة';
+          return 'انتقل إلى الصفحة السابقة';
         },
       },
     },
