@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ar');
+// Request Latin digits: CLDR 45 and older format 'ar' with Arabic-Indic digits.
+const formatNumber = buildFormatNumber('ar-u-nu-latn');
 
 export const ar: Localization = {
   components: {

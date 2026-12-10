@@ -49,7 +49,7 @@ The Standard Arabic locale `ar` replaces the `arEG`, `arSA` and `arSD` locales:
 +const theme = createTheme(themeOptions, ar);
 ```
 
-`TablePagination` now formats numbers with the `ar` locale, which shows Latin digits (`0123456789`).
+With `ar`, `TablePagination` shows Latin digits (`0123456789`).
 The removed locales showed Arabic-Indic digits (`٠١٢٣٤٥٦٧٨٩`).
 To keep the Arabic-Indic digits, override `labelDisplayedRows` in the theme:
 
