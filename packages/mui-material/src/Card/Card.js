@@ -87,7 +87,7 @@ Card.propTypes /* remove-proptypes */ = {
   ]),
   /**
    * The variant to use.
-   * @default 'elevation'
+   * If it's not set, the component uses the default variant of Paper.
    */
   variant: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),

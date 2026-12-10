@@ -32,7 +32,7 @@ export interface SnackbarContentProps extends StandardProps<PaperProps, 'childre
   sx?: SxProps<Theme> | undefined;
   /**
    * The variant to use.
-   * @default 'elevation'
+   * If it's not set, the component uses the default variant of Paper.
    */
   variant?:
     | OverridableStringUnion<

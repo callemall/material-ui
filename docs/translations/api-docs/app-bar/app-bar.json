@@ -19,7 +19,9 @@
     "sx": {
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
     },
-    "variant": { "description": "The variant to use." }
+    "variant": {
+      "description": "The variant to use. If it&#39;s not set, the component uses the default variant of Paper."
+    }
   },
   "classDescriptions": {
     "colorDefault": {

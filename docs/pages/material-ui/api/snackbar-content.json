@@ -15,8 +15,7 @@
       "type": {
         "name": "union",
         "description": "'elevation'<br>&#124;&nbsp;'outlined'<br>&#124;&nbsp;string"
-      },
-      "default": "'elevation'"
+      }
     }
   },
   "name": "SnackbarContent",
