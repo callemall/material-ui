@@ -27,8 +27,9 @@ export const ar: Localization = {
           return 'انتقل إلى الصفحة السابقة';
         },
         labelRowsPerPage: 'عدد الصفوف في الصفحة:',
+        // Isolate the label as right-to-left text, so that it keeps its order in LTR layouts.
         labelDisplayedRows: ({ from, to, count }) =>
-          `${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : `أكثر من ${formatNumber(to)}`}`,
+          `⁧${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : `أكثر من ${formatNumber(to)}`}⁩`,
       },
     },
     MuiRating: {

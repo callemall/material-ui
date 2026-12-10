@@ -51,4 +51,13 @@ describe('locale', () => {
       '11 نجمة',
     ]);
   });
+
+  it('isolates the ar TablePagination label as right-to-left text', () => {
+    const labelDisplayedRows =
+      locales.ar.components?.MuiTablePagination?.defaultProps.labelDisplayedRows;
+
+    expect(labelDisplayedRows?.({ from: 11, to: 20, count: 2000, page: 1 })).to.equal(
+      '⁧11–20 من 2,000⁩',
+    );
+  });
 });
