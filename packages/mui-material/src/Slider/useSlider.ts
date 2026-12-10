@@ -296,6 +296,18 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     },
   );
 
+  const setThumbValue = (
+    event: Event | React.SyntheticEvent,
+    newValue: number | number[],
+    activeIndex: number,
+  ) => {
+    lastUsedThumbIndexRef.current = activeIndex;
+    setValueState(newValue);
+    if (onChange && !areValuesEqual(newValue, valueDerived)) {
+      handleChange(event, newValue, activeIndex);
+    }
+  };
+
   const range = Array.isArray(valueDerived);
   const values = React.useMemo(() => {
     if (typeof valueDerived === 'number') {
@@ -669,15 +681,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     // Flush them synchronously to move the thumb in the same frame as the pointer.
     ReactDOM.flushSync(() => {
       focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
-      lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
-      setValueState(newFingerValue.newValue);
+      setThumbValue(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
 
       if (!dragging && moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD) {
         setDragging(true);
-      }
-
-      if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-        handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
       }
     });
   });
@@ -712,12 +719,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
           const tap = getValueAtFinger(rangeDrag.tapFinger);
           if (tap) {
             value = tap.newValue;
-            lastUsedThumbIndexRef.current = tap.activeIndex;
             focusThumb(sliderRef, tap.activeIndex, undefined, false);
-            setValueState(value);
-            if (onChange && !areValuesEqual(value, valueDerived)) {
-              handleChange(nativeEvent, value, tap.activeIndex);
-            }
+            setThumbValue(nativeEvent, value, tap.activeIndex);
           }
         } else {
           // The release is the first event past the threshold.
@@ -807,11 +810,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       focusThumb(sliderRef, activeIndex, setActive, false);
     }
 
-    lastUsedThumbIndexRef.current = activeIndex;
-    setValueState(newValue);
-    if (onChange && !areValuesEqual(newValue, valueDerived)) {
-      handleChange(event, newValue, activeIndex);
-    }
+    setThumbValue(event, newValue, activeIndex);
     return true;
   };
 
