@@ -146,8 +146,6 @@ To control the open state, keep `MenuTrigger` and pass `open` and `onOpenChange`
 See [Controlled menu](/material-ui/react-menu2/#controlled-menu).
 To keep the `anchorEl` pattern, omit `MenuTrigger` and pass `anchor` to `MenuPopup`.
 See [Without a trigger](/material-ui/react-menu2/#without-a-trigger).
-If the anchor is inside a Dialog, render the menu inside the Dialog too.
-A classic Menu works outside the Dialog, but Menu v2 doesn't; see [Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog).
 
 ### 3. Update the open and close props
 
