@@ -11,7 +11,6 @@
       },
       "default": "'primary'"
     },
-    "component": { "type": { "name": "elementType" } },
     "defaultValue": {
       "type": { "name": "union", "description": "Array&lt;number&gt;<br>&#124;&nbsp;number" }
     },

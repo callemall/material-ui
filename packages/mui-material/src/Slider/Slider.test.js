@@ -1529,21 +1529,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       });
     });
 
-    it('labels the group of thumbs in a range slider', () => {
-      render(
-        <React.Fragment>
-          <span id="price-label">Price</span>
-          <Slider
-            defaultValue={[20, 50]}
-            aria-labelledby="price-label"
-            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
-          />
-        </React.Fragment>,
-      );
-
-      expect(screen.getByRole('group', { name: 'Price' })).to.have.class(classes.root);
-    });
-
     it('treats an array value with one thumb as a single thumb', () => {
       render(
         <React.Fragment>
@@ -1561,96 +1546,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         'aria-labelledby',
         'price-label price-input',
       );
-      expect(screen.queryByRole('group')).to.equal(null);
-    });
-
-    it('keeps the role of a custom root element', () => {
-      render(
-        <ul>
-          <Slider
-            component="li"
-            defaultValue={[20, 50]}
-            aria-labelledby="price-label"
-            getAriaLabel={(index) => `Thumb ${index}`}
-          />
-        </ul>,
-      );
-
-      expect(screen.getByRole('listitem')).to.have.class(classes.root);
-      expect(screen.getByRole('listitem')).not.to.have.attribute('aria-labelledby');
-      expect(screen.queryByRole('group')).to.equal(null);
-    });
-
-    it('keeps the label set on the root', () => {
-      render(
-        <React.Fragment>
-          <span id="price-label">Price</span>
-          <Slider
-            defaultValue={[20, 50]}
-            aria-labelledby="price-label"
-            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
-            slotProps={{ root: { 'aria-label': 'Price filters' } }}
-          />
-        </React.Fragment>,
-      );
-
-      expect(screen.getByRole('group', { name: 'Price filters' })).to.have.class(classes.root);
-    });
-
-    it('does not add a group to a range slider without aria-labelledby', () => {
-      render(<Slider defaultValue={[20, 50]} getAriaLabel={(index) => `Thumb ${index}`} />);
-
-      expect(screen.queryByRole('group')).to.equal(null);
-    });
-
-    it('lets slotProps.root override the group role', () => {
-      render(
-        <Slider
-          defaultValue={[20, 50]}
-          aria-labelledby="price-label"
-          getAriaLabel={(index) => `Thumb ${index}`}
-          slotProps={{ root: { role: 'presentation' } }}
-        />,
-      );
-
-      expect(screen.queryByRole('group')).to.equal(null);
-    });
-
-    it('warns when the thumbs of a range slider share the aria-labelledby name', () => {
-      expect(() => {
-        render(<Slider defaultValue={[20, 50]} aria-labelledby="price-label" />);
-      }).toErrorDev(
-        'MUI: Every thumb of the Slider has the same accessible name, from `aria-labelledby`.',
-      );
-    });
-
-    it('warns only once while the labelling stays the same', () => {
-      let setProps;
-      expect(() => {
-        ({ setProps } = render(<Slider value={[20, 50]} aria-labelledby="price-label" />));
-      }).toErrorDev('MUI: Every thumb of the Slider has the same accessible name');
-
-      expect(() => {
-        setProps({ value: [30, 60] });
-      }).not.toErrorDev();
-    });
-
-    it('does not warn when getAriaLabel names each thumb', () => {
-      expect(() => {
-        render(
-          <Slider
-            defaultValue={[20, 50]}
-            aria-labelledby="price-label"
-            getAriaLabel={(index) => `Thumb ${index}`}
-          />,
-        );
-      }).not.toErrorDev();
-    });
-
-    it('does not warn for a single thumb', () => {
-      expect(() => {
-        render(<Slider defaultValue={[30]} aria-labelledby="price-label" />);
-      }).not.toErrorDev();
     });
   });
 

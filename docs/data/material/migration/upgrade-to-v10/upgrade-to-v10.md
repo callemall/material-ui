@@ -94,40 +94,6 @@ If you target these ids in CSS or tests, pass an explicit `id`:
 
 The ids are then `Actions-actions` for the actions container and `Actions-action-0`, `Actions-action-1`, and so on for each action.
 
-### Slider combines aria-labelledby with thumb labels
-
-When `Slider` receives both `aria-labelledby` and a thumb label (`getAriaLabel` or `aria-label`), each thumb's accessible name now combines the two.
-Previously, `aria-labelledby` took precedence and the thumb label was ignored, so every thumb of a range slider had the same name.
-
-```jsx
-<Typography id="price-label">Price</Typography>
-<Slider
-  defaultValue={[20, 50]}
-  aria-labelledby="price-label"
-  getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
-/>
-```
-
-The thumbs are now named "Price Minimum" and "Price Maximum" instead of "Price".
-To build the combined name, each thumb input gets a generated `id` unless you set one with `slotProps.input`.
-
-On a slider with more than one thumb, an `id` set with `slotProps.input` is shared by every thumb, so it can't identify a single thumb and the labels aren't combined.
-In the example above, adding `slotProps={{ input: { id: 'price-input' } }}` would keep both thumbs named "Price".
-Remove the `id` to get the combined names.
-
-A slider with more than one thumb and `aria-labelledby` also has `role="group"` on its root, labeled by the same element.
-The root keeps its own label when you set `aria-label` or `aria-labelledby` with `slotProps.root`, and keeps its own role when you render a different element with `component` or `slots.root`.
-
-Update tests that query the thumbs by their previous name:
-
-```diff
--screen.getAllByRole('slider', { name: 'Price' });
-+screen.getByRole('slider', { name: 'Price Minimum' });
-+screen.getByRole('slider', { name: 'Price Maximum' });
-```
-
-If a test queries `getByRole('group')` on a page that contains a range slider, it may now match more than one element: pass the group's name, for example `getByRole('group', { name: 'Shipping' })`.
-
 ### InputBase disableInjectingGlobalStyles removed
 
 The deprecated `disableInjectingGlobalStyles` prop of InputBase has been removed.
