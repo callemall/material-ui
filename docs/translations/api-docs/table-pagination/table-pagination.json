@@ -53,6 +53,9 @@
     "slots": { "description": "The components used for each slot inside." },
     "sx": {
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
+    },
+    "variant": {
+      "description": "The variant to use. TablePagination has no built-in variants. Add values with <code>TablePaginationPropsVariantOverrides</code> and style them with the theme <code>variants</code>."
     }
   },
   "classDescriptions": {

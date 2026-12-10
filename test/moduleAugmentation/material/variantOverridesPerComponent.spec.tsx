@@ -112,6 +112,9 @@ createTheme({
 
 const paginationProps = { count: 100, page: 0, rowsPerPage: 10, onPageChange: () => {} };
 <TablePagination {...paginationProps} variant="tablePaginationOnly" />;
+// @ts-expect-error TableCell variants are not valid on TablePagination
 <TablePagination {...paginationProps} variant="tableCellShared" />;
+// @ts-expect-error TablePagination has no built-in variants
+<TablePagination {...paginationProps} variant="footer" />;
 // @ts-expect-error a TablePagination-only variant must not reach TableCell
 <TableCell variant="tablePaginationOnly" />;

@@ -186,6 +186,7 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
     showLastButton = false,
     slotProps = {},
     slots = {},
+    variant,
     ...other
   } = props;
 
@@ -522,6 +523,12 @@ TablePagination.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
+  /**
+   * The variant to use.
+   * TablePagination has no built-in variants. Add values with `TablePaginationPropsVariantOverrides`
+   * and style them with the theme `variants`.
+   */
+  variant: PropTypes /* @typescript-to-proptypes-ignore */.string,
 };
 
 export default TablePagination;
