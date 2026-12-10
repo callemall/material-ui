@@ -108,7 +108,7 @@ export function ComponentLinkHeader(props: ComponentLinkHeaderProps) {
             size="small"
             variant="outlined"
             rel="nofollow"
-            href={`https://bundlephobia.com/package/${packageName}@latest`}
+            href={`https://bundlephobia.com/package/${packageName}`}
             icon={<BundleSizeIcon color="primary" />}
             data-ga-event-category="ComponentLinkHeader"
             data-ga-event-action="click"
