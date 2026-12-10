@@ -156,6 +156,23 @@ To keep the Paper look, wrap the Stepper in a Paper:
 +</Paper>
 ```
 
+### TablePagination variant has no built-in values
+
+TablePagination took its `variant` type from TableCell, so it accepted `'head'`, `'body'`, `'footer'` and values added to `TableCellPropsVariantOverrides`.
+TablePagination passed the value to its cell, where it replaced the cell type that the table section sets, such as `'footer'` inside a TableFooter.
+
+TablePagination's `variant` now has no built-in values, and TablePagination no longer passes it to the cell.
+The cell type always comes from the table section.
+To add a TablePagination variant, augment `TablePaginationPropsVariantOverrides` and style it with the theme `variants`:
+
+```ts
+declare module '@mui/material/TablePagination' {
+  interface TablePaginationPropsVariantOverrides {
+    compact: true;
+  }
+}
+```
+
 ### CssVarsProvider removed
 
 The deprecated `CssVarsProvider` and `Experimental_CssVarsProvider` components have been removed.
