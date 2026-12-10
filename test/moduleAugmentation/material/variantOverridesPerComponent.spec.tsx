@@ -2,6 +2,7 @@ import * as React from 'react';
 import Paper from '@mui/material/Paper';
 import Card from '@mui/material/Card';
 import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
 import AppBar from '@mui/material/AppBar';
 import SnackbarContent from '@mui/material/SnackbarContent';
 import { createTheme } from '@mui/material/styles';
@@ -58,8 +59,12 @@ createTheme({
 // @ts-expect-error a Card-only variant must not reach Paper
 <Paper variant="cardOnly" />;
 
-<Accordion variant="accordionOnly">content</Accordion>;
-<Accordion variant="paperShared">content</Accordion>;
+<Accordion variant="accordionOnly">
+  <AccordionSummary>Content</AccordionSummary>
+</Accordion>;
+<Accordion variant="paperShared">
+  <AccordionSummary>Content</AccordionSummary>
+</Accordion>;
 // @ts-expect-error an Accordion-only variant must not reach Paper
 <Paper variant="accordionOnly" />;
 // @ts-expect-error an Accordion-only variant must not reach Card
