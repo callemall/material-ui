@@ -39,7 +39,8 @@ describe.skipIf(isJsdom())('Menu2 with Tooltip', () => {
       </Menu2>,
     );
 
-    await user.click(screen.getByRole('button', { name: 'Options' }));
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    await user.click(trigger);
     const item = await screen.findByRole('menuitem', { name: 'File' });
     await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
     expect(itemRef.current).to.equal(item);
@@ -56,6 +57,7 @@ describe.skipIf(isJsdom())('Menu2 with Tooltip', () => {
     await user.unhover(item);
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('menu')).to.equal(null));
+    await waitFor(() => expect(trigger).toHaveFocus());
     await user.keyboard('{Enter}');
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Before' })).toHaveFocus());
     await user.keyboard('{ArrowDown}');
