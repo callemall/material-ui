@@ -35,6 +35,21 @@ import Menu2SubmenuTrigger, {
 } from '@mui/material/Unstable_Menu2SubmenuTrigger';
 import { createTheme, enhanceHighContrast, ThemeProvider } from '@mui/material/styles';
 
+// The CSS text of the rules inside forced-colors media rules.
+function getForcedColorsRules() {
+  return Array.from(document.styleSheets)
+    .flatMap((sheet) => {
+      try {
+        return Array.from(sheet.cssRules);
+      } catch {
+        return [];
+      }
+    })
+    .filter((rule) => (rule as CSSMediaRule).conditionText?.includes('forced-colors'))
+    .flatMap((rule) => Array.from((rule as CSSMediaRule).cssRules ?? []))
+    .map((rule) => rule.cssText);
+}
+
 describe('<Menu2 />', () => {
   const { render } = createRenderer();
 
@@ -524,18 +539,9 @@ describe('<Menu2 />', () => {
       // Look inside the forced-colors media rules specifically: the class names
       // and the media query itself are both emitted without the enhancer, so
       // matching on the whole stylesheet would pass with the overrides removed.
-      const menu2ForcedColorsRules = Array.from(document.styleSheets)
-        .flatMap((sheet) => {
-          try {
-            return Array.from(sheet.cssRules);
-          } catch {
-            return [];
-          }
-        })
-        .filter((rule) => (rule as CSSMediaRule).conditionText?.includes('forced-colors'))
-        .flatMap((rule) => Array.from((rule as CSSMediaRule).cssRules ?? []))
-        .map((rule) => rule.cssText)
-        .filter((text) => text.includes('MuiMenu2'));
+      const menu2ForcedColorsRules = getForcedColorsRules().filter((text) =>
+        text.includes('MuiMenu2'),
+      );
 
       // The CSSOM lowercases system colour keywords.
       expect(menu2ForcedColorsRules.join('\n').toLowerCase()).to.contain('highlighttext');
@@ -544,7 +550,10 @@ describe('<Menu2 />', () => {
       for (const componentName of ['MuiMenu2Item', 'MuiMenu2CheckboxItem']) {
         expect(
           menu2ForcedColorsRules.some(
-            (text) => text.includes(componentName) && text.includes('.Mui-focusVisible'),
+            (text) =>
+              text.includes(componentName) &&
+              text.includes('.Mui-focusVisible') &&
+              text.toLowerCase().includes('highlighttext'),
           ),
         ).to.equal(true);
       }
@@ -591,6 +600,38 @@ describe('<Menu2 />', () => {
           ).to.equal(true);
         });
       });
+    },
+  );
+
+  it.skipIf(isJsdom())(
+    'keeps the disabled color of a focused disabled item in forced colors',
+    async () => {
+      const { user } = render(
+        <Menu2>
+          <Menu2Trigger render={<Button disableRipple>Options</Button>} />
+          <Menu2Popup>
+            <Menu2Item disabled>Profile</Menu2Item>
+            <Menu2CheckboxItem disabled>Bookmarks</Menu2CheckboxItem>
+          </Menu2Popup>
+        </Menu2>,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Options' }));
+      await screen.findByRole('menu');
+
+      // A focused disabled item resets its opacity, and forced colors replace its
+      // disabled color. Without the enhancer, the label needs the system disabled color.
+      const rules = getForcedColorsRules().map((text) => text.toLowerCase());
+      for (const componentName of ['muimenu2item', 'muimenu2checkboxitem']) {
+        expect(
+          rules.some(
+            (text) =>
+              text.includes(componentName) &&
+              text.includes('.mui-disabled.mui-focusvisible') &&
+              text.includes('color: graytext'),
+          ),
+        ).to.equal(true);
+      }
     },
   );
 

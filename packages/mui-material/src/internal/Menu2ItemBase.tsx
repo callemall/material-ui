@@ -64,6 +64,10 @@ export const Menu2ItemBaseRoot = styled(ButtonBase, {
     [`&.${buttonBaseClasses.disabled}.${buttonBaseClasses.focusVisible}`]: {
       opacity: 1,
       color: (theme.vars || theme).palette.text.disabled,
+      // Forced colors replace the disabled color, so use the system disabled color.
+      '@media (forced-colors: active)': {
+        color: 'GrayText',
+      },
     },
     [theme.breakpoints.up('sm')]: {
       minHeight: 'auto',
