@@ -12,6 +12,8 @@ import { DemoFrameContent } from './DemoFrameContext';
 
 const mocks = vi.hoisted(() => ({
   canLoadContent: false,
+  expanded: undefined as boolean | undefined,
+  setExpanded: undefined as ((expanded: boolean) => void) | undefined,
   framed: false,
   fallbackCalls: vi.fn(),
   loadDemoContent: vi.fn(() => Promise.resolve({ default: () => null })),
@@ -20,7 +22,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@mui/internal-docs-infra/CodeHighlighter', () => ({
   useCodeFallback: (props: unknown) => {
     mocks.fallbackCalls(props);
-    return { canLoadContent: mocks.canLoadContent };
+
+    return {
+      canLoadContent: mocks.canLoadContent,
+      expanded: mocks.expanded,
+      setExpanded: mocks.setExpanded,
+    };
   },
   useContentFrame: () => ({ framed: mocks.framed }),
 }));
@@ -31,6 +38,8 @@ vi.mock('./loadDemoContent', () => ({
 
 beforeEach(() => {
   mocks.canLoadContent = false;
+  mocks.expanded = undefined;
+  mocks.setExpanded = undefined;
   mocks.framed = false;
   mocks.fallbackCalls.mockClear();
   mocks.loadDemoContent.mockClear();
@@ -114,6 +123,32 @@ describe('DemoContentLoading', () => {
     } finally {
       window.history.replaceState(null, '', window.location.pathname);
     }
+  });
+
+  it('lets the reader expand the source while content waits for interaction', () => {
+    const setExpanded = vi.fn();
+    mocks.setExpanded = setExpanded;
+
+    const { rerender } = render(
+      <Providers>
+        <DemoContentLoading component={null} />
+      </Providers>,
+    );
+
+    const toolbar = screen.getByRole('toolbar');
+    expect(toolbar).to.have.attribute('aria-busy', 'true');
+    expect(toolbar).not.to.have.attribute('inert');
+
+    screen.getByRole('button', { name: 'Show code' }).click();
+    expect(setExpanded.mock.calls).to.deep.equal([[true]]);
+
+    mocks.expanded = true;
+    rerender(
+      <Providers>
+        <DemoContentLoading component={null} />
+      </Providers>,
+    );
+    expect(screen.getByRole('button', { name: 'Hide code' })).not.to.equal(null);
   });
 
   it('starts loading content only when deferred precompute starts', async () => {

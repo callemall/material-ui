@@ -78,6 +78,7 @@ const demoFactoryOptions = {
   projectDir,
   projectUrl,
   editActivation: EDIT_ACTIVATION,
+  hiddenSourceLoad: 'interaction',
 } as const;
 
 const createDemoBase = createDemoFactory(demoFactoryOptions);
