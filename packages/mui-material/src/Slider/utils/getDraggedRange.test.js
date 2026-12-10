@@ -37,20 +37,27 @@ describe('getDraggedRange', () => {
   });
 
   it('chooses the closest in-bounds pair of marks with the starting width', () => {
-    const marks = new Set([0.8, 0.6, 0.1, 0.2, 0.4, 0.7, 0.9, 1.1]);
+    const marks = [0.8, 0.6, 0.1, 0.2, 0.4, 0.7, 0.9, 1.1];
     // 0.6 is closest to the requested start, but 0.6 + 0.3 exceeds the upper bound.
     expect(getDraggedRange([0.1, 0.4], 0.5, 0.1, 0.8, marks)).to.deep.equal([0.4, 0.7]);
     expect(getDraggedRange([0.4, 0.7], -0.3, 0.1, 0.8, marks)).to.deep.equal([0.1, 0.4]);
   });
 
   it('prefers the higher pair of marks on a tie, regardless of mark order', () => {
-    const marks = new Set([60, 40, 20, 0]);
+    const marks = [60, 40, 20, 0];
     expect(getDraggedRange([0, 20], 10, 0, 60, marks)).to.deep.equal([20, 40]);
     expect(getDraggedRange([20, 40], -10, 0, 60, marks)).to.deep.equal([20, 40]);
   });
 
+  it('matches marks that differ by a floating-point rounding error', () => {
+    // [0, 0.1, 0.2, 0.30000000000000004, 0.4]
+    const marks = Array.from({ length: 5 }, (_, i) => i * 0.1);
+    expect(getDraggedRange([0, 0.2], 0.1, 0, 0.4, marks)).to.deep.equal([0.1, marks[3]]);
+    expect(getDraggedRange([0.1, marks[3]], 0.1, 0, 0.4, marks)).to.deep.equal([0.2, 0.4]);
+  });
+
   it('keeps the original range when no other pair of marks has the same width', () => {
-    const marks = new Set([0, 20, 35, 60, 100]);
+    const marks = [0, 20, 35, 60, 100];
     expect(getDraggedRange([20, 35], 50, 0, 100, marks)).to.deep.equal([20, 35]);
   });
 });

@@ -333,9 +333,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     return markValues;
   }, [marks]);
 
-  // Like getValueAtFinger, a step of 0 means marks only.
-  const rangeDragSteps = React.useMemo(() => step || new Set(marksValues), [step, marksValues]);
-
   const [focusedThumbIndex, setFocusedThumbIndex] = React.useState(-1);
 
   const sliderRef = React.useRef<HTMLSpanElement>(null);
@@ -597,7 +594,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       addDecimalValues(rawValue, -drag.startValue),
       min,
       max,
-      rangeDragSteps,
+      // Like getValueAtFinger, a step of 0 means marks only.
+      step || marksValues,
     );
   };
 
