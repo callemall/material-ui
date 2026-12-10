@@ -16,7 +16,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@mui/internal-benchmark": "0.1.1-canary.24",
+    "@mui/internal-benchmark": "0.1.1-canary.27",
     "@playwright/test": "1.65.2",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
