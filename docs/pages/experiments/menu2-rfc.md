@@ -187,25 +187,25 @@ These need a maintainer decision before the API is stable.
 
 ### Bundle cost
 
-These measurements compare `4a2609702e` with the merge base `9769f52fee`, with the same installed dependencies and build tools. Both revisions use production ESM builds, Node.js 24.16.0, Vite 8.3.8, and gzip level 9. React, React DOM, `@emotion/react`, and `@emotion/styled` are external. The Menu2 measurements include Base UI 1.9.0. These are import bundles, not complete applications. Sizes use decimal kB.
+These measurements compare `3e83283e29` with the merge base `653f16ade0`, with the same installed dependencies and build tools. Both revisions use production ESM builds, Node.js 24.16.0, Vite 8.4.0, and gzip level 9. React, React DOM, `@emotion/react`, and `@emotion/styled` are external. The Menu2 measurements include Base UI 1.9.0. These are import bundles, not complete applications. Sizes use decimal kB.
 
 Each menu case includes Button. The table uses component subpath imports, and the Menu2 imports use the `Unstable_` prefix. The classic case adds Menu and MenuItem, and the Menu2 case adds Menu2, Menu2Trigger, Menu2Popup, and Menu2Item. The submenu case also adds Menu2Submenu, Menu2SubmenuTrigger, and Menu2SubmenuPopup. The high-contrast case adds `enhanceHighContrast` from `@mui/material/styles` to the classic imports, and the density case adds `unstable_enhanceDensity`.
 
 | Imports                             | Minified kB | Gzip kB |
 | :---------------------------------- | ----------: | ------: |
-| Classic Menu, merge base            |     128.153 |  41.007 |
-| Classic Menu, this PR               |     128.531 |  41.111 |
-| Classic + high contrast, merge base |     137.391 |  42.884 |
-| Classic + high contrast, this PR    |     140.799 |  43.516 |
-| Classic + density, merge base       |     162.719 |  48.153 |
-| Classic + density, this PR          |     164.008 |  48.387 |
-| Menu2                               |     246.848 |  80.889 |
-| Menu2 with submenu                  |     256.032 |  83.325 |
-| Classic Menu and Menu2              |     275.066 |  89.807 |
-| Classic Menu and Menu2 with submenu |     284.230 |  92.249 |
+| Classic Menu, merge base            |     128.374 |  41.189 |
+| Classic Menu, this PR               |     128.752 |  41.294 |
+| Classic + high contrast, merge base |     137.613 |  43.081 |
+| Classic + high contrast, this PR    |     140.803 |  43.654 |
+| Classic + density, merge base       |     162.938 |  48.307 |
+| Classic + density, this PR          |     168.550 |  49.866 |
+| Menu2                               |     243.929 |  80.382 |
+| Menu2 with submenu                  |     253.173 |  83.004 |
+| Classic Menu and Menu2              |     273.467 |  89.628 |
+| Classic Menu and Menu2 with submenu |     282.688 |  92.219 |
 
-The classic subpath case grows by **104 B gzip**, and named barrel imports grow by **136 B gzip**. This growth comes from the `ModalManager` scroll lock that Menu2 shares with Modal. Button-only imports stay within 1 B gzip through either import path. With `enhanceHighContrast`, the classic case grows by **632 B gzip**, and with `unstable_enhanceDensity` by **234 B gzip**; both include the new Menu2 styles in the helper. None of these classic-only cases retains Base UI or Floating UI modules. These are total PR costs for the measured imports, not a guarantee for every classic component.
+The classic subpath case grows by **105 B gzip**, and named barrel imports grow by **98 B gzip**. This growth comes from the `ModalManager` scroll lock that Menu2 shares with Modal. Button-only imports stay within 4 B gzip through either import path. With `enhanceHighContrast`, the classic case grows by **573 B gzip**, which includes the new Menu2 styles in the helper. With `unstable_enhanceDensity`, it grows by **1,559 B gzip**, which includes the new Menu2 styles and the Menu2 indicator icons in the helper. None of these classic-only cases retains Base UI or Floating UI modules. These are total PR costs for the measured imports, not a guarantee for every classic component.
 
-Menu2 is not a size reduction: it costs **39.778 kB gzip** more than the classic case. Adding Menu2 alongside classic Menu costs **48.696 kB gzip** in this fixture, and submenu support adds **2.436 kB gzip** to the Menu2 case. Application results depend on the components and dependencies already in use.
+Menu2 is not a size reduction: it costs **39.088 kB gzip** more than the classic case. Adding Menu2 alongside classic Menu costs **48.334 kB gzip** in this fixture, and submenu support adds **2.622 kB gzip** to the Menu2 case. Application results depend on the components and dependencies already in use.
 
 To repeat the comparison, run `pnpm -r --filter @mui/material... build`, then `pnpm exec node test/bundle-size/menu2.mjs`. The script also accepts a path to a baseline Material package build; use the same installed dependencies for that build. It checks the retained module graph and fails if classic imports include Base UI or Floating UI code, or if the selected Material build is not used. Two runs of each revision produced identical results. Repeat the check on the release revision.

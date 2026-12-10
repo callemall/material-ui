@@ -1,6 +1,10 @@
 'use client';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
+import buttonBaseClasses from '../ButtonBase/buttonBaseClasses';
+
+// A focused disabled item has full opacity, so its adornments keep the disabled opacity.
+export const menu2FocusedDisabledItemChild = `.${buttonBaseClasses.disabled}.${buttonBaseClasses.focusVisible} > &`;
 
 /**
  * @ignore - internal component.
@@ -15,6 +19,9 @@ export const Menu2ItemStartAdornment = styled('span', {
     flexShrink: 0,
     minWidth: 36,
     color: (theme.vars || theme).palette.action.active,
+    [menu2FocusedDisabledItemChild]: {
+      opacity: (theme.vars || theme).palette.action.disabledOpacity,
+    },
   })),
 );
 
@@ -33,5 +40,8 @@ export const Menu2ItemEndAdornment = styled('span', {
     marginLeft: 'auto',
     paddingLeft: 16,
     color: (theme.vars || theme).palette.text.secondary,
+    [menu2FocusedDisabledItemChild]: {
+      opacity: (theme.vars || theme).palette.action.disabledOpacity,
+    },
   })),
 );

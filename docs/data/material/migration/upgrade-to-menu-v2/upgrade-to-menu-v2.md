@@ -362,6 +362,8 @@ Move icons and shortcut hints to the item props:
 `<ListItemText inset>` becomes `inset` on the item.
 Don't keep `ListItemIcon` and `ListItemText` as item children.
 They keep their List styles: `ListItemText` adds vertical margins, and `ListItemText inset` adds a 56px left padding.
+Without `ListItemText`, each child of the item is a separate flex item.
+Wrap a label that mixes text and elements, such as `Open in <b>new tab</b>`, in one element, such as a `<span>`, to keep its spaces and its line wrapping.
 
 For a radio item with an existing icon, pass it to `icon` instead of `startAdornment` to keep a single leading column.
 Use a distinct `checkedIcon`, so that color isn't the only cue for the current choice:
@@ -401,6 +403,12 @@ The `paper` slot is now the `root` slot:
    },
  });
 ```
+
+The classic Menu renders `Popover`, so `MuiPopover` styles and default props also reach it.
+Menu v2 doesn't render `Popover`.
+Copy `MuiPopover.styleOverrides.paper` to the `root` slot and `MuiPopover.styleOverrides.root` to the `portal` slot of `MuiMenu2Popup`.
+These styles also reach the submenu popups.
+Move the supported `MuiPopover.defaultProps` entries, such as `elevation`, to `MuiMenu2Popup.defaultProps` and `MuiMenu2SubmenuPopup.defaultProps`.
 
 The CSS classes use the same component names as the theme keys:
 

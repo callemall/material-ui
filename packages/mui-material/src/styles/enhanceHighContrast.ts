@@ -130,6 +130,10 @@ function menu2ItemOverrides(
   };
 }
 
+// A focused disabled item dims only its adornments and indicators. Forced colors use the
+// disabled system color instead, so these parts keep full opacity, as in an unfocused item.
+const menu2FocusedDisabledChild = `.${buttonBaseClasses.disabled}.${buttonBaseClasses.focusVisible} > &`;
+
 function menu2IndicatorOverrides(classes: { disabled: string }) {
   // Match the default checked rule and nested state overrides. The item supplies
   // the system colors, including the disabled color, for its indicator to inherit.
@@ -145,6 +149,7 @@ function menu2IndicatorOverrides(classes: { disabled: string }) {
   return {
     [HCM]: {
       [selector]: { color: 'inherit', backgroundColor: 'transparent' },
+      [menu2FocusedDisabledChild]: { opacity: 1 },
     },
   };
 }
@@ -491,6 +496,7 @@ export default function enhanceHighContrast<
           {
             [HCM]: {
               color: 'inherit',
+              [menu2FocusedDisabledChild]: { opacity: 1 },
             },
           },
         ],
@@ -499,6 +505,7 @@ export default function enhanceHighContrast<
           {
             [HCM]: {
               color: 'inherit',
+              [menu2FocusedDisabledChild]: { opacity: 1 },
             },
           },
         ],

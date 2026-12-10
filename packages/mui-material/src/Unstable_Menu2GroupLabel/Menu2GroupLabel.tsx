@@ -15,6 +15,7 @@ import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Menu2RootSlot from '../internal/Menu2RootSlot';
 import type { Menu2DOMProps, Menu2RootSlotProps } from '../Unstable_Menu2/menu2Utils';
+import { getMenu2RenderElement } from '../Unstable_Menu2/menu2Utils';
 import type { Menu2GroupLabelClasses } from './menu2GroupLabelClasses';
 import { getMenu2GroupLabelUtilityClass } from './menu2GroupLabelClasses';
 
@@ -40,7 +41,8 @@ const Menu2GroupLabelRoot = styled('div', {
   memoTheme(({ theme }) => ({
     boxSizing: 'border-box',
     lineHeight: '48px',
-    // Hide the list marker of an `li` from `render`.
+    // Reset the margins and the list marker of an element from `render`, such as `p` or `li`.
+    margin: 0,
     listStyle: 'none',
     color: (theme.vars || theme).palette.text.secondary,
     fontFamily: theme.typography.fontFamily,
@@ -119,10 +121,9 @@ const Menu2GroupLabel = React.forwardRef(function Menu2GroupLabel(
   // TODO: Remove this ID workaround when the minimum Base UI version includes
   // https://github.com/mui/base-ui/pull/6358.
   const { id: rootId, ...rootSlotProps } = resolveComponentProps(slotProps?.root, ownerState) ?? {};
-  const renderId =
-    !slots?.root && React.isValidElement<{ id?: string | undefined }>(renderProp)
-      ? renderProp.props.id
-      : undefined;
+  const renderId = slots?.root
+    ? undefined
+    : getMenu2RenderElement<{ id?: string | undefined }>(renderProp)?.props.id;
 
   return (
     <BaseMenu.GroupLabel

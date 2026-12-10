@@ -17,12 +17,12 @@ const StyledPopup = styled((props: PopupProps) => (
 ))(({ theme }) => ({
   borderRadius: 6,
   minWidth: 180,
-  border: `1px solid ${theme.palette.divider}`,
+  border: `1px solid ${(theme.vars || theme).palette.divider}`,
   boxShadow: theme.shadows[3],
   '& .MuiMenu2Item-root': {
     '& .MuiSvgIcon-root': {
       fontSize: 18,
-      color: theme.palette.text.secondary,
+      color: (theme.vars || theme).palette.text.secondary,
     },
     '&:active': {
       backgroundColor: alpha(

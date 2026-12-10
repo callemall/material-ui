@@ -17,7 +17,6 @@ export function menu2ItemOverridesResolver(
     styles.root,
     ownerState.divider && styles.divider,
     !ownerState.disableGutters && styles.gutters,
-    ownerState.inset && styles.inset,
   ];
 }
 
@@ -60,6 +59,12 @@ export const Menu2ItemBaseRoot = styled(ButtonBase, {
     [`&.${buttonBaseClasses.disabled}`]: {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
     },
+    // Base UI keeps disabled items focusable. Keep the focus indicator at full opacity,
+    // and use the disabled color for the label. The adornments keep the disabled opacity.
+    [`&.${buttonBaseClasses.disabled}.${buttonBaseClasses.focusVisible}`]: {
+      opacity: 1,
+      color: (theme.vars || theme).palette.text.disabled,
+    },
     [theme.breakpoints.up('sm')]: {
       minHeight: 'auto',
     },
@@ -100,9 +105,6 @@ const Menu2ItemBase = styled(Menu2ItemBaseRoot, {
   overridesResolver: menu2ItemOverridesResolver,
 })<{ ownerState: Menu2ItemStyleOwnerState }>({});
 
-type Menu2ItemStyleOwnerState = Pick<
-  Menu2ItemBaseOwnerState,
-  'divider' | 'disableGutters' | 'inset'
->;
+type Menu2ItemStyleOwnerState = Pick<Menu2ItemBaseOwnerState, 'divider' | 'disableGutters'>;
 
 export default Menu2ItemBase;

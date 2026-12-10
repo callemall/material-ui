@@ -665,5 +665,31 @@ describe('ModalManager', () => {
         document.body.removeChild(other);
       }
     });
+
+    it('keeps the other containers when a lock outlives a modal on its container', () => {
+      const other = document.createElement('div');
+      other.style.overflow = 'auto';
+      document.body.appendChild(other);
+      const modal = getDummyModal();
+      const otherModal = getDummyModal();
+
+      try {
+        const release = modalManager.lockScroll(container);
+        modalManager.add(modal, container);
+        modalManager.mount(modal, {});
+        modalManager.remove(modal);
+
+        modalManager.add(otherModal, other);
+        modalManager.mount(otherModal, {});
+        release();
+        expect(container.style.overflow).to.equal('scroll');
+        expect(other.style.overflow).to.equal('hidden');
+
+        modalManager.remove(otherModal);
+        expect(other.style.overflow).to.equal('auto');
+      } finally {
+        document.body.removeChild(other);
+      }
+    });
   });
 });

@@ -22,6 +22,7 @@ import type { PaperProps } from '../Paper';
 import { manager as modalManager } from '../Modal/useModal';
 import type { Menu2SlotRender, SlotProps } from './menu2Utils';
 import {
+  getMenu2RenderElement,
   getMenu2RootRender,
   getMenu2SlotRender,
   isOutsideMenuTree,
@@ -268,9 +269,8 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   // `render` keeps the styled slot. A `slots.<slot>` replacement takes precedence.
   // Base UI reads the portal `id` from the element, so the portal uses the element form
   // and lifts the id of a render element. The portal state is empty, as in Base UI.
-  const portalRenderId = React.isValidElement<{ id?: string | undefined }>(portalSlotRender)
-    ? portalSlotRender.props.id
-    : undefined;
+  const portalRenderId = getMenu2RenderElement<{ id?: string | undefined }>(portalSlotRender)?.props
+    .id;
   const portalRender = getMenu2RootRender(PortalSlot, ownerState, {
     sx: portalSlotSx,
     ...(portalSlotRender &&
@@ -298,10 +298,9 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     paperHostOmittedProps,
   );
   // Base UI names the popup from a `render` element, but the Material render function hides it.
-  const renderElementLabel =
-    !slots?.root && React.isValidElement<HTMLProps>(renderProp)
-      ? renderProp.props['aria-label']
-      : undefined;
+  const renderElementLabel = slots?.root
+    ? undefined
+    : getMenu2RenderElement<HTMLProps>(renderProp)?.props['aria-label'];
   const { render: listRender, props: resolvedListProps } = resolveMenu2SlotRender(
     slotProps?.list,
     ownerState,
@@ -310,6 +309,8 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     elementType: defaultSlots.list,
     externalForwardedProps: { slots, slotProps: { list: resolvedListProps } },
     ownerState,
+    // Keep the menu and item roles valid when `render` gives the list a `ul`.
+    additionalProps: { role: 'presentation' },
     // The list state is empty, as in Base UI's Menu.List.
     internalForwardedProps:
       listRender && !slots?.list

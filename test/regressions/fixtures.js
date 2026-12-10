@@ -118,6 +118,7 @@ const importDemos = import.meta.glob(
     '!docs/data/material/components/dialogs/**', // Needs interaction
     '!docs/data/material/components/image-list/**', // Images don't load
     '!docs/data/material/components/material-icons/demos/search-icons/**', // Heavy icon grid
+    '!docs/data/material/components/menu2/**', // Needs interaction
     '!docs/data/material/components/menus/**', // Needs interaction
     '!docs/data/material/components/popper/**', // Needs interaction
     // `progress` is included so axe can run on the enrolled LinearProgress docs

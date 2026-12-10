@@ -10,6 +10,7 @@ import type { Menu2RootSlotProps, Menu2RootSlots, Menu2SlotRender } from './menu
 import { getMenu2SlotRender, resolveMenu2SlotRender } from './menu2Utils';
 import type { Menu2ItemRootSlotProps } from './menu2ItemShared';
 import { Menu2ItemRootSlot } from './menu2ItemShared';
+import { menu2FocusedDisabledItemChild } from './Menu2ItemAdornment';
 
 // Merge the icon classes and default to the small size, as Checkbox and Radio do.
 function getMenu2IndicatorIcon(icon: React.ReactNode, className: string) {
@@ -39,6 +40,9 @@ const Menu2IndicatorBase = styled('span', { slot: 'root' })(
     color: (theme.vars || theme).palette.text.secondary,
     '&[data-checked]': {
       color: (theme.vars || theme).palette.primary.main,
+    },
+    [menu2FocusedDisabledItemChild]: {
+      opacity: (theme.vars || theme).palette.action.disabledOpacity,
     },
   })),
 );

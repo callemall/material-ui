@@ -624,6 +624,23 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     });
   });
 
+  it('locks the page only while a keepMounted menu is open', async () => {
+    const initialOverflow = document.body.style.overflow;
+    const { user } = render(<TestMenu popupProps={{ keepMounted: true }} />);
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    expect(document.body.style.overflow).to.equal(initialOverflow);
+
+    await user.click(trigger);
+    await screen.findByRole('menu');
+    expect(document.body.style.overflow).to.equal('hidden');
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(trigger).to.have.attribute('aria-expanded', 'false');
+      expect(document.body.style.overflow).to.equal(initialOverflow);
+    });
+  });
+
   it('does not lock the page or block outside clicks when modal is false', async () => {
     const initialOverflow = document.body.style.overflow;
     const onOutside = vi.fn();

@@ -633,6 +633,9 @@ describe('<Menu2GroupLabel />', () => {
                   <Menu2Group>
                     <Menu2GroupLabel disableGutters>Flush</Menu2GroupLabel>
                   </Menu2Group>
+                  <Menu2Group>
+                    <Menu2GroupLabel render={<p />}>Paragraph</Menu2GroupLabel>
+                  </Menu2Group>
                 </Menu2Popup>
               </Menu2>
             </ThemeProvider>
@@ -656,6 +659,11 @@ describe('<Menu2GroupLabel />', () => {
         expect(screen.getByText('Flush')).toHaveComputedStyle({
           paddingLeft: '0px',
           paddingRight: '0px',
+        });
+        // A `p` from `render` drops its browser margins.
+        expect(screen.getByText('Paragraph')).toHaveComputedStyle({
+          marginTop: '0px',
+          marginBottom: '0px',
         });
       });
     });

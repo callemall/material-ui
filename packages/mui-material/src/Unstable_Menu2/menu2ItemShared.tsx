@@ -11,7 +11,11 @@ import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 import mergeSlotProps from '../utils/mergeSlotProps';
 import useSlot from '../utils/useSlot';
 import type { Menu2RootSlotProps, Menu2RootSlots } from './menu2Utils';
-import { getMenu2RootRender, suppressButtonBaseKeyboardActivation } from './menu2Utils';
+import {
+  getMenu2RenderElement,
+  getMenu2RootRender,
+  suppressButtonBaseKeyboardActivation,
+} from './menu2Utils';
 
 export interface Menu2ItemRootSlotProps<OwnerState extends object, RenderState extends object> {
   /**
@@ -112,9 +116,7 @@ export function getMenu2NativeButton(
 ) {
   return (
     nativeButton ??
-    (slots?.root
-      ? slots.root === 'button'
-      : React.isValidElement(render) && render.type === 'button')
+    (slots?.root ? slots.root === 'button' : getMenu2RenderElement(render)?.type === 'button')
   );
 }
 
@@ -183,10 +185,11 @@ export function useMenu2ItemUtilityClasses<Classes extends object>(
     open: ['open'],
   };
 
-  return {
-    ...classes,
-    ...composeClasses(slots, getUtilityClass, classes as Record<string, string> | undefined),
-  } as Classes;
+  return composeClasses(
+    slots,
+    getUtilityClass,
+    classes as Record<string, string> | undefined,
+  ) as Classes;
 }
 
 // Use only the live Base UI state, so each state class appears one time.

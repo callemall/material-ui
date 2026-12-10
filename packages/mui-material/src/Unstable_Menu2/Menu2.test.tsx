@@ -3,11 +3,17 @@ import Menu2Trigger, { menu2TriggerClasses } from '@mui/material/Unstable_Menu2T
 import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import {
+  act,
+  createRenderer,
+  isJsdom,
+  reactMajor,
+  screen,
+  waitFor,
+} from '@mui/internal-test-utils';
 import Button from '@mui/material/Button';
 import { buttonBaseClasses } from '@mui/material/ButtonBase';
 import { listClasses } from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText, { listItemTextClasses } from '@mui/material/ListItemText';
 import { paperClasses } from '@mui/material/Paper';
@@ -306,7 +312,11 @@ describe('<Menu2 />', () => {
       </Menu2>,
     );
 
-    expect(screen.getByRole('menuitem').parentElement!).toHaveComputedStyle({
+    const list = screen.getByRole('menuitem').parentElement!;
+    expect(list).to.have.property('tagName', 'UL');
+    // The list role would break the menu and item roles.
+    expect(list).to.have.attribute('role', 'presentation');
+    expect(list).toHaveComputedStyle({
       marginTop: '0px',
       marginBottom: '0px',
       paddingTop: '8px',
@@ -315,6 +325,37 @@ describe('<Menu2 />', () => {
       paddingLeft: '0px',
       listStyleType: 'none',
     });
+  });
+
+  // A Server Component can pass a `render` element in a lazy wrapper.
+  it.skipIf(reactMajor < 19)('reads the props of lazy render elements', () => {
+    function lazy(element: React.ReactElement) {
+      return {
+        $$typeof: Symbol.for('react.lazy'),
+        _payload: element,
+        _init: (payload: React.ReactElement) => payload,
+      } as unknown as React.ReactElement;
+    }
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Trigger render={<button type="button">Options</button>} />
+        <Menu2Popup
+          render={lazy(<div aria-label="Actions" />)}
+          slotProps={{ portal: { render: lazy(<div id="lazy-portal" />) } }}
+        >
+          <Menu2Group>
+            <Menu2GroupLabel render={lazy(<div id="lazy-label" />)}>Edit</Menu2GroupLabel>
+            <Menu2Item render={lazy(<button type="button" />)}>Copy</Menu2Item>
+          </Menu2Group>
+        </Menu2Popup>
+      </Menu2>,
+    );
+
+    // Without the label lift, Base UI names the popup after the trigger.
+    expect(screen.getByRole('menu', { name: 'Actions' })).not.to.have.attribute('aria-labelledby');
+    expect(document.querySelector('[aria-owns="lazy-portal"]')).not.to.equal(null);
+    expect(screen.getByRole('group')).to.have.attribute('aria-labelledby', 'lazy-label');
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).to.have.property('tagName', 'BUTTON');
   });
 
   it('does not apply the MuiList theme to the list', () => {
@@ -348,26 +389,6 @@ describe('<Menu2 />', () => {
     expect(item.querySelector(`.${listItemTextClasses.root}`)!).not.to.have.class(
       listItemTextClasses.dense,
     );
-  });
-
-  it.skipIf(isJsdom())('ignores the alignment of an outer ListItem', () => {
-    render(
-      <ListItem alignItems="flex-start">
-        <Menu2 defaultOpen modal={false}>
-          <Menu2Popup anchor={document.body}>
-            <Menu2Item startAdornment={<span />}>Profile</Menu2Item>
-            <Menu2CheckboxItem>Bold</Menu2CheckboxItem>
-          </Menu2Popup>
-        </Menu2>
-      </ListItem>,
-    );
-
-    expect(
-      screen.getByRole('menuitem').querySelector(`.${menu2ItemClasses.startAdornment}`)!,
-    ).toHaveComputedStyle({ marginTop: '0px' });
-    expect(
-      screen.getByRole('menuitemcheckbox').querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
-    ).toHaveComputedStyle({ marginTop: '0px' });
   });
 
   it('passes the owner state and ref to a custom list slot', async () => {
@@ -1372,31 +1393,6 @@ describe('<Menu2 />', () => {
     });
   });
 
-  it('supports Material UI Tooltip on disabled items through a non-disabled wrapper', async () => {
-    const { user } = render(
-      <Menu2 defaultOpen>
-        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
-        <Menu2Popup>
-          <Tooltip title="Unavailable while offline" describeChild enterDelay={0} leaveDelay={0}>
-            <span>
-              <Menu2Item disabled>Import from Drive</Menu2Item>
-            </span>
-          </Tooltip>
-        </Menu2Popup>
-      </Menu2>,
-    );
-
-    expect(screen.getByRole('menuitem', { name: 'Import from Drive' })).to.have.attribute(
-      'aria-disabled',
-      'true',
-    );
-    await expectTooltipOnHover(
-      user,
-      screen.getByRole('menuitem', { name: 'Import from Drive' }).parentElement!,
-      'Unavailable while offline',
-    );
-  });
-
   it('does not warn when a submenu trigger is disabled', async () => {
     const { user } = render(
       <Menu2>
@@ -1443,6 +1439,44 @@ describe('<Menu2 />', () => {
     expect(ring.outlineWidth).to.equal('2px');
     // A negative offset draws the ring inside the item.
     expect(ring.outlineOffset).to.equal('-2px');
+  });
+
+  // Base UI keeps disabled items focusable, so the disabled opacity must not fade the focus indicator.
+  it.skipIf(isJsdom())('shows the focus indicator of a disabled item at full opacity', async () => {
+    render(
+      <Menu2 defaultOpen modal={false}>
+        <Menu2Popup anchor={document.body}>
+          <Menu2Item disabled startAdornment={<span />} endAdornment="Ctrl+A">
+            Alpha
+          </Menu2Item>
+          <Menu2CheckboxItem disabled defaultChecked>
+            Beta
+          </Menu2CheckboxItem>
+        </Menu2Popup>
+      </Menu2>,
+    );
+
+    const item = await screen.findByRole('menuitem');
+    const checkboxItem = screen.getByRole('menuitemcheckbox');
+    expect(item).toHaveComputedStyle({ opacity: '0.38' });
+
+    item.classList.add(buttonBaseClasses.focusVisible);
+    checkboxItem.classList.add(buttonBaseClasses.focusVisible);
+    expect(item).toHaveComputedStyle({
+      opacity: '1',
+      color: 'rgba(0, 0, 0, 0.38)',
+      backgroundColor: 'rgba(0, 0, 0, 0.12)',
+    });
+    // The adornments and the indicator keep the disabled opacity, whatever their color.
+    expect(item.querySelector(`.${menu2ItemClasses.startAdornment}`)!).toHaveComputedStyle({
+      opacity: '0.38',
+    });
+    expect(item.querySelector(`.${menu2ItemClasses.endAdornment}`)!).toHaveComputedStyle({
+      opacity: '0.38',
+    });
+    expect(
+      checkboxItem.querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
+    ).toHaveComputedStyle({ opacity: '0.38' });
   });
 
   // `theme.focusVisible` swaps the item focus background for an outline ring.

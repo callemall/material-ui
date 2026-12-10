@@ -615,6 +615,16 @@ const highlightedSubmenuOverride: ComponentsOverrides['MuiMenu2SubmenuTrigger'] 
   // @ts-expect-error Use the highlighted class selector in the root override.
   highlighted: {},
 };
+// @ts-expect-error Use a variant that matches the inset prop.
+const insetOverride: ComponentsOverrides['MuiMenu2Item'] = { inset: {} };
+// @ts-expect-error Use a variant that matches the inset prop.
+const insetLinkOverride: ComponentsOverrides['MuiMenu2LinkItem'] = { inset: {} };
+// @ts-expect-error Use a variant that matches the inset prop.
+const insetCheckboxOverride: ComponentsOverrides['MuiMenu2CheckboxItem'] = { inset: {} };
+// @ts-expect-error Use a variant that matches the inset prop.
+const insetRadioOverride: ComponentsOverrides['MuiMenu2RadioItem'] = { inset: {} };
+// @ts-expect-error Use a variant that matches the inset prop.
+const insetSubmenuOverride: ComponentsOverrides['MuiMenu2SubmenuTrigger'] = { inset: {} };
 
 const customThemeComponents: Components<{ customToken: string }> = {
   MuiMenu2Popup: {

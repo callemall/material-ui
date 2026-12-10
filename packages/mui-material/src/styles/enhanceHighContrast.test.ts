@@ -797,7 +797,7 @@ describe('enhanceHighContrast', () => {
 
       expect(theme.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal([
         custom,
-        { [HCM]: { color: 'inherit' } },
+        { [HCM]: { color: 'inherit', '.Mui-disabled.Mui-focusVisible > &': { opacity: 1 } } },
       ]);
       expect(themeInput.components?.MuiMenu2Item?.styleOverrides?.startAdornment).to.deep.equal(
         custom,
@@ -834,6 +834,8 @@ describe('enhanceHighContrast', () => {
         color: 'inherit',
         backgroundColor: 'transparent',
       });
+      // A focused disabled item dims its indicator, but forced colors keep full opacity.
+      expect(hcmOverride['.Mui-disabled.Mui-focusVisible > &']).to.deep.equal({ opacity: 1 });
     });
 
     test.each(indicatorCases)(
@@ -896,7 +898,7 @@ describe('enhanceHighContrast', () => {
         });
         expect(
           Object.values(indicatorOverrides[indicatorOverrides.length - 1][HCM] as StyleOverride),
-        ).to.deep.equal([{ color: 'inherit', backgroundColor: 'transparent' }]);
+        ).to.deep.equal([{ color: 'inherit', backgroundColor: 'transparent' }, { opacity: 1 }]);
       },
     );
   });

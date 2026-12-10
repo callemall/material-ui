@@ -442,6 +442,9 @@ Material props, such as `inset`, are only in the owner state.
 ### Item
 
 `MenuItem` renders a styled `<div>` by default.
+The item root is a flex row, so each child of the item is a separate flex item.
+Wrap a label that mixes text and elements, such as `Open in <b>new tab</b>`, in one element, such as a `<span>`.
+Otherwise, the space before the element disappears, and a long label wraps in columns.
 A render function receives props and the Base UI item state: `highlighted` and `disabled`.
 Checkbox and radio items also have `checked`, and submenu triggers have `open`.
 The `open` state becomes `false` when closing starts, also while the exit animation runs.
@@ -522,7 +525,8 @@ The separator state contains `orientation`, which is `"horizontal"` or `"vertica
 `MuiMenu2Popup.styleOverrides` also applies to the matching submenu popup slots.
 `MuiMenu2Item.styleOverrides` applies to the default styled item roots, including link, checkbox, and radio items and submenu triggers.
 It also applies to their `startAdornment` and `endAdornment` slots.
-The `divider`, `gutters`, and `inset` overrides apply when the corresponding state matches.
+The `divider` and `gutters` overrides apply when the corresponding state matches.
+To style inset items, use a variant with `props: { inset: true }`.
 Theme variants are shared too; popup variants apply only to the `root` slot.
 
 Component-specific styles apply after shared styles, with `sx` last; CSS specificity still applies.

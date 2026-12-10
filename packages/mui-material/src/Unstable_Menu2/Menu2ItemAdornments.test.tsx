@@ -397,7 +397,7 @@ describe('Menu2 item adornments', () => {
           expect(getComputedStyle(indicator).marginLeft).to.equal('12px');
         });
 
-        it('applies the inset theme key to the root', () => {
+        it('applies an inset theme variant to the root', () => {
           renderInMenu(
             <React.Fragment>
               <Menu2Item inset>Inset</Menu2Item>
@@ -407,9 +407,15 @@ describe('Menu2 item adornments', () => {
             createTheme({
               modularCssLayers,
               components: {
-                MuiMenu2Item: { styleOverrides: { inset: { backgroundColor: 'rgb(7, 8, 9)' } } },
+                MuiMenu2Item: {
+                  variants: [
+                    { props: { inset: true }, style: { backgroundColor: 'rgb(7, 8, 9)' } },
+                  ],
+                },
                 MuiMenu2CheckboxItem: {
-                  styleOverrides: { inset: { backgroundColor: 'rgb(10, 11, 12)' } },
+                  variants: [
+                    { props: { inset: true }, style: { backgroundColor: 'rgb(10, 11, 12)' } },
+                  ],
                 },
               },
             }),

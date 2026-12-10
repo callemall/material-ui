@@ -15,6 +15,21 @@ import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 let warnedFragmentTrigger = false;
 let warnedTriggerRef = false;
 
+const REACT_LAZY_TYPE = Symbol.for('react.lazy');
+
+// A Server Component can pass a `render` element in a lazy wrapper.
+// Base UI unwraps it in the same way before it reads the element.
+export function getMenu2RenderElement<Props>(render: unknown) {
+  if (React.isValidElement<Props>(render)) {
+    return render;
+  }
+  if ((render as { $$typeof?: unknown } | null | undefined)?.$$typeof !== REACT_LAZY_TYPE) {
+    return undefined;
+  }
+  const element = React.Children.toArray(render as React.ReactNode)[0];
+  return React.isValidElement<Props>(element) ? element : undefined;
+}
+
 // Base UI marks each popup of a menu tree, submenus included, with the root id.
 export function isOutsideMenuTree(element: Element | null, popup: Element | null | undefined) {
   if (!element || element === element.ownerDocument.body) {
@@ -37,7 +52,7 @@ export function warnMenu2FragmentTrigger(render: unknown) {
   // A fragment is an element, so the type does not catch it. Base UI cannot
   // merge the trigger behavior into a fragment, and the trigger renders as
   // bare content instead.
-  if (!React.isValidElement(render) || render.type !== React.Fragment || warnedFragmentTrigger) {
+  if (getMenu2RenderElement(render)?.type !== React.Fragment || warnedFragmentTrigger) {
     return;
   }
 
@@ -53,7 +68,7 @@ export function warnMenu2TriggerRef(render: unknown) {
   // and nothing else reports it.
   if (
     render == null ||
-    (React.isValidElement(render) && render.type === React.Fragment) ||
+    getMenu2RenderElement(render)?.type === React.Fragment ||
     warnedTriggerRef
   ) {
     return;
