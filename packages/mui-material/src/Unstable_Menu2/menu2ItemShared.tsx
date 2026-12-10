@@ -92,8 +92,11 @@ export function Menu2ItemRootSlot<OwnerState extends object, RenderState extends
     },
   });
 
+  const isAnchorWithHref = rootProps.component === 'a' && 'href' in rootProps && rootProps.href;
   return getMenu2RootRender(RootSlot, ownerState, {
     ...rootProps,
+    // ButtonBase selects the theme LinkComponent for 'button' with an href.
+    ...(isAnchorWithHref && { component: 'button' }),
     // Base UI owns the Enter and Space activation of the item.
     ...suppressButtonBaseKeyboardActivation(rootProps),
     children: (

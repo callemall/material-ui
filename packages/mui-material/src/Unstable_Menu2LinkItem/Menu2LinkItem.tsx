@@ -99,8 +99,7 @@ const Menu2LinkItem = React.forwardRef(function Menu2LinkItem(
             baseProps={renderProps}
             ownerState={itemOwnerState}
             elementType={Menu2LinkItemRoot}
-            // ButtonBase uses the theme `LinkComponent` only if `component` is 'button'.
-            defaultComponent={renderProps.href ? 'button' : 'a'}
+            defaultComponent="a"
             disableRipple={disableRipple}
             internalRender={renderProp}
             internalRenderState={state}

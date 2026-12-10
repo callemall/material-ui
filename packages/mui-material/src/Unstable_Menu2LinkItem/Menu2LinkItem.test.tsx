@@ -200,7 +200,7 @@ describe('<Menu2LinkItem />', () => {
     expect(styles.paddingLeft).to.equal('30px');
   });
 
-  it('uses the theme LinkComponent with an href, as ButtonBase does', () => {
+  it('uses the theme LinkComponent for an href on the item or its root slot', () => {
     const theme = createTheme({
       components: { MuiButtonBase: { defaultProps: { LinkComponent: ThemeLink } } },
     });
@@ -209,16 +209,26 @@ describe('<Menu2LinkItem />', () => {
         <Menu2 defaultOpen modal={false}>
           <Menu2Popup anchor={document.body}>
             <Menu2LinkItem href="/profile">Profile</Menu2LinkItem>
+            <Menu2LinkItem slotProps={{ root: { href: '/billing' } }}>Billing</Menu2LinkItem>
+            <Menu2LinkItem slotProps={{ root: () => ({ href: '/security' }) }}>
+              Security
+            </Menu2LinkItem>
             <Menu2LinkItem>Settings</Menu2LinkItem>
           </Menu2Popup>
         </Menu2>
       </ThemeProvider>,
     );
 
-    const item = screen.getByRole('menuitem', { name: 'Profile' });
-    expect(item).to.have.attribute('data-theme-link');
-    expect(item).to.have.attribute('href', '/profile');
-    expect(item).to.have.class(classes.root);
+    for (const [name, href] of [
+      ['Profile', '/profile'],
+      ['Billing', '/billing'],
+      ['Security', '/security'],
+    ]) {
+      const item = screen.getByRole('menuitem', { name });
+      expect(item).to.have.attribute('href', href);
+      expect(item).to.have.attribute('data-theme-link');
+      expect(item).to.have.class(classes.root);
+    }
     // Without `href`, the item keeps the plain anchor.
     const itemWithoutHref = screen.getByRole('menuitem', { name: 'Settings' });
     expect(itemWithoutHref.tagName).to.equal('A');
