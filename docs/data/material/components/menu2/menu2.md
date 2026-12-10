@@ -94,11 +94,19 @@ By default, the item press closes the menu and focuses the trigger before the Di
 When the Dialog closes, it returns focus to the trigger.
 
 To return focus to the item instead, keep the menu open behind the Dialog.
-Set `closeOnClick={false}` on the item so that selecting it doesn't close the menu:
+Set `closeOnClick={false}` on the item.
+With Base UI 1.9.0, moving focus into the Dialog can still close the menu in development Strict Mode.
+Cancel the `focus-out` request while the Dialog is open:
 
 ```jsx
 <>
-  <Menu>
+  <Menu
+    onOpenChange={(open, details) => {
+      if (!open && details.reason === 'focus-out' && dialogOpen) {
+        details.cancel();
+      }
+    }}
+  >
     <MenuTrigger render={<Button>Options</Button>} />
     <MenuPopup>
       <MenuItem
@@ -250,6 +258,7 @@ The popup inherits these CSS variables from the positioner:
 ## Open on hover
 
 Set `openOnHover` on `MenuTrigger` to open the menu when the pointer rests on the trigger.
+With React 17 and Base UI 1.9.0, give each hover trigger a stable, unique `id`.
 Use `delay` and `closeDelay` to change the timing.
 To open all menus on hover, set `openOnHover` in `MuiMenu2Trigger.defaultProps`.
 

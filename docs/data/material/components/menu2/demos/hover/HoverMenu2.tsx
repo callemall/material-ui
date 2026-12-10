@@ -11,6 +11,7 @@ export default function HoverMenu2() {
     // @focus-start @padding 2
     <Menu>
       <MenuTrigger
+        id="products-menu-trigger"
         openOnHover
         closeDelay={150}
         render={<Button endIcon={<KeyboardArrowDownIcon />}>Products</Button>}
