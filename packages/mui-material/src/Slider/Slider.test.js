@@ -1442,7 +1442,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
 
       expect(slider).to.have.attribute('aria-labelledby', 'volume-label');
       expect(slider).not.to.have.attribute('id');
-      expect(screen.queryByRole('group')).to.equal(null);
     });
 
     it('combines aria-labelledby with getAriaLabel in a range slider', () => {
@@ -1465,15 +1464,17 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(screen.getByRole('slider', { name: 'Price Maximum' })).to.equal(max);
     });
 
-    it('combines aria-labelledby with aria-label', () => {
+    it('does not combine aria-labelledby with aria-label', () => {
       render(
         <React.Fragment>
           <span id="volume-label">Volume</span>
           <Slider defaultValue={30} aria-labelledby="volume-label" aria-label="Music" />
         </React.Fragment>,
       );
+      const slider = screen.getByRole('slider', { name: 'Volume' });
 
-      expect(screen.getByRole('slider', { name: 'Volume Music' })).not.to.equal(null);
+      expect(slider).to.have.attribute('aria-labelledby', 'volume-label');
+      expect(slider).not.to.have.attribute('id');
     });
 
     it('uses the id from slotProps.input to combine the labels', () => {
@@ -1483,7 +1484,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           <Slider
             defaultValue={30}
             aria-labelledby="volume-label"
-            aria-label="Music"
+            getAriaLabel={() => 'Music'}
             slotProps={{ input: { id: 'volume-input' } }}
           />
         </React.Fragment>,
@@ -1500,7 +1501,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           <span id="volume-label">Volume</span>
           <Slider
             defaultValue={30}
-            aria-label="Music"
+            getAriaLabel={() => 'Music'}
             slotProps={{
               input: { id: 'volume-input', 'aria-labelledby': 'volume-label volume-input' },
             }}

@@ -3,7 +3,7 @@
   "propDescriptions": {
     "aria-label": { "description": "The label of the slider." },
     "aria-labelledby": {
-      "description": "The id of the element containing a label for the slider. When a thumb also has a label (<code>aria-label</code> or <code>getAriaLabel</code>), its accessible name combines both, for example &quot;Price Minimum&quot;."
+      "description": "The id of the element containing a label for the slider. When <code>getAriaLabel</code> is also provided, each thumb&#39;s accessible name combines both, for example &quot;Price Minimum&quot;."
     },
     "aria-valuetext": {
       "description": "A string value that provides a user-friendly name for the current value of the slider."

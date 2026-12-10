@@ -803,6 +803,26 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
 
         const ValueLabelComponent = valueLabelDisplay === 'off' ? Forward : ValueLabelSlot;
 
+        const thumbInputProps = {
+          'data-index': index,
+          'aria-label': getAriaLabel ? getAriaLabel(index) : ariaLabel,
+          'aria-valuenow': scale(value),
+          'aria-labelledby': ariaLabelledby,
+          'aria-valuetext': getAriaValueText
+            ? getAriaValueText(scale(value), index)
+            : ariaValuetext,
+          value: values[index],
+          ...inputSliderProps,
+        };
+        // Only `getAriaLabel` is combined, so a plain `aria-label` keeps its previous behavior.
+        const inputProps = getAriaLabel
+          ? combineInputLabels(
+              thumbInputProps,
+              inputIdPrefix && `${inputIdPrefix}-thumb-${index}`,
+              multiThumb,
+            )
+          : thumbInputProps;
+
         return (
           /* TODO v6: Change component structure. It will help in avoiding the complicated React.cloneElement API added in SliderValueLabel component. Should be: Thumb -> Input, ValueLabel. Follow Joy UI's Slider structure. */
           <ValueLabelComponent
@@ -833,23 +853,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
                 ...thumbProps.style,
               }}
             >
-              <InputSliderSlot
-                {...combineInputLabels(
-                  {
-                    'data-index': index,
-                    'aria-label': getAriaLabel ? getAriaLabel(index) : ariaLabel,
-                    'aria-valuenow': scale(value),
-                    'aria-labelledby': ariaLabelledby,
-                    'aria-valuetext': getAriaValueText
-                      ? getAriaValueText(scale(value), index)
-                      : ariaValuetext,
-                    value: values[index],
-                    ...inputSliderProps,
-                  },
-                  inputIdPrefix && `${inputIdPrefix}-thumb-${index}`,
-                  multiThumb,
-                )}
-              />
+              <InputSliderSlot {...inputProps} />
             </ThumbSlot>
           </ValueLabelComponent>
         );
@@ -879,7 +883,7 @@ Slider.propTypes /* remove-proptypes */ = {
   }),
   /**
    * The id of the element containing a label for the slider.
-   * When a thumb also has a label (`aria-label` or `getAriaLabel`), its accessible name combines both,
+   * When `getAriaLabel` is also provided, each thumb's accessible name combines both,
    * for example "Price Minimum".
    */
   'aria-labelledby': PropTypes.string,

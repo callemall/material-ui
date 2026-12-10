@@ -127,7 +127,7 @@ export interface SliderOwnProps<Value extends number | readonly number[]> {
   'aria-label'?: string | undefined;
   /**
    * The id of the element containing a label for the slider.
-   * When a thumb also has a label (`aria-label` or `getAriaLabel`), its accessible name combines both,
+   * When `getAriaLabel` is also provided, each thumb's accessible name combines both,
    * for example "Price Minimum".
    */
   'aria-labelledby'?: string | undefined;
