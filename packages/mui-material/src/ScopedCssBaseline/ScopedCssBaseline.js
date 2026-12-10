@@ -42,7 +42,15 @@ const ScopedCssBaselineRoot = styled('div', {
     return {
       ...html(theme, false),
       ...body(theme),
-      '& *, & *::before, & *::after': {
+      // `:where()` keeps the specificity at 0, like CssBaseline, so components can set their own `box-sizing`.
+      // Each selector needs its own key: Emotion doesn't resolve `&` inside `:where()` in a selector list.
+      '*:where(& *)': {
+        boxSizing: 'inherit',
+      },
+      '*:where(& *)::before': {
+        boxSizing: 'inherit',
+      },
+      '*:where(& *)::after': {
         boxSizing: 'inherit',
       },
       '& strong, & b': {
