@@ -37,11 +37,13 @@ catalogs:
     '@emotion/react': '^11.14.0'
     '@emotion/server': '^11.11.0'
     '@emotion/styled': '^11.14.1'
-    '@mui/internal-docs-infra': '0.13.1-canary.51'
+    '@mui/internal-docs-infra': 'https://pkg.pr.new/mui/mui-public/@mui/internal-docs-infra@f7fd7d52'
 
 overrides:
   # Bundled twice in the docs build
   'docs>react-is': '19.3.1'
+  # Drop with the docs-infra preview pin: it resolves this through a pkg.pr.new URL.
+  '@mui/internal-typescript-api-extractor': '0.1.1-canary.11'
   # Migrated from package.json "resolutions" (pnpm 11 ignores that field).
   caniuse-lite: '^1.0.30001830'
   '@types/node': '22.20.7'
