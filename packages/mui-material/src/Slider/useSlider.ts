@@ -23,9 +23,9 @@ import areArraysEqual from '../utils/areArraysEqual';
 import contains from '../utils/contains';
 import getActiveElement from '../utils/getActiveElement';
 import addDecimalValues from './utils/addDecimalValues';
-import getDecimalPrecision from './utils/getDecimalPrecision';
 import getDraggedRange from './utils/getDraggedRange';
 import getRawValueAtFinger from './utils/getRawValueAtFinger';
+import roundValueToStep from './utils/roundValueToStep';
 
 const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
 // A track press that moves less than this is a tap.
@@ -118,13 +118,6 @@ function trackFinger(
 
 export function valueToPercent(value: number, min: number, max: number) {
   return ((value - min) * 100) / (max - min);
-}
-
-function roundValueToStep(value: number, step: number, min: number) {
-  const nearest = Math.round((value - min) / step) * step + min;
-  // The step grid starts at `min`, so keep the decimals of both.
-  const precision = Math.max(getDecimalPrecision(step), getDecimalPrecision(min));
-  return Number(nearest.toFixed(precision));
 }
 
 function setValueIndex(values: number[], newValue: number, index: number) {

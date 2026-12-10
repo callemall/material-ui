@@ -31,9 +31,18 @@ describe('getDraggedRange', () => {
     expect(getDraggedRange([-2e-8, 1e-8], -1, -3e-8, 1, 1e-8)).to.deep.equal([-3e-8, 0]);
   });
 
-  it('rounds decimal half-steps toward the higher offset', () => {
-    expect(getDraggedRange([0.3, 0.6], 0.15, 0, 1, 0.1)).to.deep.equal([0.5, 0.8]);
+  it('rounds half-steps like a thumb drag', () => {
+    expect(getDraggedRange([20, 60], 0.5, 0, 100, 1)).to.deep.equal([21, 61]);
+    expect(getDraggedRange([20, 60], -0.5, 0, 100, 1)).to.deep.equal([20, 60]);
+    // 0.15 / 0.1 is just below 1.5 in floating point, so it rounds down.
+    expect(getDraggedRange([0.3, 0.6], 0.15, 0, 1, 0.1)).to.deep.equal([0.4, 0.7]);
     expect(getDraggedRange([0.3, 0.6], -0.15, 0, 1, 0.1)).to.deep.equal([0.2, 0.5]);
+  });
+
+  it('steps back inside the bounds when rounding goes past them', () => {
+    // 39.6 rounds to 40, past the 39.8 room above; -19.6 rounds to -20, past the 19.6 below.
+    expect(getDraggedRange([20, 60], 39.6, 0, 99.8, 1)).to.deep.equal([59, 99]);
+    expect(getDraggedRange([19.6, 60], -19.6, 0, 100, 1)).to.deep.equal([0.6, 41]);
   });
 
   it('chooses the closest in-bounds pair of marks with the starting width', () => {

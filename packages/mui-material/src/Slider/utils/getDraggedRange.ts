@@ -1,10 +1,11 @@
 import clamp from '@mui/utils/clamp';
 import addDecimalValues from './addDecimalValues';
-import getDecimalPrecision from './getDecimalPrecision';
+import roundValueToStep from './roundValueToStep';
 
 /**
  * Moves the range by `delta` within `[min, max]`, keeping its width.
- * Snaps to whole steps, or to a pair of marks. Ties favor the higher range.
+ * Snaps to whole steps, rounded like a thumb drag, or to a pair of marks.
+ * Between two equally close pairs of marks, the higher one wins.
  */
 export default function getDraggedRange(
   [lower, upper]: readonly [number, number],
@@ -19,13 +20,13 @@ export default function getDraggedRange(
 
   if (typeof stepOrMarks === 'number') {
     const step = stepOrMarks;
-    const stepsBelow = Math.floor(boundedDelta / step);
-    const below = Number((stepsBelow * step).toFixed(getDecimalPrecision(step)));
-    const above = addDecimalValues(below, step);
-    // Compare in value units: 0.15 / 0.1 can fall just below 1.5.
-    const midpoint = addDecimalValues(below, step / 2);
-    const useAbove = below < minOffset || (above <= maxOffset && boundedDelta >= midpoint);
-    const offset = useAbove ? above : below;
+    let offset = roundValueToStep(boundedDelta, step, 0);
+    // Rounding up or down can go half a step past a bound.
+    if (offset > maxOffset) {
+      offset = addDecimalValues(offset, -step);
+    } else if (offset < minOffset) {
+      offset = addDecimalValues(offset, step);
+    }
     return [addDecimalValues(lower, offset), addDecimalValues(upper, offset)];
   }
 
