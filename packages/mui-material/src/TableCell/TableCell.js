@@ -222,7 +222,7 @@ const TableCell = React.forwardRef(function TableCell(inProps, ref) {
   const classes = useUtilityClasses(ownerState);
 
   let ariaSort = null;
-  if (sortDirection) {
+  if (sortDirection && component !== 'td') {
     ariaSort = sortDirection === 'asc' ? 'ascending' : 'descending';
   }
 
