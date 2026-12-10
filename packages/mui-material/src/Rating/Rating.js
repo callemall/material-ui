@@ -577,7 +577,7 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
     ownerState,
     additionalProps: {
       role: readOnly ? 'img' : null,
-      'aria-label': readOnly ? getLabelText(value) : null,
+      'aria-label': readOnly ? getLabelText(value ?? 0) : null,
     },
   });
 
