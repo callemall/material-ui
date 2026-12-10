@@ -1124,9 +1124,12 @@ describe('<ButtonBase />', () => {
 
       it('does not re-render on pointer and blur events', async () => {
         const onRender = spy();
+        const onBlur = spy();
         render(
           <React.Profiler id="button" onRender={onRender}>
-            <ButtonBase disableRipple>Hello</ButtonBase>
+            <ButtonBase disableRipple onBlur={onBlur}>
+              Hello
+            </ButtonBase>
           </React.Profiler>,
         );
         const button = screen.getByText('Hello');
@@ -1138,8 +1141,9 @@ describe('<ButtonBase />', () => {
         await ripple.asyncFireEvent(button, 'touchEnd');
         await ripple.asyncFireEvent(button, 'mouseLeave');
         await ripple.asyncFireEvent(button, 'contextMenu');
-        await ripple.stopFocus(button);
+        await ripple.asyncFireEvent(button, 'focusOut');
 
+        expect(onBlur.callCount).to.equal(1);
         expect(onRender.callCount).to.equal(commits);
       });
 
