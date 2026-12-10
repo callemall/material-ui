@@ -3,8 +3,8 @@
   "componentCount": 22,
   "totals": {
     "rated": 32,
-    "supports": 18,
-    "partiallySupports": 13,
+    "supports": 17,
+    "partiallySupports": 14,
     "doesNotSupport": 1,
     "flagged": 17
   },
@@ -206,9 +206,9 @@
       "number": "2.5.2",
       "name": "Pointer Cancellation",
       "level": "A",
-      "conformance": "Supports",
+      "conformance": "Partially Supports",
       "flagged": false,
-      "affected": []
+      "affected": ["Dialog"]
     },
     {
       "number": "2.5.3",
@@ -2006,8 +2006,8 @@
     {
       "component": "Dialog",
       "counts": {
-        "supports": 16,
-        "partiallySupports": 2,
+        "supports": 15,
+        "partiallySupports": 3,
         "doesNotSupport": 0,
         "notApplicable": 37,
         "flagged": 2,
@@ -2017,6 +2017,11 @@
         {
           "number": "2.1.1",
           "name": "Keyboard",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "2.5.2",
+          "name": "Pointer Cancellation",
           "conformance": "Partially Supports"
         },
         {
@@ -2156,9 +2161,9 @@
           "number": "2.5.2",
           "name": "Pointer Cancellation",
           "level": "A",
-          "conformance": "Supports",
+          "conformance": "Partially Supports",
           "responsibility": "Component",
-          "group": "Automated",
+          "group": "Hybrid",
           "flagged": false
         },
         {
@@ -2193,11 +2198,11 @@
         "rated": 18,
         "levelA": 9,
         "levelAA": 9,
-        "supports": 16,
-        "partiallySupports": 2,
+        "supports": 15,
+        "partiallySupports": 3,
         "doesNotSupport": 0,
         "verified": 16,
-        "automated": 7
+        "automated": 6
       }
     },
     {

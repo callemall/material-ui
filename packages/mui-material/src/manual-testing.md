@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                                                             |
-| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                                                     |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                      |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.4.11 Focus Not Obscured (Minimum); 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                         |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                                                              |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                               |
+| If your change touches…              | Re-check                                                                                                                                                                                                         |
+| :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                                                                                 |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                                                  |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.4.11 Focus Not Obscured (Minimum); 2.5.2 Pointer Cancellation; 2.5.8 Target Size (Minimum) |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                                                     |
+| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                                                                                          |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                                                           |
 
 ## Accordion
 
@@ -139,7 +139,7 @@ Run the rows matching what you touched, for the component you touched.
 
 ## Dialog
 
-9 checks · full procedures in [`Dialog/accessibility.md`](./Dialog/accessibility.md)
+10 checks · full procedures in [`Dialog/accessibility.md`](./Dialog/accessibility.md)
 
 - [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader cannot reach the page behind the Dialog, and the heading list shows only the headings in the Dialog. Result in Chromium: the page behind the open Dialog has `aria-hidden="true"`. The screen-reader check is pending.
 - [ ] 🔍 **1.3.2 Meaningful Sequence** — the screen reader reads the title, the content, and the actions in the visual order, and it continues at the trigger after the close.
@@ -148,6 +148,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.6 Headings and Labels** — each title describes the purpose of its Dialog.
 - [ ] 🔁 **2.4.7 Focus Visible** — each control in the Dialog shows a visible focus indicator. Result in Chromium: the paper shows no indicator on open, and the first <kbd>Tab</kbd> shows the indicator of the first control.
 - [ ] 🔁 **2.4.11 Focus Not Obscured (Minimum)** — a part of each focused control stays visible. Result in Chromium: each of the 12 links was fully visible.
+- [ ] 🔁 **2.5.2 Pointer Cancellation** — the Dialog stays open in steps 2 and 3. Result in Chromium: the Dialog stayed open in step 2, and it closed in step 3.
 - [ ] 🔁 **2.5.8 Target Size (Minimum)** — the visible backdrop is at least 24 by 24 CSS px. Result in Chromium: 32 px on each side of the paper.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the screen reader announces "dialog", the title as the name, and the description. Result in Chromium: the accessibility tree has the `dialog` role and the title as the name. A Dialog without a DialogTitle has no name. The screen-reader check is pending.
 
