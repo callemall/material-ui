@@ -180,6 +180,8 @@ function checkPackage(consumerDir, pkgName, pathOnlyList) {
     noEmit: true,
     skipLibCheck: true,
     preserveSymlinks: true, // resolve deps from the consumer's node_modules, not the monorepo's
+    // without this TS looks for @types/react from the cwd (the monorepo) instead of the consumer
+    typeRoots: [path.join(consumerDir, 'node_modules', '@types')],
     types: ['react'],
   });
   const checker = program.getTypeChecker();
