@@ -3,9 +3,10 @@ import type { Menu2PopupProps } from '@mui/material/Unstable_Menu2Popup';
 import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
 import Dialog from '../Dialog';
 import Popover from '../Popover';
+import getActiveElement from '../utils/getActiveElement';
 import Menu2Item from '../Unstable_Menu2Item';
 import Menu2Submenu from '../Unstable_Menu2Submenu';
 import Menu2SubmenuTrigger from '../Unstable_Menu2SubmenuTrigger';
@@ -558,5 +559,142 @@ describe.skipIf(isJsdom())('Menu2 opening a Material Dialog', () => {
 
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Share' })).toHaveFocus();
+  });
+});
+
+// The Dialog focus trap accepts focus only inside the Dialog DOM or React tree.
+describe.skipIf(isJsdom())('Menu2 and the focus trap of a Material Dialog', () => {
+  const { render } = createRenderer();
+
+  [false, true].forEach((modal) => {
+    it(`keeps the menu open when only the trigger is inside the Dialog, modal=${modal}`, async () => {
+      const onOpenChange = vi.fn();
+      const onDialogClose = vi.fn();
+      const { user } = render(
+        <Menu2 modal={modal} onOpenChange={onOpenChange}>
+          <Dialog open onClose={onDialogClose}>
+            <Menu2Trigger render={<button type="button">Options</button>} />
+          </Dialog>
+          <Menu2Popup>
+            <Menu2Item>Profile</Menu2Item>
+          </Menu2Popup>
+        </Menu2>,
+      );
+      const trigger = screen.getByRole('button', { name: 'Options' });
+
+      await user.click(trigger);
+      const menu = await screen.findByRole('menu');
+      await waitFor(() => expect(menu).toHaveFocus());
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(menu.isConnected).to.equal(false));
+      expect(trigger).toHaveFocus();
+      expect(onDialogClose).not.toHaveBeenCalled();
+      expect(
+        onOpenChange.mock.calls.map(([open, details]) => [open, details.reason]),
+      ).to.deep.equal([
+        [true, 'trigger-press'],
+        [false, 'escape-key'],
+      ]);
+
+      // The closed menu makes the Dialog the top modal again.
+      await user.keyboard('{Escape}');
+      expect(onDialogClose.mock.calls.map(([, reason]) => reason)).to.deep.equal(['escapeKeyDown']);
+    });
+
+    it(`moves focus into a menu without a trigger that a Dialog button opens, modal=${modal}`, async () => {
+      const onDialogClose = vi.fn();
+
+      function Demo() {
+        const anchorRef = React.useRef<HTMLButtonElement>(null);
+        const [open, setOpen] = React.useState(false);
+
+        return (
+          <React.Fragment>
+            <Dialog open onClose={onDialogClose}>
+              <button
+                type="button"
+                ref={anchorRef}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                onClick={() => setOpen(true)}
+              >
+                Options
+              </button>
+            </Dialog>
+            <Menu2 modal={modal} open={open} onOpenChange={setOpen}>
+              <Menu2Popup anchor={anchorRef} finalFocus={anchorRef} aria-label="Actions">
+                <Menu2Item>Profile</Menu2Item>
+              </Menu2Popup>
+            </Menu2>
+          </React.Fragment>
+        );
+      }
+
+      const { user } = render(<Demo />);
+      const button = screen.getByRole('button', { name: 'Options' });
+      await act(async () => button.focus());
+
+      await user.keyboard('{Enter}');
+      const menu = await screen.findByRole('menu');
+      // Without a trigger, Enter opens the menu with focus on its container.
+      await waitFor(() => expect(menu).toHaveFocus());
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(menu.isConnected).to.equal(false));
+      expect(button).toHaveFocus();
+      expect(onDialogClose).not.toHaveBeenCalled();
+
+      await user.keyboard('{Escape}');
+      expect(onDialogClose.mock.calls.map(([, reason]) => reason)).to.deep.equal(['escapeKeyDown']);
+    });
+  });
+
+  // Without a trigger, Tab can move focus out of the menu without closing it.
+  [false, true].forEach((inside) => {
+    it(`keeps focus in the Dialog after Tab from a menu without a trigger, inside=${inside}`, async () => {
+      function Demo() {
+        const anchorRef = React.useRef<HTMLButtonElement>(null);
+        const [open, setOpen] = React.useState(false);
+        const menu = (
+          <Menu2 open={open} onOpenChange={setOpen}>
+            <Menu2Popup anchor={anchorRef} finalFocus={anchorRef} aria-label="Actions">
+              <Menu2Item>Profile</Menu2Item>
+            </Menu2Popup>
+          </Menu2>
+        );
+
+        return (
+          <React.Fragment>
+            <button type="button">Page</button>
+            <Dialog open data-testid="dialog">
+              <button type="button" ref={anchorRef} onClick={() => setOpen(true)}>
+                Options
+              </button>
+              {inside ? menu : null}
+            </Dialog>
+            {inside ? null : menu}
+          </React.Fragment>
+        );
+      }
+
+      const { user } = render(<Demo />);
+      const button = screen.getByRole('button', { name: 'Options' });
+      await act(async () => button.focus());
+      await user.keyboard('{Enter}');
+      await waitFor(() => expect(screen.getByRole('menu')).toHaveFocus());
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
+
+      await user.tab();
+      await user.tab();
+      await waitFor(() =>
+        expect(screen.getByTestId('dialog').contains(getActiveElement(document))).to.equal(true),
+      );
+    });
   });
 });

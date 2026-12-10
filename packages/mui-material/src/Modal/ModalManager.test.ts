@@ -666,4 +666,40 @@ describe('ModalManager', () => {
       }
     });
   });
+
+  describe('stack entry', () => {
+    let container: HTMLDivElement;
+
+    beforeEach(() => {
+      modalManager = new ModalManager();
+      container = document.createElement('div');
+      document.body.appendChild(container);
+    });
+
+    afterEach(() => {
+      document.body.removeChild(container);
+    });
+
+    it('stops the modal below from being the top modal until it is released', () => {
+      const modal = getDummyModal();
+      modalManager.add(modal, container);
+
+      const release = modalManager.addStackEntry();
+      expect(modalManager.isTopModal(modal)).to.equal(false);
+
+      release();
+      expect(modalManager.isTopModal(modal)).to.equal(true);
+      modalManager.remove(modal);
+    });
+
+    it('keeps a modal added above it on top when it is released', () => {
+      const release = modalManager.addStackEntry();
+      const modal = getDummyModal();
+      modalManager.add(modal, container);
+
+      release();
+      expect(modalManager.isTopModal(modal)).to.equal(true);
+      modalManager.remove(modal);
+    });
+  });
 });

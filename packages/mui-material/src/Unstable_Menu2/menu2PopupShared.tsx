@@ -95,6 +95,45 @@ function Menu2ScrollLock({
   return null;
 }
 
+// Like the classic Menu, the open menu joins the modal stack. Otherwise, the focus trap of a
+// Dialog takes focus from a popup outside the Dialog React tree.
+function Menu2ModalStackEntry({
+  open,
+  popupRef,
+}: {
+  open: boolean;
+  popupRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  useEnhancedEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    let release: (() => void) | null = modalManager.addStackEntry();
+    const doc = ownerDocument(popupRef.current);
+    // Without a trigger, focus can leave the open menu. Release the entry until focus comes back,
+    // so that the trap keeps focus in the Dialog.
+    const handleFocusIn = () => {
+      const outside = isOutsideMenuTree(getActiveElement(doc), popupRef.current);
+      if (outside && release) {
+        release();
+        release = null;
+      } else if (!outside && !release) {
+        release = modalManager.addStackEntry();
+      }
+    };
+    // The capture phase runs before the listener of the trap.
+    doc.addEventListener('focusin', handleFocusIn, true);
+
+    return () => {
+      doc.removeEventListener('focusin', handleFocusIn, true);
+      release?.();
+    };
+  }, [open, popupRef]);
+
+  return null;
+}
+
 function omitProps<Props extends Record<string, any> | undefined>(
   props: Props,
   keys: readonly string[],
@@ -412,6 +451,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
               <React.Fragment>
                 {surface}
                 <Menu2ScrollLock locked={modal && state.open} popupRef={popupRef} />
+                <Menu2ModalStackEntry open={state.open} popupRef={popupRef} />
               </React.Fragment>
             );
           }}

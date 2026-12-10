@@ -353,6 +353,22 @@ export class ModalManager {
     };
   }
 
+  /**
+   * Adds an entry to the top of the modal stack without the container work, so the modals
+   * below it stop being the top modal. Returns the function that removes it.
+   */
+  addStackEntry(): () => void {
+    const entry = {} as Modal;
+    this.modals.push(entry);
+
+    return () => {
+      const index = this.modals.indexOf(entry);
+      if (index !== -1) {
+        this.modals.splice(index, 1);
+      }
+    };
+  }
+
   isTopModal(modal: Modal): boolean {
     return this.modals.length > 0 && this.modals[this.modals.length - 1] === modal;
   }
