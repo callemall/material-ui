@@ -549,7 +549,7 @@ The `container` defaults in `MuiModal` and `MuiPopover` don't apply to Menu v2.
 Set `MuiMenu2Popup.defaultProps.container` instead, for example in a [shadow DOM](/material-ui/customization/shadow-dom/) app.
 
 Unlike Menu, whose Modal root uses `position: fixed`, Menu v2 can clip when the `container` is inside an element that clips its overflow, such as the Dialog paper.
-In a kept-mounted Dialog, a menu with `keepMounted` and the default portal container can also stay hidden from assistive technology.
+With the default portal container, a menu inside a Dialog can also stay hidden from assistive technology.
 See [Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog) for both cases.
 
 ### The initial highlight
