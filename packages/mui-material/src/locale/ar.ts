@@ -33,7 +33,19 @@ export const ar: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => `${value} ${value !== 1 ? 'نجوم' : 'نجمة'}`,
+        getLabelText: (value) => {
+          // Arabic count forms, from the CLDR patterns for "hour".
+          if (value === 1) {
+            return 'نجمة';
+          }
+          if (value === 2) {
+            return 'نجمتان';
+          }
+          if (Number.isInteger(value) && value % 100 >= 3 && value % 100 <= 10) {
+            return `${value} نجوم`;
+          }
+          return `${value} نجمة`;
+        },
         emptyLabelText: 'فارغ',
       },
     },

@@ -39,4 +39,16 @@ describe('locale', () => {
       });
     });
   });
+
+  it('uses the Arabic count forms in the ar Rating label', () => {
+    const getLabelText = locales.ar.components?.MuiRating?.defaultProps.getLabelText;
+
+    expect([1, 2, 3, 1.5, 11].map((value) => getLabelText?.(value))).to.deep.equal([
+      'نجمة',
+      'نجمتان',
+      '3 نجوم',
+      '1.5 نجمة',
+      '11 نجمة',
+    ]);
+  });
 });
