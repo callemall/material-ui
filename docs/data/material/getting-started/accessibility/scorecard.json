@@ -23,7 +23,7 @@
       "level": "A",
       "conformance": "Partially Supports",
       "flagged": true,
-      "affected": ["FormLabel"]
+      "affected": ["FormLabel", "Tooltip"]
     },
     {
       "number": "1.3.2",
@@ -81,7 +81,7 @@
       "level": "AA",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["Chip", "Fab"]
+      "affected": ["Chip", "Fab", "Tooltip"]
     },
     {
       "number": "1.4.5",
@@ -97,7 +97,7 @@
       "level": "AA",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["ButtonGroup", "Chip", "Fab", "ToggleButtonGroup"]
+      "affected": ["ButtonGroup", "Chip", "Fab", "ToggleButtonGroup", "Tooltip"]
     },
     {
       "number": "1.4.11",
@@ -4616,8 +4616,8 @@
     {
       "component": "Tooltip",
       "counts": {
-        "supports": 17,
-        "partiallySupports": 4,
+        "supports": 14,
+        "partiallySupports": 7,
         "doesNotSupport": 0,
         "notApplicable": 34,
         "flagged": 3,
@@ -4627,6 +4627,21 @@
         {
           "number": "1.1.1",
           "name": "Non-text Content",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.3.1",
+          "name": "Info and Relationships",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.4.4",
+          "name": "Resize Text",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.4.10",
+          "name": "Reflow",
           "conformance": "Partially Supports"
         },
         {
@@ -4659,7 +4674,7 @@
           "number": "1.3.1",
           "name": "Info and Relationships",
           "level": "A",
-          "conformance": "Supports",
+          "conformance": "Partially Supports",
           "responsibility": "Shared",
           "group": "Hybrid",
           "flagged": false
@@ -4695,7 +4710,7 @@
           "number": "1.4.4",
           "name": "Resize Text",
           "level": "AA",
-          "conformance": "Supports",
+          "conformance": "Partially Supports",
           "responsibility": "Shared",
           "group": "Automated",
           "flagged": false
@@ -4713,7 +4728,7 @@
           "number": "1.4.10",
           "name": "Reflow",
           "level": "AA",
-          "conformance": "Supports",
+          "conformance": "Partially Supports",
           "responsibility": "Shared",
           "group": "Automated",
           "flagged": false
@@ -4840,8 +4855,8 @@
         "rated": 21,
         "levelA": 12,
         "levelAA": 9,
-        "supports": 17,
-        "partiallySupports": 4,
+        "supports": 14,
+        "partiallySupports": 7,
         "doesNotSupport": 0,
         "verified": 18,
         "automated": 8

@@ -12,8 +12,8 @@ Tooltip shows a short text for its child, the trigger, on hover, on keyboard foc
 
 | Result                | Count |
 | :-------------------- | :---- |
-| ✅ Supports           | 17    |
-| ⚠️ Partially Supports | 4     |
+| ✅ Supports           | 14    |
+| ⚠️ Partially Supports | 7     |
 | ❌ Does Not Support   | 0     |
 | ➖ Not Applicable     | 34    |
 | 🚩 Flagged            | 3/21  |
@@ -21,9 +21,12 @@ Tooltip shows a short text for its child, the trigger, on hover, on keyboard foc
 ## Known gaps
 
 - ⚠️ **1.1.1 Non-text Content.** <!-- 1.1.1:gap:start -->A `title` that is not a string, for example a JSX element, names the trigger only while the tooltip is open. A closed icon-only trigger then has no text alternative.<!-- 1.1.1:gap:end -->
-- ⚠️ **1.4.13 Content on Hover or Focus.** <!-- 1.4.13:gap:start -->With `disableInteractive` or `followCursor`, the pointer cannot move onto the tooltip. In a Dialog, or in another component that uses Modal, <kbd>Escape</kbd> closes that component, and the tooltip cannot hide on its own.<!-- 1.4.13:gap:end -->
+- ⚠️ **1.3.1 Info and Relationships.** <!-- 1.3.1:gap:start -->With `describeChild`, a trigger that has its own `aria-describedby` keeps only that description. The open tooltip is then not the description of the trigger.<!-- 1.3.1:gap:end -->
+- ⚠️ **1.4.4 Resize Text.** <!-- 1.4.4:gap:start -->At a viewport of 320 CSS px, a long tooltip with a `left` placement starts outside the viewport. The user cannot read the start of the text.<!-- 1.4.4:gap:end -->
+- ⚠️ **1.4.10 Reflow.** <!-- 1.4.10:gap:start -->At a viewport of 320 CSS px, a long tooltip with a `left` or `right` placement extends out of the viewport. A `right` tooltip makes the page scroll horizontally.<!-- 1.4.10:gap:end -->
+- ⚠️ **1.4.13 Content on Hover or Focus.** <!-- 1.4.13:gap:start -->With `disableInteractive` or `followCursor`, the pointer cannot move onto the tooltip. In a Dialog, or in another component that uses Modal, <kbd>Escape</kbd> closes that component, and the tooltip cannot hide on its own. A tooltip that keyboard focus opened closes when the pointer moves across its trigger and leaves it.<!-- 1.4.13:gap:end -->
 - ⚠️ **2.1.1 Keyboard.** <!-- 2.1.1:gap:start -->A tooltip opens on keyboard focus only when its trigger is focusable. The documented `span` wrapper for a disabled button is not focusable, so keyboard users cannot open that tooltip.<!-- 2.1.1:gap:end -->
-- ⚠️ **4.1.2 Name, Role, Value.** <!-- 4.1.2:gap:start -->A `title` that is not a string gives the trigger no name while the tooltip is closed. With `describeChild`, such a title gives no description while the tooltip is closed.<!-- 4.1.2:gap:end -->
+- ⚠️ **4.1.2 Name, Role, Value.** <!-- 4.1.2:gap:start -->A `title` that is not a string gives the trigger no name while the tooltip is closed. With `describeChild`, such a title gives no description while the tooltip is closed. Without `describeChild`, such a title changes the name of a trigger that has its own `aria-label` while the tooltip is open.<!-- 4.1.2:gap:end -->
 
 ## Success criteria
 
@@ -154,7 +157,8 @@ Tested by: unit `Tooltip.test.js`
 
 - A string `title` sets `aria-label` on the trigger. An icon-only trigger then has a text alternative, also while the tooltip is closed. A unit test confirms this.
 - A `title` that is not a string, for example a JSX element, cannot become an `aria-label`. The trigger gets `aria-labelledby` only while the tooltip is open, so a closed icon-only trigger has no text alternative. See 4.1.2.
-- A name that the trigger sets itself, for example `aria-label`, replaces the title. Keep the two the same.
+- A name that the trigger sets itself, for example `aria-label`, replaces a string title. Keep the two the same.
+- An `aria-label` on the trigger does not replace a title that is not a string. While the tooltip is open, `aria-labelledby` has priority, and the name changes to the title. See 4.1.2.
 - The arrow is decoration. It has no text.
 
 **Manual testing steps**
@@ -166,18 +170,20 @@ Tested by: unit `Tooltip.test.js`
 
 <!-- 1.1.1:end -->
 
-**Pass:** <!-- 1.1.1:pass:start -->each icon-only trigger announces its title as the name while the tooltip is closed. A trigger with a title that is not a string fails, unless it has its own `aria-label`.<!-- 1.1.1:pass:end -->
+**Pass:** <!-- 1.1.1:pass:start -->each icon-only trigger announces its title as the name while the tooltip is closed. A trigger with a title that is not a string fails, unless it has its own `aria-label`. That name changes to the title while the tooltip is open, unless the tooltip has `describeChild`.<!-- 1.1.1:pass:end -->
 
 #### 1.3.1 Info and Relationships · A
 
-`✅ Supports` · `◐ Shared`
+`⚠️ Partially Supports` · `◐ Shared`
 
 Tested by: unit `Tooltip.test.js`
 
 <!-- 1.3.1:start -->
 
 - The tooltip surface is a Popper with `role="tooltip"`. A unit test confirms the role, and axe-core `aria-tooltip-name` passes on the fixture with open tooltips.
-- By default the title is the name of the trigger. With `describeChild`, the open tooltip is the description: the trigger gets `aria-describedby` with the `id` of the tooltip. Unit tests confirm both.
+- By default the title is the name of the trigger. With `describeChild`, the open tooltip is the description: the trigger gets `aria-describedby` with the `id` of the tooltip. Unit tests confirm both, with a trigger that has no description of its own.
+- A trigger that has its own `aria-describedby` keeps that value. The props of the trigger replace the props from the tooltip, so the reference to the tooltip is lost. The visible tooltip is then not the description of the trigger. A unit test documents this gap.
+- To keep the two descriptions, set the `id` prop of the tooltip, and add that `id` to the `aria-describedby` of the trigger. A unit test confirms that the description then contains the two texts while the tooltip is open.
 - While a `describeChild` tooltip is closed, a string title is the native `title` attribute of the trigger. Browsers expose it as the description.
 - Use `describeChild` when the trigger has visible text or its own `aria-label`.
 
@@ -187,10 +193,12 @@ Tested by: unit `Tooltip.test.js`
 2. Listen for the title as the name.
 3. Press <kbd>Tab</kbd> to a labeled button that has a `describeChild` tooltip.
 4. Listen for the label as the name and the title as the description.
+5. Press <kbd>Tab</kbd> to a `describeChild` trigger that has its own `aria-describedby`.
+6. Listen for the two descriptions.
 
 <!-- 1.3.1:end -->
 
-**Pass:** <!-- 1.3.1:pass:start -->the screen reader announces the title as the name of an icon-only trigger, and as the description of a `describeChild` trigger.<!-- 1.3.1:pass:end -->
+**Pass:** <!-- 1.3.1:pass:start -->the screen reader announces the title as the name of an icon-only trigger, and as the description of a `describeChild` trigger. A trigger that has its own `aria-describedby` announces only that description, unless it also refers to the `id` of the tooltip.<!-- 1.3.1:pass:end -->
 
 #### 1.4.3 Contrast (Minimum) · AA
 
@@ -223,10 +231,10 @@ Tested by: unit `Tooltip.test.js`
 
 - **Dismissible.** <kbd>Escape</kbd> hides an open tooltip. The pointer and the focus do not move. A unit test and a Playwright test confirm this.
 - **Hoverable.** By default the pointer can move from the trigger onto the tooltip. The Popper covers the 14 px gap between the two, so the tooltip stays open. A Playwright test confirms this with a real pointer.
-- **Persistent.** The tooltip has no timeout. It stays while the pointer is on the trigger or on the tooltip, and while the trigger has keyboard focus. A unit test confirms this for the pointer. In a Chromium run, the tooltip stayed for 8 seconds of hover and for 8 seconds of focus.
+- **Persistent.** The tooltip has no timeout. It stays while the pointer is on the trigger or on the tooltip, and a unit test confirms this. In a Chromium run, the tooltip stayed for 8 seconds of hover and for 8 seconds of focus.
+- **Persistent, exception for keyboard focus.** A tooltip that keyboard focus opened does not stay in one case. When the pointer moves across the trigger and leaves it, the tooltip closes, and the focus stays on the trigger. The component closes the tooltip on `mouseleave` and does not check the focus. A unit test confirms this gap.
 - With `disableInteractive`, the tooltip closes when the pointer leaves the trigger. `followCursor` has the same effect, and it also moves the tooltip with the pointer. In both cases the pointer cannot reach the tooltip. Unit tests and a Playwright test confirm this gap.
 - In a Dialog, or in another component that uses Modal, the Modal handles <kbd>Escape</kbd> and stops the event. <kbd>Escape</kbd> then closes the Dialog, and the tooltip cannot hide on its own. A unit test confirms this gap. To prevent it, control the tooltip with `open`. In the `onClose` handler of the Dialog, close an open tooltip first when the reason is `escapeKeyDown`.
-- A tooltip that keyboard focus opened also closes when the pointer moves across the trigger and leaves it. The focus stays on the trigger.
 - `leaveDelay` gives the pointer more time to reach the tooltip. It is 0 by default.
 - When the pointer enters the trigger, the component removes the native `title` that `describeChild` sets. The browser then shows no second tooltip.
 
@@ -237,10 +245,11 @@ Tested by: unit `Tooltip.test.js`
 3. Keep the pointer on the trigger for 10 seconds.
 4. Do step 2 again with `disableInteractive`, and with `followCursor`.
 5. Do step 1 again with a trigger in a Dialog.
+6. Press <kbd>Tab</kbd> to a trigger. Move the pointer across the trigger and away from it.
 
 <!-- 1.4.13:end -->
 
-**Pass:** <!-- 1.4.13:pass:start --><kbd>Escape</kbd> hides only the tooltip. The tooltip stays while the pointer is on it, and it does not time out. Results in Chromium: the default tooltip passes. With `disableInteractive` or `followCursor`, the pointer cannot reach the tooltip. In a Dialog, <kbd>Escape</kbd> closes the Dialog.<!-- 1.4.13:pass:end -->
+**Pass:** <!-- 1.4.13:pass:start --><kbd>Escape</kbd> hides only the tooltip. The tooltip stays while the pointer is on it, and it does not time out. Results in Chromium: the default tooltip passes for the pointer. A tooltip that keyboard focus opened closes when the pointer crosses the trigger. With `disableInteractive` or `followCursor`, the pointer cannot reach the tooltip. In a Dialog, <kbd>Escape</kbd> closes the Dialog.<!-- 1.4.13:pass:end -->
 
 #### 2.1.1 Keyboard · A
 
@@ -295,8 +304,10 @@ Tested by: unit `Tooltip.test.js` · axe-core `aria-allowed-attr` ✅, `aria-con
 <!-- 4.1.2:start -->
 
 - The tooltip does not change the role of the trigger. A string title gives the name through `aria-label`, also while the tooltip is closed. Unit tests confirm this.
-- A name that the trigger sets itself, for example `aria-label`, replaces the title.
-- A title that is not a string gives the name through `aria-labelledby`, and only while the tooltip is open. A closed icon-only trigger has no name, and axe-core `button-name` fails on the `TooltipA11yKnownGaps` fixture. Use a string title, or set `aria-label` on the trigger.
+- A name that the trigger sets itself, for example `aria-label`, replaces a string title.
+- A title that is not a string gives the name through `aria-labelledby`, and only while the tooltip is open. A closed icon-only trigger has no name, and axe-core `button-name` fails on the `TooltipA11yKnownGaps` fixture. Use a string title.
+- An `aria-label` on the trigger names the closed trigger, but the name is then not stable. While the tooltip is open, `aria-labelledby` has priority over `aria-label`. In a unit test, the name changes from "Archive row" to "Archive". A unit test documents this gap.
+- For a title that is not a string, set `aria-label` on the trigger and add `describeChild`. The name then stays the same, and the open tooltip is the description. A unit test confirms this.
 - With `describeChild`, a string title is the native `title` while the tooltip is closed, and `aria-describedby` while it is open. A title that is not a string gives no description while the tooltip is closed. With `disableHoverListener`, the trigger gets no native `title`.
 - After keyboard focus, the description changes from the native `title` to `aria-describedby`. A screen-reader check of the announcement is pending.
 
@@ -309,39 +320,48 @@ Tested by: unit `Tooltip.test.js` · axe-core `aria-allowed-attr` ✅, `aria-con
 
 <!-- 4.1.2:end -->
 
-**Pass:** <!-- 4.1.2:pass:start -->each trigger announces its role and its name, and with `describeChild` its description. A closed icon-only trigger with a title that is not a string has no name.<!-- 4.1.2:pass:end -->
+**Pass:** <!-- 4.1.2:pass:start -->each trigger announces its role and its name, and with `describeChild` its description. A closed icon-only trigger with a title that is not a string has no name. The name of each trigger stays the same when its tooltip opens, except for a trigger with its own `aria-label` and a title that is not a string.<!-- 4.1.2:pass:end -->
 
 ### ⚙️ Automated
 
 #### 1.4.4 Resize Text · AA
 
-`✅ Supports` · `◐ Shared`
+`⚠️ Partially Supports` · `◐ Shared`
 
 Tested by: Playwright
 
 <!-- 1.4.4:start -->
 
 - The text size is in `rem`, and the tooltip has no fixed height. The text wraps at `maxWidth: 300px`.
-- A Playwright test runs the fixture with open tooltips at 200% page zoom and at a 200% text size. No text is cut off.
+- A Playwright test runs the fixture with open tooltips at 200% page zoom and at a 200% text size. No text is cut off. The tooltips in this fixture have the default `bottom` placement.
+- A tooltip with a `left` or `right` placement has only the space beside its trigger. Popper can move it to the opposite side, but not above or below the trigger.
+- In a Chromium run with a centered button and a title of 226 px, the two placements fit at a viewport of 640 CSS px. This is 200% zoom in a window of 1280 px.
+- At 320 CSS px, which is 200% zoom in a window of 640 px, the `left` tooltip started 112 px outside the viewport. The user cannot scroll to that text. A Playwright test documents this gap.
+- On narrow screens, use a `top` or `bottom` placement. See 1.4.10 for a second workaround.
 
 **Manual testing steps**
 
 1. Set the page zoom to 200%.
 2. Open a tooltip that has a long text.
+3. Make the window 640 px wide, and keep the zoom at 200%.
+4. Open a tooltip that has a `left` placement and a trigger in the center of the page.
 
 <!-- 1.4.4:end -->
 
-**Pass:** <!-- 1.4.4:pass:start -->the tooltip text is fully visible at 200%.<!-- 1.4.4:pass:end -->
+**Pass:** <!-- 1.4.4:pass:start -->the tooltip text is fully visible at 200%. Result in Chromium: the text was fully visible in step 2. In step 4, the start of the text was outside the viewport.<!-- 1.4.4:pass:end -->
 
 #### 1.4.10 Reflow · AA
 
-`✅ Supports` · `◐ Shared`
+`⚠️ Partially Supports` · `◐ Shared`
 
 Tested by: Playwright
 
 <!-- 1.4.10:start -->
 
-- The tooltip is at most 300 px wide plus its padding, and Popper moves it into the viewport. At a viewport of 320 CSS px, the widest tooltip in the fixture is 316 px, and the page does not scroll horizontally. A Playwright test confirms this.
+- The tooltip is at most 300 px wide plus its padding. With a `top` or `bottom` placement, Popper moves it sideways into the viewport. At a viewport of 320 CSS px, the widest tooltip in the fixture is 316 px, and the page does not scroll horizontally. A Playwright test confirms this.
+- With a `left` or `right` placement, Popper does not move the tooltip sideways into the viewport. It can only move the tooltip to the opposite side of the trigger.
+- In a Chromium run at 320 CSS px, with a centered button and a title of 226 px, the `left` tooltip started 112 px outside the viewport. The `right` tooltip made the page 434 px wide. A Playwright test documents this gap.
+- On narrow screens, use a `top` or `bottom` placement. As an alternative, add `bottom` and `top` to the `fallbackPlacements` of the Popper `flip` modifier, through `slotProps.popper.modifiers`. In the same run, the two workarounds kept the tooltip in the viewport. A Playwright test confirms this.
 - A tooltip with `maxWidth: 'none'`, as in the VariableWidth demo, can be wider than the viewport.
 
 <!-- 1.4.10:end -->
@@ -463,7 +483,7 @@ Tested by: unit `Tooltip.test.js`
 <!-- scope:start -->
 
 - **Scope.** The Tooltip component in isolation, rendered through its documented API. The trigger is a native `button`, a Button, or an IconButton.
-- **Automated.** axe-core in the Playwright test harness, on the Tooltip demos and fixtures in [`tooltips.a11y.json`](../../../../docs/data/material/components/tooltips/tooltips.a11y.json). The docs demos render closed tooltips, and the `TooltipA11yOpen` fixture renders open tooltips. Interaction and contrast tests are in `Tooltip.test.js`.
+- **Automated.** axe-core in the Playwright test harness, on the Tooltip demos and fixtures in [`tooltips.a11y.json`](../../../../docs/data/material/components/tooltips/tooltips.a11y.json). The docs demos render closed tooltips, and the `TooltipA11yOpen` fixture renders open tooltips. The `TooltipA11ySidePlacements` fixture is for the placement checks at 320 CSS px. Interaction and contrast tests are in `Tooltip.test.js`.
 - **Pointer and keyboard.** The hover, <kbd>Escape</kbd>, focus, and Dialog checks were run in Chromium. The keyboard unit tests need `:focus-visible`, so they run only in the browser test projects.
 - **Touch.** The long-press behavior comes from the source and from unit tests. A check on a touch device is pending.
 - **Assistive-technology review.** Screen-reader checks with NVDA with Chrome and VoiceOver with Safari are pending.

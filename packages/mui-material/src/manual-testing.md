@@ -305,12 +305,12 @@ Run the rows matching what you touched, for the component you touched.
 
 9 checks · full procedures in [`Tooltip/accessibility.md`](./Tooltip/accessibility.md)
 
-- [ ] 🔁 **1.1.1 Non-text Content** — each icon-only trigger announces its title as the name while the tooltip is closed. A trigger with a title that is not a string fails, unless it has its own `aria-label`.
-- [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces the title as the name of an icon-only trigger, and as the description of a `describeChild` trigger.
+- [ ] 🔁 **1.1.1 Non-text Content** — each icon-only trigger announces its title as the name while the tooltip is closed. A trigger with a title that is not a string fails, unless it has its own `aria-label`. That name changes to the title while the tooltip is open, unless the tooltip has `describeChild`.
+- [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces the title as the name of an icon-only trigger, and as the description of a `describeChild` trigger. A trigger that has its own `aria-describedby` announces only that description, unless it also refers to the `id` of the tooltip.
 - [ ] 🔁 **1.4.3 Contrast (Minimum)** — the text is at least `4.5:1` on each background in use. Result with the default theme: `5.13:1` on white.
-- [ ] 🔁 **1.4.13 Content on Hover or Focus** — <kbd>Escape</kbd> hides only the tooltip. The tooltip stays while the pointer is on it, and it does not time out. Results in Chromium: the default tooltip passes. With `disableInteractive` or `followCursor`, the pointer cannot reach the tooltip. In a Dialog, <kbd>Escape</kbd> closes the Dialog.
+- [ ] 🔁 **1.4.13 Content on Hover or Focus** — <kbd>Escape</kbd> hides only the tooltip. The tooltip stays while the pointer is on it, and it does not time out. Results in Chromium: the default tooltip passes for the pointer. A tooltip that keyboard focus opened closes when the pointer crosses the trigger. With `disableInteractive` or `followCursor`, the pointer cannot reach the tooltip. In a Dialog, <kbd>Escape</kbd> closes the Dialog.
 - [ ] 🔁 **2.1.1 Keyboard** — each tooltip that opens on hover also opens on keyboard focus. Result in Chromium: the tooltip of a focusable trigger passes. The tooltip of a disabled button in a `span` fails, because <kbd>Tab</kbd> skips it.
 - [ ] 🔍 **2.2.1 Timing Adjustable** — the tooltip stays while the finger is down, and the user can open it again as often as necessary.
 - [ ] 🔁 **2.4.6 Headings and Labels** — each title describes the purpose of its trigger.
 - [ ] 🔍 **2.4.11 Focus Not Obscured (Minimum)** — a part of the focused control stays visible, or <kbd>Escape</kbd> shows it.
-- [ ] 🔁 **4.1.2 Name, Role, Value** — each trigger announces its role and its name, and with `describeChild` its description. A closed icon-only trigger with a title that is not a string has no name.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each trigger announces its role and its name, and with `describeChild` its description. A closed icon-only trigger with a title that is not a string has no name. The name of each trigger stays the same when its tooltip opens, except for a trigger with its own `aria-label` and a title that is not a string.
