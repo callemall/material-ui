@@ -685,6 +685,24 @@ describe('<Dialog />', () => {
       expect(handleClose.callCount).to.equal(1);
     });
 
+    // When this fails, a release on the dialog cancels a press on the backdrop:
+    // update Dialog/accessibility.md and knownGaps.json.
+    it('2.5.2 Pointer Cancellation: a press on the backdrop that ends on the dialog closes the dialog (documented gap)', () => {
+      const handleClose = spy();
+      render(<TestDialog onClose={handleClose} />);
+      const backdrop = findBackdrop();
+
+      fireEvent.mouseDown(backdrop);
+      fireEvent.mouseUp(screen.getByRole('heading'));
+      // The browser sends the click to the common ancestor of the press and the release.
+      act(() => {
+        backdrop.click();
+      });
+
+      expect(handleClose.callCount).to.equal(1);
+      expect(handleClose.args[0][1]).to.equal('backdropClick');
+    });
+
     describe('4.1.2 Name, Role, Value', () => {
       it('has the dialog role, aria-modal, and the DialogTitle text as its name', () => {
         render(<TestDialog />);

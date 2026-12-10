@@ -669,6 +669,43 @@ async function main() {
         }
       });
 
+      // The browser decides which element gets the click when the press and the release are
+      // on different elements, so this check needs a real pointer. The last step is a
+      // tripwire for the 2.5.2 gap. When it fails, a release on the dialog cancels a press
+      // on the backdrop: update Dialog/accessibility.md and knownGaps.json.
+      test('2.5.2 Pointer Cancellation: a press in the dialog that ends on the backdrop keeps the dialog open, and the opposite drag closes it (known gap)', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yInteraction');
+        await page.getByRole('button', { name: 'Delete project' }).click();
+        const dialog = page.locator('[role="dialog"]');
+        await dialog.waitFor();
+        const box = await dialog.boundingBox();
+        const inDialog = { x: box.x + box.width / 2, y: box.y + 20 };
+        const onBackdrop = { x: 10, y: 10 };
+        const drag = async (from, to) => {
+          await page.mouse.move(from.x, from.y);
+          await page.mouse.down();
+          await page.mouse.move(to.x, to.y, { steps: 5 });
+          await page.mouse.up();
+        };
+
+        try {
+          await drag(inDialog, onBackdrop);
+          // Wait longer than the exit transition.
+          await page.waitForTimeout(400);
+          if ((await dialog.count()) === 0) {
+            throw new Error('A press in the dialog that ended on the backdrop closed the dialog');
+          }
+
+          await drag(onBackdrop, inDialog);
+          await dialog.waitFor({ state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+        }
+      });
+
       // A tripwire for the 2.1.1 Keyboard gap. With `scroll="paper"`, DialogContent is the
       // scroll container, and it is not focusable. When this fails, the keyboard can scroll
       // the content: update Dialog/accessibility.md and knownGaps.json.
