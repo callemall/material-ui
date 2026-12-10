@@ -135,8 +135,10 @@ Menu v2 positions popups with `position: absolute`.
 A `container` inside a positioned element that clips its overflow, such as the Dialog paper, clips the menu and its submenus.
 To let them extend past that element, set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup`.
 
-A `MenuPopup` with `keepMounted` inside a kept-mounted Dialog can stay under `aria-hidden="true"` with the default portal container, so assistive technology ignores it.
-Leave `keepMounted` off, or pass a `container` inside the Dialog and set `positionMethod="fixed"` on each popup level.
+With the default portal container, a `MenuPopup` inside a Dialog can stay under `aria-hidden="true"`, so assistive technology ignores it.
+This happens to a `keepMounted` popup inside a kept-mounted Dialog, and to an open popup after a nested Dialog closes.
+Pass a `container` inside the Dialog and set `positionMethod="fixed"` on each popup level.
+For a `keepMounted` popup, you can also leave `keepMounted` off.
 
 ## Submenu
 

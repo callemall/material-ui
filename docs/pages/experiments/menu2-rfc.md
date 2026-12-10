@@ -84,6 +84,7 @@ The [Customization](/material-ui/react-menu2/#customization) section of the Menu
 - **Scroll lock limits:** Menu2 uses the Modal scroll lock, so it has the limits of Dialog. It does not lock a page where `html` scrolls the viewport, and it can restore an old body overflow or padding at close; a separate change can fix both for every Modal. A Dialog with `disableScrollLock` blocks the lock of a menu above it and keeps the lock of a controlled menu below it until the Dialog closes; the open [PR #49915](https://github.com/mui/material-ui/pull/49915) fixes this case ([Backdrop](/material-ui/react-menu2/#backdrop)).
 - **Menus outside a dialog:** a Dialog focus trap takes focus from a `Menu2Popup` outside the Dialog in the React tree, because Menu2 does not join the modal stack. The classic Menu joins it, so the `anchorEl` pattern with the menu outside the Dialog regresses. A separate change can add the open menu to the modal stack ([Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog)).
 - **Retained menus in dialogs:** with the default portal container, a `keepMounted` `Menu2Popup` inside a kept-mounted Dialog can stay under `aria-hidden="true"`, because the Material modal manager hides it. Automatic integration is deferred ([Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog)).
+- **Open menus after a nested dialog:** with the default portal container, an open `Menu2Popup` inside a Dialog keeps `aria-hidden="true"` after a nested Dialog closes. The Material modal manager hides the menu portal while the nested Dialog is open. The portal is outside the parent Dialog, so it stays hidden. The same modal stack change fixes this ([Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog)).
 - **Tooltips on disabled items:** disabled items get no pointer events, so a Tooltip on a disabled item opens on keyboard focus only. After [PR #48613](https://github.com/mui/material-ui/pull/48613) merges, Menu2 items will set `focusableWhenDisabled`, and hover will open the Tooltip ([Item](/material-ui/react-menu2/#item)).
 - **Trigger click on a modal menu:** the internal layer covers the trigger, so a second trigger click closes the menu with `outside-press`, not `trigger-press` as in Base UI ([Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open)).
 - **Popup owner state:** popup `slotProps` and theme callbacks get the requested `side` and `align`, not the values after a collision flip ([Render and root slots](/material-ui/react-menu2/#render-and-root-slots), [open question 1](#open-questions)).
@@ -118,6 +119,7 @@ These choices are proposed for maintainer review.
 | Final focus target | A ref or function `finalFocus` and the item press focus apply only when focus is on the body or in the menu tree. In Base UI, `finalFocus` also takes focus from an outside element, such as a Dialog field.                                                                                                                                    |
 | Forced colors      | `enhanceHighContrast` styles the Menu2 item parts, adornments, and indicators. Disabled cues take precedence over highlight styling.                                                                                                                                                                                                            |
 | Item adornments    | Items take `startAdornment`, `endAdornment`, and `inset` in place of `ListItemIcon`, `ListItemText`, and a shortcut `Typography` child. `inset` is opt-in. The API takes priority over classic parity ([Update the items](/material-ui/migration/upgrade-to-menu-v2/#6-update-the-items)).                                                      |
+| Theme types        | Required: the standard theme types include the `MuiMenu2*` entries, so apps need no extra import. A TypeScript program that imports Material UI loads about 150 more declaration files from Menu2, Base UI, and Floating UI, also without Menu2. With a `lib` older than ES2020, it also loads the `es2020.intl` lib.                           |
 
 ### Resolved review questions
 
@@ -157,16 +159,13 @@ These need a maintainer decision before the API is stable.
    - Gains: one rule for all parts, and the Base UI docs and types apply to `render`.
    - Costs: `render` does not see values from theme `defaultProps`, and one element has two state shapes.
    - Alternative: pass `ownerState`, the props plus the live state, to `render` on every part. The popup `ownerState` would then also need the live `open` state.
+   - Proposed answer: keep the Base UI state in `render`. Material values reach `slotProps` and the theme callbacks through `ownerState`.
 
 2. **Classic theme keys:** Menu2 parts render classic components. The separator renders `Divider`, the popup surface `Paper`, and the item roots `ButtonBase`. The `MuiDivider`, `MuiPaper`, and `MuiButtonBase` theme defaults and styles also reach the Menu2 parts, for example `MuiDivider.defaultProps.variant`. Menu2 resolves the `MuiDivider` variant, so an inset from this default lines up with the Menu2 items.
    - Gains: an existing theme for these components also styles Menu2.
    - Costs: a theme change for a classic component also changes Menu2, and Menu2 must adjust values that do not fit, such as the 72px List inset.
    - Alternative: separate the Menu2 parts from these keys, as Menu2 already does for `MuiMenu` and `MuiMenuItem`. Theme authors then style Menu2 only through the `MuiMenu2*` keys.
-
-3. **Theme types:** the standard Material UI theme types include the `MuiMenu2*` entries.
-   - Gains: apps that set `MuiMenu2*` theme keys need no extra import.
-   - Costs: most component types import the theme types. So a TypeScript program that imports Material UI loads about 150 more declaration files from Menu2, Base UI, and Floating UI, also when the app does not use Menu2. With a `lib` older than ES2020, the program also loads the `es2020.intl` lib.
-   - Alternative: restore the opt-in `Unstable_Menu2/themeAugmentation` import. Both choices keep `@base-ui/react` as a direct dependency of `@mui/material`.
+   - Proposed answer: keep the connection, as the classic Menu does with `Paper` and `ButtonBase`. Then global defaults, such as `MuiButtonBase.defaultProps.disableRipple`, also apply to Menu2.
 
 ### Rollout plan
 
