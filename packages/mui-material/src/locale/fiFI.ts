@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('fi-FI');
-
 export const fiFI: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const fiFI: Localization = {
           return 'Mene edelliselle sivulle';
         },
         labelRowsPerPage: 'Rivejä per sivu:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('fi-FI'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} / ${count !== -1 ? formatNumber(count) : `enemmän kuin ${formatNumber(to)}`}`,
       },
     },

@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('my-MY');
-
 // Myanmar - မြန်မာ
 export const myMY: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const myMY: Localization = {
           return 'ယခင်စာမျက်နှာသို့သွားပါ။';
         },
         labelRowsPerPage: 'စာမျက်နှာအလိုက် အတန်းများ:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('my-MY'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} ၏ ${count !== -1 ? formatNumber(count) : `ထက်ပိုပြီး ${formatNumber(to)}`}`,
       },
     },

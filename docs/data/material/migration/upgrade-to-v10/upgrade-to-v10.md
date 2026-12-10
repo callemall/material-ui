@@ -249,3 +249,18 @@ With the updated type, TypeScript can still infer a readonly array after a `!Arr
    }
  }
 ```
+
+### TablePagination rows per page options formatted
+
+`TablePagination` now formats the numeric `rowsPerPageOptions` with the new `formatNumber` prop, the same as the displayed rows label.
+For example, an option of `1000` shows as `1,000`, and the `faIR` locale shows Persian digits.
+To keep the previous text of an option, give it a `label`:
+
+```jsx
+<TablePagination rowsPerPageOptions={[10, 100, { value: 1000, label: '1000' }]} />
+```
+
+The `uzUZ` locale now formats the numbers in `TablePagination` with the `uz-UZ` locale, the same as the other locales.
+
+The locales now set `formatNumber` in their default props, and their `labelDisplayedRows` functions read it from the argument.
+If you call the `labelDisplayedRows` function of a locale directly, add `formatNumber` to the argument.

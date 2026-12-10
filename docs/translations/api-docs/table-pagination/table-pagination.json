@@ -12,6 +12,10 @@
       "description": "The total number of rows.<br>To enable server side pagination for an unknown number of items, provide -1."
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
+    "formatNumber": {
+      "description": "Formats the numbers in the displayed rows label and in the rows per page options. The <code>labelDisplayedRows</code> function receives it in its argument.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
+      "typeDescriptions": { "value": { "name": "value", "description": "The number to format." } }
+    },
     "getItemAriaLabel": {
       "description": "Accepts a function which returns a string value that provides a user-friendly name for the current page. This is important for screen reader users.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
       "typeDescriptions": {
@@ -22,7 +26,7 @@
       }
     },
     "labelDisplayedRows": {
-      "description": "Customize the displayed rows label. Invoked with a <code>{ from, to, count, page }</code> object.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
+      "description": "Customize the displayed rows label. Invoked with a <code>{ from, to, count, page, formatNumber }</code> object.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
     },
     "labelRowsPerPage": {
       "description": "Customize the rows per page label.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."

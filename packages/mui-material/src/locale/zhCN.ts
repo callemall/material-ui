@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('zh-CN');
-
 export const zhCN: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -25,7 +23,8 @@ export const zhCN: Localization = {
           return '上一页';
         },
         labelRowsPerPage: '每页行数:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('zh-CN'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `第 ${formatNumber(from)} 条到第 ${formatNumber(to)} 条，${count !== -1 ? `共 ${formatNumber(count)} 条` : `至少 ${formatNumber(to)} 条`}`,
       },
     },

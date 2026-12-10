@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ne-NP');
-
 // Nepali-नेपाली
 export const neNP: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const neNP: Localization = {
           return 'अघिल्लो पृष्ठमा जानुहोस्';
         },
         labelRowsPerPage: 'प्रति पृष्ठ पङ्क्तिहरू:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('ne-NP'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} को ${count !== -1 ? formatNumber(count) : `धेरै ${formatNumber(to)}`}`,
       },
     },

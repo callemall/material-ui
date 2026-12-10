@@ -18,6 +18,7 @@ export interface LabelDisplayedRowsArgs {
   to: number;
   count: number;
   page: number;
+  formatNumber: (value: number) => string;
 }
 
 export interface TablePaginationRootSlotPropsOverrides {}
@@ -180,6 +181,16 @@ export interface TablePaginationOwnProps extends TablePaginationBaseProps {
    */
   disabled?: boolean | undefined;
   /**
+   * Formats the numbers in the displayed rows label and in the rows per page options.
+   * The `labelDisplayedRows` function receives it in its argument.
+   *
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @param {number} value The number to format.
+   * @returns {string}
+   * @default buildFormatNumber('en-US')
+   */
+  formatNumber?: ((value: number) => string) | undefined;
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the current page.
    * This is important for screen reader users.
    *
@@ -192,11 +203,11 @@ export interface TablePaginationOwnProps extends TablePaginationBaseProps {
    */
   getItemAriaLabel?: ((type: 'first' | 'last' | 'next' | 'previous') => string) | undefined;
   /**
-   * Customize the displayed rows label. Invoked with a `{ from, to, count, page }`
+   * Customize the displayed rows label. Invoked with a `{ from, to, count, page, formatNumber }`
    * object.
    *
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
-   * @default function defaultLabelDisplayedRows({ from, to, count }) {
+   * @default function defaultLabelDisplayedRows({ from, to, count, formatNumber }) {
    *   return `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `more than ${formatNumber(to)}`}`;
    * }
    */

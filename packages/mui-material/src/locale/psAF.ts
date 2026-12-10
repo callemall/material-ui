@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ps-AF');
-
 export const psAF: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const psAF: Localization = {
           return 'مخکینۍ پاڼې ته لاړ شه';
         },
         labelRowsPerPage: 'په پاڼه کی د کرښو شمیر',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('ps-AF'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? formatNumber(count) : `${formatNumber(to)} زیات له`} ${formatNumber(to)}- ${formatNumber(from)} د`,
       },
     },

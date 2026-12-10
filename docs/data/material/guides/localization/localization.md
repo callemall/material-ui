@@ -106,6 +106,27 @@ To create your own translation, or to customize the English text, copy this file
 Please do consider contributing new translations back to Material UI by opening a pull request.
 However, Material UI aims to support the [100 most common](https://en.wikipedia.org/wiki/List_of_languages_by_number_of_native_speakers) [locales](https://www.ethnologue.com/insights/ethnologue200/), we might not accept contributions for locales that are not frequently used, for instance `gl-ES` that has "only" 2.5 million native speakers.
 
+### Number format
+
+The locales format the numbers in `TablePagination` with [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat).
+To change the number format, set the `formatNumber` prop in the theme.
+For example, to show Latin digits with the Persian locale:
+
+```js
+import { createTheme } from '@mui/material/styles';
+import { faIR } from '@mui/material/locale';
+
+const numberFormat = new Intl.NumberFormat('fa-IR', { numberingSystem: 'latn' });
+
+const theme = createTheme(themeOptions, faIR, {
+  components: {
+    MuiTablePagination: {
+      defaultProps: { formatNumber: numberFormat.format },
+    },
+  },
+});
+```
+
 ## RTL Support
 
 Right-to-left languages such as Arabic, Persian, Hebrew, Kurdish, and others are supported.

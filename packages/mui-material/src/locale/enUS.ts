@@ -22,8 +22,8 @@ export const enUS: Localization = {
         return 'Go to previous page';
       },
       labelRowsPerPage: 'Rows per page:',
-      labelDisplayedRows: ({ from, to, count }) =>
-  `${from}–${to} of ${count !== -1 ? count : `more than ${to}`}`,
+      labelDisplayedRows: ({ from, to, count, formatNumber }) =>
+  `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `more than ${formatNumber(to)}`}`,
     }},
     MuiRating: { defaultProps: {
       getLabelText: value => `${value} Star${value !== 1 ? 's' : ''}`,

@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('sr-RS');
-
 // Serbian - Srpski
 export const srRS: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const srRS: Localization = {
           return 'Idi na prethodnu stranicu';
         },
         labelRowsPerPage: 'Redova po stranici:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('sr-RS'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} od ${count !== -1 ? formatNumber(count) : `više nego ${formatNumber(to)}`}`,
       },
     },

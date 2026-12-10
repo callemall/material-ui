@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('mk-MK');
-
 // Macedonian - Македонски
 export const mkMK: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const mkMK: Localization = {
           return 'Оди на предходна страница';
         },
         labelRowsPerPage: 'Редови по страница:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('mk-MK'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} од ${count !== -1 ? formatNumber(count) : `повеќе од ${formatNumber(to)}`}`,
       },
     },

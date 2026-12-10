@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ur-PK');
-
 export const urPK: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const urPK: Localization = {
           return 'پچھلے صفحے پر جائیں';
         },
         labelRowsPerPage: 'ایک صفحے پر قطاریں:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('ur-PK'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? `${formatNumber(count)} میں سے` : `${formatNumber(to)} سے ذیادہ میں سے`} ${formatNumber(from)} سے ${formatNumber(to)} قطاریں`,
       },
     },

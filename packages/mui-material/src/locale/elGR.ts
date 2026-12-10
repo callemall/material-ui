@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('el-GR');
-
 export const elGR: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -27,7 +25,8 @@ export const elGR: Localization = {
           return 'Προηγούμενη σελίδα';
         },
         labelRowsPerPage: 'Γραμμές ανα σελίδα:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('el-GR'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} από ${count !== -1 ? formatNumber(count) : `πάνω από ${formatNumber(to)}`}`,
       },
     },

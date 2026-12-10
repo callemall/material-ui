@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('id-ID');
-
 export const idID: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -25,7 +23,8 @@ export const idID: Localization = {
           return 'Ke halaman sebelumnya';
         },
         labelRowsPerPage: 'Baris per halaman:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('id-ID'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} dari ${count !== -1 ? formatNumber(count) : `lebih dari ${formatNumber(to)}`}`,
       },
     },

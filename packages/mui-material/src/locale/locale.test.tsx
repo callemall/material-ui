@@ -30,6 +30,69 @@ describe('locale', () => {
     });
   });
 
+  it('formats TablePagination numbers with the locale', () => {
+    render(
+      <ThemeProvider theme={createTheme({}, locales.deDE)}>
+        <TablePagination
+          component="div"
+          count={2000}
+          page={0}
+          rowsPerPage={10}
+          onPageChange={() => {}}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('1–10 von 2.000')).not.to.equal(null);
+  });
+
+  it('overrides the TablePagination number format through the theme', () => {
+    const theme = createTheme({}, locales.deDE, {
+      components: {
+        MuiTablePagination: {
+          defaultProps: { formatNumber: (value: number) => `<${value}>` },
+        },
+      },
+    });
+    render(
+      <ThemeProvider theme={theme}>
+        <TablePagination
+          component="div"
+          count={2000}
+          page={0}
+          rowsPerPage={10}
+          onPageChange={() => {}}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('<1>–<10> von <2000>')).not.to.equal(null);
+  });
+
+  it('reads formatNumber from the labelDisplayedRows arguments', () => {
+    const formatNumber = (value: number) => `<${value}>`;
+
+    Object.entries(locales).forEach(([name, locale]) => {
+      const defaultProps = locale.components?.MuiTablePagination?.defaultProps;
+      if (!defaultProps?.labelDisplayedRows) {
+        return;
+      }
+
+      expect(defaultProps.formatNumber, name).to.be.a('function');
+      expect(
+        defaultProps.labelDisplayedRows({ from: 1, to: 10, count: 100, page: 0, formatNumber }),
+        name,
+      )
+        .to.include('<1>')
+        .and.to.include('<10>')
+        .and.to.include('<100>');
+      expect(
+        defaultProps.labelDisplayedRows({ from: 1, to: 10, count: -1, page: 0, formatNumber }),
+        name,
+      ).to.include('<10>');
+    });
+  });
+
   it('has no empty translations', () => {
     Object.entries(locales).forEach(([name, locale]) => {
       Object.values(locale.components ?? {}).forEach((component) => {
