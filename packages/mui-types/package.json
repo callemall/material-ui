@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-types",
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "echo 'No runtime test. Type tests are run with the `typescript` script.'",
     "typescript": "tsc -p tsconfig.json",
@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@mui/types": "workspace:*",
-    "@types/react": "19.3.0"
+    "@types/react": "19.3.3"
   },
   "peerDependencies": {
     "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0"

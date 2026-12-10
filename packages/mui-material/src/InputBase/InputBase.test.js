@@ -63,6 +63,39 @@ describe('<InputBase />', () => {
     expect(input).toHaveAccessibleDescription('Helper text');
   });
 
+  describe('prop: onInvalid', () => {
+    it('should be called with the native input as currentTarget', () => {
+      const handleInvalid = spy((event) => event.currentTarget);
+      render(<InputBase required onInvalid={handleInvalid} />);
+      const input = screen.getByRole('textbox');
+
+      input.checkValidity();
+
+      expect(handleInvalid.callCount).to.equal(1);
+      expect(handleInvalid.returnValues[0]).to.equal(input);
+    });
+
+    it('should be called after slotProps.input.onInvalid unless it stops propagation', () => {
+      const calls = [];
+      const { setProps } = render(
+        <InputBase
+          required
+          onInvalid={() => calls.push('onInvalid')}
+          slotProps={{ input: { onInvalid: () => calls.push('slot') } }}
+        />,
+      );
+      const input = screen.getByRole('textbox');
+
+      input.checkValidity();
+      expect(calls).to.deep.equal(['slot', 'onInvalid']);
+
+      calls.length = 0;
+      setProps({ slotProps: { input: { onInvalid: (event) => event.stopPropagation() } } });
+      input.checkValidity();
+      expect(calls).to.deep.equal([]);
+    });
+  });
+
   it('should add the right class when size is small', () => {
     const { container } = render(<InputBase size="small" />);
     expect(container.firstChild).to.have.class(classes.sizeSmall);
