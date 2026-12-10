@@ -659,6 +659,24 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         expect(openLabels()).to.have.length(0);
       });
 
+      it('activates both thumbs once past the tap threshold, before snapping moves the range', async () => {
+        const onChange = spy();
+        const { root, track, user } = renderDraggable({
+          step: null,
+          // No other pair of marks is 40 apart, so the range can't move.
+          marks: [20, 35, 60].map((value) => ({ value })),
+          onChange,
+        });
+        const activeThumbs = () => root.querySelectorAll(`.${classes.thumb}.${classes.active}`);
+
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(onChange.callCount).to.equal(0);
+        expect(activeThumbs()).to.have.length(2);
+        expect(root).toHaveComputedStyle({ cursor: 'grabbing' });
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+      });
+
       it('shows a grab cursor on a draggable track and grabbing during a track drag', async () => {
         const { root, track, user } = renderDraggable();
         expect(track).toHaveComputedStyle({ cursor: 'grab' });

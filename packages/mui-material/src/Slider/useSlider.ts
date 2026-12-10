@@ -599,27 +599,25 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     );
   };
 
-  // Returns true when the range changed.
   const moveRange = (
     drag: RangeDrag,
     finger: { x: number; y: number },
     event: TouchEvent | PointerEvent,
   ) => {
     if (isPendingTap(drag, finger)) {
-      return false;
+      return;
     }
     // No longer a tap, even if snapping keeps the range in place.
     drag.tapFinger = null;
     const nextRange = getRangeAtFinger(drag, finger);
     if (!nextRange || areValuesEqual(nextRange, drag.lastRange)) {
-      return false;
+      return;
     }
     drag.lastRange = nextRange;
     setValueState(nextRange);
     if (onChange) {
       handleChange(event, nextRange, -1);
     }
-    return true;
   };
 
   const handleTouchMove = useEventCallback((nativeEvent: TouchEvent | PointerEvent) => {
@@ -646,7 +644,9 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     const rangeDrag = rangeDragRef.current;
     if (rangeDrag) {
       ReactDOM.flushSync(() => {
-        if (moveRange(rangeDrag, finger, nativeEvent)) {
+        moveRange(rangeDrag, finger, nativeEvent);
+        // Show drag feedback even while snapping holds the range in place.
+        if (rangeDrag.tapFinger == null) {
           setDragging(true);
           setDraggingRange(true);
         }
