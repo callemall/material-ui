@@ -51,8 +51,7 @@ function getNewValue(
   min: number,
   max: number,
 ): number {
-  const precision = Math.max(getDecimalPrecision(currentValue), getDecimalPrecision(step));
-  const newValue = Number((currentValue + direction * step).toFixed(precision));
+  const newValue = addDecimalValues(currentValue, direction * step);
   return direction === 1 ? Math.min(newValue, max) : Math.max(newValue, min);
 }
 
