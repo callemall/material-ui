@@ -204,9 +204,25 @@ function Menu2Composition() {
           },
           positioner: (ownerState) => {
             expectType<Menu2PopupProps['align'], typeof ownerState.align>(ownerState.align);
-            return { ref: React.createRef<HTMLDivElement>() };
+            return {
+              ref: React.createRef<HTMLDivElement>(),
+              onPointerDown: (event) => {
+                expectType<EventTarget & HTMLDivElement, typeof event.currentTarget>(
+                  event.currentTarget,
+                );
+                event.preventBaseUIHandler();
+              },
+            };
           },
-          root: { elevation: 4 },
+          root: {
+            elevation: 4,
+            onKeyDown: (event) => {
+              expectType<EventTarget & HTMLDivElement, typeof event.currentTarget>(
+                event.currentTarget,
+              );
+              event.preventBaseUIHandler();
+            },
+          },
           list: {},
         }}
       >
@@ -332,6 +348,8 @@ function Menu2Composition() {
                   expectType<boolean | undefined, typeof ownerState.disabled>(ownerState.disabled);
                   return {};
                 },
+                root: { onKeyDown: (event) => event.preventBaseUIHandler() },
+                positioner: { onPointerDown: (event) => event.preventBaseUIHandler() },
               }}
               sideOffset={2}
             >

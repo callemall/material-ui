@@ -139,7 +139,7 @@ type CancellableHandler<Handler> =
     ? React.EventHandler<BaseUIEvent<Event>>
     : Handler;
 
-type WithCancellableEvents<Props> = {
+export type WithCancellableEvents<Props> = {
   [Key in keyof Props]: Key extends `on${string}` ? CancellableHandler<Props[Key]> : Props[Key];
 };
 

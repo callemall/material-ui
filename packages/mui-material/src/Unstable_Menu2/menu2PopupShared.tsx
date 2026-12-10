@@ -20,7 +20,7 @@ import type { GrowProps } from '../Grow';
 import Grow from '../Grow';
 import type { PaperProps } from '../Paper';
 import { manager as modalManager } from '../Modal/useModal';
-import type { Menu2SlotRender, SlotProps } from './menu2Utils';
+import type { Menu2SlotRender, SlotProps, WithCancellableEvents } from './menu2Utils';
 import {
   getMenu2RenderElement,
   getMenu2RootRender,
@@ -476,7 +476,10 @@ export interface Menu2PopupSharedSlotProps<OwnerState> {
     | undefined;
   positioner?:
     | SlotProps<
-        Menu2RenderSlotProps<React.ComponentPropsWithRef<'div'>, BaseMenu.Positioner.State> &
+        Menu2RenderSlotProps<
+          WithCancellableEvents<React.ComponentPropsWithRef<'div'>>,
+          BaseMenu.Positioner.State
+        > &
           WithSx,
         OwnerState
       >
@@ -487,7 +490,9 @@ export interface Menu2PopupSharedSlotProps<OwnerState> {
         OwnerState
       >
     | undefined;
-  root?: SlotProps<ExternalSlotProps<Omit<PaperProps, 'component'>>, OwnerState> | undefined;
+  root?:
+    | SlotProps<WithCancellableEvents<ExternalSlotProps<Omit<PaperProps, 'component'>>>, OwnerState>
+    | undefined;
   list?:
     | SlotProps<
         Menu2RenderSlotProps<React.ComponentPropsWithRef<'div'>, BaseMenu.List.State> & WithSx,
