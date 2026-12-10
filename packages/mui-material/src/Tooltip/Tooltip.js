@@ -561,7 +561,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
 
   // There is no point in displaying an empty tooltip.
   // So we exclude all falsy values, except 0, which is valid.
-  if (!title && title !== 0) {
+  if (!hasTitle) {
     open = false;
   }
 
