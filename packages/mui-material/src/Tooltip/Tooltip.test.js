@@ -1830,6 +1830,42 @@ describe('<Tooltip />', () => {
           screen.getByRole('tooltip').id,
         );
       });
+
+      it('lets a description that the trigger sets replace an open describeChild tooltip (documented gap)', () => {
+        render(
+          <React.Fragment>
+            <Tooltip open describeChild title="Details">
+              <button type="button" aria-describedby="helper">
+                Add
+              </button>
+            </Tooltip>
+            <span id="helper">Existing help</span>
+          </React.Fragment>,
+        );
+
+        // When this fails, the open tooltip is part of the description: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('tooltip')).to.have.text('Details');
+        expect(screen.getByRole('button', { name: 'Add' })).toHaveAccessibleDescription(
+          'Existing help',
+        );
+      });
+
+      it('describes the trigger with the two texts when its own description also refers to the tooltip id', () => {
+        render(
+          <React.Fragment>
+            <Tooltip open describeChild id="details" title="Details">
+              <button type="button" aria-describedby="helper details">
+                Add
+              </button>
+            </Tooltip>
+            <span id="helper">Existing help</span>
+          </React.Fragment>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Add' })).toHaveAccessibleDescription(
+          'Existing help Details',
+        );
+      });
     });
 
     it('1.4.3 Contrast (Minimum): the text is at least 4.5:1 on a light and on a dark page', () => {
@@ -1908,6 +1944,37 @@ describe('<Tooltip />', () => {
           expect(screen.queryByRole('tooltip')).to.equal(null);
         });
       });
+
+      // The keyboard focus needs `:focus-visible`, so this test runs only in a browser.
+      // When this fails, the tooltip stays while its trigger has keyboard focus:
+      // update Tooltip/accessibility.md and knownGaps.json.
+      it.skipIf(isJsdom())(
+        'is not persistent for keyboard focus when the pointer crosses the trigger (documented gap)',
+        async () => {
+          clock.restore();
+          const { user } = render(
+            <AwayFromRealPointer>
+              <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+                <button type="button" />
+              </Tooltip>
+            </AwayFromRealPointer>,
+          );
+
+          await user.tab();
+          await waitFor(() => {
+            expect(screen.getByRole('tooltip')).toBeVisible();
+          });
+          const trigger = screen.getByRole('button', { name: 'Delete' });
+
+          fireEvent.mouseOver(trigger);
+          fireEvent.mouseLeave(trigger);
+
+          await waitFor(() => {
+            expect(screen.queryByRole('tooltip')).to.equal(null);
+          });
+          expect(trigger).toHaveFocus();
+        },
+      );
 
       it('Escape closes a Dialog that contains the trigger, and does not reach the tooltip (documented gap)', () => {
         const handleDialogClose = spy();
@@ -2147,6 +2214,34 @@ describe('<Tooltip />', () => {
 
         setProps({ open: true });
         expect(screen.getByRole('button', { name: 'Archive' })).toBeVisible();
+      });
+
+      it('changes the name that the trigger sets while a title that is not a string is open (documented gap)', () => {
+        const { setProps } = render(
+          <Tooltip open={false} title={<em>Archive</em>}>
+            <button type="button" aria-label="Archive row" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+
+        setProps({ open: true });
+        // When this fails, the name is stable: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive');
+      });
+
+      it('keeps the name that the trigger sets while a describeChild title that is not a string is open', () => {
+        const { setProps } = render(
+          <Tooltip open={false} describeChild title={<em>Archive</em>}>
+            <button type="button" aria-label="Archive row" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+
+        setProps({ open: true });
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+        expect(screen.getByRole('button')).toHaveAccessibleDescription('Archive');
       });
 
       it('describes a closed describeChild trigger with the native title', () => {
