@@ -7,6 +7,7 @@
     "2.1.1": { "conformance": "Partially Supports", "group": "Hybrid" },
     "2.4.7": { "flagged": true },
     "2.4.11": { "responsibility": "Shared", "group": "Hybrid" },
+    "2.5.2": { "conformance": "Partially Supports", "group": "Hybrid" },
     "2.5.8": { "group": "Hybrid" },
     "4.1.2": { "conformance": "Partially Supports" }
   },

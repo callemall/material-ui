@@ -191,7 +191,7 @@ Edit the JSON files, not this table.
 | [Checkbox](./Checkbox/accessibility.md)                   | 24          | 1                     | 0                   | 30                | —           | 3/25       |
 | [Chip](./Chip/accessibility.md)                           | 14          | 9                     | 1                   | 31                | —           | 9/24       |
 | [CircularProgress](./CircularProgress/accessibility.md)   | 8           | 3                     | 0                   | 44                | —           | 5/11       |
-| [Dialog](./Dialog/accessibility.md)                       | 16          | 2                     | 0                   | 37                | —           | 2/18       |
+| [Dialog](./Dialog/accessibility.md)                       | 15          | 3                     | 0                   | 37                | —           | 2/18       |
 | [Fab](./Fab/accessibility.md)                             | 20          | 5                     | 0                   | 30                | —           | 6/25       |
 | [FormControlLabel](./FormControlLabel/accessibility.md)   | 15          | 0                     | 0                   | 40                | —           | 1/15       |
 | [FormGroup](./FormGroup/accessibility.md)                 | 7           | 0                     | 0                   | 48                | —           | 3/7        |

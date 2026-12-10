@@ -12,8 +12,8 @@ Dialog shows content in a window above the page. It uses Modal for the backdrop,
 
 | Result                | Count |
 | :-------------------- | :---- |
-| ✅ Supports           | 16    |
-| ⚠️ Partially Supports | 2     |
+| ✅ Supports           | 15    |
+| ⚠️ Partially Supports | 3     |
 | ❌ Does Not Support   | 0     |
 | ➖ Not Applicable     | 37    |
 | 🚩 Flagged            | 2/18  |
@@ -21,6 +21,7 @@ Dialog shows content in a window above the page. It uses Modal for the backdrop,
 ## Known gaps
 
 - ⚠️ **2.1.1 Keyboard.** <!-- 2.1.1:gap:start -->With `scroll="paper"`, DialogContent is the scroll container, and it is not focusable. If the content has no focusable element, keyboard users cannot scroll it.<!-- 2.1.1:gap:end -->
+- ⚠️ **2.5.2 Pointer Cancellation.** <!-- 2.5.2:gap:start -->A press on the backdrop closes the Dialog also when the pointer goes up on the Dialog. The user cannot cancel the press.<!-- 2.5.2:gap:end -->
 - ⚠️ **4.1.2 Name, Role, Value.** <!-- 4.1.2:gap:start -->A Dialog without a DialogTitle has no accessible name: its `aria-labelledby` points to no element, and an `aria-label` on Dialog goes to the root element. A DialogTitle with its own `id` names the Dialog only when the Dialog has the same `aria-labelledby`.<!-- 4.1.2:gap:end -->
 
 ## Success criteria
@@ -223,6 +224,31 @@ Tested by: unit `Modal.test.js` · axe-core `scrollable-region-focusable` ❌
 
 **Pass:** <!-- 2.4.11:pass:start -->a part of each focused control stays visible. Result in Chromium: each of the 12 links was fully visible.<!-- 2.4.11:pass:end -->
 
+#### 2.5.2 Pointer Cancellation · A
+
+`⚠️ Partially Supports` · `● Component`
+
+Tested by: unit `Dialog.test.js`
+
+<!-- 2.5.2:start -->
+
+- The backdrop closes the Dialog on `click`, which fires when the pointer goes up. The press runs no action. A unit test confirms this.
+- A press that starts in the Dialog and ends on the backdrop, for example a text selection, does not close the Dialog. A unit test and a Playwright test confirm this.
+- A press that starts on the backdrop and ends on the Dialog closes the Dialog. The browser sends the `click` to the container, which is the common ancestor of the two positions. The component checks only where the press started.
+- The container covers the viewport, so each release position in the page closes the Dialog. The user cannot cancel a press on the backdrop. A unit test and a Playwright test confirm this gap.
+- This gap is in Dialog only. In a Chromium run, a plain Modal stayed open for both directions, because its click handler is on the Backdrop.
+- To prevent an accidental close, ignore the `backdropClick` reason in `onClose`, and give the Dialog a close button.
+
+**Manual testing steps**
+
+1. Open a Dialog that closes on a click on the backdrop.
+2. Press the pointer on the Dialog title, move it onto the backdrop, and release it.
+3. Press the pointer on the backdrop, move it onto the Dialog, and release it.
+
+<!-- 2.5.2:end -->
+
+**Pass:** <!-- 2.5.2:pass:start -->the Dialog stays open in steps 2 and 3. Result in Chromium: the Dialog stayed open in step 2, and it closed in step 3.<!-- 2.5.2:pass:end -->
+
 #### 2.5.8 Target Size (Minimum) · AA
 
 `✅ Supports` · `● Component`
@@ -381,19 +407,6 @@ Tested by: unit `Dialog.test.js`, `Modal.test.js`
 <!-- 2.4.3:end -->
 
 **Pass:** <!-- 2.4.3:pass:start -->the focus moves into the Dialog on open, and it goes back to the trigger on close. Result in Chromium: the focus moves to the element with the `dialog` role. It goes back to the trigger after <kbd>Escape</kbd>, after a button in the Dialog, and after a click on the backdrop.<!-- 2.4.3:pass:end -->
-
-#### 2.5.2 Pointer Cancellation · A
-
-`✅ Supports` · `● Component`
-
-Tested by: unit `Dialog.test.js`
-
-<!-- 2.5.2:start -->
-
-- The backdrop closes the Dialog on `click`, which fires when the pointer goes up. The Dialog closes only when the press and the release are both on the backdrop.
-- A press that starts in the Dialog and ends on the backdrop, for example a text selection, does not close the Dialog. A unit test confirms this.
-
-<!-- 2.5.2:end -->
 
 #### 3.2.1 On Focus · A
 
