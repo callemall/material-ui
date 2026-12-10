@@ -1,5 +1,6 @@
 export * from './utils/LocaleTextApi';
 export * from './amET';
+export * from './ar';
 export * from './arEG';
 export * from './arSA';
 export * from './arSD';

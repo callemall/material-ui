@@ -3,6 +3,7 @@ import buildFormatNumber from './utils/buildFormatNumber';
 
 const formatNumber = buildFormatNumber('ar-EG');
 
+/** @deprecated Use `ar` instead. */
 export const arEG: Localization = {
   components: {
     MuiBreadcrumbs: {

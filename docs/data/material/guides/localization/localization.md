@@ -39,6 +39,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Locale                  | BCP 47 language tag | Import name |
 | :---------------------- | :------------------ | :---------- |
 | Amharic                 | am-ET               | `amET`      |
+| Arabic                  | ar                  | `ar`        |
 | Arabic (Egypt)          | ar-EG               | `arEG`      |
 | Arabic (Saudi Arabia)   | ar-SA               | `arSA`      |
 | Arabic (Sudan)          | ar-SD               | `arSD`      |

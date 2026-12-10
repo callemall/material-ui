@@ -3,6 +3,7 @@ import buildFormatNumber from './utils/buildFormatNumber';
 
 const formatNumber = buildFormatNumber('ar-SA');
 
+/** @deprecated Use `ar` instead. */
 export const arSA: Localization = {
   components: {
     MuiBreadcrumbs: {

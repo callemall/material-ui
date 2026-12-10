@@ -3,6 +3,7 @@ import buildFormatNumber from './utils/buildFormatNumber';
 
 const formatNumber = buildFormatNumber('ar-SD');
 
+/** @deprecated Use `ar` instead. */
 export const arSD: Localization = {
   components: {
     MuiBreadcrumbs: {
