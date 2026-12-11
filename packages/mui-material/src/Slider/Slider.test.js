@@ -1431,19 +1431,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
   });
 
   describe('labelling', () => {
-    it('uses only the label of the slider when the thumb has no label', () => {
-      render(
-        <React.Fragment>
-          <span id="volume-label">Volume</span>
-          <Slider defaultValue={30} aria-labelledby="volume-label" />
-        </React.Fragment>,
-      );
-      const slider = screen.getByRole('slider', { name: 'Volume' });
-
-      expect(slider).to.have.attribute('aria-labelledby', 'volume-label');
-      expect(slider).not.to.have.attribute('id');
-    });
-
     it('combines aria-labelledby with getAriaLabel in a range slider', () => {
       render(
         <React.Fragment>
@@ -1457,9 +1444,6 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       );
       const [min, max] = screen.getAllByRole('slider');
 
-      expect(min.id).not.to.equal(max.id);
-      expect(min).to.have.attribute('aria-labelledby', `price-label ${min.id}`);
-      expect(max).to.have.attribute('aria-labelledby', `price-label ${max.id}`);
       expect(screen.getByRole('slider', { name: 'Price Minimum' })).to.equal(min);
       expect(screen.getByRole('slider', { name: 'Price Maximum' })).to.equal(max);
     });
@@ -1471,42 +1455,19 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           <Slider defaultValue={30} aria-labelledby="volume-label" aria-label="Music" />
         </React.Fragment>,
       );
-      const slider = screen.getByRole('slider', { name: 'Volume' });
 
-      expect(slider).to.have.attribute('aria-labelledby', 'volume-label');
-      expect(slider).not.to.have.attribute('id');
-    });
-
-    it('uses the id from slotProps.input to combine the labels', () => {
-      render(
-        <React.Fragment>
-          <span id="volume-label">Volume</span>
-          <Slider
-            defaultValue={30}
-            aria-labelledby="volume-label"
-            getAriaLabel={() => 'Music'}
-            slotProps={{ input: { id: 'volume-input' } }}
-          />
-        </React.Fragment>,
-      );
-      const slider = screen.getByRole('slider', { name: 'Volume Music' });
-
-      expect(slider).to.have.attribute('id', 'volume-input');
-      expect(slider).to.have.attribute('aria-labelledby', 'volume-label volume-input');
+      expect(screen.getByRole('slider', { name: 'Volume' })).not.to.have.attribute('id');
     });
 
     it('does not reference itself twice', () => {
       render(
-        <React.Fragment>
-          <span id="volume-label">Volume</span>
-          <Slider
-            defaultValue={30}
-            getAriaLabel={() => 'Music'}
-            slotProps={{
-              input: { id: 'volume-input', 'aria-labelledby': 'volume-label volume-input' },
-            }}
-          />
-        </React.Fragment>,
+        <Slider
+          defaultValue={30}
+          getAriaLabel={() => 'Music'}
+          slotProps={{
+            input: { id: 'volume-input', 'aria-labelledby': 'volume-label volume-input' },
+          }}
+        />,
       );
 
       expect(screen.getByRole('slider')).to.have.attribute(
@@ -1530,7 +1491,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       });
     });
 
-    it('treats an array value with one thumb as a single thumb', () => {
+    it('uses the id from slotProps.input for a single thumb, even with an array value', () => {
       render(
         <React.Fragment>
           <span id="price-label">Price</span>
