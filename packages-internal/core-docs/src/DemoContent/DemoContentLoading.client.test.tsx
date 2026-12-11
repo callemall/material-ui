@@ -125,6 +125,25 @@ describe('DemoContentLoading', () => {
     }
   });
 
+  it('starts the deferred load when the hash targets its source anchor', () => {
+    const setExpanded = vi.fn();
+    mocks.setExpanded = setExpanded;
+
+    window.location.hash = '#Probe.jsx';
+
+    try {
+      render(
+        <Providers>
+          <DemoContentLoading component={null} fileNames={['Probe.tsx']} />
+        </Providers>,
+      );
+
+      expect(setExpanded).toHaveBeenCalledWith(true);
+    } finally {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  });
+
   it('lets the reader expand the source while content waits for interaction', () => {
     const setExpanded = vi.fn();
     mocks.setExpanded = setExpanded;

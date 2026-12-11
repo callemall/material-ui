@@ -60,10 +60,18 @@ export function useDemoLoading(
   );
 
   const [hash] = useUrlHashState();
-  const expanded =
-    initialExpanded === true ||
-    fallbackExpanded === true ||
-    (hash != null && sourceAnchorIds?.includes(hash) === true);
+  const hashExpanded = hash != null && sourceAnchorIds?.includes(hash) === true;
+  const expanded = initialExpanded === true || fallbackExpanded === true || hashExpanded;
+
+  // A deferred load starts only through `setExpanded`; without this a deep
+  // link shows "Hide code" with no source.
+  React.useEffect(() => {
+    if (!hashExpanded || fallbackExpanded === true) {
+      return;
+    }
+
+    setFallbackExpanded?.(true);
+  }, [hashExpanded, fallbackExpanded, setFallbackExpanded]);
 
   const toolbarBusy = setFallbackExpanded ? 'interactive' : 'inert';
 
