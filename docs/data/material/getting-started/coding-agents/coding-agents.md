@@ -26,20 +26,15 @@ yarn dlx skills sync
 
 This links the skills that ship with your installed version of `@mui/material` into your coding agent's skills folder, so they always match the version you use.
 The skills are linked from `node_modules`, so upgrading `@mui/material` updates them.
-To also pick up skills that a new version adds, run the command from your project's `prepare` script:
+To run sync after dependency installation, add a `prepare` script:
 
 ```json
 {
   "scripts": {
     "prepare": "skills sync -y"
-  },
-  "devDependencies": {
-    "skills": "^1.10.1"
   }
 }
 ```
-
-Commit `skills-lock.json` with your other lockfiles. In CI, `skills sync` fails if it is out of date.
 
 ## Usage
 
