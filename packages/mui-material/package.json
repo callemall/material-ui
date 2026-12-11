@@ -26,9 +26,8 @@
   },
   "scripts": {
     "prebuild": "node ./scripts/stagePublishedDocs.mjs",
-    "build": "code-infra build-new --copy \"published-docs/**:docs\" --copy \"skills/**:skills\" --copy \".claude-plugin/**:.claude-plugin\" --copy \".codex-plugin/**:.codex-plugin\"",
+    "build": "code-infra build-new --copy \"published-docs/**:docs\" --copy \"skills/**:skills\"",
     "release": "pnpm build && pnpm publish",
-    "version": "node ./scripts/syncPluginVersion.mjs",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/material\"",
     "typescript": "tsc -p tsconfig.json",
     "attw": "attw --pack ./build --entrypoints \".\" \"Button\" \"styles\" \"utils\""
