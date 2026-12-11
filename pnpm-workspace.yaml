@@ -9,8 +9,7 @@ packages:
 engineStrict: true
 updateNotifier: false
 autoDedupe: true
-# Restore to true when swapping the @mui/internal-code-infra pkg.pr.new preview for a published canary.
-blockExoticSubdeps: false
+blockExoticSubdeps: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@mui/*'

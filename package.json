@@ -84,7 +84,7 @@
     "@eslint/compat": "2.1.1",
     "@mui/internal-babel-plugin-minify-errors": "3.0.1-canary.7",
     "@mui/internal-bundle-size-checker": "1.1.1-canary.11",
-    "@mui/internal-code-infra": "https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@c061197",
+    "@mui/internal-code-infra": "0.1.1-canary.50",
     "@mui/internal-docs-infra": "catalog:docs",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-netlify-cache": "0.1.1-canary.3",
