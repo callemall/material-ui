@@ -8,9 +8,21 @@ Material UI ships agent skills for common integration topics in the `@mui/mater
 
 In a project with `@mui/material` installed, run:
 
-```bash
+<codeblock storageKey="package-manager">
+
+```bash npm
 npx skills sync
 ```
+
+```bash pnpm
+pnpm dlx skills sync
+```
+
+```bash yarn
+yarn dlx skills sync
+```
+
+</codeblock>
 
 This links the skills that ship with your installed version of `@mui/material` into your coding agent's skills folder, so they always match the version you use.
 The skills are linked from `node_modules`, so upgrading `@mui/material` updates them.

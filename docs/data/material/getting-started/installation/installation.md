@@ -216,6 +216,29 @@ For instance, via Google Web Fonts:
 />
 ```
 
+## Agent skills
+
+`@mui/material` ships agent skills for coding agents.
+Link them into your project's agent folders with:
+
+<codeblock storageKey="package-manager">
+
+```bash npm
+npx skills sync
+```
+
+```bash pnpm
+pnpm dlx skills sync
+```
+
+```bash yarn
+yarn dlx skills sync
+```
+
+</codeblock>
+
+See [Coding agents](/material-ui/getting-started/coding-agents/) for keeping them up to date and using them.
+
 ## CDN
 
 You can start using Material UI right away with minimal front-end infrastructure by installing it via CDN, which is a great option for rapid prototyping.
