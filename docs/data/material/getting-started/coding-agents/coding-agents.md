@@ -24,8 +24,7 @@ yarn dlx skills sync
 
 </codeblock>
 
-This links the skills that ship with your installed version of `@mui/material` into your coding agent's skills folder, so they always match the version you use.
-The skills are linked from `node_modules`, so upgrading `@mui/material` updates them.
+This links the skills that ship with `@mui/material` from `node_modules` into your coding agent's skills folder, so they match your installed version, also after upgrades.
 To run sync after dependency installation, add a `prepare` script:
 
 ```json
