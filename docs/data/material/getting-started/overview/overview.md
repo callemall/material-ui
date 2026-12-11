@@ -6,6 +6,22 @@ title: Overview
 
 <p class="description">Material UI is an open-source React component library that implements Google's Material Design. It's comprehensive and can be used in production out of the box.</p>
 
+## Get started with a coding agent
+
+Paste this prompt into your coding agent to set up Material UI in your project:
+
+<!-- #npm-tag-reference -->
+
+```txt
+Set up Material UI in this project.
+
+1. Install @mui/material@next, @emotion/react and @emotion/styled with the project's package manager. If a release-age policy blocks the install, stop and ask me instead of changing it.
+2. Add a note to AGENTS.md, creating it if needed: before writing Material UI code, read node_modules/@mui/material/docs/index.md and follow its links. These docs match the installed version.
+3. Set up the Material UI agent skills: install `skills` as a dev dependency, add "prepare": "skills sync -y" to the scripts in package.json, and run `skills sync -y` through the package manager.
+```
+
+To set it up yourself, see [Installation](/material-ui/getting-started/installation/).
+
 ## Introduction
 
 Material UI is an open-source React component library that implements Google's [Material Design](https://m2.material.io/).
