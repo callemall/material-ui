@@ -561,9 +561,11 @@ const useUtilityClasses = (ownerState) => {
 const Forward = ({ children }) => children;
 
 /**
- * `aria-labelledby` takes precedence over `aria-label` in the accessible name computation.
- * When a thumb has both, it also references itself so that its name combines the two,
- * for example "Price Minimum".
+ * Combines the slider's `aria-labelledby` with the thumb's name from `getAriaLabel`.
+ * `aria-labelledby` takes precedence over `aria-label` in the accessible name computation,
+ * so the thumb also references its own id, for example "Price Minimum".
+ * Returns `inputProps` unchanged when one of the labels is missing, when the thumb already
+ * references itself, or when there is no id it can use.
  */
 function combineInputLabels(inputProps, defaultId, multiThumb) {
   const labelledby = inputProps['aria-labelledby'];
