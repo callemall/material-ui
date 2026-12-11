@@ -2,7 +2,8 @@ import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
 // WebKit has no tl-TL number data. fil-PH formats numbers the same way.
-const formatNumber = buildFormatNumber('fil-PH');
+// tl-TL is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['fil-PH', 'tl-TL']);
 
 // Tagalog-Tagalog
 export const tlTL: Localization = {

@@ -2,7 +2,8 @@ import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
 // Chromium has no kk-KZ number data. ru-RU formats numbers the same way.
-const formatNumber = buildFormatNumber('ru-RU');
+// kk-KZ is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['ru-RU', 'kk-KZ']);
 
 export const kkKZ: Localization = {
   components: {
