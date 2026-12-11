@@ -602,7 +602,7 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
   }
 
   // The error code map covers every package, but only Material UI bundles its docs.
-  const errorCodesPath = path.join(process.cwd(), 'docs/public/static/error-codes.json');
+  const errorCodesPath = path.join(process.cwd(), 'docs/data/errors/error-codes.json');
   const errorCodes = JSON.parse(fs.readFileSync(errorCodesPath, 'utf-8'));
   const errorsOutputPath = 'material-ui/errors.md';
   fs.mkdirSync(path.join(outputDir, 'material-ui'), { recursive: true });
