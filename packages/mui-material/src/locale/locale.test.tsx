@@ -39,4 +39,20 @@ describe('locale', () => {
       });
     });
   });
+
+  it('formats the kuCKB TablePagination numbers with Arabic-Indic digits', () => {
+    render(
+      <ThemeProvider theme={createTheme({}, locales.kuCKB)}>
+        <TablePagination
+          component="div"
+          count={1000}
+          page={0}
+          rowsPerPage={10}
+          onPageChange={() => {}}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('١–١٠ لە ١٬٠٠٠')).not.to.equal(null);
+  });
 });

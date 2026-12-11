@@ -22,6 +22,11 @@ Update tests and CSS selectors that match the previous role value:
 +[role="none"] {
 ```
 
+### Central Kurdish locale number format
+
+The `kuCKB` locale now shows Arabic-Indic digits in `TablePagination`, for example `١٬٠٠٠`.
+Previously, `Intl.NumberFormat` rejected the `ku-CKB` tag, and the numbers showed without a format, for example `1000`.
+
 ### Khmer locale renamed
 
 The Khmer locale is now exported as `kmKH` instead of `khKH`, to match the ISO 639-1 code for Khmer (`km`).
