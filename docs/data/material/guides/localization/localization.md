@@ -110,5 +110,5 @@ However, Material UI aims to support the [100 most common](https://en.wikipedia
 
 ## RTL Support
 
-Right-to-left languages such as Arabic, Persian, Hebrew, Kurdish, and others are supported.
+Right-to-left languages such as Arabic, Persian, Hebrew, Kurdish (Central), and others are supported.
 Follow [this guide](/material-ui/customization/right-to-left/) to use them.
