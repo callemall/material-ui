@@ -1,10 +1,10 @@
 {
   "standard": "WCAG 2.2 Level A and AA",
-  "componentCount": 21,
+  "componentCount": 22,
   "totals": {
-    "rated": 32,
-    "supports": 18,
-    "partiallySupports": 13,
+    "rated": 33,
+    "supports": 17,
+    "partiallySupports": 15,
     "doesNotSupport": 1,
     "flagged": 16
   },
@@ -147,6 +147,14 @@
       "affected": []
     },
     {
+      "number": "2.2.1",
+      "name": "Timing Adjustable",
+      "level": "A",
+      "conformance": "Partially Supports",
+      "flagged": false,
+      "affected": ["Snackbar"]
+    },
+    {
       "number": "2.2.2",
       "name": "Pause, Stop, Hide",
       "level": "A",
@@ -168,7 +176,7 @@
       "level": "A",
       "conformance": "Partially Supports",
       "flagged": true,
-      "affected": ["Button", "Chip", "IconButton"]
+      "affected": ["Button", "Chip", "IconButton", "Snackbar"]
     },
     {
       "number": "2.4.4",
@@ -198,9 +206,9 @@
       "number": "2.4.11",
       "name": "Focus Not Obscured (Minimum)",
       "level": "AA",
-      "conformance": "Supports",
+      "conformance": "Partially Supports",
       "flagged": true,
-      "affected": []
+      "affected": ["Snackbar"]
     },
     {
       "number": "2.5.2",
@@ -3707,6 +3715,199 @@
         "doesNotSupport": 0,
         "verified": 4,
         "automated": 2
+      }
+    },
+    {
+      "component": "Snackbar",
+      "counts": {
+        "supports": 14,
+        "partiallySupports": 3,
+        "doesNotSupport": 0,
+        "notApplicable": 38,
+        "flagged": 2,
+        "rated": 17
+      },
+      "gaps": [
+        {
+          "number": "2.2.1",
+          "name": "Timing Adjustable",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "2.4.3",
+          "name": "Focus Order",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "2.4.11",
+          "name": "Focus Not Obscured (Minimum)",
+          "conformance": "Partially Supports"
+        }
+      ],
+      "criteria": [
+        {
+          "number": "1.3.1",
+          "name": "Info and Relationships",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.3.2",
+          "name": "Meaningful Sequence",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": true
+        },
+        {
+          "number": "1.3.3",
+          "name": "Sensory Characteristics",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": false
+        },
+        {
+          "number": "1.4.3",
+          "name": "Contrast (Minimum)",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.4.4",
+          "name": "Resize Text",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "1.4.5",
+          "name": "Images of Text",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": false
+        },
+        {
+          "number": "1.4.10",
+          "name": "Reflow",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "1.4.12",
+          "name": "Text Spacing",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "2.1.1",
+          "name": "Keyboard",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "2.1.2",
+          "name": "No Keyboard Trap",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Component",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "2.2.1",
+          "name": "Timing Adjustable",
+          "level": "A",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "2.4.3",
+          "name": "Focus Order",
+          "level": "A",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "2.4.11",
+          "name": "Focus Not Obscured (Minimum)",
+          "level": "AA",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Manual",
+          "flagged": false
+        },
+        {
+          "number": "2.5.2",
+          "name": "Pointer Cancellation",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Component",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "3.2.1",
+          "name": "On Focus",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Component",
+          "group": "Automated",
+          "flagged": false
+        },
+        {
+          "number": "4.1.2",
+          "name": "Name, Role, Value",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "4.1.3",
+          "name": "Status Messages",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": true
+        }
+      ],
+      "summary": {
+        "rated": 17,
+        "levelA": 10,
+        "levelAA": 7,
+        "supports": 14,
+        "partiallySupports": 3,
+        "doesNotSupport": 0,
+        "verified": 15,
+        "automated": 6
       }
     },
     {
