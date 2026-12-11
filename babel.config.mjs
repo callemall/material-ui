@@ -10,7 +10,7 @@ import getBaseConfig from '@mui/internal-code-infra/babel-config';
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
-const errorCodesPath = path.resolve(dirname, './docs/data/errors/error-codes.json');
+const errorCodesPath = path.resolve(dirname, './docs/public/static/error-codes.json');
 
 /**
  * @param {string} relativeToBabelConf
