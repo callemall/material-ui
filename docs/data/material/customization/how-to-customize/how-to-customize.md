@@ -15,7 +15,7 @@ Material UI provides several different ways to customize a component's styles. 
 1. [Global CSS override](#4-global-css-override)
 
 :::success
-Use the [Material UI styling agent skill](https://github.com/mui/material-ui/tree/master/packages/mui-material/skills/material-ui-styling) to give your AI coding assistant guidance on choosing between `sx`, `styled()`, theme overrides, and global CSS.
+Use the `material-ui-styling` [agent skill](/material-ui/getting-started/coding-agents/) to give your AI coding assistant guidance on choosing between `sx`, `styled()`, theme overrides, and global CSS.
 :::
 
 ## 1. One-off customization

@@ -12,7 +12,7 @@ There are two steps to integrate Tailwind CSS v4 with Material UI:
 The instructions below detail how to achieve this using common React frameworks.
 
 :::success
-Use the [Material UI + Tailwind CSS agent skill](https://github.com/mui/material-ui/tree/master/packages/mui-material/skills/material-ui-tailwind) to give your AI coding assistant full context on this integration, including CSS layer ordering, `enableCssLayer`, and Tailwind class overrides.
+Use the `material-ui-tailwind` [agent skill](/material-ui/getting-started/coding-agents/) to give your AI coding assistant full context on this integration, including CSS layer ordering, `enableCssLayer`, and Tailwind class overrides.
 :::
 
 ### Next.js App Router

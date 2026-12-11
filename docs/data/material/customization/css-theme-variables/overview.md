@@ -10,7 +10,7 @@ If this is your first time encountering CSS variables, you should check out [the
 :::
 
 :::success
-Use the [Material UI theming agent skill](https://github.com/mui/material-ui/tree/master/packages/mui-material/skills/material-ui-theming) to give your AI coding assistant full context on CSS theme variables, `theme.vars`, and SSR flicker prevention.
+Use the `material-ui-theming` [agent skill](/material-ui/getting-started/coding-agents/) to give your AI coding assistant full context on CSS theme variables, `theme.vars`, and SSR flicker prevention.
 :::
 
 ## Introduction
