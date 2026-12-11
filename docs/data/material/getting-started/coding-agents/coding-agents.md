@@ -34,8 +34,3 @@ To run sync after dependency installation, add a `prepare` script:
   }
 }
 ```
-
-## Usage
-
-Your coding agent loads a skill on its own when a task matches it, such as setting up Tailwind CSS with Material UI.
-To load one explicitly, ask for it by name, for example "use the material-ui-tailwind skill".
