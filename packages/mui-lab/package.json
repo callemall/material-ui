@@ -27,7 +27,7 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build --tsgo --flat",
+    "build": "code-infra build-new",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/lab\"",
     "typescript": "tsc -p tsconfig.json"
@@ -43,7 +43,7 @@
   "devDependencies": {
     "@mui/material": "workspace:^",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/sinon": "22.0.2",
     "react": "19.3.1",

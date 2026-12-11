@@ -15,6 +15,7 @@ export {
   resolveBreakpointValues as unstable_resolveBreakpointValues,
 } from './breakpoints';
 export { default as compose } from './compose';
+export type { ComposedStyleFunction } from './compose';
 export { default as display } from './display';
 export type * from './display';
 export { default as flexbox } from './flexbox';
@@ -42,13 +43,6 @@ export {
   unstable_defaultSxConfig,
 } from './styleFunctionSx';
 export type * from './styleFunctionSx';
-
-/**
- * The `css` function accepts arrays as values for mobile-first responsive styles.
- * Note that this extends to non-theme values also. For example `display=['none', 'block']`
- * will also work.
- */
-export type ResponsiveStyleValue<T> = T | Array<T | null> | { [key: string]: T | null };
 
 // TODO: Remove this function in v6
 // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -81,6 +75,7 @@ export type {
 export { default as shape } from './createTheme/shape';
 export type * from './createTheme/shape';
 export { default as useThemeProps, getThemeProps } from './useThemeProps';
+export type { ThemeWithProps, ThemedProps } from './useThemeProps';
 export { default as useTheme } from './useTheme';
 export { default as useThemeWithoutDefault } from './useThemeWithoutDefault';
 export type * from './useThemeWithoutDefault';

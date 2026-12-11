@@ -76,6 +76,7 @@ export function internal_useNonce(): string | undefined {
 
 export { ThemeContext, keyframes, css } from '@emotion/react';
 export { default as StyledEngineProvider } from './StyledEngineProvider';
+export type { StyledEngineProviderProps } from './StyledEngineProvider';
 export { default as GlobalStyles } from './GlobalStyles';
 export type { GlobalStylesProps } from './GlobalStyles';
 
