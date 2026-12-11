@@ -605,12 +605,9 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
   const errorCodesPath = path.join(process.cwd(), 'docs/data/errors/error-codes.json');
   const errorCodes = JSON.parse(fs.readFileSync(errorCodesPath, 'utf-8'));
   const errorsOutputPath = 'material-ui/errors.md';
-  fs.mkdirSync(path.join(outputDir, 'material-ui'), { recursive: true });
-  fs.writeFileSync(
-    path.join(outputDir, errorsOutputPath),
-    errorCodesToMarkdown(errorCodes),
-    'utf-8',
-  );
+  const errorsFilePath = path.join(outputDir, errorsOutputPath);
+  fs.mkdirSync(path.dirname(errorsFilePath), { recursive: true });
+  fs.writeFileSync(errorsFilePath, errorCodesToMarkdown(errorCodes), 'utf-8');
   processedCount += 1;
   generatedFiles.push({
     outputPath: errorsOutputPath,
