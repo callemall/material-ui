@@ -35,7 +35,7 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/serialize": "^1.3.3",
     "@emotion/sheet": "^1.4.0",
-    "csstype": "^3.2.3",
+    "csstype": "^3.2.4",
     "prop-types": "^15.8.1"
   },
   "devDependencies": {
@@ -43,7 +43,7 @@
     "@emotion/styled": "11.14.1",
     "@mui/styled-engine": "workspace:*",
     "@types/prop-types": "15.7.15",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "react": "19.3.1"
   },
   "peerDependencies": {

@@ -19,6 +19,6 @@ describe('updateIconSynonyms', () => {
   it('writes to the relocated synonyms file', () => {
     const [, relative] = source.match(/SYNONYMS_FILE = path\.join\(\s*__dirname,\s*'([^']+)'/);
 
-    expect(`docs/scripts/${relative}`.replace('scripts/../', '')).to.equal(`${SYNONYMS_PATH}.js`);
+    expect(`docs/scripts/${relative}`.replace('scripts/../', '')).to.equal(`${SYNONYMS_PATH}.ts`);
   });
 });
