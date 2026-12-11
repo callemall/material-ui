@@ -3,7 +3,7 @@
   "propDescriptions": {
     "aria-label": { "description": "The label of the slider." },
     "aria-labelledby": {
-      "description": "The id of the element containing a label for the slider."
+      "description": "The id of the element containing a label for the slider. When <code>getAriaLabel</code> is also provided, each thumb&#39;s accessible name combines both, for example &quot;Price Minimum&quot;."
     },
     "aria-valuetext": {
       "description": "A string value that provides a user-friendly name for the current value of the slider."
@@ -23,7 +23,7 @@
       "description": "If <code>true</code>, dragging the normal track of a two-thumb slider moves both thumbs together."
     },
     "getAriaLabel": {
-      "description": "Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider. This is important for screen reader users.",
+      "description": "Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider. This is important for screen reader users. When <code>aria-labelledby</code> is also provided, the name is appended to the slider&#39;s label.",
       "typeDescriptions": {
         "index": { "name": "index", "description": "The thumb label&#39;s index to format." }
       }
