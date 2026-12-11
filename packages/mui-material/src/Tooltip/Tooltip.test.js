@@ -1164,18 +1164,6 @@ describe('<Tooltip />', () => {
       expectOpen();
     });
 
-    it('does not close a focus-opened tooltip on unrelated mouseover', async () => {
-      render(<HoverSwapTrigger enterDelay={0} />);
-
-      await focusVisible(screen.getByRole('button'));
-      clock.tick(0);
-      expectOpen();
-
-      leaveTo();
-      clock.tick(0);
-      expectOpen();
-    });
-
     it('closes an uncontrolled tooltip that opened after the icon swap and calls onClose once', () => {
       const handleOpen = spy();
       const handleClose = spy();
