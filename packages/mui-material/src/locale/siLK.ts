@@ -2,7 +2,8 @@ import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
 // Chromium has no si-LK number data. en-US formats numbers the same way.
-const formatNumber = buildFormatNumber('en-US');
+// si-LK is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['en-US', 'si-LK']);
 
 export const siLK: Localization = {
   components: {

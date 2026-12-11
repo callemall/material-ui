@@ -2,7 +2,8 @@ import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
 // Chromium has no my-MY number data. en-US with Myanmar digits formats numbers the same way.
-const formatNumber = buildFormatNumber('en-US', { numberingSystem: 'mymr' });
+// my-MY is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['en-US', 'my-MY'], { numberingSystem: 'mymr' });
 
 // Myanmar - မြန်မာ
 export const myMY: Localization = {

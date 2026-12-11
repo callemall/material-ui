@@ -2,7 +2,8 @@ import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
 // Chromium has no ku-Latn number data. tr-TR formats numbers the same way.
-const formatNumber = buildFormatNumber('tr-TR');
+// ku-Latn is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['tr-TR', 'ku-Latn']);
 
 export const kuLatn: Localization = {
   components: {
