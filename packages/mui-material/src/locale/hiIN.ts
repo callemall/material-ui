@@ -27,7 +27,7 @@ export const hiIN: Localization = {
         },
         labelRowsPerPage: 'पंक्तियाँ प्रति पृष्ठ:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${formatNumber(from)}-${to === -1 ? formatNumber(count) : formatNumber(to)} कुल ${formatNumber(count)} में`,
+          `${formatNumber(from)}-${formatNumber(to)} कुल ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} से अधिक`} में`,
       },
     },
     MuiRating: {

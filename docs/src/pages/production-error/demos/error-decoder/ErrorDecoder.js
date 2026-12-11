@@ -1,10 +1,10 @@
 import * as React from 'react';
 import { useRouter } from 'next/router';
-import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
 import { renderMarkdown } from '@mui/internal-markdown';
 import { MarkdownElement } from '@mui/internal-core-docs/MarkdownDocs';
+import errorCodes from 'docs/data/errors/error-codes.json';
 
 const ErrorMessageSection = styled('div')({
   // reset display: block from Demo
@@ -27,46 +27,8 @@ export default function ErrorDecoder() {
     [queryArgs],
   );
 
-  const [data, dispatch] = React.useReducer(
-    (previousState, action) => {
-      switch (action.type) {
-        case 'rejected':
-          return { errorCodes: null, state: 'rejected' };
-        case 'resolved':
-          return {
-            errorCodes: action.payload,
-            state: 'resolved',
-          };
-        default:
-          throw new Error(`We made a mistake passing an unknown action.`);
-      }
-    },
-    { errorCodes: null, state: 'loading' },
-  );
-
-  React.useEffect(() => {
-    let cancelled = false;
-
-    fetch('/static/error-codes.json')
-      .then((response) => {
-        return response.json();
-      })
-      .then((json) => {
-        if (cancelled === false) {
-          dispatch({ type: 'resolved', payload: json });
-        }
-      })
-      .catch(() => {
-        dispatch({ type: 'rejected' });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const errorMessage = React.useMemo(() => {
-    const rawMessage = data.errorCodes?.[code];
+    const rawMessage = errorCodes[code];
     if (rawMessage === undefined) {
       return undefined;
     }
@@ -87,27 +49,7 @@ export default function ErrorDecoder() {
     });
 
     return renderMarkdown(readableMessage);
-  }, [args, code, data.errorCodes]);
-
-  if (data.state === 'loading') {
-    return <Typography>Loading error codes</Typography>;
-  }
-
-  if (data.state === 'rejected') {
-    return (
-      <Typography color="error">
-        Seems like we&apos;re having some issues loading the original message. Try
-        reloading the page. If the error persists please report this issue on our{' '}
-        <Link
-          href="https://github.com/mui/material-ui/issues/new?template=1.bug.md"
-          target="_blank"
-        >
-          issue tracker
-        </Link>
-        .
-      </Typography>
-    );
-  }
+  }, [args, code]);
 
   if (errorMessage === undefined) {
     return (

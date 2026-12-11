@@ -130,6 +130,62 @@ describe('parseSlotsAndClasses', () => {
       });
     });
   });
+
+  it('marks classes that the theme styleOverrides do not accept', () => {
+    fs.writeFileSync(
+      path.join(directory, 'index.tsx'),
+      `import * as React from 'react';
+      interface ItemClasses { root: string; highlighted: string; disabled: string; }
+      interface ParentClasses { root: string; paper: string; }
+      export interface ComponentNameToClassKey {
+        MuiItem: Exclude<keyof ItemClasses, 'highlighted'>;
+        MuiParent: keyof ParentClasses;
+      }
+      export interface Components {
+        MuiItem?: { styleOverrides?: object };
+        MuiParent?: { styleOverrides?: object };
+        MuiTrigger?: { defaultProps?: object };
+        MuiChild?: { defaultProps?: object };
+      }
+      interface ItemProps { classes?: Partial<ItemClasses>; }
+      interface TriggerProps { classes?: Partial<{ root: string; disabled: string }>; }
+      interface ChildProps { classes?: Partial<ParentClasses>; }
+      interface PlainProps { classes?: Partial<{ root: string }>; }
+      export const Item = React.forwardRef<HTMLDivElement, ItemProps>(() => null);
+      export const Trigger = React.forwardRef<HTMLDivElement, TriggerProps>(() => null);
+      export const Child = React.forwardRef<HTMLDivElement, ChildProps>(() => null);
+      export const Plain = React.forwardRef<HTMLDivElement, PlainProps>(() => null);`,
+    );
+    const typescriptProject = createTypeScriptProject({
+      name: 'fixture',
+      rootPath: directory,
+      entryPointPath: 'index.tsx',
+    });
+    const settings: ProjectSettings = {
+      ...projectSettings,
+      // `Child` documents the inherited `MuiParent` classes.
+      generateClassName: (name, slot) =>
+        projectSettings.generateClassName(name === 'MuiChild' ? 'MuiParent' : name, slot),
+    };
+    const parse = (componentName: string) =>
+      Object.fromEntries(
+        parseSlotsAndClasses({
+          typescriptProject,
+          projectSettings: settings,
+          componentName,
+          muiName: `Mui${componentName}`,
+        }).classes.map((definition) => [definition.key, definition.isStyleOverridesKey]),
+      );
+
+    expect(parse('Item')).to.deep.equal({
+      root: undefined,
+      highlighted: false,
+      disabled: undefined,
+    });
+    expect(parse('Trigger')).to.deep.equal({ root: false, disabled: undefined });
+    expect(parse('Child')).to.deep.equal({ root: undefined, paper: undefined });
+    expect(parse('Plain')).to.deep.equal({ root: undefined });
+  });
 });
 
 const location = 'the `ThingSlots` interface';
