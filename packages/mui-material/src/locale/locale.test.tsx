@@ -69,16 +69,20 @@ describe('locale', () => {
     expect(screen.getByText('<1>–<10> von <2000>')).not.to.equal(null);
   });
 
-  it('reads formatNumber from the labelDisplayedRows arguments', () => {
+  it('sets formatNumber and reads it from the labelDisplayedRows arguments', () => {
     const formatNumber = (value: number) => `<${value}>`;
 
     Object.entries(locales).forEach(([name, locale]) => {
       const defaultProps = locale.components?.MuiTablePagination?.defaultProps;
-      if (!defaultProps?.labelDisplayedRows) {
+      if (!defaultProps) {
         return;
       }
 
       expect(defaultProps.formatNumber, name).to.be.a('function');
+      if (!defaultProps.labelDisplayedRows) {
+        return;
+      }
+
       expect(
         defaultProps.labelDisplayedRows({ from: 1, to: 10, count: 100, page: 0, formatNumber }),
         name,

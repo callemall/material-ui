@@ -118,7 +118,7 @@ import { faIR } from '@mui/material/locale';
 
 const numberFormat = new Intl.NumberFormat('fa-IR', { numberingSystem: 'latn' });
 
-const theme = createTheme(themeOptions, faIR, {
+const theme = createTheme({}, faIR, {
   components: {
     MuiTablePagination: {
       defaultProps: { formatNumber: numberFormat.format },

@@ -1,4 +1,5 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
 
 export const hyAM: Localization = {
   components: {
@@ -23,6 +24,7 @@ export const hyAM: Localization = {
         //   return 'Go to previous page';
         // },
         labelRowsPerPage: 'Տողեր մեկ էջում`',
+        formatNumber: buildFormatNumber('hy-AM'),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} / ${count !== -1 ? count : `more than ${to}`}`,
       },

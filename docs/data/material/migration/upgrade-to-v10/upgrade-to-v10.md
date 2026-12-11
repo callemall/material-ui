@@ -260,7 +260,19 @@ To keep the previous text of an option, give it a `label`:
 <TablePagination rowsPerPageOptions={[10, 100, { value: 1000, label: '1000' }]} />
 ```
 
-The `uzUZ` locale now formats the numbers in `TablePagination` with the `uz-UZ` locale, the same as the other locales.
+The `azAZ`, `bgBG`, `huHU`, `hyAM` and `uzUZ` locales now format the numbers in `TablePagination` with their own locale, the same as the other locales.
 
 The locales now set `formatNumber` in their default props, and their `labelDisplayedRows` functions read it from the argument.
 If you call the `labelDisplayedRows` function of a locale directly, add `formatNumber` to the argument.
+If you pass the `labelDisplayedRows` function of a locale as a prop, also pass the `formatNumber` of the locale.
+Otherwise, the numbers use the `en-US` format:
+
+```jsx
+const { formatNumber, labelDisplayedRows } =
+  faIR.components.MuiTablePagination.defaultProps;
+
+<TablePagination
+  formatNumber={formatNumber}
+  labelDisplayedRows={labelDisplayedRows}
+/>;
+```
