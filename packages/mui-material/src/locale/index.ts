@@ -15,6 +15,7 @@ export * from './elGR';
 export * from './enUS';
 export * from './esES';
 export * from './etEE';
+export * from './euES';
 export * from './faIR';
 export * from './fiFI';
 export * from './frFR';

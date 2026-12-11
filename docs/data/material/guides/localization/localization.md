@@ -45,6 +45,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Armenian                | hy-AM               | `hyAM`      |
 | Azerbaijani             | az-AZ               | `azAZ`      |
 | Bangla                  | bn-BD               | `bnBD`      |
+| Basque                  | eu-ES               | `euES`      |
 | Bulgarian               | bg-BG               | `bgBG`      |
 | Catalan                 | ca-ES               | `caES`      |
 | Chinese (Hong Kong)     | zh-HK               | `zhHK`      |
