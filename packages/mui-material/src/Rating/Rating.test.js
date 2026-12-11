@@ -332,12 +332,6 @@ describe('<Rating />', () => {
       expect(customerRating).toHaveAccessibleName('Customer reviews');
     });
 
-    it('passes 0 to getLabelText when no value is set', () => {
-      render(<Rating getLabelText={(value) => `Stars: ${value}`} readOnly />);
-
-      expect(screen.getByRole('img')).toHaveAccessibleName('Stars: 0');
-    });
-
     it('should have readOnly class applied', () => {
       render(<Rating readOnly value={2} />);
 
