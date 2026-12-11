@@ -67,7 +67,9 @@ The accessibility of this component relies on:
 
 ### ARIA
 
-The read only rating has a role of "img", and an aria-label that describes the displayed rating.
+A read-only rating has the `img` role.
+When the rating is empty, `emptyLabelText` supplies its accessible name (the default is "Empty").
+For a numeric rating, including zero, `getLabelText` supplies the name.
 
 ### Keyboard
 
