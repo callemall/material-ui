@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('mk-MK');
+// Chromium has no mk-MK number data. sr-RS formats numbers the same way.
+const formatNumber = buildFormatNumber('sr-RS');
 
 // Macedonian - Македонски
 export const mkMK: Localization = {

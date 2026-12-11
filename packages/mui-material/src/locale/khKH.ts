@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('kh-KH');
+// No runtime has kh-KH number data. en-US formats numbers the same way as km-KH.
+const formatNumber = buildFormatNumber('en-US');
 
 export const khKH: Localization = {
   components: {

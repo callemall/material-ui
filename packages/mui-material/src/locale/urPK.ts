@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ur-PK');
+// WebKit uses Indian digit grouping for ur-PK. en-US formats positive numbers like Node does.
+const formatNumber = buildFormatNumber('en-US');
 
 export const urPK: Localization = {
   components: {

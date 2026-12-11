@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('nn-NO');
+// Chromium has no nn-NO number data. nb-NO formats numbers the same way.
+const formatNumber = buildFormatNumber('nb-NO');
 
 export const nnNO: Localization = {
   components: {
