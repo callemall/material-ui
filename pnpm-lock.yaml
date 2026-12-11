@@ -1723,8 +1723,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@mui/internal-benchmark':
-        specifier: 0.1.1-canary.27
-        version: 0.1.1-canary.27(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)
+        specifier: 0.1.1-canary.29
+        version: 0.1.1-canary.29(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -3725,8 +3725,8 @@ packages:
     peerDependencies:
       '@babel/core': ^8.0.0
 
-  '@mui/internal-benchmark@0.1.1-canary.27':
-    resolution: {integrity: sha512-x1pnyhYaMXlf/pBmAKf7fKVj13cOMn61+2AMxR54yNeOLRFPVXrpG729qEZOWvldclQ8J47BGv1oY6qdPSMiZw==}
+  '@mui/internal-benchmark@0.1.1-canary.29':
+    resolution: {integrity: sha512-sU50F6Crr3RMfUdc2jgwW+dU9xb7VCxqp/lNG10Y2rIu1cx8yvO+lHl9GW7kBlSmjdtVq8gVUniKWBcrqrJdBg==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.50.0'
@@ -13951,7 +13951,7 @@ snapshots:
       '@babel/core': 8.1.5
       resolve: 1.22.14
 
-  '@mui/internal-benchmark@0.1.1-canary.27(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)':
+  '@mui/internal-benchmark@0.1.1-canary.29(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)':
     dependencies:
       '@babel/runtime': 8.1.5
       '@playwright/test': 1.65.2
