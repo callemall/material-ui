@@ -15,6 +15,7 @@ import {
 } from '@mui/internal-test-utils';
 import { camelCase } from 'es-toolkit/string';
 import Tooltip, { tooltipClasses as classes } from '@mui/material/Tooltip';
+import IconButton from '@mui/material/IconButton';
 import {
   ThemeProvider,
   createTheme,
@@ -965,6 +966,389 @@ describe('<Tooltip />', () => {
       fireEvent.mouseOver(screen.getByRole('tooltip'));
 
       expect(handleMouseOver.callCount).to.equal(0);
+    });
+  });
+
+  describe('leaving right after `onOpen`', () => {
+    it('calls `onClose` when the pointer leaves before `open` was updated by a render', () => {
+      const handleClose = spy();
+
+      function Controlled() {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <Tooltip
+            title="Hello"
+            open={open}
+            enterDelay={100}
+            onOpen={() => setOpen(true)}
+            onClose={(event) => {
+              handleClose(event);
+              setOpen(false);
+            }}
+          >
+            <button type="button">Trigger</button>
+          </Tooltip>
+        );
+      }
+
+      render(<Controlled />);
+      const trigger = screen.getByRole('button');
+
+      fireEvent.mouseOver(trigger);
+      // The open timer fires and the pointer leaves before React re-rendered with `open`.
+      // `act` batches the renders until the end, which reproduces that window.
+      // eslint-disable-next-line testing-library/no-unnecessary-act
+      act(() => {
+        clock.tick(100);
+        fireEvent.mouseLeave(trigger);
+        clock.tick(0);
+      });
+
+      expect(handleClose.callCount).to.equal(1);
+      const tooltip = screen.queryByRole('tooltip');
+      if (tooltip) {
+        expect(tooltip).to.have.class(classes.popperClose);
+      }
+    });
+
+    it('does not call `onClose` for an open that the parent declined', () => {
+      const handleClose = spy();
+      render(
+        <Tooltip title="Hello" open={false} onOpen={() => {}} onClose={handleClose}>
+          <button type="button">Trigger</button>
+        </Tooltip>,
+      );
+      const trigger = screen.getByRole('button');
+
+      fireEvent.mouseOver(trigger);
+      clock.tick(100);
+      fireEvent.mouseLeave(trigger);
+      clock.tick(0);
+
+      expect(handleClose.callCount).to.equal(0);
+    });
+  });
+
+  // https://github.com/mui/material-ui/issues/47073
+  // When the element under the pointer is removed (e.g. an icon swapped on hover or open),
+  // browsers don't dispatch `mouseout` for it, so React never fires `onMouseLeave`.
+  // These tests dispatch the event sequences recorded with real pointer input:
+  // Chromium sends `mouseover` on the new target with the trigger as `relatedTarget`,
+  // WebKit sends it with `relatedTarget: null`.
+  describe('hovered trigger content is replaced', () => {
+    function FilledIcon() {
+      return <svg data-testid="filled-icon" />;
+    }
+    function OutlinedIcon() {
+      return <svg data-testid="outlined-icon" />;
+    }
+
+    function HoverSwapTrigger({ disabled, ...props }) {
+      const [hovered, setHovered] = React.useState(false);
+      return (
+        <React.Fragment>
+          <Tooltip title="Hello World" slotProps={{ transition: { timeout: 0 } }} {...props}>
+            <IconButton
+              disableRipple
+              disabled={disabled}
+              onMouseOver={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+            >
+              {hovered ? <FilledIcon /> : <OutlinedIcon />}
+            </IconButton>
+          </Tooltip>
+          <div data-testid="outside" />
+        </React.Fragment>
+      );
+    }
+
+    // The icon the pointer is over is removed on hover, so no mouseout is dispatched for it.
+    function hoverIcon(icon = screen.getByTestId('outlined-icon')) {
+      fireEvent.mouseOver(icon);
+    }
+
+    // The pointer is now over `element`, without a mouseout for the removed icon.
+    function leaveTo(element = screen.getByTestId('outside'), relatedTarget = null) {
+      fireEvent.mouseOver(element, { relatedTarget });
+    }
+
+    // A closed tooltip may stay in the DOM until its exit transition ends.
+    function expectClosed() {
+      const tooltip = screen.queryByRole('tooltip');
+      if (tooltip) {
+        expect(tooltip).to.have.class(classes.popperClose);
+      }
+    }
+
+    function expectOpen() {
+      expect(screen.getByRole('tooltip')).not.to.have.class(classes.popperClose);
+    }
+
+    it.each([
+      ['Chromium', true],
+      ['WebKit', false],
+    ])(
+      'cancels a pending open when the pointer leaves without a mouseout (%s)',
+      (browser, relatedTargetIsTrigger) => {
+        const handleOpen = spy();
+        render(<HoverSwapTrigger enterDelay={100} onOpen={handleOpen} />);
+        const outlinedIcon = screen.getByTestId('outlined-icon');
+
+        hoverIcon(outlinedIcon);
+        // The hovered icon was replaced and is no longer in the document.
+        expect(outlinedIcon.isConnected).to.equal(false);
+
+        clock.tick(50);
+        leaveTo(
+          screen.getByTestId('outside'),
+          relatedTargetIsTrigger ? screen.getByRole('button') : null,
+        );
+        clock.tick(500);
+
+        expect(handleOpen.callCount).to.equal(0);
+        expectClosed();
+      },
+    );
+
+    it('calls onClose for a controlled tooltip whose icon depends on `open`', () => {
+      const handleClose = spy();
+
+      function ControlledSwap() {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <React.Fragment>
+            <Tooltip
+              title="Hello World"
+              enterDelay={0}
+              open={open}
+              onOpen={() => setOpen(true)}
+              onClose={() => {
+                handleClose();
+                setOpen(false);
+              }}
+              slotProps={{ transition: { timeout: 0 } }}
+            >
+              <IconButton disableRipple>{open ? <FilledIcon /> : <OutlinedIcon />}</IconButton>
+            </Tooltip>
+            <div data-testid="outside" />
+          </React.Fragment>
+        );
+      }
+
+      render(<ControlledSwap />);
+      const button = screen.getByRole('button');
+
+      hoverIcon();
+      expectOpen();
+      expect(screen.queryByTestId('outlined-icon')).to.equal(null);
+
+      leaveTo(screen.getByTestId('outside'), button);
+      clock.tick(0); // leaveDelay
+      clock.tick(0); // exit transition
+
+      expect(handleClose.callCount).to.equal(1);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+    });
+
+    it('stays open while the pointer moves within the trigger and onto the interactive popper', () => {
+      render(<HoverSwapTrigger enterDelay={0} />);
+
+      hoverIcon();
+      fireEvent.mouseOver(screen.getByTestId('filled-icon'));
+      fireEvent.mouseOver(screen.getByRole('button'));
+      clock.tick(0);
+      expectOpen();
+
+      fireEvent.mouseOver(screen.getByRole('tooltip'));
+      clock.tick(0);
+      expectOpen();
+    });
+
+    it('does not close a focus-opened tooltip on unrelated mouseover', async () => {
+      render(<HoverSwapTrigger enterDelay={0} />);
+
+      await focusVisible(screen.getByRole('button'));
+      clock.tick(0);
+      expectOpen();
+
+      leaveTo();
+      clock.tick(0);
+      expectOpen();
+    });
+
+    it('closes an uncontrolled tooltip that opened after the icon swap and calls onClose once', () => {
+      const handleOpen = spy();
+      const handleClose = spy();
+      render(<HoverSwapTrigger enterDelay={0} onOpen={handleOpen} onClose={handleClose} />);
+
+      hoverIcon();
+      expectOpen();
+      expect(handleOpen.callCount).to.equal(1);
+
+      leaveTo(screen.getByTestId('outside'), screen.getByRole('button'));
+      clock.tick(10);
+
+      expectClosed();
+      expect(handleClose.callCount).to.equal(1);
+      // Like the Escape key handler, it receives the native event.
+      expect(handleClose.firstCall.args[0].type).to.equal('mouseover');
+    });
+
+    it('only closes the tooltip whose hovered content was replaced', () => {
+      render(
+        <React.Fragment>
+          <HoverSwapTrigger title="First" enterDelay={0} />
+          <HoverSwapTrigger title="Second" enterDelay={0} />
+        </React.Fragment>,
+      );
+
+      hoverIcon(screen.getAllByTestId('outlined-icon')[0]);
+      expect(screen.getByRole('tooltip').textContent).to.equal('First');
+
+      // Moves directly to the second trigger; no mouseout is dispatched for the removed icon.
+      leaveTo(screen.getAllByRole('button')[1]);
+      clock.tick(10);
+
+      const tooltips = screen.getAllByRole('tooltip');
+      const first = tooltips.find((tooltip) => tooltip.textContent === 'First');
+      const second = tooltips.find((tooltip) => tooltip.textContent === 'Second');
+      expect(first).to.have.class(classes.popperClose);
+      expect(second).not.to.have.class(classes.popperClose);
+    });
+
+    it('stays open when a swapped child of a disabled trigger receives `mouseover`', () => {
+      const { setProps } = render(<HoverSwapTrigger enterDelay={0} />);
+      hoverIcon();
+      expectOpen();
+
+      setProps({ disabled: true });
+      fireEvent.mouseOver(screen.getByTestId('filled-icon'));
+      clock.tick(0);
+
+      expectOpen();
+    });
+
+    it('does not close on a touch followed by `mouseover` inside the trigger', () => {
+      const handleClose = spy();
+      render(<HoverSwapTrigger enterDelay={0} onClose={handleClose} />);
+      hoverIcon();
+
+      fireEvent.touchStart(screen.getByRole('button'));
+      fireEvent.mouseOver(screen.getByTestId('filled-icon'));
+      clock.tick(0);
+
+      expect(handleClose.callCount).to.equal(0);
+      expectOpen();
+    });
+
+    describe('document listener cleanup', () => {
+      let addSpy;
+      let removeSpy;
+
+      beforeEach(() => {
+        addSpy = spy(document, 'addEventListener');
+        removeSpy = spy(document, 'removeEventListener');
+      });
+
+      afterEach(() => {
+        addSpy.restore();
+        removeSpy.restore();
+      });
+
+      function countMouseOver(s) {
+        return s.getCalls().filter((call) => call.args[0] === 'mouseover').length;
+      }
+
+      function expectBalanced() {
+        expect(countMouseOver(addSpy)).to.be.greaterThan(0);
+        expect(countMouseOver(removeSpy)).to.equal(countMouseOver(addSpy));
+      }
+
+      it('does not listen without a title', () => {
+        render(<HoverSwapTrigger title="" />);
+
+        hoverIcon();
+        clock.tick(100);
+
+        expect(countMouseOver(addSpy)).to.equal(0);
+      });
+
+      it('adds a single listener across repeated hovers', () => {
+        render(<HoverSwapTrigger enterDelay={0} />);
+
+        hoverIcon();
+        fireEvent.mouseOver(screen.getByRole('button'));
+        fireEvent.mouseOver(screen.getByRole('tooltip'));
+
+        expect(countMouseOver(addSpy)).to.equal(1);
+      });
+
+      it('removes it on mouse leave', () => {
+        // The tooltip hasn't opened yet, so only the leave handler can remove it.
+        render(<HoverSwapTrigger enterDelay={100} />);
+
+        fireEvent.mouseOver(screen.getByRole('button'));
+        fireEvent.mouseLeave(screen.getByRole('button'));
+        clock.tick(0);
+
+        expectBalanced();
+      });
+
+      it('removes it when unmounted while the open is still pending', () => {
+        const { unmount } = render(<HoverSwapTrigger enterDelay={100} />);
+
+        fireEvent.mouseOver(screen.getByRole('button'));
+        unmount();
+
+        expectBalanced();
+      });
+
+      it('removes it when a controlled parent closes the tooltip', () => {
+        const { setProps } = render(
+          <Tooltip title="Hello World" open enterDelay={0}>
+            <button>trigger</button>
+          </Tooltip>,
+        );
+
+        fireEvent.mouseOver(screen.getByRole('button'));
+        setProps({ open: false });
+
+        expectBalanced();
+      });
+
+      it('removes it when the title is cleared', () => {
+        const { setProps } = render(<HoverSwapTrigger enterDelay={100} />);
+
+        hoverIcon();
+        expect(countMouseOver(addSpy)).to.equal(1);
+
+        setProps({ title: '' });
+
+        expectBalanced();
+      });
+
+      it('removes it when disableHoverListener is enabled while hovered', () => {
+        const { setProps } = render(
+          <Tooltip title="Hello World" enterDelay={100}>
+            <button>trigger</button>
+          </Tooltip>,
+        );
+
+        fireEvent.mouseOver(screen.getByRole('button'));
+        setProps({ disableHoverListener: true });
+
+        expectBalanced();
+      });
+
+      it('does not add a listener for a touch-opened tooltip', () => {
+        render(<HoverSwapTrigger enterDelay={0} />);
+
+        fireEvent.touchStart(screen.getByRole('button'));
+        clock.tick(700); // enterTouchDelay
+        expectOpen();
+
+        expect(countMouseOver(addSpy)).to.equal(0);
+      });
     });
   });
 

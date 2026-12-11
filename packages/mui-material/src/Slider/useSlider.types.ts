@@ -20,6 +20,11 @@ export interface UseSliderParameters {
    */
   disableSwap?: boolean | undefined;
   /**
+   * If `true`, dragging the track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack?: boolean | undefined;
+  /**
    * If `true` the Slider will be rendered right-to-left (with the lowest value on the right-hand side).
    * @default false
    */
@@ -54,7 +59,7 @@ export interface UseSliderParameters {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {number | number[]} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange?: ((event: Event, value: number | number[], activeThumb: number) => void) | undefined;
   /**
@@ -183,6 +188,14 @@ export interface UseSliderReturnValue {
    * The active index of the slider.
    */
   active: number;
+  /**
+   * If `true`, a track drag is moving the whole range, so every thumb is active.
+   */
+  draggingRange: boolean;
+  /**
+   * If `true`, pressing the track between the two thumbs can drag the whole range.
+   */
+  trackDraggable: boolean;
   /**
    * The orientation of the slider.
    */
