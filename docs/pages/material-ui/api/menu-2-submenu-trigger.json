@@ -77,13 +77,15 @@
       "key": "highlighted",
       "className": "MuiMenu2SubmenuTrigger-highlighted",
       "description": "State class applied to the root element if highlighted.",
-      "isGlobal": false
+      "isGlobal": false,
+      "isStyleOverridesKey": false
     },
     {
       "key": "inset",
       "className": "MuiMenu2SubmenuTrigger-inset",
       "description": "Styles applied to the root element if `inset={true}`.",
-      "isGlobal": false
+      "isGlobal": false,
+      "isStyleOverridesKey": false
     },
     {
       "key": "open",

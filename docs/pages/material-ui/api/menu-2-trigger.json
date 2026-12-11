@@ -30,7 +30,8 @@
       "key": "root",
       "className": "MuiMenu2Trigger-root",
       "description": "Styles applied to the root element.",
-      "isGlobal": false
+      "isGlobal": false,
+      "isStyleOverridesKey": false
     }
   ],
   "spread": true,

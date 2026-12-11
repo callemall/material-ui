@@ -95,7 +95,8 @@
       "key": "highlighted",
       "className": "MuiMenu2CheckboxItem-highlighted",
       "description": "State class applied to the root element if highlighted.",
-      "isGlobal": false
+      "isGlobal": false,
+      "isStyleOverridesKey": false
     },
     {
       "key": "indicatorIcon",
@@ -107,7 +108,8 @@
       "key": "inset",
       "className": "MuiMenu2CheckboxItem-inset",
       "description": "Styles applied to the root element if `inset={true}`.",
-      "isGlobal": false
+      "isGlobal": false,
+      "isStyleOverridesKey": false
     },
     {
       "key": "startAdornment",
