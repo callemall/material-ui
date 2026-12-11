@@ -2,7 +2,7 @@
 
 <p class="description">Install Material UI agent skills in your coding agent.</p>
 
-Material UI ships agent skills for common integration topics—`material-ui-nextjs`, `material-ui-styling`, `material-ui-tailwind`, and `material-ui-theming`—in the `@mui/material` package.
+Material UI ships agent skills for common integration topics in the `@mui/material` package.
 
 ## Installation
 
