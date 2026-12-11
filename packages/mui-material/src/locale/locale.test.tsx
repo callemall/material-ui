@@ -97,6 +97,22 @@ describe('locale', () => {
     });
   });
 
+  it('formats TablePagination numbers the same way in every runtime', () => {
+    // These locales use a stand-in locale, because Chromium has no number data for them.
+    const expected = {
+      azAZ: ['1.000', '12.345'],
+      hyAM: ['1000', '12 345'],
+      uzUZ: ['1 000', '12 345'],
+    };
+
+    Object.entries(expected).forEach(([name, output]) => {
+      const formatNumber =
+        locales[name as keyof typeof expected].components?.MuiTablePagination?.defaultProps
+          ?.formatNumber;
+      expect([formatNumber?.(1000), formatNumber?.(12345)], name).to.deep.equal(output);
+    });
+  });
+
   [
     { count: 100, label: '1-10 कुल 100 में' },
     { count: -1, label: '1-10 कुल 10 से अधिक में' },

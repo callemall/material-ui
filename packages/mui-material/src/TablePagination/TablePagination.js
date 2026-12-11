@@ -313,9 +313,9 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
                 key={rowsPerPageOption.label ? rowsPerPageOption.label : rowsPerPageOption}
                 value={rowsPerPageOption.value ? rowsPerPageOption.value : rowsPerPageOption}
               >
-                {rowsPerPageOption.label
-                  ? rowsPerPageOption.label
-                  : formatNumber(rowsPerPageOption)}
+                {typeof rowsPerPageOption === 'number'
+                  ? formatNumber(rowsPerPageOption)
+                  : rowsPerPageOption.label}
               </MenuItemSlot>
             ))}
           </SelectSlot>

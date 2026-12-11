@@ -24,7 +24,8 @@ export const hyAM: Localization = {
         //   return 'Go to previous page';
         // },
         labelRowsPerPage: 'Տողեր մեկ էջում`',
-        formatNumber: buildFormatNumber('hy-AM'),
+        // Chromium has no hy-AM number data. pl-PL formats numbers the same way.
+        formatNumber: buildFormatNumber('pl-PL'),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} / ${count !== -1 ? count : `more than ${to}`}`,
       },

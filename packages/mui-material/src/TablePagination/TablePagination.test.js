@@ -188,6 +188,31 @@ describe('<TablePagination />', () => {
       ]);
     });
 
+    it('does not format the label of an object option', () => {
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={0}
+                rowsPerPage={10}
+                rowsPerPageOptions={[10, { value: 25, label: '' }]}
+                onPageChange={noop}
+                formatNumber={formatNumber}
+                slotProps={{ select: { native: true } }}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        '<10>',
+        '',
+      ]);
+    });
+
     it('formats the numeric rows per page options with the en-US locale by default', () => {
       render(
         <table>

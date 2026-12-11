@@ -265,7 +265,7 @@ The `azAZ`, `bgBG`, `huHU`, `hyAM` and `uzUZ` locales now format the numbers in 
 The locales now set `formatNumber` in their default props, and their `labelDisplayedRows` functions read it from the argument.
 If you call the `labelDisplayedRows` function of a locale directly, add `formatNumber` to the argument.
 If you pass the `labelDisplayedRows` function of a locale as a prop, also pass the `formatNumber` of the locale.
-Otherwise, the numbers use the `en-US` format:
+Otherwise, the numbers use the `formatNumber` of the theme, or the `en-US` format if the theme has none:
 
 ```jsx
 const { formatNumber, labelDisplayedRows } =
