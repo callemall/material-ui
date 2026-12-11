@@ -1,4 +1,5 @@
 'use client';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import Paper from '../Paper';
@@ -13,7 +14,7 @@ const listPadding = 'var(--Menu2-listPadding, 8px)';
 /**
  * @ignore - internal component.
  */
-export const Menu2PortalBase = styled('div', { name: 'MuiMenu2Popup', slot: 'portal' })(
+export const Menu2PortalBase = styled(BaseMenu.Portal, { name: 'MuiMenu2Popup', slot: 'portal' })(
   memoTheme(({ theme }) => ({
     // Keep Base UI's interaction backdrop and the popup in one stacking context.
     // This layer has no full-screen box, so non-modal menus remain click-through.

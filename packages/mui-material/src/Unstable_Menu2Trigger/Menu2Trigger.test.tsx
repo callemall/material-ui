@@ -53,9 +53,8 @@ describe('<Menu2Trigger />', () => {
       setProps({ 'aria-label': 'Updated actions' });
     }).toErrorDev([
       'MUI: The `render` prop of `Menu2Trigger` cannot be a fragment',
-      // React 19 rejects the trigger props on the fragment at each render, and
-      // Base UI finds no <button> behind the fragment ref.
-      reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',
+      // Base UI finds no <button> behind the fragment ref, and React 19
+      // rejects the trigger props on each subsequent render.
       reactMajor >= 19 && 'Base UI: A component that acts as a button expected a native <button>',
       reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',
       reactMajor >= 19 && 'Invalid prop `onClick` supplied to `React.Fragment`',

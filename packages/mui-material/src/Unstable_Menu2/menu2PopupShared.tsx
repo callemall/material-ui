@@ -181,7 +181,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   // Keep the Base parts for their context and behavior. The portal styles the
   // portal's shared stacking layer; the positioner controls placement inside it.
   const RootSlot = slots?.root ?? defaultSlots.root;
-  const PortalSlot = slots?.portal ?? defaultSlots.portal;
+  const Portal = slots?.portal ? BaseMenu.Portal : defaultSlots.portal;
   const PositionerSlot = slots?.positioner ?? defaultSlots.positioner;
   const TransitionSlot = slots?.transition === undefined ? Grow : slots.transition;
   const transitionProps = resolveComponentProps(slotProps?.transition, ownerState);
@@ -266,21 +266,16 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   }, [finalFocus]);
   const rootStyle =
     style === undefined && rootSlotStyle === undefined ? undefined : { ...style, ...rootSlotStyle };
-  // `render` keeps the styled slot. A `slots.<slot>` replacement takes precedence.
-  // Base UI reads the portal `id` from the element, so the portal uses the element form
-  // and lifts the id of a render element. The portal state is empty, as in Base UI.
-  const portalRenderId = getMenu2RenderElement<{ id?: string | undefined }>(portalSlotRender)?.props
-    .id;
-  const portalRender = getMenu2RootRender(PortalSlot, ownerState, {
-    sx: portalSlotSx,
-    ...(portalSlotRender &&
-      !slots?.portal && {
-        ...(portalRenderId !== undefined && { id: portalRenderId }),
-        as: Menu2RenderRoot,
-        internalRender: portalSlotRender,
-        internalRenderState: {},
-      }),
-  });
+  // The default styled component renders BaseMenu.Portal itself, so its native
+  // host and the popup share the event path. A replacement slot supplies the host.
+  let portalRender = portalSlotRender;
+  if (slots?.portal) {
+    portalRender = getMenu2RootRender(slots.portal, ownerState, { sx: portalSlotSx });
+  } else if (typeof portalSlotRender === 'function') {
+    // Base UI reads the host id from its render element for aria-owns. A callback
+    // can put the element that receives that id inside another element.
+    portalRender = <Menu2RenderRoot internalRender={portalSlotRender} internalRenderState={{}} />;
+  }
   const positionerRender = getMenu2SlotRender(
     PositionerSlot,
     ownerState,
@@ -322,7 +317,8 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   const listSlotProps = getSlotProps(ListSlot, mergedListProps, listHostOmittedProps);
 
   return (
-    <BaseMenu.Portal
+    <Portal
+      {...(!slots?.portal && { ownerState, sx: portalSlotSx })}
       {...portalSlotOtherProps}
       container={container}
       keepMounted={keepMounted}
@@ -422,7 +418,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
           <ListSlot {...listSlotProps}>{children}</ListSlot>
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
-    </BaseMenu.Portal>
+    </Portal>
   );
 }) as <OwnerState extends object>(
   props: Menu2PopupSharedProps<OwnerState> & React.RefAttributes<HTMLDivElement>,

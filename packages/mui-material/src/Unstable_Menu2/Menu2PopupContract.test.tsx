@@ -521,6 +521,56 @@ describe('Menu2 popup contract', () => {
         });
       });
 
+      it.each(['slots.portal', 'slotProps.portal.render'])(
+        'retains the custom portal host and its children with %s',
+        async (customization) => {
+          const portalRef = React.createRef<HTMLDivElement>();
+          const onItemClick = vi.fn();
+          const CustomPortal = React.forwardRef<
+            HTMLElement,
+            React.HTMLAttributes<HTMLElement> & { ownerState?: object }
+          >(function CustomPortal({ ownerState, children, ...props }, ref) {
+            return (
+              <section {...props} ref={ref}>
+                <span>Portal decoration</span>
+                {children}
+              </section>
+            );
+          });
+          const { user } = render(
+            <TestMenu
+              slots={customization === 'slots.portal' ? { portal: CustomPortal } : undefined}
+              slotProps={{
+                portal: {
+                  ref: portalRef,
+                  render:
+                    customization === 'slotProps.portal.render'
+                      ? (props) => (
+                          <div>
+                            <CustomPortal {...props} />
+                          </div>
+                        )
+                      : undefined,
+                },
+              }}
+            >
+              <Menu2Item onClick={onItemClick}>Alpha</Menu2Item>
+            </TestMenu>,
+          );
+
+          const popup = await openMenu(user);
+          const portal = screen.getByText('Portal decoration').parentElement!;
+          expect(portal.tagName).to.equal('SECTION');
+          expect(portalRef.current).to.equal(portal);
+          expect(popup.closest(`.${popupClasses.portal}`)).to.equal(portal);
+          expect(portal.id).not.to.equal('');
+          expect(document.querySelector(`[aria-owns="${portal.id}"]`)).not.to.equal(null);
+
+          await user.click(within(popup).getByRole('menuitem', { name: 'Alpha' }));
+          expect(onItemClick).toHaveBeenCalledTimes(1);
+        },
+      );
+
       it('links the hidden owner element to the id of a portal render element', async () => {
         const { user } = render(
           <TestMenu slotProps={{ portal: { render: <section id="custom-portal" /> } }} />,
@@ -996,6 +1046,53 @@ describe('Menu2 popup contract', () => {
       });
     });
   });
+
+  it.each([
+    { menu: 'root menu', item: 'Rename', path: ['ancestor', 'root portal', 'item'] },
+    { menu: 'submenu', item: 'Email', path: ['ancestor', 'root portal', 'submenu portal', 'item'] },
+  ])(
+    'dispatches a $menu item click once in capture and bubble order',
+    async ({ menu, item, path }) => {
+      const calls: string[] = [];
+      function track(name: string) {
+        return {
+          onClickCapture: () => calls.push(`${name} capture`),
+          onClick: () => calls.push(`${name} bubble`),
+        };
+      }
+
+      const { user } = render(
+        <div {...track('ancestor')}>
+          <Menu2 defaultOpen modal={false}>
+            <Menu2Trigger render={<button type="button">Options</button>} />
+            <Menu2Popup slotProps={{ portal: track('root portal') }} transitionDuration={0}>
+              <Menu2Item {...track('item')}>Rename</Menu2Item>
+              <Menu2Submenu>
+                <Menu2SubmenuTrigger openOnHover={false}>Share</Menu2SubmenuTrigger>
+                <Menu2SubmenuPopup
+                  slotProps={{ portal: track('submenu portal') }}
+                  transitionDuration={0}
+                >
+                  <Menu2Item {...track('item')}>Email</Menu2Item>
+                </Menu2SubmenuPopup>
+              </Menu2Submenu>
+            </Menu2Popup>
+          </Menu2>
+        </div>,
+      );
+
+      if (menu === 'submenu') {
+        await user.click(await screen.findByRole('menuitem', { name: 'Share' }));
+        calls.length = 0;
+      }
+      await user.click(await screen.findByRole('menuitem', { name: item }));
+
+      expect(calls).to.deep.equal([
+        ...path.map((name) => `${name} capture`),
+        ...[...path].reverse().map((name) => `${name} bubble`),
+      ]);
+    },
+  );
 
   it.skipIf(isJsdom())('uses the portal slot z-index for the modal click blocker', async () => {
     const { user } = render(
