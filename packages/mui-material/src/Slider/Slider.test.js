@@ -302,7 +302,439 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
     });
   });
 
+  describe('prop: draggableTrack', () => {
+    // Renders a draggable range whose root measures 100px along its axis,
+    // so a pointer coordinate equals the slider value.
+    function renderDraggable(props = {}) {
+      const view = render(
+        <Slider
+          draggableTrack
+          {...('value' in props ? {} : { defaultValue: [20, 60] })}
+          {...props}
+        />,
+      );
+      const root = view.container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(
+        props.orientation === 'vertical' ? new DOMRect(0, 0, 10, 100) : new DOMRect(0, 0, 100, 10),
+      );
+      return { ...view, root, track: root.querySelector(`.${classes.track}`) };
+    }
+
+    describe('hit area', () => {
+      it.skipIf(isJsdom()).each(['horizontal', 'vertical'])(
+        'drags from the %s slider padding only between the thumbs',
+        async (orientation) => {
+          const onChange = spy();
+          const { container, user } = render(
+            <Slider
+              draggableTrack
+              orientation={orientation}
+              style={orientation === 'horizontal' ? { width: 200 } : { height: 200 }}
+              defaultValue={[20, 60]}
+              onChange={onChange}
+            />,
+          );
+          const root = container.firstChild;
+          const { left, top, bottom, width, height } = root.getBoundingClientRect();
+          const inPaddingAt = (value) =>
+            orientation === 'horizontal'
+              ? { clientX: left + (width * value) / 100, clientY: top + 2 }
+              : { clientX: left + 2, clientY: bottom - (height * value) / 100 };
+
+          const inside = inPaddingAt(40);
+          expect(document.elementFromPoint(inside.clientX, inside.clientY)).to.equal(root);
+          await user.pointer({ keys: '[MouseLeft>]', target: root, coords: inside });
+          expect(onChange.callCount).to.equal(0);
+          await user.pointer({ target: root, coords: inPaddingAt(50) });
+          expect(onChange.firstCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+          await user.pointer({ keys: '[/MouseLeft]', target: root });
+
+          const outside = inPaddingAt(90);
+          expect(document.elementFromPoint(outside.clientX, outside.clientY)).to.equal(root);
+          await user.pointer({ keys: '[MouseLeft>]', target: root, coords: outside });
+          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 90], 1]);
+          await user.pointer({ keys: '[/MouseLeft]', target: root });
+        },
+      );
+
+      it('drags the range from a press between the thumbs', async () => {
+        const onChange = spy();
+        const { track, user } = renderDraggable({ onChange });
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        expect(onChange.callCount).to.equal(0);
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+      });
+
+      it.each([
+        // Thumbs smaller than 24px get a 24px hit box: it spans 8–32 around the lower thumb.
+        [12, 32],
+        [20, 32],
+        // Larger thumbs use their own box, 5–35.
+        [30, 35],
+      ])(
+        'drags the range from the inner touch area of a %ipx thumb, past its hit box edge at %i',
+        async (size, edge) => {
+          const onChange = spy();
+          const { container, user } = renderDraggable({ onChange });
+          const thumb = container.querySelector(`.${classes.thumb}`);
+          // Centered on the lower value, 20.
+          stub(thumb, 'getBoundingClientRect').returns(
+            new DOMRect(20 - size / 2, 5 - size / 2, size, size),
+          );
+
+          await user.pointer({
+            keys: '[MouseLeft>]',
+            target: thumb,
+            coords: { clientX: edge, clientY: 5 },
+          });
+          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[edge, 60], 0]);
+          await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+
+          // The stubbed box stays at 20, so this press is just past its edge.
+          await user.pointer({
+            keys: '[MouseLeft>]',
+            target: thumb,
+            coords: { clientX: edge + 1, clientY: 5 },
+          });
+          await user.pointer({ target: thumb, coords: { clientX: edge + 11, clientY: 5 } });
+          expect(onChange.lastCall.args.slice(1)).to.deep.equal([[edge + 10, 70], -1]);
+          await user.pointer({ keys: '[/MouseLeft]', target: thumb });
+        },
+      );
+
+      // Only a normal track with two values can be dragged and shows the grab cursor.
+      it.each([
+        ['root', [20, 60], false, [25, 60], false],
+        ['track', [30, 30], 'normal', [25, 30], true],
+        ['track', [20, 60], 'inverted', [25, 60], false],
+        ['track', [20, 60, 80], 'normal', [25, 60, 80], false],
+        ['track', 20, 'normal', 25, false],
+      ])(
+        'keeps individual thumb handling for a %s press with value %j and track %s',
+        async (slot, defaultValue, track, expected, grabCursor) => {
+          const onChange = spy();
+          const {
+            container,
+            user,
+            track: trackElement,
+          } = renderDraggable({
+            defaultValue,
+            track,
+            onChange,
+          });
+          expect(getComputedStyle(trackElement).cursor === 'grab').to.equal(grabCursor);
+          const target = container.querySelector(`.${classes[slot]}`);
+          await user.pointer({ keys: '[MouseLeft>]', target, coords: { clientX: 25 } });
+          expect(onChange.firstCall.args.slice(1)).to.deep.equal([expected, 0]);
+          await user.pointer({ keys: '[/MouseLeft]', target });
+        },
+      );
+    });
+
+    describe('tap', () => {
+      it('applies a tap at the original press position on release', async () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { track, user } = renderDraggable({ onChange, onChangeCommitted });
+        const [lower, upper] = screen.getAllByRole('slider');
+        await user.tab();
+        await user.tab();
+        await user.pointer({
+          keys: '[MouseLeft>]',
+          target: track,
+          coords: { clientX: 35, clientY: 5 },
+        });
+        // Movement within the threshold along the axis, or any movement across it, keeps the tap.
+        await user.pointer({ target: track, coords: { clientX: 39, clientY: 25 } });
+        expect(document.activeElement).to.equal(upper);
+        expect([lower.valueAsNumber, upper.valueAsNumber]).to.deep.equal([20, 60]);
+        expect(onChange.callCount).to.equal(0);
+        expect(onChangeCommitted.callCount).to.equal(0);
+
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect([lower.valueAsNumber, upper.valueAsNumber]).to.deep.equal([35, 60]);
+        expect(document.activeElement).to.equal(lower);
+        expect(onChange.callCount).to.equal(1);
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
+        expect(onChange.calledBefore(onChangeCommitted)).to.equal(true);
+        expect(onChangeCommitted.callCount).to.equal(1);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
+      });
+
+      it('computes a tap against the value current on release', () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { track, setProps } = renderDraggable({
+          value: [20, 60],
+          onChange,
+          onChangeCommitted,
+        });
+        fireEvent.pointerDown(track, { pointerId: 1, button: 0, clientX: 35 });
+        // The parent changes the value during the press, so the upper thumb is now nearest.
+        setProps({ value: [10, 50] });
+        fireEvent.pointerUp(document, { pointerId: 1, clientX: 35 });
+        expect(onChange.callCount).to.equal(1);
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([[10, 35], 1]);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([10, 35]);
+      });
+
+      it('uses the full displacement when the release is the first event beyond the threshold', () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { track } = renderDraggable({ onChange, onChangeCommitted });
+        fireEvent.pointerDown(track, { pointerId: 1, clientX: 35, button: 0 });
+        fireEvent.pointerUp(document, { pointerId: 1, clientX: 40 });
+        expect(onChange.callCount).to.equal(1);
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([[25, 65], -1]);
+        expect(onChangeCommitted.callCount).to.equal(1);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([25, 65]);
+      });
+
+      it('distinguishes a blocked marks-only drag from a tap at the same mark', () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { track } = renderDraggable({
+          orientation: 'vertical',
+          step: null,
+          marks: [20, 35, 60].map((value) => ({ value })),
+          onChange,
+          onChangeCommitted,
+        });
+        const press = createTouches([{ identifier: 1, clientY: 65 }]);
+        fireEvent.touchStart(track, press);
+        fireEvent.touchMove(document, createTouches([{ identifier: 1, clientY: 60 }]));
+        fireEvent.touchEnd(document, press);
+        expect(onChange.callCount).to.equal(0);
+        expect(onChangeCommitted.callCount).to.equal(1);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([20, 60]);
+
+        fireEvent.touchStart(track, press);
+        fireEvent.touchEnd(document, press);
+        expect(onChange.callCount).to.equal(1);
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
+        expect(onChangeCommitted.callCount).to.equal(2);
+        expect(onChangeCommitted.secondCall.args[1]).to.deep.equal([35, 60]);
+      });
+    });
+
+    describe('dragging', () => {
+      it('moves both thumbs together, even with disableSwap', async () => {
+        const onChange = spy();
+        const { track, user } = renderDraggable({ disableSwap: true, name: 'interval', onChange });
+        const [lower, upper] = screen.getAllByRole('slider');
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect([lower.valueAsNumber, upper.valueAsNumber]).to.deep.equal([30, 70]);
+        expect(onChange.callCount).to.equal(1);
+        expect(onChange.firstCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+        expect(onChange.firstCall.args[0].target).to.deep.equal({
+          name: 'interval',
+          value: [30, 70],
+        });
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+      });
+
+      it('snaps the range to step and stops it at min and max', async () => {
+        const onChange = spy();
+        // The 100px slider maps 0–100px to 10–90, so each pixel is 0.8.
+        const { track, user } = renderDraggable({ step: 5, min: 10, max: 90, onChange });
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 25 } });
+        // 14px is 11.2, which rounds to two steps.
+        await user.pointer({ target: track, coords: { clientX: 39 } });
+        expect(onChange.lastCall.args[1]).to.deep.equal([30, 70]);
+        await user.pointer({ target: document.body, coords: { clientX: 200 } });
+        expect(onChange.lastCall.args[1]).to.deep.equal([50, 90]);
+        await user.pointer({ target: document.body, coords: { clientX: -100 } });
+        expect(onChange.lastCall.args[1]).to.deep.equal([10, 50]);
+        await user.pointer({ keys: '[/MouseLeft]', target: document.body });
+      });
+
+      it('commits the last range once on release', async () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { track, user } = renderDraggable({ onChange, onChangeCommitted });
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        await user.pointer({ target: track, coords: { clientX: 55 } });
+        expect(onChange.callCount).to.equal(2);
+        expect(onChangeCommitted.callCount).to.equal(0);
+
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect(onChange.callCount).to.equal(2);
+        expect(onChangeCommitted.callCount).to.equal(1);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([40, 80]);
+      });
+
+      it('keeps keyboard focus where it was during a track drag', async () => {
+        const { track, user } = renderDraggable();
+        const [lower] = screen.getAllByRole('slider');
+        await user.tab();
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(document.activeElement).to.equal(lower);
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect(document.activeElement).to.equal(lower);
+      });
+
+      it.each([null, 0])(
+        'moves a marks-only range on touch and commits it with step %s',
+        (step) => {
+          const onChangeCommitted = spy();
+          const { track } = renderDraggable({
+            orientation: 'vertical',
+            step,
+            marks: [20, 30, 60, 70].map((value) => ({ value })),
+            onChangeCommitted,
+          });
+          fireEvent.touchStart(track, createTouches([{ identifier: 1, clientY: 65 }]));
+          fireEvent.touchMove(document, createTouches([{ identifier: 1, clientY: 57 }]));
+          fireEvent.touchEnd(document, createTouches([{ identifier: 1, clientY: 65 }]));
+          expect(onChangeCommitted.callCount).to.equal(1);
+          expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([30, 70]);
+        },
+      );
+
+      it.skipIf(isJsdom())('drags a controlled range in RTL', async () => {
+        const onChange = spy();
+        const onChangeCommitted = spy();
+        const { container, user } = render(
+          <ThemeProvider theme={createTheme({ direction: 'rtl' })}>
+            <Slider
+              draggableTrack
+              style={{ width: 500 }}
+              value={[20, 60]}
+              onChange={onChange}
+              onChangeCommitted={onChangeCommitted}
+            />
+          </ThemeProvider>,
+        );
+        const { width } = container.firstChild.getBoundingClientRect();
+        const track = container.querySelector(`.${classes.track}`);
+        const bounds = track.getBoundingClientRect();
+        const coords = {
+          clientX: bounds.left + bounds.width / 2,
+          clientY: bounds.top + bounds.height / 2,
+        };
+        expect(document.elementFromPoint(coords.clientX, coords.clientY)).to.equal(track);
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords });
+        // In RTL, moving left increases the value.
+        await user.pointer({
+          target: track,
+          coords: { ...coords, clientX: coords.clientX - width / 10 },
+        });
+        await user.pointer({ target: track, coords });
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect(onChange.args.map((args) => args[1])).to.deep.equal([
+          [30, 70],
+          [20, 60],
+        ]);
+        expect(onChangeCommitted.firstCall.args[1]).to.deep.equal([20, 60]);
+      });
+    });
+
+    describe('state and styling', () => {
+      it('activates both thumbs and their value labels during a track drag', async () => {
+        const { root, track, user } = renderDraggable({ valueLabelDisplay: 'auto' });
+        const activeThumbs = () => root.querySelectorAll(`.${classes.thumb}.${classes.active}`);
+        const openLabels = () => root.querySelectorAll(`.${classes.valueLabelOpen}`);
+
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        // A press that may still be a tap doesn't activate the thumbs.
+        expect(activeThumbs()).to.have.length(0);
+        expect(openLabels()).to.have.length(0);
+
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(activeThumbs()).to.have.length(2);
+        expect(openLabels()).to.have.length(2);
+
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect(activeThumbs()).to.have.length(0);
+        expect(openLabels()).to.have.length(0);
+      });
+
+      it('activates both thumbs once past the tap threshold, before snapping moves the range', async () => {
+        const onChange = spy();
+        const { root, track, user } = renderDraggable({
+          step: null,
+          // No other pair of marks is 40 apart, so the range can't move.
+          marks: [20, 35, 60].map((value) => ({ value })),
+          onChange,
+        });
+        const activeThumbs = () => root.querySelectorAll(`.${classes.thumb}.${classes.active}`);
+
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(onChange.callCount).to.equal(0);
+        expect(activeThumbs()).to.have.length(2);
+        expect(root).toHaveComputedStyle({ cursor: 'grabbing' });
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+      });
+
+      it('shows a grab cursor on a draggable track and grabbing during a track drag', async () => {
+        const { root, track, user } = renderDraggable();
+        expect(track).toHaveComputedStyle({ cursor: 'grab' });
+
+        await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        await user.pointer({ target: track, coords: { clientX: 45 } });
+        expect(root).toHaveComputedStyle({ cursor: 'grabbing' });
+        expect(track).toHaveComputedStyle({ cursor: 'grabbing' });
+
+        await user.pointer({ keys: '[/MouseLeft]', target: track });
+        expect(root).toHaveComputedStyle({ cursor: 'pointer' });
+        expect(track).toHaveComputedStyle({ cursor: 'grab' });
+      });
+    });
+
+    describe('interrupted gestures', () => {
+      it('starts a normal press after a track drag that never received its release', () => {
+        const onChange = spy();
+        const { root, track } = renderDraggable({ onChange });
+        const rail = root.querySelector(`.${classes.rail}`);
+        fireEvent.pointerDown(track, { pointerId: 1, button: 0, clientX: 35 });
+        fireEvent.pointerMove(document, { pointerId: 1, buttons: 1, clientX: 45 });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 70], -1]);
+
+        // No pointerup arrives for the first pointer, e.g. because the browser canceled it.
+        fireEvent.pointerDown(rail, { pointerId: 2, button: 0, clientX: 90 });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 90], 1]);
+        fireEvent.pointerMove(document, { pointerId: 2, buttons: 1, clientX: 95 });
+        expect(onChange.lastCall.args.slice(1)).to.deep.equal([[30, 95], 1]);
+        fireEvent.pointerUp(document, { pointerId: 2, clientX: 95 });
+      });
+    });
+  });
+
   describe('range', () => {
+    it('moves the nearest thumb on track press and commits on release', async () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { container, user } = render(
+        <Slider
+          defaultValue={[20, 60]}
+          onChange={handleChange}
+          onChangeCommitted={handleChangeCommitted}
+        />,
+      );
+      const root = container.firstChild;
+      stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+      const track = root.querySelector(`.${classes.track}`);
+
+      await user.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChange.firstCall.args.slice(1)).to.deep.equal([[35, 60], 0]);
+      expect(screen.getAllByRole('slider').map((thumb) => thumb.valueAsNumber)).to.deep.equal([
+        35, 60,
+      ]);
+      expect(handleChangeCommitted.callCount).to.equal(0);
+
+      await user.pointer({ keys: '[/MouseLeft]', target: track });
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChangeCommitted.callCount).to.equal(1);
+      expect(handleChangeCommitted.firstCall.args[1]).to.deep.equal([35, 60]);
+    });
+
     it('should support keyboard', () => {
       render(<Slider defaultValue={[20, 30]} />);
       const [slider1, slider2] = screen.getAllByRole('slider');

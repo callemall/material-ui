@@ -16,6 +16,7 @@
     },
     "disabled": { "type": { "name": "bool" }, "default": "false" },
     "disableSwap": { "type": { "name": "bool" }, "default": "false" },
+    "draggableTrack": { "type": { "name": "bool" }, "default": "false" },
     "getAriaLabel": {
       "type": { "name": "func" },
       "signature": { "type": "function(index: number) => string", "describedArgs": ["index"] }
