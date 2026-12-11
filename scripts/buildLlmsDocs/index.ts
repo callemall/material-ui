@@ -66,6 +66,7 @@ import { processMarkdownFile, processApiFile } from '@mui/internal-scripts/gener
 import type { ComponentInfo, ProjectSettings } from '@mui/internal-api-docs-builder';
 import { findComponents } from '@mui/internal-api-docs-builder';
 import { getHeaders } from '@mui/internal-markdown';
+import { errorCodesToMarkdown } from '@mui/internal-code-infra/error-codes';
 
 // Determine the host based on environment variables
 let ORIGIN: string | undefined = 'https://mui.com';
@@ -599,6 +600,25 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
       orderIndex,
     });
   }
+
+  // The error code map covers every package, but only Material UI bundles its docs.
+  const errorCodesPath = path.join(process.cwd(), 'docs/data/errors/error-codes.json');
+  const errorCodes = JSON.parse(fs.readFileSync(errorCodesPath, 'utf-8'));
+  const errorsOutputPath = 'material-ui/errors.md';
+  fs.mkdirSync(path.join(outputDir, 'material-ui'), { recursive: true });
+  fs.writeFileSync(
+    path.join(outputDir, errorsOutputPath),
+    errorCodesToMarkdown(errorCodes),
+    'utf-8',
+  );
+  processedCount += 1;
+  generatedFiles.push({
+    outputPath: errorsOutputPath,
+    title: 'Error codes',
+    description: 'The full message of each error code that production builds throw.',
+    originalMarkdownPath: errorCodesPath,
+    category: 'troubleshooting',
+  });
 
   // Generate llms.txt files
   if (generatedFiles.length > 0) {
