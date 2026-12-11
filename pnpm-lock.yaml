@@ -206,8 +206,8 @@ catalogs:
       specifier: ^11.14.1
       version: 11.14.1
     '@mui/internal-docs-infra':
-      specifier: 0.13.1-canary.52
-      version: 0.13.1-canary.52
+      specifier: 0.13.1-canary.53
+      version: 0.13.1-canary.53
     stylis:
       specifier: 4.2.0
       version: 4.2.0
@@ -262,7 +262,7 @@ importers:
         version: 0.1.1-canary.49(e4387701ee6b7166d27b15f21399b1a4)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.52(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
+        version: 0.13.1-canary.53(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
       '@mui/internal-docs-utils':
         specifier: workspace:^
         version: link:packages-internal/docs-utils/build
@@ -466,7 +466,7 @@ importers:
         version: link:../packages-internal/core-docs/build
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.52(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
+        version: 0.13.1-canary.53(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
       '@mui/internal-markdown':
         specifier: workspace:^
         version: link:../packages-internal/markdown
@@ -893,7 +893,7 @@ importers:
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.52(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
+        version: 0.13.1-canary.53(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
       '@mui/internal-markdown':
         specifier: workspace:^
         version: link:../markdown
@@ -1028,7 +1028,7 @@ importers:
         version: 8.1.5
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.52(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
+        version: 0.13.1-canary.53(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
       '@mui/internal-docs-utils':
         specifier: workspace:^
         version: link:../docs-utils/build
@@ -1723,8 +1723,8 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@mui/internal-benchmark':
-        specifier: 0.1.1-canary.27
-        version: 0.1.1-canary.27(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)
+        specifier: 0.1.1-canary.29
+        version: 0.1.1-canary.29(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -3725,8 +3725,8 @@ packages:
     peerDependencies:
       '@babel/core': ^8.0.0
 
-  '@mui/internal-benchmark@0.1.1-canary.27':
-    resolution: {integrity: sha512-x1pnyhYaMXlf/pBmAKf7fKVj13cOMn61+2AMxR54yNeOLRFPVXrpG729qEZOWvldclQ8J47BGv1oY6qdPSMiZw==}
+  '@mui/internal-benchmark@0.1.1-canary.29':
+    resolution: {integrity: sha512-sU50F6Crr3RMfUdc2jgwW+dU9xb7VCxqp/lNG10Y2rIu1cx8yvO+lHl9GW7kBlSmjdtVq8gVUniKWBcrqrJdBg==}
     hasBin: true
     peerDependencies:
       '@playwright/test': '>=1.50.0'
@@ -3764,8 +3764,8 @@ packages:
       typescript:
         optional: true
 
-  '@mui/internal-docs-infra@0.13.1-canary.52':
-    resolution: {integrity: sha512-/AIU8SBkjREsugBdwFumeZ43hu3YgiApORnWhsUVCh/amq5SqzoCGev8vVB4ln7DSOfhryUShhZ2hsDwSDZD9g==}
+  '@mui/internal-docs-infra@0.13.1-canary.53':
+    resolution: {integrity: sha512-DGQTWT5rBiResoTKAzXIU1+Y2xREedKFQzFpCgleKFNkvUETK/sYq91qAo40JZdj+wgPfxHA8W++TwLVgn+fdg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -7202,6 +7202,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -8965,6 +8966,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -13949,7 +13951,7 @@ snapshots:
       '@babel/core': 8.1.5
       resolve: 1.22.14
 
-  '@mui/internal-benchmark@0.1.1-canary.27(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)':
+  '@mui/internal-benchmark@0.1.1-canary.29(@playwright/test@1.65.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vitest/browser-playwright@5.0.0)(@vitest/browser@5.0.0)(@vitest/coverage-v8@5.0.0)(@vitest/ui@5.0.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.0.0)':
     dependencies:
       '@babel/runtime': 8.1.5
       '@playwright/test': 1.65.2
@@ -14151,7 +14153,7 @@ snapshots:
       - vitest
       - vue-tsc
 
-  '@mui/internal-docs-infra@0.13.1-canary.52(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))':
+  '@mui/internal-docs-infra@0.13.1-canary.53(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.7)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))':
     dependencies:
       '@babel/runtime': 8.1.5
       '@csstools/postcss-light-dark-function': 3.0.9(postcss@8.5.34)

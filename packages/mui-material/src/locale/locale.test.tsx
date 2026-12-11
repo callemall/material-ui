@@ -97,6 +97,27 @@ describe('locale', () => {
     });
   });
 
+  [
+    { count: 100, label: '1-10 कुल 100 में' },
+    { count: -1, label: '1-10 कुल 10 से अधिक में' },
+  ].forEach(({ count, label }) => {
+    it(`shows the hiIN TablePagination label when count is ${count}`, () => {
+      render(
+        <ThemeProvider theme={createTheme({}, locales.hiIN)}>
+          <TablePagination
+            component="div"
+            count={count}
+            page={0}
+            rowsPerPage={10}
+            onPageChange={() => {}}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByText(label)).not.to.equal(null);
+    });
+  });
+
   it('has no empty translations', () => {
     Object.entries(locales).forEach(([name, locale]) => {
       Object.values(locale.components ?? {}).forEach((component) => {
