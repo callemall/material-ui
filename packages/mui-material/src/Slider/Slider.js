@@ -120,6 +120,15 @@ export const SliderRoot = styled('span', {
           marginRight: 44,
         },
       },
+      {
+        props: { draggingRange: true },
+        style: {
+          cursor: 'grabbing',
+          [`& .${sliderClasses.track}`]: {
+            cursor: 'grabbing',
+          },
+        },
+      },
     ],
   })),
 );
@@ -208,6 +217,12 @@ export const SliderTrack = styled('span', {
           props: { track: false },
           style: {
             display: 'none',
+          },
+        },
+        {
+          props: { trackDraggable: true },
+          style: {
+            cursor: 'grab',
           },
         },
         ...Object.entries(theme.palette)
@@ -599,6 +614,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     className,
     disableSwap = false,
     disabled = false,
+    draggableTrack = false,
     getAriaLabel,
     getAriaValueText,
     marks: marksProp = false,
@@ -653,12 +669,18 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
     focusedThumbIndex,
     range,
     dragging,
+    draggingRange,
+    trackDraggable,
     marks,
     values,
     trackOffset,
     trackLeap,
     getThumbStyle,
-  } = useSlider({ ...ownerState, rootRef: ref });
+  } = useSlider({
+    ...ownerState,
+    rootRef: ref,
+    draggableTrack: draggableTrack && track === 'normal',
+  });
 
   const inputIdPrefix = useId();
   // `range` is true for any array value, even with a single thumb.
@@ -666,6 +688,8 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
+  ownerState.trackDraggable = trackDraggable;
+  ownerState.draggingRange = draggingRange;
   ownerState.focusedThumbIndex = focusedThumbIndex;
 
   const classes = useUtilityClasses(ownerState);
@@ -804,6 +828,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
         const style = axisProps[axis].offset(percent);
 
         const ValueLabelComponent = valueLabelDisplay === 'off' ? Forward : ValueLabelSlot;
+        const thumbActive = active === index || draggingRange;
 
         const thumbInputProps = {
           'data-index': index,
@@ -837,7 +862,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
                   ? valueLabelFormat(scale(value), index)
                   : valueLabelFormat,
               index,
-              open: open === index || active === index || valueLabelDisplay === 'on',
+              open: open === index || thumbActive || valueLabelDisplay === 'on',
               disabled,
             })}
             {...valueLabelProps}
@@ -846,7 +871,7 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
               data-index={index}
               {...thumbProps}
               className={clsx(classes.thumb, thumbProps.className, {
-                [classes.active]: active === index,
+                [classes.active]: thumbActive,
                 [classes.focusVisible]: focusedThumbIndex === index,
               })}
               style={{
@@ -937,6 +962,11 @@ Slider.propTypes /* remove-proptypes */ = {
    */
   disableSwap: PropTypes.bool,
   /**
+   * If `true`, dragging the normal track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack: PropTypes.bool,
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
    * When `aria-labelledby` is also provided, the name is appended to the slider's label.
@@ -990,7 +1020,7 @@ Slider.propTypes /* remove-proptypes */ = {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange: PropTypes.func,
   /**

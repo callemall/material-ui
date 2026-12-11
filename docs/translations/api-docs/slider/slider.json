@@ -19,6 +19,9 @@
     "disableSwap": {
       "description": "If <code>true</code>, the active thumb doesn&#39;t swap when moving pointer over a thumb while dragging another thumb."
     },
+    "draggableTrack": {
+      "description": "If <code>true</code>, dragging the normal track of a two-thumb slider moves both thumbs together."
+    },
     "getAriaLabel": {
       "description": "Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider. This is important for screen reader users. When <code>aria-labelledby</code> is also provided, the name is appended to the slider&#39;s label.",
       "typeDescriptions": {
@@ -52,7 +55,7 @@
         "value": { "name": "value", "description": "The new value." },
         "activeThumb": {
           "name": "activeThumb",
-          "description": "Index of the currently moved thumb."
+          "description": "Index of the currently moved thumb, or -1 when dragging the whole range."
         }
       }
     },

@@ -116,8 +116,10 @@ export type SliderSlotsAndSlotProps = CreateSlotsAndSlotProps<
 
 export interface SliderOwnerState extends SliderProps {
   dragging: boolean;
+  draggingRange: boolean;
   marked: boolean;
   focusedThumbIndex: number;
+  trackDraggable: boolean;
 }
 
 export interface SliderOwnProps<Value extends number | readonly number[]> {
@@ -170,6 +172,11 @@ export interface SliderOwnProps<Value extends number | readonly number[]> {
    */
   disableSwap?: boolean | undefined;
   /**
+   * If `true`, dragging the normal track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack?: boolean | undefined;
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
    * When `aria-labelledby` is also provided, the name is appended to the slider's label.
@@ -215,7 +222,7 @@ export interface SliderOwnProps<Value extends number | readonly number[]> {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange?: ((event: Event, value: Value, activeThumb: number) => void) | undefined;
   /**
