@@ -61,7 +61,7 @@ export default function ConsecutiveSnackbars() {
         message={messageInfo ? messageInfo.message : undefined}
         action={
           <React.Fragment>
-            <Button color="secondary" size="small" onClick={handleClose}>
+            <Button color="inherit" size="small" onClick={handleClose}>
               UNDO
             </Button>
             <IconButton

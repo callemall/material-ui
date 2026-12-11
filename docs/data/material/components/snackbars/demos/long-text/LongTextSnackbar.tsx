@@ -3,7 +3,7 @@ import Stack from '@mui/material/Stack';
 import SnackbarContent from '@mui/material/SnackbarContent';
 
 const action = (
-  <Button color="secondary" size="small">
+  <Button color="inherit" size="small">
     lorem ipsum dolorem
   </Button>
 );
