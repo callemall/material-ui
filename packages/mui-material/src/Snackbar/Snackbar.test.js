@@ -2,11 +2,14 @@ import { describe, it, expect } from 'vitest';
 import * as React from 'react';
 import clsx from 'clsx';
 import { spy } from 'sinon';
-import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
+import { act, createRenderer, fireEvent, screen, isJsdom, within } from '@mui/internal-test-utils';
+import Alert from '@mui/material/Alert';
+import Button from '@mui/material/Button';
 import Snackbar, { snackbarClasses as classes } from '@mui/material/Snackbar';
 import { snackbarContentClasses } from '@mui/material/SnackbarContent';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
+import { contrastRatio, WCAG_MINIMUM_RATIO } from '../../test/contrast';
 
 describe('<Snackbar />', () => {
   const { clock, render: clientRender } = createRenderer({ clock: 'fake' });
@@ -664,5 +667,401 @@ describe('<Snackbar />', () => {
     document.body.dispatchEvent(event);
 
     expect(handleClose.callCount).to.equal(0);
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    const AUTO_HIDE_DURATION = 6000;
+    const dispatchWindowEvent = (type) => {
+      act(() => {
+        window.dispatchEvent(new window.Event(type, { bubbles: false, cancelable: false }));
+      });
+    };
+
+    it('1.3.1 Info and Relationships: the message and the action are in one alert', () => {
+      render(
+        <Snackbar open message="Note archived" action={<button type="button">Undo</button>} />,
+      );
+
+      const alert = screen.getByRole('alert');
+      expect(within(alert).getByText('Note archived')).not.to.equal(null);
+      expect(within(alert).getByRole('button', { name: 'Undo' })).not.to.equal(null);
+    });
+
+    describe.skipIf(isJsdom())('1.4.3 Contrast (Minimum)', () => {
+      ['light', 'dark'].forEach((mode) => {
+        it(`the message and an action that inherits its color are at least 4.5:1 in ${mode} mode`, () => {
+          render(
+            <ThemeProvider theme={createTheme({ palette: { mode } })}>
+              <Snackbar
+                open
+                message="Note archived"
+                action={
+                  <Button color="inherit" size="small">
+                    Undo
+                  </Button>
+                }
+              />
+            </ThemeProvider>,
+          );
+
+          const alert = screen.getByRole('alert');
+          const { color, backgroundColor } = window.getComputedStyle(alert);
+          const actionColor = window.getComputedStyle(screen.getByRole('button')).color;
+
+          expect(contrastRatio(color, backgroundColor)).to.be.at.least(
+            WCAG_MINIMUM_RATIO.normalText,
+          );
+          expect(contrastRatio(actionColor, backgroundColor)).to.be.at.least(
+            WCAG_MINIMUM_RATIO.normalText,
+          );
+        });
+
+        // The surface inverts the page colors, so the `main` colors of the default theme
+        // are too dark on it in light mode and too light on it in dark mode.
+        // When this fails, update the 1.4.3 notes in Snackbar/accessibility.md.
+        it(`an action with the primary or secondary color is below 4.5:1 in ${mode} mode (author color)`, () => {
+          const theme = createTheme({ palette: { mode } });
+          render(
+            <ThemeProvider theme={theme}>
+              <Snackbar open message="Note archived" />
+            </ThemeProvider>,
+          );
+
+          const { backgroundColor } = window.getComputedStyle(screen.getByRole('alert'));
+          ['primary', 'secondary'].forEach((color) => {
+            expect(contrastRatio(theme.palette[color].main, backgroundColor)).to.be.below(
+              WCAG_MINIMUM_RATIO.normalText,
+            );
+          });
+        });
+      });
+    });
+
+    describe('2.1.1 Keyboard', () => {
+      it('Escape closes the Snackbar while the focus is outside it', () => {
+        const handleClose = spy();
+        render(
+          <React.Fragment>
+            <button type="button">Outside</button>
+            <Snackbar open onClose={handleClose} message="Note archived" />
+          </React.Fragment>,
+        );
+        const outside = screen.getByRole('button', { name: 'Outside' });
+        act(() => {
+          outside.focus();
+        });
+
+        fireEvent.keyDown(outside, { key: 'Escape' });
+
+        expect(handleClose.callCount).to.equal(1);
+        expect(handleClose.args[0][1]).to.equal('escapeKeyDown');
+        expect(outside).toHaveFocus();
+      });
+
+      it('Escape closes the Snackbar while the focus is on its action', () => {
+        const handleClose = spy();
+        render(
+          <Snackbar
+            open
+            onClose={handleClose}
+            message="Note archived"
+            action={<button type="button">Undo</button>}
+          />,
+        );
+        const action = screen.getByRole('button', { name: 'Undo' });
+        act(() => {
+          action.focus();
+        });
+
+        fireEvent.keyDown(action, { key: 'Escape' });
+
+        expect(handleClose.callCount).to.equal(1);
+        expect(handleClose.args[0][1]).to.equal('escapeKeyDown');
+      });
+    });
+
+    it('2.1.2 No Keyboard Trap, 2.4.3 Focus Order: the action is a tab stop at the DOM position of the Snackbar', async () => {
+      clock.restore();
+      // The local `render` advances the fake clock, so use the renderer directly.
+      const { user } = clientRender(
+        <React.Fragment>
+          <button type="button">Before</button>
+          <Snackbar open message="Note archived" action={<button type="button">Undo</button>} />
+          <button type="button">After</button>
+        </React.Fragment>,
+      );
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+    });
+
+    describe('2.2.1 Timing Adjustable', () => {
+      function renderTimed(props) {
+        const handleClose = spy();
+        render(
+          <React.Fragment>
+            <button type="button">Outside</button>
+            <Snackbar
+              open
+              onClose={handleClose}
+              message="Note archived"
+              action={<button type="button">Undo</button>}
+              autoHideDuration={AUTO_HIDE_DURATION}
+              {...props}
+            />
+          </React.Fragment>,
+        );
+        return { handleClose, action: screen.getByRole('button', { name: 'Undo' }) };
+      }
+
+      it('sets no time limit by default', () => {
+        const { handleClose } = renderTimed({ autoHideDuration: undefined });
+
+        clock.tick(60 * 60 * 1000);
+
+        expect(handleClose.callCount).to.equal(0);
+      });
+
+      it('stops the timer while the pointer is on the Snackbar', () => {
+        const { handleClose, action } = renderTimed();
+
+        fireEvent.mouseEnter(action);
+        clock.tick(10 * AUTO_HIDE_DURATION);
+
+        expect(handleClose.callCount).to.equal(0);
+      });
+
+      it('stops the timer while the focus is in the Snackbar', () => {
+        const { handleClose, action } = renderTimed();
+
+        act(() => {
+          action.focus();
+        });
+        clock.tick(10 * AUTO_HIDE_DURATION);
+
+        expect(handleClose.callCount).to.equal(0);
+      });
+
+      it('stops the timer while the window does not have the focus', () => {
+        const { handleClose } = renderTimed();
+
+        dispatchWindowEvent('blur');
+        clock.tick(10 * AUTO_HIDE_DURATION);
+
+        expect(handleClose.callCount).to.equal(0);
+      });
+
+      it('starts a timer of half the duration when the focus leaves the Snackbar', () => {
+        const { handleClose, action } = renderTimed();
+
+        act(() => {
+          action.focus();
+        });
+        act(() => {
+          action.blur();
+        });
+        clock.tick(AUTO_HIDE_DURATION / 2 - 1);
+        expect(handleClose.callCount).to.equal(0);
+
+        clock.tick(1);
+        expect(handleClose.callCount).to.equal(1);
+        expect(handleClose.args[0]).to.deep.equal([null, 'timeout']);
+      });
+
+      it('uses resumeHideDuration when the pointer leaves the Snackbar', () => {
+        const { handleClose, action } = renderTimed({ resumeHideDuration: 10000 });
+
+        fireEvent.mouseEnter(action);
+        fireEvent.mouseLeave(action);
+        clock.tick(9999);
+        expect(handleClose.callCount).to.equal(0);
+
+        clock.tick(1);
+        expect(handleClose.callCount).to.equal(1);
+      });
+
+      // When this fails, keyboard users get more time to reach the Snackbar:
+      // update Snackbar/accessibility.md and knownGaps.json.
+      it('does not stop the timer while a keyboard user moves toward the Snackbar (documented gap)', () => {
+        const { handleClose } = renderTimed();
+        const outside = screen.getByRole('button', { name: 'Outside' });
+        act(() => {
+          outside.focus();
+        });
+
+        clock.tick(AUTO_HIDE_DURATION / 2);
+        fireEvent.keyDown(outside, { key: 'Tab' });
+        clock.tick(AUTO_HIDE_DURATION / 2);
+
+        expect(handleClose.callCount).to.equal(1);
+        expect(handleClose.args[0]).to.deep.equal([null, 'timeout']);
+      });
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      it('does not move the focus when the Snackbar opens', () => {
+        function Test(props) {
+          return (
+            <React.Fragment>
+              <button type="button">Archive</button>
+              <Snackbar
+                message="Note archived"
+                action={<button type="button">Undo</button>}
+                {...props}
+              />
+            </React.Fragment>
+          );
+        }
+        const { setProps } = render(<Test open={false} />);
+        const trigger = screen.getByRole('button', { name: 'Archive' });
+        act(() => {
+          trigger.focus();
+        });
+
+        setProps({ open: true });
+
+        expect(screen.getByRole('alert')).not.to.equal(null);
+        expect(trigger).toHaveFocus();
+      });
+
+      // When this fails, the Snackbar moves the focus to an element when it closes:
+      // update Snackbar/accessibility.md and knownGaps.json.
+      it('the focus moves to the page body when the focused action closes the Snackbar (documented gap)', () => {
+        function Test() {
+          const [open, setOpen] = React.useState(true);
+          return (
+            <React.Fragment>
+              <button type="button">Archive</button>
+              <Snackbar
+                open={open}
+                transitionDuration={0}
+                message="Note archived"
+                action={
+                  <button type="button" onClick={() => setOpen(false)}>
+                    Undo
+                  </button>
+                }
+              />
+            </React.Fragment>
+          );
+        }
+        render(<Test />);
+        const action = screen.getByRole('button', { name: 'Undo' });
+        act(() => {
+          action.focus();
+        });
+
+        fireEvent.click(action);
+        clock.tick(0);
+
+        expect(screen.queryByRole('alert')).to.equal(null);
+        expect(document.body).toHaveFocus();
+      });
+    });
+
+    it('2.5.2 Pointer Cancellation: a press outside the Snackbar closes it on the release, not on the press', () => {
+      const handleClose = spy();
+      render(<Snackbar open onClose={handleClose} message="Note archived" />);
+
+      fireEvent.mouseDown(document.body);
+      fireEvent.touchStart(document.body);
+      expect(handleClose.callCount).to.equal(0);
+
+      fireEvent.click(document.body);
+      expect(handleClose.callCount).to.equal(1);
+      expect(handleClose.args[0][1]).to.equal('clickaway');
+    });
+
+    it('3.2.1 On Focus: focus on the action does not close the Snackbar and stays on the action', () => {
+      const handleClose = spy();
+      render(
+        <Snackbar
+          open
+          onClose={handleClose}
+          message="Note archived"
+          action={<button type="button">Undo</button>}
+          autoHideDuration={AUTO_HIDE_DURATION}
+        />,
+      );
+      const action = screen.getByRole('button', { name: 'Undo' });
+
+      act(() => {
+        action.focus();
+      });
+
+      expect(handleClose.callCount).to.equal(0);
+      expect(action).toHaveFocus();
+      expect(screen.getByRole('alert')).not.to.equal(null);
+    });
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('gives the content the alert role, and removes the role of the root', () => {
+        const { container } = render(<Snackbar open message="Note archived" />);
+
+        expect(container.querySelector(`.${classes.root}`)).to.have.attribute('role', 'none');
+        expect(screen.getByRole('alert')).to.have.class(snackbarContentClasses.root);
+      });
+
+      it('accepts another role on the content slot', () => {
+        render(<Snackbar open message="Draft saved" slotProps={{ content: { role: 'status' } }} />);
+
+        expect(screen.getByRole('status')).to.have.text('Draft saved');
+        expect(screen.queryByRole('alert')).to.equal(null);
+      });
+    });
+
+    describe('4.1.3 Status Messages', () => {
+      it('adds the message in an alert when the Snackbar opens, and does not move the focus', () => {
+        function Test(props) {
+          return (
+            <React.Fragment>
+              <button type="button">Archive</button>
+              <Snackbar message="Note archived" {...props} />
+            </React.Fragment>
+          );
+        }
+        const { setProps } = render(<Test open={false} />);
+        const trigger = screen.getByRole('button', { name: 'Archive' });
+        act(() => {
+          trigger.focus();
+        });
+        expect(screen.queryByRole('alert')).to.equal(null);
+
+        setProps({ open: true });
+
+        expect(screen.getByRole('alert')).to.have.text('Note archived');
+        expect(trigger).toHaveFocus();
+      });
+
+      it('an Alert child is the only live region', () => {
+        render(
+          <Snackbar open>
+            <Alert severity="success">The payment is complete.</Alert>
+          </Snackbar>,
+        );
+
+        expect(screen.getAllByRole('alert')).to.have.length(1);
+        expect(screen.getByRole('alert')).to.have.text('The payment is complete.');
+      });
+
+      it('adds no role to a custom child, so the author must set one', () => {
+        render(
+          <Snackbar open>
+            <div data-testid="custom-child">Note archived</div>
+          </Snackbar>,
+        );
+
+        expect(screen.queryByRole('alert')).to.equal(null);
+        expect(screen.getByTestId('custom-child')).not.to.have.attribute('role');
+      });
+    });
   });
 });

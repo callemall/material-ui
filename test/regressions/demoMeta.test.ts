@@ -264,6 +264,26 @@ describe('getConfig', () => {
     );
   });
 
+  it('asserts every rule on the Snackbar demos and fixtures that render content', () => {
+    [
+      'docs/data/material/components/snackbars/LongTextSnackbar',
+      'docs/data/material/components/snackbars/FabIntegrationSnackbar',
+      'test/regressions/a11y/fixtures/snackbars/SnackbarA11yOpen',
+      'test/regressions/a11y/fixtures/snackbars/SnackbarA11ySemanticStates',
+    ].forEach((path) => {
+      expect(getConfig(A11Y_RULES, path)).to.deep.include({ enabled: true, assertions: 'all' });
+      expect(getConfig(A11Y_RULES, path)).not.to.have.property('skipAssertions');
+    });
+    // A closed Snackbar renders nothing, so axe does not run on the demos that need a click.
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/snackbars/SimpleSnackbar'),
+    ).to.equal(undefined);
+    // The interaction fixture starts closed. It exists for the Playwright keyboard tests.
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/snackbars/SnackbarA11yInteraction'),
+    ).to.equal(undefined);
+  });
+
   it('asserts every rule on the FormGroup fixture', () => {
     expect(
       getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/checkboxes/FormGroupA11yStates'),
