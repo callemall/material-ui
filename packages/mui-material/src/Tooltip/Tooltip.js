@@ -11,8 +11,10 @@ import { styled, useTheme } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import capitalize from '../utils/capitalize';
+import createChainedFunction from '../utils/createChainedFunction';
 import Grow from '../Grow';
 import Popper from '../Popper';
+import ownerDocument from '../utils/ownerDocument';
 import useEventCallback from '../utils/useEventCallback';
 import useForkRef from '../utils/useForkRef';
 import useId from '../utils/useId';
@@ -138,21 +140,22 @@ const TooltipTooltip = styled('div', {
     margin: 2,
     wordWrap: 'break-word',
     fontWeight: theme.typography.fontWeightMedium,
+    '--_spacing': '14px',
     [`.${tooltipClasses.popper}[data-popper-placement*="left"] &`]: {
       transformOrigin: 'right center',
-      marginInlineEnd: '14px',
+      marginInlineEnd: 'var(--_spacing)',
     },
     [`.${tooltipClasses.popper}[data-popper-placement*="right"] &`]: {
       transformOrigin: 'left center',
-      marginInlineStart: '14px',
+      marginInlineStart: 'var(--_spacing)',
     },
     [`.${tooltipClasses.popper}[data-popper-placement*="top"] &`]: {
       transformOrigin: 'center bottom',
-      marginBottom: '14px',
+      marginBottom: 'var(--_spacing)',
     },
     [`.${tooltipClasses.popper}[data-popper-placement*="bottom"] &`]: {
       transformOrigin: 'center top',
-      marginTop: '14px',
+      marginTop: 'var(--_spacing)',
     },
     variants: [
       {
@@ -165,27 +168,11 @@ const TooltipTooltip = styled('div', {
       {
         props: ({ ownerState }) => ownerState.touch,
         style: {
+          '--_spacing': '24px',
           padding: '8px 16px',
           fontSize: theme.typography.pxToRem(14),
           lineHeight: `${round(16 / 14)}em`,
           fontWeight: theme.typography.fontWeightRegular,
-        },
-      },
-      {
-        props: ({ ownerState }) => ownerState.touch,
-        style: {
-          [`.${tooltipClasses.popper}[data-popper-placement*="left"] &`]: {
-            marginInlineEnd: '24px',
-          },
-          [`.${tooltipClasses.popper}[data-popper-placement*="right"] &`]: {
-            marginInlineStart: '24px',
-          },
-          [`.${tooltipClasses.popper}[data-popper-placement*="top"] &`]: {
-            marginBottom: '24px',
-          },
-          [`.${tooltipClasses.popper}[data-popper-placement*="bottom"] &`]: {
-            marginTop: '24px',
-          },
         },
       },
     ],
@@ -270,6 +257,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const [arrowRef, setArrowRef] = React.useState(null);
   const ignoreNonTouchEvents = React.useRef(false);
   const openedByDisabledTriggerRef = React.useRef(false);
+  // `onOpen` was called but `open` hasn't been updated by a render yet.
+  const openRequestedRef = React.useRef(false);
+  const [, checkOpenRequest] = React.useReducer((count) => count + 1, 0);
+  const popperRef = React.useRef();
 
   const disableInteractive = disableInteractiveProp || followCursor;
 
@@ -301,6 +292,12 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
 
   React.useEffect(() => stopTouchInteraction, [stopTouchInteraction]);
 
+  // Runs after every render: once the parent rendered after `onOpen`, `open` is up to date, whether
+  // it accepted the request or not.
+  React.useEffect(() => {
+    openRequestedRef.current = open;
+  });
+
   const handleOpen = (event) => {
     hystersisTimer.clear();
     hystersisOpen = true;
@@ -311,7 +308,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     setOpenState(true);
 
     if (onOpen && !open) {
+      openRequestedRef.current = true;
       onOpen(event);
+      // The parent may not re-render if it declines to open, so make sure the request is settled.
+      checkOpenRequest();
     }
   };
 
@@ -326,7 +326,10 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
       });
       setOpenState(false);
 
-      if (onClose && open) {
+      // A leave right after `onOpen` can happen before `open` is updated by a render.
+      // The parent still has to be told, otherwise a controlled tooltip stays open.
+      if (onClose && (open || openRequestedRef.current)) {
+        openRequestedRef.current = false;
         onClose(event);
       }
 
@@ -336,9 +339,72 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     },
   );
 
+  // React derives `onMouseLeave` from `mouseout`, which browsers don't dispatch when the hovered
+  // element is removed (e.g. an icon swapped on hover or open). A native `mouseleave` listener on
+  // the trigger isn't enough either: Chromium and Firefox dispatch it, but WebKit then sends no
+  // boundary events to the trigger at all. While the trigger or the popper is hovered, a
+  // `mouseover` on anything outside both means the pointer left.
+  // https://github.com/mui/material-ui/issues/47073
+  const stopHoverTrackingRef = React.useRef(null);
+  const hoverIsTrustedRef = React.useRef(false);
+  const stopHoverTracking = useEventCallback(() => {
+    stopHoverTrackingRef.current?.();
+    stopHoverTrackingRef.current = null;
+  });
+
+  const handleMouseLeave = (event) => {
+    stopHoverTracking();
+    enterTimer.clear();
+    leaveTimer.start(leaveDelay, () => {
+      handleClose(event);
+    });
+  };
+
+  const handleDocumentMouseOver = useEventCallback((event) => {
+    // Only the kind of input that started the hover can end it: a real pointer resting elsewhere
+    // doesn't end a simulated hover (e.g. in browser tests), and a dispatched event doesn't end a
+    // real one.
+    if (event.isTrusted !== hoverIsTrustedRef.current) {
+      return;
+    }
+    const path = event.composedPath();
+    const popperNode = popperRef.current?.state.elements.popper;
+    if (path.includes(childNode) || (popperNode && path.includes(popperNode))) {
+      return;
+    }
+    handleMouseLeave(event);
+  });
+
+  const hasTitle = Boolean(title) || title === 0;
+
+  const startHoverTracking = (event) => {
+    if (stopHoverTrackingRef.current || !hasTitle) {
+      return;
+    }
+    hoverIsTrustedRef.current = event.isTrusted;
+    const doc = ownerDocument(event.currentTarget);
+    doc.addEventListener('mouseover', handleDocumentMouseOver, true);
+    stopHoverTrackingRef.current = () => {
+      doc.removeEventListener('mouseover', handleDocumentMouseOver, true);
+    };
+  };
+
+  // Stop once the tooltip closes by any route, the hover listener is disabled, or on unmount.
+  React.useEffect(() => (open ? stopHoverTracking : undefined), [open, stopHoverTracking]);
+  React.useEffect(() => {
+    if (disableHoverListener || !hasTitle) {
+      stopHoverTracking();
+    }
+  }, [disableHoverListener, hasTitle, stopHoverTracking]);
+  React.useEffect(() => stopHoverTracking, [stopHoverTracking]);
+
   const handleMouseOver = (event) => {
     if (ignoreNonTouchEvents.current && event.type !== 'touchstart') {
       return;
+    }
+
+    if (event.type === 'mouseover') {
+      startHoverTracking(event);
     }
 
     // Remove the title ahead of time.
@@ -348,8 +414,11 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
       childNode.removeAttribute('title');
     }
 
-    enterTimer.clear();
     leaveTimer.clear();
+    if (enterTimer.currentId !== null) {
+      return;
+    }
+
     if (enterDelay || (hystersisOpen && enterNextDelay)) {
       enterTimer.start(hystersisOpen ? enterNextDelay : enterDelay, () => {
         handleOpen(event);
@@ -382,13 +451,6 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     }
 
     handleMouseOver(event);
-  };
-
-  const handleMouseLeave = (event) => {
-    enterTimer.clear();
-    leaveTimer.start(leaveDelay, () => {
-      handleClose(event);
-    });
   };
 
   const [, setChildIsFocusVisible] = React.useState(false);
@@ -499,11 +561,9 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
 
   // There is no point in displaying an empty tooltip.
   // So we exclude all falsy values, except 0, which is valid.
-  if (!title && title !== 0) {
+  if (!hasTitle) {
     open = false;
   }
-
-  const popperRef = React.useRef();
 
   const handleMouseMove = (event) => {
     const childrenProps = children.props;
@@ -701,6 +761,14 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
             timeout={theme.transitions.duration.shorter}
             {...TransitionPropsInner}
             {...transitionSlotProps}
+            onEnter={createChainedFunction(
+              TransitionPropsInner?.onEnter,
+              transitionSlotProps.onEnter,
+            )}
+            onExited={createChainedFunction(
+              TransitionPropsInner?.onExited,
+              transitionSlotProps.onExited,
+            )}
           >
             <TooltipSlot {...tooltipSlotProps}>
               {title}
@@ -731,9 +799,6 @@ Tooltip.propTypes /* remove-proptypes */ = {
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
-  /**
-   * @ignore
-   */
   className: PropTypes.string,
   /**
    * Set to `true` if the `title` acts as an accessible description.

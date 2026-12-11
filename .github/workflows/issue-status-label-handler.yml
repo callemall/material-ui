@@ -18,4 +18,4 @@ jobs:
       issues: write
       actions: write
     name: Handle status labels
-    uses: mui/mui-public/.github/workflows/issues_status-label-handler.yml@139de498efb5493689bd7982f18f2862b679c981 # master
+    uses: mui/mui-public/.github/workflows/issues_status-label-handler.yml@b748eb588b84e51de20825c658447b0600d59b58 # master

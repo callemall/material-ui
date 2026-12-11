@@ -12,12 +12,12 @@ export interface ChipLabelSlotPropsOverrides {}
 export interface ChipSlots {
   /**
    * The component that renders the root.
-   * @default div
+   * @default 'div'
    */
   root: React.ElementType;
   /**
    * The component that renders the label.
-   * @default span
+   * @default 'span'
    */
   label: React.ElementType;
 }
@@ -66,7 +66,8 @@ export interface ChipOwnProps {
    * If `false`, the chip will not appear clickable, even if onClick prop is defined.
    * This can be used, for example,
    * along with the component prop to indicate an anchor Chip is clickable.
-   * Note: this controls the UI and does not affect the onClick event.
+   * Note: this does not affect the onClick event. Without `onDelete`, `false` also
+   * removes the button role and keyboard access from the default root.
    */
   clickable?: boolean | undefined;
   /**

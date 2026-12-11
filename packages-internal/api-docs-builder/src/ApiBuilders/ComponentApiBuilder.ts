@@ -22,7 +22,10 @@ import type {
 import createDescribeableProp from '../utils/createDescribeableProp';
 import generatePropDescription from '../utils/generatePropDescription';
 import type { TypeScriptProject } from '../utils/createTypeScriptProject';
+import getComponentImports from '../utils/getComponentImports';
+import getComponentTypeScriptProject from '../utils/getComponentTypeScriptProject';
 import parseSlotsAndClasses from '../utils/parseSlotsAndClasses';
+import { getExternalProps } from '../utils/getPropsFromComponentNode';
 import generateApiTranslations from '../utils/generateApiTranslation';
 import { sortAlphabetical } from '../utils/sortObjects';
 import type {
@@ -89,6 +92,8 @@ async function annotateComponentDefinition(
     configFile: false,
     filename: typesFilename,
     presets: [require.resolve('@babel/preset-typescript')],
+    // The Babel 8 TypeScript preset does not enable JSX for `.tsx` files.
+    overrides: [{ test: /\.tsx$/, parserOpts: { plugins: ['jsx'] } }],
   });
   if (typesAST === null) {
     throw new Error('No AST returned from babel.');
@@ -101,7 +106,7 @@ async function annotateComponentDefinition(
       /**
        * export default function Menu() {}
        */
-      let node: babel.Node = babelPath.node;
+      let node: babel.types.Node = babelPath.node;
       if (node.declaration.type === 'Identifier') {
         // declare const Menu: {};
         // export default Menu;
@@ -151,12 +156,16 @@ async function annotateComponentDefinition(
     },
 
     ExportNamedDeclaration(babelPath) {
-      let node: babel.Node = babelPath.node;
+      let node: babel.types.Node = babelPath.node;
 
       if (node.declaration == null) {
         // export { Menu };
         node.specifiers.forEach((specifier) => {
-          if (specifier.type === 'ExportSpecifier' && specifier.local.name === fileName) {
+          if (
+            specifier.type === 'ExportSpecifier' &&
+            specifier.local.type === 'Identifier' &&
+            specifier.local.name === fileName
+          ) {
             const binding = babelPath.scope.bindings[specifier.local.name];
 
             if (babel.types.isFunctionDeclaration(binding.path.node)) {
@@ -396,7 +405,8 @@ export default function Page() {
 const attachTranslations = (
   reactApi: ComponentReactApi,
   deprecationInfo: string | undefined,
-  settings?: CreateDescribeablePropSettings,
+  settings: CreateDescribeablePropSettings | undefined,
+  externalProps: ReadonlySet<string>,
 ) => {
   const translations: ComponentReactApi['translations'] = {
     componentDescription: reactApi.description,
@@ -407,8 +417,14 @@ const attachTranslations = (
   Object.entries(reactApi.props!).forEach(([propName, propDescriptor]) => {
     let prop: DescribeablePropDescriptor | null;
     try {
-      prop = createDescribeableProp(propDescriptor, propName, settings);
+      prop = createDescribeableProp(
+        propDescriptor,
+        propName,
+        settings,
+        externalProps.has(propName),
+      );
     } catch (error) {
+      // Reported by attachPropsTable.
       prop = null;
     }
     if (prop) {
@@ -499,17 +515,23 @@ const attachTranslations = (
 
 const attachPropsTable = (
   reactApi: ComponentReactApi,
-  settings?: CreateDescribeablePropSettings,
+  settings: CreateDescribeablePropSettings | undefined,
+  externalProps: ReadonlySet<string>,
 ) => {
-  const propErrors: Array<[propName: string, error: Error]> = [];
+  const propErrors: string[] = [];
   type Pair = [string, ComponentReactApi['propsTable'][string]];
   const componentProps: ComponentReactApi['propsTable'] = Object.fromEntries(
     Object.entries(reactApi.props!).flatMap(([propName, propDescriptor]): Pair[] => {
       let prop: DescribeablePropDescriptor | null;
       try {
-        prop = createDescribeableProp(propDescriptor, propName, settings);
+        prop = createDescribeableProp(
+          propDescriptor,
+          propName,
+          settings,
+          externalProps.has(propName),
+        );
       } catch (error) {
-        propErrors.push([`[${reactApi.name}] \`${propName}\``, error as Error]);
+        propErrors.push(`[${reactApi.name}] \`${propName}\`: ${error}`);
         prop = null;
       }
       if (prop === null) {
@@ -524,8 +546,8 @@ const attachPropsTable = (
         signatureReturn,
         seeMore,
       } = generatePropDescription(prop, propName);
-      const propType = propDescriptor.type;
-      const propTypeDescription = propType ? generatePropTypeDescription(propType) : undefined;
+      const propType = prop.type;
+      const propTypeDescription = generatePropTypeDescription(propType);
       const chainedPropType = getChained(prop.type);
 
       const requiredProp =
@@ -568,10 +590,6 @@ const attachPropsTable = (
           returned: signatureReturn?.name,
         };
       }
-      // Skip props with unknown/undefined types
-      if (!propType?.name) {
-        return [];
-      }
 
       return [
         [
@@ -595,53 +613,9 @@ const attachPropsTable = (
       ];
     }),
   );
-  if (propErrors.length > 0) {
-    throw new Error(
-      `There were errors creating prop descriptions:\n${propErrors
-        .map(([propName, error]) => {
-          return `  - ${propName}: ${error}`;
-        })
-        .join('\n')}`,
-    );
-  }
-
   reactApi.propsTable = componentProps;
-};
 
-/**
- * Helper to get the import options
- * @param name The name of the component
- * @param filename The filename where its defined (to infer the package)
- * @returns an array of import command
- */
-const defaultGetComponentImports = (name: string, filename: string) => {
-  const githubPath = toGitHubPath(filename);
-  const rootImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/.*/,
-    (match, pkg) => `@mui/${pkg}`,
-  );
-
-  const subdirectoryImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/([^\\/]+)\/.*/,
-    (match, pkg, directory) => `@mui/${pkg}/${directory}`,
-  );
-
-  let namedImportName = name;
-  const defaultImportName = name;
-
-  if (githubPath.includes('Unstable_')) {
-    namedImportName = `Unstable_${name} as ${name}`;
-  }
-
-  const useNamedImports = rootImportPath === '@mui/base';
-
-  const subpathImport = useNamedImports
-    ? `import { ${namedImportName} } from '${subdirectoryImportPath}';`
-    : `import ${defaultImportName} from '${subdirectoryImportPath}';`;
-
-  const rootImport = `import { ${namedImportName} } from '${rootImportPath}';`;
-
-  return [subpathImport, rootImport];
+  return propErrors;
 };
 
 const attachTable = (
@@ -798,7 +772,6 @@ export default async function generateComponentApi(
     reactApi.props = {};
   }
 
-  const { getComponentImports = defaultGetComponentImports } = projectSettings;
   const componentJsdoc = parseDoctrine(reactApi.description);
 
   // We override `reactApi.description` with `componentJsdoc.description` because
@@ -819,7 +792,9 @@ export default async function generateComponentApi(
 
   reactApi.filename = filename;
   reactApi.name = componentInfo.name;
-  reactApi.imports = getComponentImports(componentInfo.name, filename);
+  reactApi.imports = projectSettings.getComponentImports
+    ? projectSettings.getComponentImports(componentInfo.name, filename)
+    : getComponentImports(componentInfo.name, filename, project, componentInfo.importName);
   reactApi.muiName = componentInfo.muiName;
   reactApi.apiPathname = componentInfo.apiPathname;
   reactApi.EOL = EOL;
@@ -851,9 +826,12 @@ export default async function generateComponentApi(
     }
   }
 
+  // Subpath-only components are missing from the root exports.
+  const componentProject = getComponentTypeScriptProject(project, filename, componentInfo.name);
+  const slotsAndClassesErrors: string[] = [];
   if (!projectSettings.skipSlotsAndClasses) {
-    const { slots, classes } = parseSlotsAndClasses({
-      typescriptProject: project,
+    const { slots, classes, errors } = parseSlotsAndClasses({
+      typescriptProject: componentProject,
       projectSettings,
       componentName: reactApi.name,
       muiName: reactApi.muiName,
@@ -862,6 +840,7 @@ export default async function generateComponentApi(
 
     reactApi.slots = slots;
     reactApi.classes = classes;
+    slotsAndClassesErrors.push(...errors);
   }
 
   const deprecation = componentJsdoc.tags.find((tag) => tag.title === 'deprecated');
@@ -881,10 +860,20 @@ export default async function generateComponentApi(
     project,
   );
 
-  attachPropsTable(reactApi, projectSettings.propsSettings);
+  const externalProps = getExternalProps(componentProject, reactApi.name);
+  const errors = [
+    ...attachPropsTable(reactApi, projectSettings.propsSettings, externalProps),
+    ...slotsAndClassesErrors,
+  ];
+  if (errors.length > 0) {
+    throw new Error(
+      `There were errors creating the API docs:\n${errors.map((error) => `  - ${error}`).join('\n')}`,
+    );
+  }
+
   attachTable(reactApi, cssVars, 'cssVariables', 'string');
   attachTable(reactApi, dataAttributes, 'dataAttributes');
-  attachTranslations(reactApi, deprecationInfo, projectSettings.propsSettings);
+  attachTranslations(reactApi, deprecationInfo, projectSettings.propsSettings, externalProps);
 
   // eslint-disable-next-line no-console
   console.log('Built API docs for', reactApi.apiPathname);

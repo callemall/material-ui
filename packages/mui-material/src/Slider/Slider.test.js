@@ -847,6 +847,30 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(slider).to.have.attribute('aria-valuenow', '0.4');
     });
 
+    it('should keep the precision of a decimal min when the step is an integer', () => {
+      const { container } = render(<Slider defaultValue={0.5} min={0.5} max={10.5} step={1} />);
+      const slider = screen.getByRole('slider');
+
+      stub(container.firstChild, 'getBoundingClientRect').callsFake(() => ({
+        width: 100,
+        height: 10,
+        bottom: 10,
+        left: 0,
+      }));
+
+      fireEvent.touchStart(
+        container.firstChild,
+        createTouches([{ identifier: 1, clientX: 30, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '3.5');
+
+      fireEvent.touchMove(
+        document.body,
+        createTouches([{ identifier: 1, clientX: 72, clientY: 0 }]),
+      );
+      expect(slider).to.have.attribute('aria-valuenow', '7.5');
+    });
+
     it('should round value to step precision when using the keyboard', () => {
       render(<Slider defaultValue={0.2} min={0} max={1} step={0.1} shiftStep={0.2} />);
       const slider = screen.getByRole('slider');
@@ -1479,6 +1503,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
           });
 
           describe('when `step` is `null` and values are restricted by `marks`', () => {
+            it.each([
+              ['Home', 60, 20],
+              ['End', 40, 80],
+            ])('key: %s selects its boundary mark', async (key, defaultValue, expectedValue) => {
+              const { user } = render(
+                <ThemeProvider theme={createTheme({ direction })}>
+                  <Slider
+                    orientation={orientation}
+                    min={10}
+                    max={90}
+                    step={null}
+                    marks={[{ value: 20 }, { value: 40 }, { value: 60 }, { value: 80 }]}
+                    defaultValue={defaultValue}
+                  />
+                </ThemeProvider>,
+              );
+
+              const slider = screen.getByRole('slider');
+              await user.tab();
+              await user.keyboard(`{${key}}`);
+              expect(slider).to.have.attribute('aria-valuenow', String(expectedValue));
+            });
+
             decrementKeys.forEach((key) => {
               it(`key: ${key} decrements the value`, () => {
                 render(
@@ -1715,6 +1762,30 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       name: 'change-testing',
       value: 4,
     });
+  });
+
+  it('should call onChange when the native event cannot be cloned', () => {
+    const handleChange = spy();
+    render(<Slider name="volume" value={3} onChange={handleChange} />);
+
+    const slider = screen.getByRole('slider');
+    const event = new Event('input', { bubbles: true });
+
+    // Simulate a replayed TextEvent, whose constructor throws in Chromium.
+    Object.defineProperty(event, 'constructor', {
+      value: stub().throws(new TypeError('Illegal constructor')),
+    });
+
+    slider.valueAsNumber = 4;
+    fireEvent(slider, event);
+
+    expect(handleChange.callCount).to.equal(1);
+    const [changeEvent, value, thumbIndex] = handleChange.firstCall.args;
+    expect(changeEvent.type).to.equal('input');
+    expect(changeEvent.target).to.deep.equal({ name: 'volume', value: 4 });
+    expect(value).to.equal(4);
+    expect(thumbIndex).to.equal(0);
+    expect(event.target).to.equal(slider);
   });
 
   describe('prop: ValueLabelComponent', () => {

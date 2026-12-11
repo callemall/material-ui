@@ -11,14 +11,14 @@
   },
   "scripts": {
     "prebuild": "rimraf ./build",
-    "build": "code-infra build --tsgo --flat --skip-babel-runtime-check",
+    "build": "code-infra build-new",
     "typescript": "tsc -p tsconfig.json",
     "release:publish": "pnpm build && pnpm publish --tag latest",
     "release:publish:dry-run": "pnpm build && pnpm publish --tag latest --registry=\"http://localhost:4873/\""
   },
   "dependencies": {
     "@typescript/typescript6": "^6.0.2",
-    "rimraf": "^6.1.3"
+    "rimraf": "^6.1.4"
   },
   "publishConfig": {
     "access": "public",

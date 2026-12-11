@@ -3,10 +3,10 @@ import { SxProps } from '@mui/system';
 import { OverridableStringUnion, PartiallyRequired } from '@mui/types';
 import { Theme } from '../styles';
 import { InternalStandardProps as StandardProps } from '../internal';
-import { IconButtonProps } from '../IconButton';
+import IconButton, { IconButtonProps } from '../IconButton';
 import { ChipProps, ChipTypeMap } from '../Chip';
-import { PaperProps } from '../Paper';
-import { PopperProps } from '../Popper';
+import Paper, { PaperProps } from '../Paper';
+import Popper, { PopperProps } from '../Popper';
 import useAutocomplete, {
   AutocompleteChangeDetails,
   AutocompleteChangeReason,
@@ -198,7 +198,11 @@ export type AutocompleteSlotsAndSlotProps<
       >
     >;
     chip: SlotProps<
-      React.ElementType<Partial<ChipProps<ChipComponent>>>,
+      React.JSXElementConstructor<
+        [React.ElementType] extends [ChipComponent]
+          ? Partial<ChipProps>
+          : Partial<ChipProps<ChipComponent>>
+      >,
       AutocompleteChipSlotPropsOverrides,
       AutocompleteOwnerState<
         Value,
@@ -210,7 +214,7 @@ export type AutocompleteSlotsAndSlotProps<
       >
     >;
     clearIndicator: SlotProps<
-      React.ElementType<Partial<IconButtonProps>>,
+      typeof IconButton,
       AutocompleteClearIndicatorSlotPropsOverrides,
       AutocompleteOwnerState<
         Value,
@@ -225,7 +229,7 @@ export type AutocompleteSlotsAndSlotProps<
      * Props applied to the Listbox element.
      */
     listbox: SlotProps<
-      React.ElementType<
+      React.JSXElementConstructor<
         ReturnType<ReturnType<typeof useAutocomplete>['getListboxProps']> & {
           sx?: SxProps<Theme> | undefined;
           ref?: React.Ref<Element> | undefined;
@@ -254,7 +258,7 @@ export type AutocompleteSlotsAndSlotProps<
       >
     >;
     paper: SlotProps<
-      React.ElementType<Partial<PaperProps>>,
+      typeof Paper,
       AutocompletePaperSlotPropsOverrides,
       AutocompleteOwnerState<
         Value,
@@ -266,7 +270,7 @@ export type AutocompleteSlotsAndSlotProps<
       >
     >;
     popper: SlotProps<
-      React.ElementType<Partial<PopperProps>>,
+      typeof Popper,
       AutocompletePopperSlotPropsOverrides,
       AutocompleteOwnerState<
         Value,
@@ -278,7 +282,7 @@ export type AutocompleteSlotsAndSlotProps<
       >
     >;
     popupIndicator: SlotProps<
-      React.ElementType<Partial<IconButtonProps>>,
+      typeof IconButton,
       AutocompletePopupIndicatorSlotPropsOverrides,
       AutocompleteOwnerState<
         Value,
@@ -396,6 +400,11 @@ export interface AutocompleteProps<
    * @default 'No options'
    */
   noOptionsText?: React.ReactNode;
+  /**
+   * Callback fired when a key is pressed.
+   * Set `event.defaultMuiPrevented` to `true` to skip the default keyboard handling of the component.
+   * @param {React.KeyboardEvent} event The event source of the callback.
+   */
   onKeyDown?:
     | ((
         event: React.KeyboardEvent<HTMLDivElement> & { defaultMuiPrevented?: boolean | undefined },

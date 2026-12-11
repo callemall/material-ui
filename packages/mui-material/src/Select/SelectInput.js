@@ -10,6 +10,7 @@ import useTimeout from '@mui/utils/useTimeout';
 import ownerDocument from '../utils/ownerDocument';
 import Menu from '../Menu/Menu';
 import { StyledSelectSelect, StyledSelectIcon } from '../NativeSelect/NativeSelectInput';
+import InputBaseSizeContext from '../InputBase/inputBaseSizeContext';
 import { isFilled } from '../InputBase/utils';
 import { styled } from '../zero-styled';
 import slotShouldForwardProp from '../styles/slotShouldForwardProp';
@@ -30,11 +31,51 @@ const OPENING_MOUSE_UP_BOUNDARY_OFFSET = 2;
 // The initial mouseup may land on an item when the menu opens over the trigger.
 const SELECTED_MOUSE_UP_DELAY = 400;
 const UNSELECTED_MOUSE_UP_DELAY = 200;
+// A release that didn't move away from the press, like a touchpad tap whose mouseup is
+// delayed, shouldn't change the value through an item that opened under the pointer.
+const OPENING_MOUSE_UP_DISTANCE = 4;
 const TYPEAHEAD_RESET_MS = 750;
 const SPACE = ' ';
 const ARROW_UP = 'ArrowUp';
 const ARROW_DOWN = 'ArrowDown';
 const ENTER = 'Enter';
+
+/**
+ * Dispatches a click so keyboard selection follows the same path as pointer selection.
+ */
+function activateOptionOnSpace(event) {
+  const option = event.target;
+
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    option.getAttribute('role') !== 'option' ||
+    option.getAttribute('aria-disabled') === 'true'
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (!event.repeat) {
+    option.click();
+  }
+}
+
+/** Handles Space on this Select's options after typeahead and the list's onKeyDown have run. */
+function handleOptionSpaceKeyDown(event) {
+  const { currentTarget: list, target: option } = event;
+  // A portaled menu can bubble here from outside the list. An inline nested menu has
+  // its own list inside this one.
+  const ownerList = option.closest('[role="listbox"], [role="menu"]');
+  if (!list.contains(option) || (ownerList !== list && list.contains(ownerList))) {
+    return;
+  }
+
+  activateOptionOnSpace(event);
+}
 
 /**
  * Returns true when a native mouse event should be treated as happening inside
@@ -176,6 +217,7 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
     renderValue,
     required,
     SelectDisplayProps = {},
+    size,
     tabIndex: tabIndexProp,
     // catching `type` from Input which makes no sense for SelectInput
     type,
@@ -202,6 +244,7 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
   const hasSelectedItemInListRef = React.useRef(false);
   const openingMouseUpListenerCleanupRef = React.useRef(null);
   const didPointerDownOnItemRef = React.useRef(false);
+  const openingMouseDownRef = React.useRef(null);
   const selectionRef = React.useRef({
     allowSelectedMouseUp: false,
     allowUnselectedMouseUp: false,
@@ -266,6 +309,7 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
   const resetMouseUpSelection = React.useCallback(() => {
     clearSelectionTimers();
     didPointerDownOnItemRef.current = false;
+    openingMouseDownRef.current = null;
     selectionRef.current = {
       allowSelectedMouseUp: false,
       allowUnselectedMouseUp: false,
@@ -424,6 +468,7 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
     const doc = ownerDocument(event.currentTarget);
 
     scheduleMouseUpSelection();
+    openingMouseDownRef.current = { clientX: event.clientX, clientY: event.clientY };
     clearOpeningMouseUpListener();
 
     const handleMouseUp = (mouseEvent) => {
@@ -544,6 +589,15 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
       return;
     }
 
+    const mouseDown = openingMouseDownRef.current;
+    if (
+      (!selected || multiple) &&
+      Math.abs(event.clientX - mouseDown.clientX) <= OPENING_MOUSE_UP_DISTANCE &&
+      Math.abs(event.clientY - mouseDown.clientY) <= OPENING_MOUSE_UP_DISTANCE
+    ) {
+      return;
+    }
+
     event.currentTarget.click();
   };
 
@@ -650,14 +704,13 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
   const handleItemKeyDown = (child) => (event) => {
     child?.props?.onKeyDown?.(event);
 
-    if (event.key === SPACE && event.target === event.currentTarget && !event.defaultPrevented) {
-      // Prevent the browser from scrolling the page
-      event.preventDefault();
-      // Ignore auto-repeated keydowns to avoid toggling multiple times
-      if (!event.repeat) {
-        // Trigger via click so that onClick receives a click event,
-        // consistent with Enter and pointer interactions.
-        event.currentTarget.click();
+    if (event.key === SPACE && event.target === event.currentTarget) {
+      // ButtonBase normally calls preventDefault() on Space. Skip that step to preserve
+      // the option handler's defaultPrevented value as the event bubbles to the list.
+      event.defaultMuiPrevented = true;
+      // A stopped keydown never reaches the list. The option can still perform its default action.
+      if (event.isPropagationStopped?.() ?? event.cancelBubble) {
+        activateOptionOnSpace(event);
       }
     }
   };
@@ -818,8 +871,10 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
 
   const buttonId = SelectDisplayProps.id || (name ? `mui-component-select-${name}` : undefined);
 
+  const inputBaseSize = React.useContext(InputBaseSizeContext);
   const ownerState = {
     ...props,
+    size: inputBaseSize ?? size,
     variant,
     value,
     open,
@@ -912,6 +967,7 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
             horizontal: 'center',
           }}
           {...MenuProps}
+          internalOnOptionSpaceKeyDown={handleOptionSpaceKeyDown}
           slotProps={{
             ...MenuProps.slotProps,
             list: {
@@ -1070,6 +1126,10 @@ SelectInput.propTypes = {
    * Props applied to the clickable div element.
    */
   SelectDisplayProps: PropTypes.object,
+  /**
+   * @ignore
+   */
+  size: PropTypes.string,
   /**
    * @ignore
    */

@@ -4,12 +4,14 @@
  * other. Each list is evaluated last-match-wins (no inheritance: an override
  * rule must restate every field it cares about) against the docs path
  * `docs/data/material/components/{slug}/{Demo}` (component demos),
+ * `docs/data/material/getting-started/templates/{slug}/{Demo}` (templates),
+ * `docs/data/material/experimental-api/{slug}/{Demo}` (experimental API demos),
  * `docs/src/components/product{Product}/{Name}` (landing-page composites), or
  * `test/regressions/a11y/fixtures/{slug}/{Demo}` (a11y-only fixtures).
  *
  * Whole-slug exclusions where *no* tool wants anything live in the
  * `index.jsx` glob — dropping them from the bundle entirely, not just from
- * the tools.
+ * the tools. `REACT_FLOOR_RULES` skips a route in every test on an older React.
  */
 
 import { minimatch } from 'minimatch';
@@ -32,13 +34,17 @@ export interface ScreenshotRule {
    * at the default.
    */
   viewportWidth?: number;
+}
+
+export interface ReactFloorRule {
+  /** Minimatch glob against the route's source path (see {@link getMinReactMajor}). */
+  test: string;
   /**
-   * Skip the demo when the run's React major is below this. For demos whose
-   * third-party dependencies need a newer React than MUI itself supports —
-   * the nightly `test_regressions-react@18` job installs React 18 across the
+   * Skip the route in every test when the run's React major is below this. The
+   * nightly `react@17` and `react@18` jobs install that React across the
    * workspace via pnpm overrides, past any peer range that says otherwise.
    */
-  minReactMajor?: number;
+  minReactMajor: number;
 }
 
 export interface A11yRule {
@@ -112,9 +118,9 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
   { test: 'docs/data/material/components/snackbars/CustomizedSnackbars', enabled: false }, // Redundant
   { test: 'docs/data/material/components/snackbars/DirectionSnackbar', enabled: false }, // Needs interaction
   { test: 'docs/data/material/components/snackbars/FabIntegrationSnackbar', enabled: false }, // Needs interaction
-  { test: 'docs/data/material/components/snackbars/IntegrationNotistack', enabled: false }, // Needs interaction
   { test: 'docs/data/material/components/snackbars/PositionedSnackbar', enabled: false }, // Needs interaction
   { test: 'docs/data/material/components/snackbars/SimpleSnackbar', enabled: false }, // Needs interaction
+  { test: 'docs/data/material/components/snackbars/StackedSnackbars', enabled: false }, // Needs interaction
   { test: 'docs/data/material/components/snackbars/TransitionsSnackbar', enabled: false }, // Needs interaction
   { test: 'docs/data/material/components/stack/InteractiveStack', enabled: false }, // Redundant
   { test: 'docs/data/material/components/steppers/HorizontalNonLinearStepper', enabled: false }, // Redundant
@@ -133,18 +139,6 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
   // their live-docs desktop layout. Last-match-wins so this overrides the
   // broader product*/** width above.
   { test: 'docs/src/components/productX/**', viewportWidth: 1440 },
-
-  // The template mounts react-router's data router (`createHashRouter` +
-  // `RouterProvider`), which calls `useOptimistic` — React 19 only.
-  // react-router@8 peers on `react >= 19.2.7`, so under the nightly
-  // `test_regressions-react@18` override the whole demo throws on render and
-  // the harness waits out its timeout on a testcase element that never
-  // appears. It is the only demo mounting a data router; the other
-  // react-router demos use `MemoryRouter`/`Link` and are unaffected.
-  {
-    test: 'docs/data/material/getting-started/templates/crud-dashboard/CrudDashboard',
-    minReactMajor: 19,
-  },
 
   // Composites whose Data Grid loads its rows asynchronously via `useDemoData`
   // — `aria-busy` only tracks fonts, not the grid data, so without this the
@@ -176,9 +170,77 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
   { test: 'test/regressions/a11y/fixtures/buttons/ButtonA11yTextSpacing', enabled: true }, // Visual regression for text spacing (1.4.12); adds no unique axe coverage
   { test: 'test/regressions/a11y/fixtures/accordion/AccordionA11yTextSpacing', enabled: true }, // Visual regression for text spacing (1.4.12); adds no unique axe coverage
   {
+    test: 'test/regressions/a11y/fixtures/button-group/ButtonGroupA11yWideGroup',
+    enabled: true,
+    viewportWidth: 320,
+  }, // Visual record of a wide horizontal group, clipped at 320 CSS px (1.4.10)
+  {
+    test: 'test/regressions/a11y/fixtures/floating-action-button/FabA11yLongLabel',
+    enabled: true,
+  }, // Fab labels fit at default, then wrap under text spacing and 200% text (1.4.4, 1.4.10, 1.4.12)
+  {
     test: 'test/regressions/a11y/fixtures/toggle-button/ToggleButtonA11yTextSpacing',
     enabled: true,
   }, // Visual regression for text spacing (1.4.12); adds no unique axe coverage
+];
+
+/**
+ * Routes that call a React API newer than the oldest supported React. Without
+ * a rule, a route renders on every React version.
+ */
+export const REACT_FLOOR_RULES: ReactFloorRule[] = [
+  // The template mounts react-router's data router (`createHashRouter` +
+  // `RouterProvider`), which calls `useOptimistic` — React 19 only.
+  // react-router@8 peers on `react >= 19.2.7`, so under the nightly
+  // `test_regressions-react@18` override the whole demo throws on render and
+  // the harness waits out its timeout on a testcase element that never
+  // appears. It is the only demo mounting a data router; the other
+  // react-router demos use `MemoryRouter`/`Link` and are unaffected.
+  {
+    test: 'docs/data/material/getting-started/templates/crud-dashboard/CrudDashboard',
+    minReactMajor: 19,
+  },
+  // These demos and fixtures call `React.useId`.
+  {
+    test: 'docs/data/material/components/accordion/{AccordionExpandDefault,AccordionExpandIcon,AccordionTransition,AccordionUsage,DisabledAccordion}',
+    minReactMajor: 18,
+  },
+  { test: 'docs/data/material/components/autocomplete/GoogleMaps', minReactMajor: 18 },
+  { test: 'docs/data/material/components/number-field/*', minReactMajor: 18 },
+  {
+    test: 'docs/data/material/components/progress/{LinearWithAriaValueText,LinearWithValueLabel}',
+    minReactMajor: 18,
+  },
+  {
+    test: 'docs/data/material/components/radio-buttons/{ControlledRadioButtonsGroup,CustomizedRadios,ErrorRadios,FormControlLabelPlacement,RadioButtonsGroup,RowRadioButtonsGroup}',
+    minReactMajor: 18,
+  },
+  {
+    test: 'docs/data/material/components/selects/{CustomizedSelects,DialogSelect,GroupedSelect,MultipleSelectNative,NativeSelectDemo,SelectLabels}',
+    minReactMajor: 18,
+  },
+  { test: 'docs/data/material/components/slider/TrackFalseSlider', minReactMajor: 18 },
+  { test: 'docs/data/material/components/table/CollapsibleTable', minReactMajor: 18 },
+  {
+    test: 'docs/data/material/components/text-fields/{ComposedTextField,CustomizedInputsStyled,FormattedInputs,InputAdornments,InputWithIcon}',
+    minReactMajor: 18,
+  },
+  // `Annotate` (`enhance-density/densityAnnotations.tsx`) calls `React.useId`.
+  {
+    test: 'docs/data/material/experimental-api/enhance-density/{AllComponentsDemo,EnhanceDensityDemo,TouchTargetDemo}',
+    minReactMajor: 18,
+  },
+  { test: 'test/regressions/a11y/fixtures/accordion/*', minReactMajor: 18 },
+  {
+    test: 'test/regressions/a11y/fixtures/progress/{CircularProgressA11ySemanticStates,LinearProgressA11ySemanticStates}',
+    minReactMajor: 18,
+  },
+  // These demos use a dependency that calls `React.useSyncExternalStore`:
+  // `@tanstack/react-query`, `react-window`, and `@docsearch/react`.
+  { test: 'docs/data/material/components/autocomplete/InfiniteLoading', minReactMajor: 18 },
+  { test: 'docs/data/material/components/lists/VirtualizedList', minReactMajor: 18 },
+  { test: 'test/regressions/fixtures/AppSearch/*', minReactMajor: 18 },
+  { test: 'test/regressions/fixtures/Autocomplete/Virtualize', minReactMajor: 18 },
 ];
 
 // Accordion docs demos + a11y fixtures enrolled for axe assertions (the cluster:
@@ -225,7 +287,8 @@ const CIRCULARPROGRESS_A11Y_DEMOS = [
   'CircularUnderLoad',
 ];
 
-// Button docs demos enrolled for axe assertions; IconButton/ButtonBase demos are excluded.
+// Button docs demos enrolled for axe assertions. The IconButton demos have their own
+// list below, and neither list enrolls the ButtonBase demo.
 const BUTTON_A11Y_DEMOS = [
   'BasicButtons',
   'TextButtons',
@@ -239,6 +302,55 @@ const BUTTON_A11Y_DEMOS = [
   'LoadingButtons',
   'CustomizedButtons',
 ];
+
+// ButtonGroup docs demos enrolled for axe assertions. SplitButton renders only the
+// closed menu button; the open menu needs interaction.
+const BUTTON_GROUP_A11Y_DEMOS = [
+  'BasicButtonGroup',
+  'VariantButtonGroup',
+  'GroupSizesColors',
+  'GroupOrientation',
+  'DisableElevation',
+  'LoadingButtonGroup',
+  'SplitButton',
+];
+
+// Chip docs demos enrolled for axe assertions. ChipsPlayground needs Redux isolation.
+const CHIP_A11Y_DEMOS = [
+  'BasicChips',
+  'ClickableChips',
+  'DeletableChips',
+  'ClickableAndDeletableChips',
+  'ClickableLinkChips',
+  'CustomDeleteIconChips',
+  'AvatarChips',
+  'IconChips',
+  'ColorChips',
+  'SizesChips',
+  'MultilineChips',
+  'ChipsArray',
+];
+
+// Fab docs demos enrolled for axe assertions. FloatingActionButtonZoom is excluded:
+// most of its content is a Tabs component.
+const FAB_A11Y_DEMOS = [
+  'FloatingActionButtons',
+  'FloatingActionButtonExtendedSize',
+  'FloatingActionButtonSize',
+];
+
+// IconButton docs demos enrolled for axe assertions. They share the `buttons` slug, so
+// `IconButton/accessibility.json` names them in `axeDemos` to keep them out of Button's report.
+const ICON_BUTTON_A11Y_DEMOS = [
+  'IconButtons',
+  'IconButtonColors',
+  'IconButtonSizes',
+  'IconButtonWithBadge',
+  'LoadingIconButton',
+];
+
+// Link docs demos enrolled for axe assertions.
+const LINK_A11Y_DEMOS = ['Links', 'UnderlineLink', 'ButtonLink'];
 
 // Radio docs demos enrolled for axe assertions. FormControlLabelPlacement is left out: its axe
 // output duplicates RowRadioButtonsGroup (a row RadioGroup with a FormLabel), adding no new rules.
@@ -267,8 +379,7 @@ const CHECKBOX_A11Y_DEMOS = [
 ];
 
 // Switch docs demos enrolled for axe assertions. FormControlLabelPosition is
-// excluded: its `aria-label` on a role-less FormGroup div trips
-// `aria-prohibited-attr`, a demo quirk unrelated to Switch.
+// not enrolled. It shows label placement only, which the other demos cover.
 const SWITCH_A11Y_DEMOS = [
   'BasicSwitches',
   'SwitchLabels',
@@ -371,11 +482,86 @@ export const A11Y_RULES: A11yRule[] = [
     assertions: 'all',
     skipAssertions: ['color-contrast'],
   },
+  {
+    test: `docs/data/material/components/button-group/{${BUTTON_GROUP_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // An a11y-only fixture under `test/regressions/a11y/fixtures/button-group/`; the
+  // suite name maps its results into the same `button-group.a11y.json`.
+  // `ButtonGroupA11yWideGroup` is not enrolled. It has only plain buttons, and
+  // it exists only for the 320 px screenshot.
+  {
+    test: 'test/regressions/a11y/fixtures/button-group/ButtonGroupA11ySemanticStates',
+    enabled: true,
+    assertions: 'all',
+  },
+  {
+    test: `docs/data/material/components/floating-action-button/{${FAB_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures live under `test/regressions/a11y/fixtures/floating-action-button/`
+  // (no docs page consumes them); the suite name maps their results into the
+  // same `floating-action-button.a11y.json` as the docs demos above.
+  {
+    test: 'test/regressions/a11y/fixtures/floating-action-button/FabA11ySemanticStates',
+    enabled: true,
+    assertions: 'all',
+  },
+  // With 200% text, the labels spill out of the fixed-height extended Fab, the
+  // documented 1.4.4/1.4.10/1.4.12 gap. axe cannot resolve the background of the
+  // spilled text, so `color-contrast` is recorded as incomplete without failing CI.
+  {
+    test: 'test/regressions/a11y/fixtures/floating-action-button/FabA11yLongLabel',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  // `color-contrast` is a documented gap, not a regression: an extended Fab
+  // renders `contrastText` on `main`, like a contained Button, so `info` and
+  // `warning` labels fall short of 4.5:1. The failure is recorded in
+  // `floating-action-button.a11y.json` and documented in
+  // `packages/mui-material/src/Fab/accessibility.md` § 1.4.3.
+  {
+    test: 'test/regressions/a11y/fixtures/floating-action-button/FabA11yColorMatrix',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  {
+    test: `docs/data/material/components/buttons/{${ICON_BUTTON_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures for IconButton, recorded into `buttons.a11y.json` like the
+  // Button fixtures above.
+  {
+    test: 'test/regressions/a11y/fixtures/buttons/{IconButtonA11yNonNative,IconButtonA11ySemanticStates}',
+    enabled: true,
+    assertions: 'all',
+  },
   // IndeterminateCheckbox needs no skip: the component sets the native
   // `.indeterminate` property and no aria-checked attribute (#49053), so
   // axe's aria-conditional-attr passes.
   {
     test: `docs/data/material/components/checkboxes/{${CHECKBOX_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixture under `test/regressions/a11y/fixtures/form-control-label/`.
+  // FormControlLabel has no docs page, so the fixture owns the new
+  // `form-control-label` slug and its results stay out of the control slugs.
+  {
+    test: 'test/regressions/a11y/fixtures/form-control-label/FormControlLabelA11yStates',
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixture for FormGroup, recorded into `checkboxes.a11y.json`. FormGroup has no
+  // docs page of its own, and the Checkbox page documents it. `FormGroup/accessibility.json`
+  // names the fixture in `axeDemos` to keep it out of the Checkbox report.
+  {
+    test: 'test/regressions/a11y/fixtures/checkboxes/FormGroupA11yStates',
     enabled: true,
     assertions: 'all',
   },
@@ -405,6 +591,71 @@ export const A11Y_RULES: A11yRule[] = [
     test: 'test/regressions/a11y/fixtures/progress/{LinearProgressA11ySemanticStates,LinearProgressA11yColorMatrix,CircularProgressA11ySemanticStates,CircularProgressA11yColorMatrix}',
     enabled: true,
     assertions: 'all',
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/form-label/`.
+  // FormLabel has no docs page, so the fixtures own the `form-label` slug.
+  {
+    test: 'test/regressions/a11y/fixtures/form-label/{FormLabelA11yStates,FormLabelA11yColorMatrixDark}',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `color-contrast` is recorded but not asserted: a focused `info` or `warning`
+  // label is a documented gap (1.4.3) in `packages/mui-material/src/FormLabel/accessibility.md`.
+  {
+    test: 'test/regressions/a11y/fixtures/form-label/FormLabelA11yColorMatrix',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  {
+    test: `docs/data/material/components/chips/{${CHIP_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/chips/`; the suite
+  // name maps their results into the same `chips.a11y.json`.
+  {
+    test: 'test/regressions/a11y/fixtures/chips/{ChipA11ySemanticStates,ChipA11yLongLabel}',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `color-contrast` is recorded but not asserted. These are documented gaps
+  // in `packages/mui-material/src/Chip/accessibility.md`: the `info` and `warning`
+  // labels (1.4.3). axe also fails the faded label of a disabled delete-only chip,
+  // because the chip has no `aria-disabled` (4.1.2).
+  {
+    test: 'test/regressions/a11y/fixtures/chips/{ChipA11yColorMatrix,ChipA11yKnownGaps}',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  {
+    test: `docs/data/material/components/links/{${LINK_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/links/`; the suite
+  // name maps their results into the same `links.a11y.json`.
+  {
+    test: 'test/regressions/a11y/fixtures/links/LinkA11ySemanticStates',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `color-contrast` and `link-in-text-block` are recorded but not asserted:
+  // `info`, `warning`, `textDisabled`, and some colors against body text are
+  // documented gaps (1.4.3, 1.4.1) in `packages/mui-material/src/Link/accessibility.md`.
+  {
+    test: 'test/regressions/a11y/fixtures/links/LinkA11yInTextBlock',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast', 'link-in-text-block'],
+  },
+  // In dark mode, every color reaches 4.5:1, so only `link-in-text-block` is a gap.
+  {
+    test: 'test/regressions/a11y/fixtures/links/LinkA11yInTextBlockDark',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['link-in-text-block'],
   },
   {
     test: `docs/data/material/components/radio-buttons/{${RADIO_A11Y_DEMOS.join(',')}}`,
@@ -464,22 +715,32 @@ export interface ParsedRoute {
 const COMPONENT_ROUTE_REGEX = /^\/docs-components-([^/]+)\/(.+)$/;
 const COMPOSITE_ROUTE_REGEX = /^\/docs-product-([^/]+)\/(.+)$/;
 const TEMPLATE_ROUTE_REGEX = /^\/docs-getting-started-templates-([^/]+)\/(.+)$/;
+const EXPERIMENTAL_API_ROUTE_REGEX = /^\/docs-experimental-api-([^/]+)\/(.+)$/;
 const A11Y_FIXTURE_ROUTE_REGEX = /^\/a11y-([^/]+)\/(.+)$/;
 
 /**
  * Map a VRT route to its source path + slug + demo, or `null` for
  * `/regression-*` screenshot fixtures (always screenshot, never axe).
  *
- * Recognises four route shapes:
+ * Recognises five route shapes:
  * - `/docs-components-{slug}/{Demo}` → `docs/data/material/components/{slug}/{Demo}`
  * - `/docs-product-{product}/{Name}` → `docs/src/components/product{Product}/{Name}`
  * - `/docs-getting-started-templates-{slug}/{Demo}` →
  *   `docs/data/material/getting-started/templates/{slug}/{Demo}`
+ * - `/docs-experimental-api-{slug}/{Demo}` →
+ *   `docs/data/material/experimental-api/{slug}/{Demo}`
  * - `/a11y-{slug}/{Demo}` → `test/regressions/a11y/fixtures/{slug}/{Demo}`
  *
- * The template shape is matched by its literal prefix: `fixtures.js` joins the
- * directory segments with `-`, so `getting-started-templates-crud-dashboard`
- * cannot be split back into directories without knowing where the slug starts.
+ * The template and experimental-api shapes are matched by their literal
+ * prefix: `fixtures.js` joins the directory segments with `-`, so
+ * `getting-started-templates-crud-dashboard` cannot be split back into
+ * directories without knowing where the slug starts. Keep pages under these
+ * shapes one directory deep: a nested `experimental-api/foo/bar/` page parses
+ * to `experimental-api/foo-bar/`.
+ *
+ * Template and experimental-api slugs have no directory under
+ * `docs/data/material/components/`, so the a11y reporter rejects them. Keep
+ * these routes screenshot-only until the reporter locates results from `path`.
  *
  * For a11y fixture routes the suite directory doubles as the slug. Name a
  * suite after an existing docs slug (lowercase, for example
@@ -505,6 +766,11 @@ export function parseRoute(route: string): ParsedRoute | null {
       slug,
       demo,
     };
+  }
+  const experimentalApiMatch = route.match(EXPERIMENTAL_API_ROUTE_REGEX);
+  if (experimentalApiMatch) {
+    const [, slug, demo] = experimentalApiMatch;
+    return { path: `docs/data/material/experimental-api/${slug}/${demo}`, slug, demo };
   }
   const compositeMatch = route.match(COMPOSITE_ROUTE_REGEX);
   if (compositeMatch) {
@@ -538,4 +804,19 @@ export function getConfig<T extends { test: string }>(
     }
   }
   return undefined;
+}
+
+const REGRESSION_ROUTE_REGEX = /^\/regression-([^/]+)\/(.+)$/;
+
+/**
+ * The lowest React major that can render a VRT route, from
+ * {@link REACT_FLOOR_RULES}. Rules match the source path from {@link parseRoute},
+ * or `test/regressions/fixtures/{Suite}/{Name}` for `/regression-*` routes.
+ */
+export function getMinReactMajor(route: string): number {
+  const regressionMatch = route.match(REGRESSION_ROUTE_REGEX);
+  const routePath = regressionMatch
+    ? `test/regressions/fixtures/${regressionMatch[1]}/${regressionMatch[2]}`
+    : parseRoute(route)?.path;
+  return (routePath && getConfig(REACT_FLOOR_RULES, routePath)?.minReactMajor) || 0;
 }

@@ -215,7 +215,7 @@ const theme = createTheme({
 
 The token doesn't affect the text color: the autofilled text and caret stay white in the dark color scheme.
 
-🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://mui-treasury.com/primitive/text-field).
+🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://www.mui-treasury.com/primitive/text-field).
 
 ## `useFormControl`
 
@@ -252,42 +252,6 @@ import { useFormControl } from '@mui/material/FormControl';
 **Example**
 
 {{"component": "file://./demos/use-form-control/index.ts"}}
-
-## Performance
-
-Global styles for the auto-fill keyframes are injected and removed on each mount and unmount, respectively.
-If you are loading a large number of Text Field components at once, it might be a good idea to change this default behavior by enabling [`disableInjectingGlobalStyles`](/material-ui/api/input-base/#input-base-prop-disableInjectingGlobalStyles) in `MuiInputBase`.
-Make sure to inject `GlobalStyles` for the auto-fill keyframes at the top of your application.
-
-```jsx
-import { GlobalStyles, createTheme, ThemeProvider } from '@mui/material';
-
-const theme = createTheme({
-  components: {
-    MuiInputBase: {
-      defaultProps: {
-        disableInjectingGlobalStyles: true,
-      },
-    },
-  },
-});
-
-export default function App() {
-  return (
-    <ThemeProvider theme={theme}>
-      <GlobalStyles
-        styles={{
-          '@keyframes mui-auto-fill': { from: { animationName: 'mui-auto-fill' } },
-          '@keyframes mui-auto-fill-cancel': {
-            from: { animationName: 'mui-auto-fill-cancel' },
-          },
-        }}
-      />
-      ...
-    </ThemeProvider>
-  );
-}
-```
 
 ## Limitations
 
