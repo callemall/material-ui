@@ -1,57 +1,12 @@
 # Material UI agent skills
 
-Packaged guidance for AI agents and humans. Each skill is a directory under `packages/mui-material/skills/`, which ships in `@mui/material`:
-
-```text
-packages/mui-material/skills/
-├── README.md                    # this file
-├── material-ui-styling/         # sx vs styled vs theme vs global CSS
-│   ├── AGENTS.md                # full guide (read for complete detail)
-│   ├── SKILL.md                 # entry point + index
-│   ├── README.md
-│   ├── metadata.json
-│   └── reference.md
-├── material-ui-theming/         # createTheme, tokens, dark mode, CSS variables
-│   ├── AGENTS.md
-│   ├── SKILL.md
-│   ├── README.md
-│   ├── metadata.json
-│   └── reference.md
-├── material-ui-nextjs/          # Next.js App/Pages Router, cache, fonts, Link
-│   ├── AGENTS.md
-│   ├── SKILL.md
-│   ├── README.md
-│   ├── metadata.json
-│   └── reference.md
-└── material-ui-tailwind/        # Tailwind v4 layers + v3 interoperability
-    ├── AGENTS.md
-    ├── SKILL.md
-    ├── README.md
-    ├── metadata.json
-    └── reference.md
-```
-
-## Files in each skill
-
-| File            | Purpose                                                             |
-| :-------------- | :------------------------------------------------------------------ |
-| `AGENTS.md`     | Full guide — the canonical source of truth for all agents and tools |
-| `SKILL.md`      | Entry point and index (frontmatter + section summary)               |
-| `README.md`     | Human-readable overview                                             |
-| `metadata.json` | Machine-readable metadata (version, references)                     |
-| `reference.md`  | Quick-reference cheat sheet (imports, API shapes)                   |
-
-## Discovery
-
-The root `AGENTS.md` lists each skill and links directly to each skill's `AGENTS.md`. Any agent that reads `AGENTS.md` files will find the skills from there.
+Skills for people who build with Material UI. Each skill is a folder here, and the build copies this folder into `@mui/material` at `skills/`.
 
 ## Distribution
 
-This folder is the single source for every channel:
-
-- **npm:** this folder is copied into `@mui/material` at `skills/` on build. `npx skills sync` links it from `node_modules` into the project's agent folders (`.agents/skills/`, `.claude/skills/`, …), so the skill matches the installed version. This is the channel the docs recommend.
-- **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest). The root `skills.sh.json` points it here.
-- **Plugin marketplaces** (Claude Code, Codex): `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` at the repository root point here, with the plugin manifests in this folder's `.claude-plugin/` and `.codex-plugin/`. They install from the default branch and aren't advertised in the docs.
+- **npm:** `npx skills sync` links the skills from `node_modules` into the project's agent folders, so they match the installed version. This is the channel the docs recommend.
+- **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch. The root `skills.sh.json` points it here.
+- **Plugin marketplaces** (Claude Code, Codex): the root `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` point here. They install from the default branch and aren't advertised in the docs.
 
 ## Guidelines
 
@@ -76,15 +31,5 @@ How to write them:
 
 ## Adding a skill
 
-1. Create `<kebab-case-name>/` in this folder with `AGENTS.md`, `SKILL.md`, `README.md`, `metadata.json` (optional: `reference.md`).
-2. Add an entry to the table in the root `AGENTS.md` linking to the new `AGENTS.md`.
-3. List the new skill in the catalog below.
-
-## Catalog
-
-| Folder                                          | Focus                                                                                                          |
-| :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| [material-ui-styling](./material-ui-styling/)   | Choosing styling scope: `sx`, `styled()`, theme overrides, global CSS; slots and state                         |
-| [material-ui-theming](./material-ui-theming/)   | Theme object, design tokens, `colorSchemes`, `cssVariables` / `theme.vars`, TypeScript augmentation            |
-| [material-ui-nextjs](./material-ui-nextjs/)     | `@mui/material-nextjs`, App/Pages Router, Emotion cache, `next/font`, CSS layers, Next `Link` + MUI            |
-| [material-ui-tailwind](./material-ui-tailwind/) | Tailwind v4 `@layer` + `enableCssLayer`; `className` / `slotProps`; v3 preflight / `important` / `injectFirst` |
+1. Create `<kebab-case-name>/SKILL.md` in this folder, with `name` and `description` frontmatter.
+2. Add it to the skills table in the root `AGENTS.md`.

@@ -238,7 +238,7 @@ import { Button } from '@mui/material'; // Avoid in packages
 
 ## Agent Skills
 
-Packaged guidance for common integration topics lives under `skills/`. Each skill is a self-contained directory:
+Packaged guidance for common integration topics lives under `packages/mui-material/skills/`. Each skill is a self-contained directory:
 
 | Skill                                                                                 | Focus                                                       |
 | :------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
