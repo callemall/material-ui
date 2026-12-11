@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('bn-BD');
+// WebKit uses Latin digits for bn-BD by default.
+const formatNumber = buildFormatNumber('bn-BD', { numberingSystem: 'beng' });
 
 export const bnBD: Localization = {
   components: {

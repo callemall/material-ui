@@ -1,7 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('km-KH');
+// Chromium has no km-KH number data. en-US formats numbers the same way.
+const formatNumber = buildFormatNumber('en-US');
 
 export const kmKH: Localization = {
   components: {
