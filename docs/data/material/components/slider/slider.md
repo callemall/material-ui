@@ -153,6 +153,9 @@ The component handles most of the work necessary to make it accessible.
 However, you need to make sure that:
 
 - Each thumb has a user-friendly label (`aria-label`, `aria-labelledby` or `getAriaLabel` prop).
+  In a range slider with a visible label, point `aria-labelledby` to the label and use `getAriaLabel` to tell the thumbs apart.
+  Screen readers announce the label followed by the thumb's name: with a "Price" label and `getAriaLabel` returning "Minimum" and "Maximum", the thumbs are announced as "Price Minimum" and "Price Maximum".
+  Without `getAriaLabel`, both thumbs are announced as "Price".
 - Each thumb has a user-friendly text for its current value.
   This is not required if the value matches the semantics of the label.
   You can change the name with the `getAriaValueText` or `aria-valuetext` prop.
