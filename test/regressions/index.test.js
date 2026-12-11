@@ -685,6 +685,9 @@ async function main() {
         const inDialog = { x: box.x + box.width / 2, y: box.y + 20 };
         const onBackdrop = { x: 10, y: 10 };
         const drag = async (from, to) => {
+          // A drag selects text. On Linux, the next press then starts a native drag of that
+          // selection, and the browser sends no click. Clear the selection first.
+          await page.evaluate(() => window.getSelection().removeAllRanges());
           await page.mouse.move(from.x, from.y);
           await page.mouse.down();
           await page.mouse.move(to.x, to.y, { steps: 5 });
@@ -703,6 +706,7 @@ async function main() {
           await dialog.waitFor({ state: 'detached' });
         } finally {
           await page.mouse.move(0, 0);
+          await page.evaluate(() => window.getSelection().removeAllRanges());
         }
       });
 
