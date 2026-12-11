@@ -20,7 +20,9 @@ export default function VerticalSlider() {
         disabled
       />
       <Slider
-        getAriaLabel={() => 'Temperature'}
+        getAriaLabel={(index) =>
+          index === 0 ? 'Minimum temperature' : 'Maximum temperature'
+        }
         orientation="vertical"
         getAriaValueText={getAriaValueText}
         defaultValue={[20, 37]}

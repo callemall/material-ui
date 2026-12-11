@@ -1,5 +1,6 @@
 export default function ShadowDOMDemoNoSnap() {
   return (
+    // @focus-start @padding 2
     <iframe
       title="codesandbox"
       src="https://codesandbox.io/embed/6vcl2f?view=Editor+%2B+Preview&module=%2Findex.tsx"
@@ -10,5 +11,6 @@ export default function ShadowDOMDemoNoSnap() {
       }}
       sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
     />
+    // @focus-end
   );
 }

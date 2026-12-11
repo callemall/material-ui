@@ -2127,15 +2127,18 @@ describe.skipIf(isJsdom())('density contract', () => {
   });
 
   describe('overlays', () => {
+    // Remove the Grow animation, so the first layout is the final layout.
+    const noTransition = { transition: { timeout: 0 } };
+
     (['top', 'bottom', 'left', 'right'] as const).forEach((placement) => {
-      test(`${placement}: the tooltip arrow tip keeps the bubble's gap to the anchor`, async () => {
+      test(`${placement}: the tooltip arrow tip keeps the bubble's gap to the anchor`, () => {
         renderIn(
           MEDIUM,
           <div style={{ padding: 150 }}>
-            <Tooltip open placement={placement} title="Copy">
+            <Tooltip open placement={placement} title="Copy" slotProps={noTransition}>
               <Button data-testid="bubble">Copy</Button>
             </Tooltip>
-            <Tooltip arrow open placement={placement} title="Copy">
+            <Tooltip arrow open placement={placement} title="Copy" slotProps={noTransition}>
               <Button data-testid="arrow">Copy</Button>
             </Tooltip>
           </div>,
@@ -2150,14 +2153,12 @@ describe.skipIf(isJsdom())('density contract', () => {
             right: box.left - anchor.right,
           }[placement];
         };
-        await vi.waitFor(() => {
-          const bubble = query('.MuiTooltip-tooltip:not(.MuiTooltip-tooltipArrow)');
-          const arrow = query('.MuiTooltip-arrow');
-          const { width, height } = arrow.getBoundingClientRect();
-          const vertical = placement === 'top' || placement === 'bottom';
-          const [depth, breadth] = vertical ? [height, width] : [width, height];
-          expect(gap('arrow', arrow) + depth - breadth / 2).to.be.closeTo(gap('bubble', bubble), 1);
-        });
+        const bubble = query('.MuiTooltip-tooltip:not(.MuiTooltip-tooltipArrow)');
+        const arrow = query('.MuiTooltip-arrow');
+        const { width, height } = arrow.getBoundingClientRect();
+        const vertical = placement === 'top' || placement === 'bottom';
+        const [depth, breadth] = vertical ? [height, width] : [width, height];
+        expect(gap('arrow', arrow) + depth - breadth / 2).to.be.closeTo(gap('bubble', bubble), 1);
       });
     });
 

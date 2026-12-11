@@ -37,7 +37,7 @@ catalogs:
     '@emotion/react': '^11.14.0'
     '@emotion/server': '^11.11.0'
     '@emotion/styled': '^11.14.1'
-    '@mui/internal-docs-infra': '0.13.1-canary.38'
+    '@mui/internal-docs-infra': '0.13.1-canary.53'
 
 overrides:
   # Bundled twice in the docs build

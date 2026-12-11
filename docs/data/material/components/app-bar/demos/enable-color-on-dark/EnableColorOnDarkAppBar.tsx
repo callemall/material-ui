@@ -33,10 +33,10 @@ export default function EnableColorOnDarkAppBar() {
     <Stack spacing={2} sx={{ flexGrow: 1 }}>
       {/* @focus-start */}
       <ThemeProvider theme={darkTheme}>
-        <AppBar position="static" color="primary" enableColorOnDark>
+        <AppBar position="relative" color="primary" enableColorOnDark>
           {appBarLabel('enableColorOnDark')}
         </AppBar>
-        <AppBar position="static" color="primary">
+        <AppBar position="relative" color="primary">
           {appBarLabel('default')}
         </AppBar>
       </ThemeProvider>
