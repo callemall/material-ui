@@ -49,7 +49,7 @@ The root `AGENTS.md` lists each skill and links directly to each skill's `AGENTS
 
 This folder is the single source for every channel:
 
-- **npm:** this folder is copied into `@mui/material` at `skills/` on build. `npx skills experimental_sync` links it from `node_modules`, so the skill matches the installed version.
+- **npm:** this folder is copied into `@mui/material` at `skills/` on build. `npx skills sync` links it from `node_modules`, so the skill matches the installed version.
 - **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch (latest). The root `skills.sh.json` points it here.
 - **Plugin marketplaces:** `claude plugin marketplace add mui/material-ui`, then `claude plugin install material-ui@material-ui`. Codex reads `.agents/plugins/marketplace.json`. Both install `@mui/material` from npm: the package is the plugin (manifests in `packages/mui-material/.claude-plugin/` and `.codex-plugin/`, their `version` follows `package.json`: `lerna version` syncs it, and a test fails if it drifts), so they update with releases.
 
