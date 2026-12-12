@@ -1,7 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ps-AF');
+// Chromium has no ps-AF number data. fa-IR formats positive numbers the same way.
+// ps-AF is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['fa-IR', 'ps-AF']);
 
 export const psAF: Localization = {
   components: {

@@ -1,7 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('be-BY');
+// Chromium has no be-BY number data. pl-PL formats numbers the same way.
+// be-BY is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['pl-PL', 'be-BY']);
 
 export const beBY: Localization = {
   components: {

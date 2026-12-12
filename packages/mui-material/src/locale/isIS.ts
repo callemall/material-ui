@@ -1,7 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('is-IS');
+// Chromium has no is-IS number data. da-DK formats numbers the same way.
+// is-IS is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['da-DK', 'is-IS']);
 
 export const isIS: Localization = {
   components: {
