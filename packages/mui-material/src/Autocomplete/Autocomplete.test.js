@@ -1775,6 +1775,42 @@ describe('<Autocomplete />', () => {
       checkHighlightIs(screen.getByRole('listbox'), 'four');
     });
 
+    it('should not wrap on PageDown when the last option is disabled', () => {
+      render(
+        <Autocomplete
+          getOptionDisabled={(option) => option === 'ten'}
+          open
+          options={['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']}
+          renderInput={(props) => <TextField {...props} autoFocus />}
+        />,
+      );
+      const textbox = screen.getByRole('combobox');
+
+      fireEvent.keyDown(textbox, { key: 'Home' });
+      fireEvent.keyDown(textbox, { key: 'PageDown' });
+      checkHighlightIs(screen.getByRole('listbox'), 'six');
+      fireEvent.keyDown(textbox, { key: 'PageDown' });
+      checkHighlightIs(screen.getByRole('listbox'), 'nine');
+    });
+
+    it('should not wrap on PageUp when the first option is disabled', () => {
+      render(
+        <Autocomplete
+          getOptionDisabled={(option) => option === 'one'}
+          open
+          options={['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']}
+          renderInput={(props) => <TextField {...props} autoFocus />}
+        />,
+      );
+      const textbox = screen.getByRole('combobox');
+
+      fireEvent.keyDown(textbox, { key: 'End' });
+      fireEvent.keyDown(textbox, { key: 'PageUp' });
+      checkHighlightIs(screen.getByRole('listbox'), 'five');
+      fireEvent.keyDown(textbox, { key: 'PageUp' });
+      checkHighlightIs(screen.getByRole('listbox'), 'two');
+    });
+
     it('should not focus any option when all the options are disabled', () => {
       render(
         <Autocomplete
@@ -2438,6 +2474,42 @@ describe('<Autocomplete />', () => {
         const options = screen.getAllByRole('option');
         expect(textbox).toHaveFocus();
         expect(getActiveDescendant(textbox)).to.equal(options[options.length - 1]);
+      });
+
+      it('keeps focus on the last enabled item if the last item is disabled and pressing Down', () => {
+        render(
+          <Autocomplete
+            disableListWrap
+            getOptionDisabled={(option) => option === 'four'}
+            open
+            options={['one', 'two', 'three', 'four']}
+            renderInput={(params) => <TextField {...params} autoFocus />}
+          />,
+        );
+        const textbox = screen.getByRole('combobox');
+
+        fireEvent.keyDown(textbox, { key: 'End' });
+        checkHighlightIs(screen.getByRole('listbox'), 'three');
+        fireEvent.keyDown(textbox, { key: 'ArrowDown' });
+        checkHighlightIs(screen.getByRole('listbox'), 'three');
+      });
+
+      it('keeps focus on the first enabled item if the first item is disabled and pressing Up', () => {
+        render(
+          <Autocomplete
+            disableListWrap
+            getOptionDisabled={(option) => option === 'one'}
+            open
+            options={['one', 'two', 'three', 'four']}
+            renderInput={(params) => <TextField {...params} autoFocus />}
+          />,
+        );
+        const textbox = screen.getByRole('combobox');
+
+        fireEvent.keyDown(textbox, { key: 'Home' });
+        checkHighlightIs(screen.getByRole('listbox'), 'two');
+        fireEvent.keyDown(textbox, { key: 'ArrowUp' });
+        checkHighlightIs(screen.getByRole('listbox'), 'two');
       });
     });
   });
