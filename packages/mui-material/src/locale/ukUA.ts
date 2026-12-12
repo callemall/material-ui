@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('uk-UA');
-
 export const ukUA: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const ukUA: Localization = {
           return 'Перейти на попередню сторінку';
         },
         labelRowsPerPage: 'Рядків на сторінці:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('uk-UA'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} з ${count !== -1 ? formatNumber(count) : `понад ${formatNumber(to)}`}`,
       },
     },

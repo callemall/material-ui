@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ms-MS');
-
 // Malay-Melayu
 export const msMS: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const msMS: Localization = {
           return 'Pergi ke halaman sebelumnya';
         },
         labelRowsPerPage: 'Baris setiap halaman:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('ms-MS'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} daripada ${count !== -1 ? formatNumber(count) : `lebih daripada ${formatNumber(to)}`}`,
       },
     },

@@ -14,7 +14,7 @@ export interface Localization {
           | {
               defaultProps: Pick<
                 ComponentsPropsList['MuiTablePagination'],
-                'labelRowsPerPage' | 'labelDisplayedRows' | 'getItemAriaLabel'
+                'labelRowsPerPage' | 'labelDisplayedRows' | 'getItemAriaLabel' | 'formatNumber'
               >;
             }
           | undefined;

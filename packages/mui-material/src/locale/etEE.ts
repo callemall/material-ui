@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('et-EE');
-
 export const etEE: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const etEE: Localization = {
           return 'Vali eelmine lehekülg';
         },
         labelRowsPerPage: 'Ridu leheküljel:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('et-EE'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} / ${count !== -1 ? formatNumber(count) : `rohkem kui ${formatNumber(to)}`}`,
       },
     },

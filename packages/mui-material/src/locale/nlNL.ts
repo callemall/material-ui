@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('nl-NL');
-
 export const nlNL: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const nlNL: Localization = {
           return 'Ga naar vorige pagina';
         },
         labelRowsPerPage: 'Regels per pagina:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('nl-NL'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} van ${count !== -1 ? formatNumber(count) : `meer dan ${formatNumber(to)}`}`,
       },
     },

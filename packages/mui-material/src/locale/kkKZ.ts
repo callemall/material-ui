@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('kk-KZ');
-
 export const kkKZ: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const kkKZ: Localization = {
           return 'Алдыңғы бетке өту';
         },
         labelRowsPerPage: 'Беттегі қатарлар:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('kk-KZ'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? formatNumber(count) : `+${formatNumber(to)}`} қатардың ішінен ${formatNumber(from)}–${formatNumber(to)}`,
       },
     },

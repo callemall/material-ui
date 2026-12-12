@@ -116,6 +116,128 @@ describe('<TablePagination />', () => {
     });
   });
 
+  describe('prop: formatNumber', () => {
+    const formatNumber = (value) => `<${value}>`;
+
+    it('formats the numbers in the default displayed rows label', () => {
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={1}
+                rowsPerPage={10}
+                onPageChange={noop}
+                formatNumber={formatNumber}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(screen.getByText('<11>–<20> of <42>')).not.to.equal(null);
+    });
+
+    it('passes the formatter to labelDisplayedRows', () => {
+      const labelDisplayedRows = spy(({ from, formatNumber: format }) => format(from));
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={1}
+                rowsPerPage={10}
+                onPageChange={noop}
+                formatNumber={formatNumber}
+                labelDisplayedRows={labelDisplayedRows}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(labelDisplayedRows.lastCall.args[0].formatNumber).to.equal(formatNumber);
+      expect(screen.getByText('<11>')).not.to.equal(null);
+    });
+
+    it('formats the numeric rows per page options', () => {
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={0}
+                rowsPerPage={10}
+                rowsPerPageOptions={[10, 1000, { label: 'All', value: -1 }]}
+                onPageChange={noop}
+                formatNumber={formatNumber}
+                slotProps={{ select: { native: true } }}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        '<10>',
+        '<1000>',
+        'All',
+      ]);
+    });
+
+    it('does not format the label of an object option', () => {
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={0}
+                rowsPerPage={10}
+                rowsPerPageOptions={[10, { value: 25, label: '' }]}
+                onPageChange={noop}
+                formatNumber={formatNumber}
+                slotProps={{ select: { native: true } }}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        '<10>',
+        '',
+      ]);
+    });
+
+    it('formats the numeric rows per page options with the en-US locale by default', () => {
+      render(
+        <table>
+          <TableFooter>
+            <TableRow>
+              <TablePagination
+                count={42}
+                page={0}
+                rowsPerPage={10}
+                rowsPerPageOptions={[10, 1000]}
+                onPageChange={noop}
+                slotProps={{ select: { native: true } }}
+              />
+            </TableRow>
+          </TableFooter>
+        </table>,
+      );
+
+      expect(screen.getAllByRole('option').map((option) => option.textContent)).to.deep.equal([
+        '10',
+        '1,000',
+      ]);
+    });
+  });
+
   describe('prop: labelRowsPerPage', () => {
     it('labels the select for the current page', () => {
       render(

@@ -1,4 +1,5 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
 
 export const bgBG: Localization = {
   components: {
@@ -23,6 +24,7 @@ export const bgBG: Localization = {
           return 'Отиди на предишната страница';
         },
         labelRowsPerPage: 'Редове на страница:',
+        formatNumber: buildFormatNumber('bg-BG'),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} от ${count !== -1 ? count : `more than ${to}`}`,
       },

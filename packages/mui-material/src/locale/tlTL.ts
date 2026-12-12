@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('tl-TL');
-
 // Tagalog-Tagalog
 export const tlTL: Localization = {
   components: {
@@ -27,7 +25,8 @@ export const tlTL: Localization = {
           return 'Pumunta sa nakaraang pahina';
         },
         labelRowsPerPage: 'Mga hilera bawat pahina:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('tl-TL'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} ng ${count !== -1 ? formatNumber(count) : `higit sa ${formatNumber(to)}`}`,
       },
     },

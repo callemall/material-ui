@@ -1,4 +1,5 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
 
 export const uzUZ: Localization = {
   components: {
@@ -23,8 +24,10 @@ export const uzUZ: Localization = {
           return 'Oldingi sahifaga oʻtish';
         },
         labelRowsPerPage: 'Sahifadagi qatorlar:',
-        labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to}, jami ${count !== -1 ? count : `${to} tadan koʻp`}`,
+        // Chromium has no uz-UZ number data. ru-RU formats numbers the same way.
+        formatNumber: buildFormatNumber('ru-RU'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
+          `${formatNumber(from)}–${formatNumber(to)}, jami ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} tadan koʻp`}`,
       },
     },
     MuiRating: {

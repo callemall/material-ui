@@ -20,7 +20,7 @@ import tablePaginationClasses, { getTablePaginationUtilityClass } from './tableP
 import useSlot from '../utils/useSlot';
 import buildFormatNumber from '../locale/utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('en-US');
+const defaultFormatNumber = buildFormatNumber('en-US');
 
 const TablePaginationRoot = styled(TableCell, {
   name: 'MuiTablePagination',
@@ -137,7 +137,7 @@ const TablePaginationDisplayedRows = styled('p', {
   })),
 );
 
-function defaultLabelDisplayedRows({ from, to, count }) {
+function defaultLabelDisplayedRows({ from, to, count, formatNumber }) {
   return `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `more than ${formatNumber(to)}`}`;
 }
 
@@ -174,6 +174,7 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
     component = TableCell,
     count,
     disabled = false,
+    formatNumber = defaultFormatNumber,
     getItemAriaLabel = defaultGetAriaLabel,
     labelDisplayedRows = defaultLabelDisplayedRows,
     labelRowsPerPage = 'Rows per page:',
@@ -312,7 +313,9 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
                 key={rowsPerPageOption.label ? rowsPerPageOption.label : rowsPerPageOption}
                 value={rowsPerPageOption.value ? rowsPerPageOption.value : rowsPerPageOption}
               >
-                {rowsPerPageOption.label ? rowsPerPageOption.label : rowsPerPageOption}
+                {typeof rowsPerPageOption === 'number'
+                  ? formatNumber(rowsPerPageOption)
+                  : rowsPerPageOption.label}
               </MenuItemSlot>
             ))}
           </SelectSlot>
@@ -324,6 +327,7 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
             to: getLabelDisplayedRowsTo(),
             count: count === -1 ? -1 : count,
             page,
+            formatNumber,
           })}
         </DisplayedRows>
         <ActionsComponent
@@ -377,6 +381,16 @@ TablePagination.propTypes /* remove-proptypes */ = {
    */
   disabled: PropTypes.bool,
   /**
+   * Formats the numbers in the displayed rows label and in the rows per page options.
+   * The `labelDisplayedRows` function receives it in its argument.
+   *
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @param {number} value The number to format.
+   * @returns {string}
+   * @default buildFormatNumber('en-US')
+   */
+  formatNumber: PropTypes.func,
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the current page.
    * This is important for screen reader users.
    *
@@ -389,11 +403,11 @@ TablePagination.propTypes /* remove-proptypes */ = {
    */
   getItemAriaLabel: PropTypes.func,
   /**
-   * Customize the displayed rows label. Invoked with a `{ from, to, count, page }`
+   * Customize the displayed rows label. Invoked with a `{ from, to, count, page, formatNumber }`
    * object.
    *
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
-   * @default function defaultLabelDisplayedRows({ from, to, count }) {
+   * @default function defaultLabelDisplayedRows({ from, to, count, formatNumber }) {
    *   return `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `more than ${formatNumber(to)}`}`;
    * }
    */

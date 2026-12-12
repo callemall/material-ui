@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('hi-IN');
-
 export const hiIN: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const hiIN: Localization = {
           return 'पिछले पृष्ठ पर जाएँ';
         },
         labelRowsPerPage: 'पंक्तियाँ प्रति पृष्ठ:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('hi-IN'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}-${formatNumber(to)} कुल ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} से अधिक`} में`,
       },
     },

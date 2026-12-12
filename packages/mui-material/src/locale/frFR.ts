@@ -1,8 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('fr-FR');
-
 export const frFR: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -26,7 +24,8 @@ export const frFR: Localization = {
           return 'Aller à la page précédente';
         },
         labelRowsPerPage: 'Lignes par page :',
-        labelDisplayedRows: ({ from, to, count }) =>
+        formatNumber: buildFormatNumber('fr-FR'),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} sur ${count !== -1 ? formatNumber(count) : `plus que ${formatNumber(to)}`}`,
       },
     },

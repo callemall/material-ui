@@ -1,4 +1,5 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
 
 export const huHU: Localization = {
   components: {
@@ -23,6 +24,7 @@ export const huHU: Localization = {
           return 'Előző oldalra';
         },
         labelRowsPerPage: 'Sorok száma:',
+        formatNumber: buildFormatNumber('hu-HU'),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} / ${count !== -1 ? count : `more than ${to}`}`,
       },
