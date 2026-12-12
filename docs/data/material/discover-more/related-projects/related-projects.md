@@ -46,6 +46,10 @@ Feel free to submit a pull request and the maintainers will work with you to wri
 
 - [mui-color-input](https://github.com/viclafouch/mui-color-input): A color input designed for use with Material UI, built with [TinyColor](https://tinycolor.vercel.app/).
 
+### Crypto address input
+
+- [mui-crypto-address-input](https://github.com/1138014573/mui-crypto-address-input): A multi-chain cryptocurrency address and memo/tag validation input designed for use with Material UI, built with [multichain-memo-address-validator](https://www.npmjs.com/package/multichain-memo-address-validator).
+
 ### Rich text editor
 
 - [mui-tiptap](https://github.com/sjdemartini/mui-tiptap): A customizable Material UI-styled WYSIWYG rich text editor, built with [Tiptap](https://tiptap.dev/).
