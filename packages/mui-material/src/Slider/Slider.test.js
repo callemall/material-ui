@@ -1820,20 +1820,25 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       });
     });
 
-    it('moves a value between two marks to the adjacent mark on a change event', () => {
-      render(
-        <Slider
-          marks={[{ value: 10 }, { value: 20 }, { value: 30 }, { value: 40 }]}
-          step={null}
-          defaultValue={25}
-        />,
-      );
+    [
+      { value: 26, expected: '30' },
+      { value: 24, expected: '20' },
+    ].forEach(({ value, expected }) => {
+      it(`moves a value between two marks to the adjacent mark on a change event to ${value}`, () => {
+        render(
+          <Slider
+            marks={[{ value: 10 }, { value: 20 }, { value: 30 }, { value: 40 }]}
+            step={null}
+            defaultValue={25}
+          />,
+        );
 
-      const slider = screen.getByRole('slider');
-      expect(slider).to.have.attribute('aria-valuenow', '25');
+        const slider = screen.getByRole('slider');
+        expect(slider).to.have.attribute('aria-valuenow', '25');
 
-      fireEvent.change(slider, { target: { value: 26 } });
-      expect(slider).to.have.attribute('aria-valuenow', '30');
+        fireEvent.change(slider, { target: { value } });
+        expect(slider).to.have.attribute('aria-valuenow', expected);
+      });
     });
   });
 
