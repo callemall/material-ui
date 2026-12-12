@@ -425,6 +425,11 @@ export const A11Y_RULES: A11yRule[] = [
     enabled: true,
     skipAssertions: ['color-contrast'],
   },
+  {
+    test: 'test/regressions/a11y/fixtures/cards/CardA11yStates',
+    enabled: true,
+    assertions: 'all',
+  },
   // A11y-only fixture under `test/regressions/a11y/fixtures/avatars/` (no
   // docs page consumes it); the suite name maps its results into the same
   // `avatars.a11y.json` as the docs demos above. `assertions: 'all'` makes

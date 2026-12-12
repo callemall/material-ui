@@ -91,6 +91,18 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.7 Focus Visible** — the focus indicator of each button is fully visible, and the adjacent buttons do not cover the ring.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the arrow button announces its name, that it opens a menu, and "collapsed" or "expanded".
 
+## Card
+
+7 checks · full procedures in [`Card/accessibility.md`](./Card/accessibility.md)
+
+- [ ] 🔁 **1.1.1 Non-text Content** — both meaningful images are named and the decorative background is skipped. Chromium's accessibility tree matched this result; NVDA/Chrome and VoiceOver/Safari were not run.
+- [ ] 🔁 **1.3.1 Info and Relationships** — the configured titles have level 2 in Chromium's accessibility tree; the default tag is a span by implementation. NVDA/Chrome and VoiceOver/Safari were not run.
+- [ ] 🔁 **1.4.1 Use of Color**
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — both default light-theme text samples exceed 4.5:1. Other themes were not measured.
+- [ ] 🔍 **1.4.11 Non-text Contrast**
+- [ ] 🔁 **2.4.6 Headings and Labels**
+- [ ] 🔁 **4.1.2 Name, Role, Value**
+
 ## Checkbox
 
 9 checks · full procedures in [`Checkbox/accessibility.md`](./Checkbox/accessibility.md)
