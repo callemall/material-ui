@@ -66,6 +66,24 @@ The slider can be used to set the start and end of a range by supplying an array
 
 {{"component": "file://./demos/range/index.ts"}}
 
+### Draggable track
+
+Set `draggableTrack` to move both thumbs together.
+Press anywhere between the thumbs, such as on the filled track, a mark, or the slider's padding, and drag to move the range.
+Click or tap there without dragging to move the nearest thumb to the pressed position on release.
+Drag either thumb to adjust one end of the range.
+
+The range keeps its width while you drag it.
+Both thumbs move by whole steps, so thumbs that start between steps stay between steps.
+With `step={null}`, the range only moves to positions where both thumbs land on marks.
+In the meeting time demo below, a one-hour range can move from 9:00 to 12:00 or 15:00, but not to 10:00, because there is no 11:00 mark.
+
+During a track drag, `onChange` receives `-1` as its `activeThumb` argument.
+If your handler branches on `activeThumb`, like the [minimum distance](#minimum-distance) demo, handle `-1` too.
+A track drag keeps the distance between the thumbs, so you can usually accept the new value as is.
+
+{{"component": "file://./demos/draggable-track/index.ts"}}
+
 ### Minimum distance
 
 You can enforce a minimum distance between values in the `onChange` event handler.
@@ -153,6 +171,9 @@ The component handles most of the work necessary to make it accessible.
 However, you need to make sure that:
 
 - Each thumb has a user-friendly label (`aria-label`, `aria-labelledby` or `getAriaLabel` prop).
+  In a range slider with a visible label, point `aria-labelledby` to the label and use `getAriaLabel` to tell the thumbs apart.
+  Screen readers announce the label followed by the thumb's name: with a "Price" label and `getAriaLabel` returning "Minimum" and "Maximum", the thumbs are announced as "Price Minimum" and "Price Maximum".
+  Without `getAriaLabel`, both thumbs are announced as "Price".
 - Each thumb has a user-friendly text for its current value.
   This is not required if the value matches the semantics of the label.
   You can change the name with the `getAriaValueText` or `aria-valuetext` prop.
