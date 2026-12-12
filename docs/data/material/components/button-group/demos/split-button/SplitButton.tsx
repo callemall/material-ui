@@ -15,6 +15,7 @@ export default function SplitButton() {
   // @focus-start @padding 1
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLDivElement>(null);
+  const arrowButtonRef = React.useRef<HTMLButtonElement>(null);
   const [selectedIndex, setSelectedIndex] = React.useState(1);
 
   const handleClick = () => {
@@ -27,6 +28,14 @@ export default function SplitButton() {
   ) => {
     setSelectedIndex(index);
     setOpen(false);
+    arrowButtonRef.current!.focus();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (open && event.key === 'Escape') {
+      setOpen(false);
+      arrowButtonRef.current!.focus();
+    }
   };
 
   const handleToggle = () => {
@@ -50,9 +59,11 @@ export default function SplitButton() {
         variant="contained"
         ref={anchorRef}
         aria-label="Button group with a nested menu"
+        onKeyDown={handleKeyDown}
       >
         <Button onClick={handleClick}>{options[selectedIndex]}</Button>
         <Button
+          ref={arrowButtonRef}
           size="small"
           aria-controls={open ? 'split-button-menu' : undefined}
           aria-expanded={open}
@@ -81,7 +92,11 @@ export default function SplitButton() {
           >
             <Paper>
               <ClickAwayListener onClickAway={handleClose}>
-                <MenuList id="split-button-menu" autoFocusItem>
+                <MenuList
+                  id="split-button-menu"
+                  autoFocusItem={open}
+                  onKeyDown={handleKeyDown}
+                >
                   {options.map((option, index) => (
                     <MenuItem
                       key={option}

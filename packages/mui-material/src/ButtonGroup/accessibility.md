@@ -161,6 +161,9 @@ Tested by: unit `ButtonGroup.test.js` · axe-core `aria-allowed-attr` ✅, `aria
 4. Press <kbd>Enter</kbd> to open the menu.
 5. Press <kbd>Shift</kbd>+<kbd>Tab</kbd> to move focus back to the arrow button.
 6. Listen to the announcement again.
+7. Press <kbd>Tab</kbd> to move focus back to the menu.
+8. Press <kbd>Escape</kbd> to close the menu.
+9. Make sure that focus is on the arrow button, and listen to the announcement.
 
 <!-- 4.1.2:end -->
 
