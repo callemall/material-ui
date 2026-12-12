@@ -45,8 +45,8 @@ theme.spacing(2); // = '8px'
 ```
 
 :::warning
-Note that when spacing is defined as an array, it only works with positive integers that will be used as array indexes.<br />
-It doesn't support all possible signatures of the `theme.spacing()` helper, for example `theme.spacing(0.5)`, `theme.spacing(-1)`, or `theme.spacing(1, 'auto')`.
+Note that when spacing is defined as an array, it only works with integers that will be used as array indexes. A negative integer negates the value, for example `theme.spacing(-2)` returns `'-8px'`.<br />
+It doesn't support fractional values, for example `theme.spacing(0.5)`.
 
 If you must use spacing array, consider using a function signature that can handle all possible signatures of the `theme.spacing()` helper:
 
