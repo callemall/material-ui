@@ -7,7 +7,7 @@ export const hiIN: Localization = {
   components: {
     MuiBreadcrumbs: {
       defaultProps: {
-        expandText: 'रास्ता दिखायें',
+        expandText: 'पथ दिखाएँ',
       },
     },
     MuiTablePagination: {
@@ -38,7 +38,7 @@ export const hiIN: Localization = {
     },
     MuiAutocomplete: {
       defaultProps: {
-        clearText: 'हटायें',
+        clearText: 'साफ़ करें',
         closeText: 'बंद करें',
         loadingText: 'लोड हो रहा है…',
         noOptionsText: 'कोई विकल्प नहीं',
@@ -52,10 +52,10 @@ export const hiIN: Localization = {
     },
     MuiPagination: {
       defaultProps: {
-        'aria-label': 'पृस्ठानुसार संचालन',
+        'aria-label': 'पृष्ठ नेविगेशन',
         getItemAriaLabel: (type, page, selected) => {
           if (type === 'page') {
-            return `पृष्ठ ${page} ${selected ? '' : ' पर जाएँ'}`;
+            return `पृष्ठ ${page}${selected ? '' : ' पर जाएँ'}`;
           }
           if (type === 'first') {
             return 'पहले पृष्ठ पर जाएँ';
