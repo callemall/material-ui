@@ -24,12 +24,12 @@ export default function ChipsArray() {
   ]);
   const chipRefs = React.useRef<Record<number, HTMLDivElement | null>>({});
 
-  const handleDelete = (chipToDelete: ChipData) => () => {
-    // Move focus before the chip leaves the page. "React" can't receive focus.
+  const handleDelete = (chipToDelete: ChipData) => (event: React.SyntheticEvent) => {
+    // Move focus before the chip leaves the page.
     const deletableChips = chipData.filter((chip) => chip.label !== 'React');
     const index = deletableChips.indexOf(chipToDelete);
     const chipToFocus = deletableChips[index + 1] ?? deletableChips[index - 1];
-    if (chipToFocus) {
+    if (event.type === 'keyup' && chipToFocus) {
       chipRefs.current[chipToFocus.key]?.focus();
     }
 

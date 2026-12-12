@@ -310,7 +310,7 @@ Tested by: unit `Chip.test.js`
 <!-- 2.4.3:start -->
 
 - A static chip is not a tab stop. A clickable or deletable chip is one tab stop in DOM order, and a disabled clickable chip leaves the tab order. Unit tests confirm this.
-- The component does not move focus after a deletion. Move focus to a nearby chip or control in `onDelete`, before you remove the focused chip. In the ChipsArray demo, deleting jQuery moves focus to Polymer, and the next <kbd>Tab</kbd> reaches Vue.js.
+- The component does not move focus after a deletion. Move focus to a nearby chip or control in `onDelete`, before you remove the focused chip. In the ChipsArray demo, deleting jQuery with the keyboard moves focus to Polymer, and the next <kbd>Tab</kbd> reaches Vue.js.
 - If `onDelete` only removes the chip, focus moves to the page body. After jQuery is deleted this way, the next <kbd>Tab</kbd> reaches Polymer in Chromium and Firefox. In WebKit it returns to Angular, the first chip.
 
 **Manual testing steps**
