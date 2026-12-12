@@ -296,16 +296,25 @@ describe('<Dialog />', () => {
       expect(onClose.callCount).to.equal(1);
     });
 
-    it('should not close if the target changes between the mousedown and the click', () => {
+    it.each([
+      ['backdrop', 'dialog'],
+      ['dialog', 'backdrop'],
+    ])('does not close when a press starts on the %s and ends on the %s', (start, end) => {
+      const onClose = spy();
       render(
-        <Dialog open>
+        <Dialog open onClose={onClose}>
           <h2>my dialog</h2>
         </Dialog>,
       );
 
-      fireEvent.mouseDown(screen.getByRole('heading'));
-      clickBackdrop();
-      expect(screen.getByRole('dialog')).not.to.equal(null);
+      const targets = { backdrop: findBackdrop(), dialog: screen.getByRole('heading') };
+
+      fireEvent.mouseDown(targets[start]);
+      fireEvent.mouseUp(targets[end]);
+      // The browser dispatches the click on the common ancestor of the two targets.
+      fireEvent.click(targets.backdrop);
+
+      expect(onClose.callCount).to.equal(0);
     });
   });
 

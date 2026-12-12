@@ -261,26 +261,25 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
 
   const classes = useUtilityClasses(ownerState);
 
-  const backdropClick = React.useRef();
+  const startedOnBackdrop = React.useRef(false);
+  const endedOnBackdrop = React.useRef(false);
+
   const handleMouseDown = (event) => {
-    // We don't want to close the dialog when clicking the dialog content.
-    // Make sure the event starts and ends on the same DOM element.
-    backdropClick.current = event.target === event.currentTarget;
+    startedOnBackdrop.current = event.target === event.currentTarget;
+    endedOnBackdrop.current = false;
+  };
+  const handleMouseUp = (event) => {
+    endedOnBackdrop.current = event.target === event.currentTarget;
   };
   const handleBackdropClick = (event) => {
-    if (onClick) {
-      onClick(event);
-    }
+    // A click can target the container even when the pointer was released inside the dialog.
+    const shouldClose = startedOnBackdrop.current && endedOnBackdrop.current;
+    startedOnBackdrop.current = false;
+    endedOnBackdrop.current = false;
 
-    // Ignore the events not coming from the "backdrop".
-    if (!backdropClick.current) {
-      return;
-    }
-
-    backdropClick.current = null;
-
-    if (onClose) {
-      onClose(event, 'backdropClick');
+    onClick?.(event);
+    if (shouldClose) {
+      onClose?.(event, 'backdropClick');
     }
   };
 
@@ -331,6 +330,17 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
   const [ContainerSlot, containerSlotProps] = useSlot('container', {
     elementType: DialogContainer,
     externalForwardedProps,
+    getSlotProps: (handlers) => ({
+      ...handlers,
+      onMouseDown: (event) => {
+        handleMouseDown(event);
+        handlers.onMouseDown?.(event);
+      },
+      onMouseUp: (event) => {
+        handleMouseUp(event);
+        handlers.onMouseUp?.(event);
+      },
+    }),
     ownerState,
     className: classes.container,
   });
@@ -366,7 +376,7 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
       <TransitionSlot {...transitionSlotProps}>
         {/* roles are applied via cloneElement from TransitionComponent */}
         {/* roles needs to be applied on the immediate child of Modal or it'll inject one */}
-        <ContainerSlot onMouseDown={handleMouseDown} {...containerSlotProps}>
+        <ContainerSlot {...containerSlotProps}>
           <PaperSlot as={PaperComponent} {...paperSlotProps}>
             <DialogContext.Provider value={dialogContextValue}>{children}</DialogContext.Provider>
           </PaperSlot>
