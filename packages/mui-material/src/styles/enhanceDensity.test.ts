@@ -1,6 +1,9 @@
+import * as React from 'react';
 import { describe, test, expect } from 'vitest';
 import createTheme from './createTheme';
 import enhanceDensity from './enhanceDensity';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
 const leaves = (node: unknown, path = '', out: Record<string, string> = {}) => {
   if (node !== null && typeof node === 'object') {
@@ -38,6 +41,38 @@ describe('enhanceDensity', () => {
       size: 'medium',
       title: 'user',
     });
+  });
+
+  test('the Menu2 submenu arrow follows the theme direction', () => {
+    const arrow = (direction: 'ltr' | 'rtl') =>
+      (enhanceDensity(createTheme({ direction })).components as any).MuiMenu2SubmenuTrigger
+        .defaultProps.slotProps.indicator.children;
+
+    expect(arrow('ltr').type).to.equal(KeyboardArrowRight);
+    expect(arrow('rtl').type).to.equal(KeyboardArrowLeft);
+    expect(arrow('rtl').props.fontSize).to.equal('medium');
+  });
+
+  test('user Menu2 indicator icons win over the density defaults', () => {
+    const userIcon = React.createElement('span');
+    const components = enhanceDensity(
+      createTheme({
+        components: {
+          MuiMenu2CheckboxItem: { defaultProps: { icon: userIcon } },
+          MuiMenu2SubmenuTrigger: {
+            defaultProps: { slotProps: { indicator: { children: userIcon } } },
+          },
+        },
+      }),
+    ).components as any;
+
+    expect(components.MuiMenu2CheckboxItem.defaultProps.icon).to.equal(userIcon);
+    expect(components.MuiMenu2CheckboxItem.defaultProps.checkedIcon.props.fontSize).to.equal(
+      'medium',
+    );
+    expect(components.MuiMenu2SubmenuTrigger.defaultProps.slotProps.indicator.children).to.equal(
+      userIcon,
+    );
   });
 
   test('the toolbar mixin matches the regular Toolbar height', () => {

@@ -65,6 +65,26 @@ import type { ListSubheaderProps } from '../ListSubheader';
 import type { MenuItemProps } from '../MenuItem';
 import type { MenuListProps } from '../MenuList';
 import type { MenuProps } from '../Menu';
+import type { Menu2Props } from '../Unstable_Menu2';
+import type { Menu2PopupProps } from '../Unstable_Menu2Popup';
+import type { Menu2SubmenuPopupProps } from '../Unstable_Menu2SubmenuPopup';
+import type {
+  Menu2CheckboxItemProps,
+  Menu2CheckboxItemOwnerState,
+} from '../Unstable_Menu2CheckboxItem';
+import type { Menu2GroupProps } from '../Unstable_Menu2Group';
+import type { Menu2GroupLabelProps } from '../Unstable_Menu2GroupLabel';
+import type { Menu2ItemProps, Menu2ItemOwnerState } from '../Unstable_Menu2Item';
+import type { Menu2LinkItemProps, Menu2LinkItemOwnerState } from '../Unstable_Menu2LinkItem';
+import type { Menu2RadioGroupProps, Menu2RadioGroupOwnerState } from '../Unstable_Menu2RadioGroup';
+import type { Menu2RadioItemProps, Menu2RadioItemOwnerState } from '../Unstable_Menu2RadioItem';
+import type { Menu2SeparatorProps, Menu2SeparatorOwnerState } from '../Unstable_Menu2Separator';
+import type { Menu2SubmenuProps } from '../Unstable_Menu2Submenu';
+import type {
+  Menu2SubmenuTriggerProps,
+  Menu2SubmenuTriggerOwnerState,
+} from '../Unstable_Menu2SubmenuTrigger';
+import type { Menu2TriggerProps } from '../Unstable_Menu2Trigger';
 import type { MobileStepperProps } from '../MobileStepper';
 import type { ModalProps } from '../Modal';
 import type { NativeSelectProps } from '../NativeSelect';
@@ -121,6 +141,22 @@ import type { PopperProps } from '../Popper';
 export type ComponentsProps = {
   [Name in keyof ComponentsPropsList]?: Partial<ComponentsPropsList[Name]>;
 };
+
+// Add resolved state here for theme customization without changing defaultProps.
+export interface ComponentsOwnerStateList extends ComponentsPropsList {
+  MuiMenu2CheckboxItem: Menu2CheckboxItemOwnerState;
+  // The shared key also styles the other item parts, so their own fields are optional.
+  MuiMenu2Item: Omit<Menu2ItemOwnerState, 'disabled'> & {
+    checked?: boolean | undefined;
+    disabled?: boolean | undefined;
+    open?: boolean | undefined;
+  };
+  MuiMenu2LinkItem: Menu2LinkItemOwnerState;
+  MuiMenu2RadioGroup: Menu2RadioGroupOwnerState;
+  MuiMenu2RadioItem: Menu2RadioItemOwnerState;
+  MuiMenu2Separator: Menu2SeparatorOwnerState;
+  MuiMenu2SubmenuTrigger: Menu2SubmenuTriggerOwnerState;
+}
 
 export interface ComponentsPropsList {
   MuiAlert: AlertProps;
@@ -189,6 +225,20 @@ export interface ComponentsPropsList {
   MuiListItemText: ListItemTextProps;
   MuiListSubheader: ListSubheaderProps;
   MuiMenu: MenuProps;
+  MuiMenu2: Menu2Props;
+  MuiMenu2Popup: Menu2PopupProps;
+  MuiMenu2SubmenuPopup: Menu2SubmenuPopupProps;
+  MuiMenu2CheckboxItem: Menu2CheckboxItemProps;
+  MuiMenu2Group: Menu2GroupProps;
+  MuiMenu2GroupLabel: Menu2GroupLabelProps;
+  MuiMenu2Item: Menu2ItemProps;
+  MuiMenu2LinkItem: Menu2LinkItemProps;
+  MuiMenu2RadioGroup: Menu2RadioGroupProps;
+  MuiMenu2RadioItem: Menu2RadioItemProps;
+  MuiMenu2Separator: Menu2SeparatorProps;
+  MuiMenu2Submenu: Menu2SubmenuProps;
+  MuiMenu2SubmenuTrigger: Menu2SubmenuTriggerProps;
+  MuiMenu2Trigger: Menu2TriggerProps;
   MuiMenuItem: MenuItemProps;
   MuiMenuList: MenuListProps;
   MuiMobileStepper: MobileStepperProps;

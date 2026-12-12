@@ -1,5 +1,6 @@
 import accordionSummaryClasses from '../AccordionSummary/accordionSummaryClasses';
 import autocompleteClasses from '../Autocomplete/autocompleteClasses';
+import buttonBaseClasses from '../ButtonBase/buttonBaseClasses';
 import checkboxClasses from '../Checkbox/checkboxClasses';
 import filledInputClasses from '../FilledInput/filledInputClasses';
 import formControlLabelClasses from '../FormControlLabel/formControlLabelClasses';
@@ -8,6 +9,11 @@ import formLabelClasses from '../FormLabel/formLabelClasses';
 import inputClasses from '../Input/inputClasses';
 import listItemButtonClasses from '../ListItemButton/listItemButtonClasses';
 import menuItemClasses from '../MenuItem/menuItemClasses';
+import menu2CheckboxItemClasses from '../Unstable_Menu2CheckboxItem/menu2CheckboxItemClasses';
+import menu2ItemClasses from '../Unstable_Menu2Item/menu2ItemClasses';
+import menu2LinkItemClasses from '../Unstable_Menu2LinkItem/menu2LinkItemClasses';
+import menu2RadioItemClasses from '../Unstable_Menu2RadioItem/menu2RadioItemClasses';
+import menu2SubmenuTriggerClasses from '../Unstable_Menu2SubmenuTrigger/menu2SubmenuTriggerClasses';
 import nativeSelectClasses from '../NativeSelect/nativeSelectClasses';
 import outlinedInputClasses from '../OutlinedInput/outlinedInputClasses';
 import radioClasses from '../Radio/radioClasses';
@@ -77,6 +83,71 @@ const defaultHcTokens: Required<HighContrastTokens> = {
 };
 
 const HCM = '@media (forced-colors: active)';
+
+function menu2ActiveOverrides(hcTokens: Required<HighContrastTokens>) {
+  return {
+    [HCM]: {
+      forcedColorAdjust: 'none',
+      color: hcTokens.activeText,
+      backgroundColor: hcTokens.activeBackground,
+    },
+  };
+}
+
+// Menu2 uses the same focus and hover cues as the classic items.
+function menu2ItemOverrides(
+  classes: { disabled?: string | undefined; highlighted: string },
+  hcTokens: Required<HighContrastTokens>,
+) {
+  return {
+    [`&.${classes.highlighted}`]: menu2ActiveOverrides(hcTokens),
+    [`&.${buttonBaseClasses.focusVisible}, &:hover`]: {
+      [HCM]: {
+        forcedColorAdjust: 'none',
+        color: hcTokens.activeText,
+        backgroundColor: hcTokens.activeBackground,
+        outline: 'none',
+      },
+    },
+    // Base UI keeps disabled items focusable. Keep their disabled colors
+    // and use an outline to show keyboard focus. Link items have no disabled state.
+    ...(classes.disabled && {
+      [`&.${classes.disabled}`]: {
+        [HCM]: {
+          color: hcTokens.disabled,
+          opacity: 1,
+        },
+      },
+      [`&.${classes.disabled}.${buttonBaseClasses.focusVisible}`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: hcTokens.disabled,
+          backgroundColor: hcTokens.canvas,
+          outline: `1px solid ${hcTokens.buttonBorder}`,
+        },
+      },
+    }),
+  };
+}
+
+function menu2IndicatorOverrides(classes: { disabled: string }) {
+  // Match the default checked rule and nested state overrides. The item supplies
+  // the system colors, including the disabled color, for its indicator to inherit.
+  const selector = [
+    '&',
+    '&[data-checked]',
+    `&.${classes.disabled}`,
+    `&[data-checked].${classes.disabled}`,
+    '&[data-highlighted]',
+    '&[data-checked][data-highlighted]',
+  ].join(', ');
+
+  return {
+    [HCM]: {
+      [selector]: { color: 'inherit', backgroundColor: 'transparent' },
+    },
+  };
+}
 
 /**
  * Enhances a theme with styles for Windows High Contrast Mode (forced-colors).
@@ -392,6 +463,95 @@ export default function enhanceHighContrast<
                   backgroundColor: hcTokens.activeBackground,
                 },
               },
+          },
+        ],
+      },
+    },
+    MuiMenu2Popup: {
+      ...c?.MuiMenu2Popup,
+      styleOverrides: {
+        ...c?.MuiMenu2Popup?.styleOverrides,
+        root: [
+          c?.MuiMenu2Popup?.styleOverrides?.root,
+          { [HCM]: { outline: `1px solid ${hcTokens.buttonBorder}` } },
+        ],
+      },
+    },
+    MuiMenu2Item: {
+      ...c?.MuiMenu2Item,
+      styleOverrides: {
+        ...c?.MuiMenu2Item?.styleOverrides,
+        root: [
+          c?.MuiMenu2Item?.styleOverrides?.root,
+          menu2ItemOverrides(menu2ItemClasses, hcTokens),
+        ],
+        // Shared by all item parts. Active roots opt out of forced colors.
+        startAdornment: [
+          c?.MuiMenu2Item?.styleOverrides?.startAdornment,
+          {
+            [HCM]: {
+              color: 'inherit',
+            },
+          },
+        ],
+        endAdornment: [
+          c?.MuiMenu2Item?.styleOverrides?.endAdornment,
+          {
+            [HCM]: {
+              color: 'inherit',
+            },
+          },
+        ],
+      },
+    },
+    MuiMenu2LinkItem: {
+      ...c?.MuiMenu2LinkItem,
+      styleOverrides: {
+        ...c?.MuiMenu2LinkItem?.styleOverrides,
+        root: [
+          c?.MuiMenu2LinkItem?.styleOverrides?.root,
+          menu2ItemOverrides(menu2LinkItemClasses, hcTokens),
+        ],
+      },
+    },
+    MuiMenu2CheckboxItem: {
+      ...c?.MuiMenu2CheckboxItem,
+      styleOverrides: {
+        ...c?.MuiMenu2CheckboxItem?.styleOverrides,
+        root: [
+          c?.MuiMenu2CheckboxItem?.styleOverrides?.root,
+          menu2ItemOverrides(menu2CheckboxItemClasses, hcTokens),
+        ],
+        indicator: [
+          c?.MuiMenu2CheckboxItem?.styleOverrides?.indicator,
+          menu2IndicatorOverrides(menu2CheckboxItemClasses),
+        ],
+      },
+    },
+    MuiMenu2RadioItem: {
+      ...c?.MuiMenu2RadioItem,
+      styleOverrides: {
+        ...c?.MuiMenu2RadioItem?.styleOverrides,
+        root: [
+          c?.MuiMenu2RadioItem?.styleOverrides?.root,
+          menu2ItemOverrides(menu2RadioItemClasses, hcTokens),
+        ],
+        indicator: [
+          c?.MuiMenu2RadioItem?.styleOverrides?.indicator,
+          menu2IndicatorOverrides(menu2RadioItemClasses),
+        ],
+      },
+    },
+    MuiMenu2SubmenuTrigger: {
+      ...c?.MuiMenu2SubmenuTrigger,
+      styleOverrides: {
+        ...c?.MuiMenu2SubmenuTrigger?.styleOverrides,
+        root: [
+          c?.MuiMenu2SubmenuTrigger?.styleOverrides?.root,
+          {
+            [`&.${menu2SubmenuTriggerClasses.open}`]: menu2ActiveOverrides(hcTokens),
+            '&[data-mui-internal-retain-open-tint]': menu2ActiveOverrides(hcTokens),
+            ...menu2ItemOverrides(menu2SubmenuTriggerClasses, hcTokens),
           },
         ],
       },

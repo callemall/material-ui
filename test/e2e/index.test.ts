@@ -1,6 +1,6 @@
 import type { Page, Browser } from '@playwright/test';
 import { chromium, expect } from '@playwright/test';
-import { describe, it, beforeAll, afterAll } from 'vitest';
+import { describe, it, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import '@mui/internal-test-utils/initPlaywrightMatchers';
 
 const BASE_URL = 'http://localhost:5001';
@@ -63,6 +63,290 @@ describe('e2e', () => {
 
   afterAll(async () => {
     await browser.close();
+  });
+
+  describe('<Menu2 />', () => {
+    beforeEach(async () => {
+      // Reload the fixture even when successive cases use the same URL and hash.
+      await page.goto('about:blank');
+    });
+
+    afterEach(async () => {
+      await page.emulateMedia({ forcedColors: 'none' });
+    });
+
+    [240, 600].forEach((viewportHeight) => {
+      it(`keeps the long-menu demo within a ${viewportHeight}px viewport and scrolls to the last item`, async () => {
+        const previousViewport = page.viewportSize()!;
+        try {
+          await page.setViewportSize({ width: 800, height: viewportHeight });
+          await renderFixture('Menu2/LongMenu');
+
+          const trigger = page.getByRole('button', { name: 'Country' });
+          await page.keyboard.press('Tab');
+          await expect(trigger).toBeFocused();
+          await page.keyboard.press('ArrowDown');
+
+          const menu = page.getByRole('menu');
+          await expect(menu).toBeVisible();
+          await expect(page.getByRole('menuitem', { name: 'Argentina' })).toBeFocused();
+          await expect(menu).toHaveCSS('transform', 'none');
+          const bounds = (await menu.boundingBox())!;
+          expect(bounds.y).toBeGreaterThanOrEqual(0);
+          expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewportHeight);
+          expect(bounds.height).toBeLessThanOrEqual(320);
+          if (viewportHeight === 600) {
+            expect(bounds.height).toBe(320);
+          }
+          expect(
+            await menu.evaluate((element) => element.scrollHeight > element.clientHeight),
+          ).toBe(true);
+
+          await page.keyboard.press('End');
+          const lastItem = page.getByRole('menuitem', { name: 'United Kingdom' });
+          await expect(lastItem).toBeFocused();
+          await expect(lastItem).toBeInViewport({ ratio: 1 });
+          await expect.poll(() => menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+          await page.keyboard.press('Escape');
+          await expect(menu).toBeHidden();
+          await expect(trigger).toBeFocused();
+        } finally {
+          await page.setViewportSize(previousViewport);
+        }
+      });
+    });
+
+    ['pointer', 'keyboard'].forEach((input) => {
+      it(`keeps the Account menu named when opened with ${input} input`, async () => {
+        await renderFixture('Menu2/AccountMenu');
+
+        const trigger = page.getByRole('button', { name: 'Account settings' });
+        if (input === 'pointer') {
+          await trigger.hover();
+        } else {
+          await page.keyboard.press('Tab');
+          await expect(trigger).toBeFocused();
+        }
+        await expect(page.getByRole('tooltip')).toBeVisible();
+        expect(await page.getByRole('tooltip').getAttribute('id')).not.toBe(
+          await trigger.getAttribute('id'),
+        );
+
+        if (input === 'pointer') {
+          await trigger.click();
+        } else {
+          await page.keyboard.press('Enter');
+        }
+
+        const menu = page.getByRole('menu');
+        await expect(menu).toHaveAccessibleName('Account settings');
+        const triggerId = await trigger.getAttribute('id');
+        expect(triggerId).toBeTruthy();
+        await expect(menu).toHaveAttribute('aria-labelledby', triggerId!);
+        await expect(trigger).toHaveAttribute('aria-controls', (await menu.getAttribute('id'))!);
+
+        await page.mouse.move(0, 0);
+        await expect(page.getByRole('tooltip')).toBeHidden();
+        await expect(menu).toHaveAccessibleName('Account settings');
+
+        await page.keyboard.press('Escape');
+        await expect(menu).toBeHidden();
+        await expect(trigger).toBeFocused();
+      });
+    });
+
+    it('uses the shared highlight background for keyboard and pointer navigation', async () => {
+      await renderFixture('Menu2/ItemStates?customHighlight');
+      const trigger = page.getByRole('button', { name: 'Options' });
+      await trigger.hover();
+      await trigger.press('ArrowDown');
+
+      const plain = page.getByRole('menuitem', { name: 'Plain' });
+      const checkbox = page.getByRole('menuitemcheckbox', { name: 'Checkbox' });
+      const pink = 'rgb(255, 192, 203)';
+      await expect(plain).toHaveClass(/Mui-focusVisible/);
+      await expect(plain).toHaveCSS('background-color', pink);
+      await expect(checkbox).not.toHaveCSS('background-color', pink);
+
+      await checkbox.hover();
+      await expect(checkbox).toBeFocused();
+      await expect(checkbox).toHaveCSS('background-color', pink);
+      await expect(plain).not.toHaveCSS('background-color', pink);
+    });
+
+    [false, true].forEach((focusVisible) => {
+      it(`separates pointer and keyboard styles, focusVisible=${focusVisible}`, async () => {
+        await renderFixture('Menu2/ItemStates');
+        await page.getByRole('checkbox', { name: 'Focus ring' }).setChecked(focusVisible);
+        await page.getByRole('button', { name: 'Options' }).click();
+
+        const items = [
+          page.getByRole('menuitem', { name: 'Plain', exact: true }),
+          page.getByRole('menuitem', { name: 'Link', exact: true }),
+          page.getByRole('menuitemcheckbox', { name: 'Checkbox' }),
+          page.getByRole('menuitemradio', { name: 'Radio' }),
+        ];
+        /* eslint-disable no-await-in-loop -- Test each pointer move in order. */
+        for (const item of items) {
+          await item.hover();
+          await expect(item).toBeFocused();
+          await expect(item).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.04)');
+          await expect(item).not.toHaveClass(/Mui-focusVisible/);
+        }
+        /* eslint-enable no-await-in-loop */
+
+        const lastAction = page.getByRole('menuitem', { name: 'Last action' });
+        await lastAction.hover();
+        await expect(lastAction).toBeFocused();
+        await expect(lastAction).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.04)');
+        await Promise.all(
+          items.map((item) => expect(item).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')),
+        );
+
+        await page.keyboard.press('ArrowUp');
+        const trigger = page.getByRole('menuitem', { name: 'More', exact: true });
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveClass(/Mui-focusVisible/);
+        await expect(trigger).toHaveCSS(
+          'background-color',
+          focusVisible ? 'rgba(0, 0, 0, 0)' : 'rgba(0, 0, 0, 0.12)',
+        );
+        if (focusVisible) {
+          await expect(trigger).toHaveCSS('outline-width', '2px');
+        }
+      });
+    });
+
+    it('uses hover tint for the open parent and hovered child', async () => {
+      await renderFixture('Menu2/ItemStates');
+      await page.getByRole('button', { name: 'Options' }).click();
+      const parent = page.getByRole('menuitem', { name: 'More', exact: true });
+      await parent.hover();
+      const child = page.getByRole('menuitem', { name: 'More tools' });
+      await child.hover();
+      await expect(child).toBeFocused();
+      await expect(parent).toHaveClass(/Mui-open/);
+      await expect(parent).not.toHaveClass(/MuiMenu2SubmenuTrigger-highlighted/);
+      await expect(child).not.toHaveClass(/Mui-focusVisible/);
+      await expect(child).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.04)');
+      await expect(parent).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.04)');
+    });
+
+    it('outlines both menu surfaces only in forced colors', async () => {
+      await renderFixture('Menu2/SubmenuPointerExit');
+      await page.getByRole('button', { name: 'Options' }).click();
+      await page.getByRole('menuitem', { name: 'More', exact: true }).hover();
+      const root = page.getByRole('menu', { name: 'Options', exact: true });
+      const submenu = page.getByRole('menu', { name: 'More', exact: true });
+      await expect(root).toHaveCSS('outline-width', '0px');
+      await expect(submenu).toHaveCSS('outline-width', '0px');
+
+      await page.emulateMedia({ forcedColors: 'active' });
+      await expect(root).toHaveCSS('outline-width', '1px');
+      await expect(submenu).toHaveCSS('outline-width', '1px');
+    });
+
+    [false, true].forEach((focusVisible) => {
+      [false, true].forEach((forcedColors) => {
+        it(`clears the submenu trigger tint during a pointer exit, focusVisible=${focusVisible}, forcedColors=${forcedColors}`, async () => {
+          await page.emulateMedia({ forcedColors: forcedColors ? 'active' : 'none' });
+          await renderFixture('Menu2/SubmenuPointerExit');
+          await page.getByRole('checkbox', { name: 'Focus ring' }).setChecked(focusVisible);
+          await page.getByRole('button', { name: 'Options' }).click();
+          const trigger = page.getByRole('menuitem', { name: 'More', exact: true });
+          // includeHidden keeps the attach checks about DOM presence, not visibility.
+          const popup = page.getByRole('menu', { name: 'More', exact: true, includeHidden: true });
+          const idleColors = await trigger.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return { color: style.color, backgroundColor: style.backgroundColor };
+          });
+          await trigger.hover();
+          await expect(trigger).toHaveClass(/Mui-open/);
+          await expect(popup).toBeVisible();
+          // Move through Base UI's safe-travel pointer blocking without waiting for it to end.
+          const sibling = page.getByRole('menuitem', { name: 'Plain', exact: true });
+          await sibling.hover({ force: true });
+          await expect(popup).toHaveAttribute('data-ending-style', '');
+          await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+          expect(
+            await trigger.evaluate((element) => {
+              const style = getComputedStyle(element);
+              return { color: style.color, backgroundColor: style.backgroundColor };
+            }),
+          ).toEqual(idleColors);
+          await expect(popup).toBeAttached();
+          await expect(popup).not.toBeAttached();
+        });
+      });
+    });
+
+    [false, true].forEach((forcedColors) => {
+      it(`restores the exit tint for keyboard navigation after a pointer close, forcedColors=${forcedColors}`, async () => {
+        await page.emulateMedia({ forcedColors: forcedColors ? 'active' : 'none' });
+        await renderFixture('Menu2/SubmenuPointerExit');
+        await page.getByRole('button', { name: 'Options' }).click();
+        const trigger = page.getByRole('menuitem', { name: 'More', exact: true });
+        const popup = page.getByRole('menu', { name: 'More', exact: true, includeHidden: true });
+        await trigger.hover();
+        await expect(trigger).toHaveClass(/Mui-open/);
+        await expect(popup).toBeVisible();
+        await page.getByRole('menuitem', { name: 'Plain', exact: true }).hover({ force: true });
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(popup).not.toBeAttached();
+        await page.getByRole('menuitem', { name: 'Plain', exact: true }).hover();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.getByRole('menuitem', { name: 'Nested' })).toBeFocused();
+        const openColor = await trigger.evaluate(
+          (element) => getComputedStyle(element).backgroundColor,
+        );
+        await page.keyboard.press('Escape');
+        await expect(popup).toHaveAttribute('data-ending-style', '');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(await trigger.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+          openColor,
+        );
+        await expect(popup).toBeAttached();
+        await expect(popup).not.toBeAttached();
+        await expect(trigger).toBeFocused();
+      });
+    });
+
+    it('blocks the first outside click of a modal Menu2 and keeps its trigger working', async () => {
+      await renderFixture('Menu2/ModalOutsideClick');
+      const menu = page.getByRole('menu');
+      const center = async (name: string) => {
+        const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+        return [box.x + box.width / 2, box.y + box.height / 2] as const;
+      };
+      // Real mouse input. The open menu's click blocker covers the trigger and the page.
+      const trigger = await center('Open menu');
+      const outside = await center('Open dialog');
+
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeVisible();
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+
+      await page.mouse.click(...outside);
+      await expect(menu).toBeHidden();
+      await expect(page.getByRole('dialog')).toBeHidden();
+      expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeVisible();
+      await page.mouse.click(...trigger);
+      await expect(menu).toBeHidden();
+      await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
+      // Two frames let a release that reopens the menu show its effect.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
+      await expect(menu).toBeHidden();
+    });
   });
 
   describe('<FocusTrap />', () => {

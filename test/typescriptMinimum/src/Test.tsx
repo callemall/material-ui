@@ -9,6 +9,33 @@ const theme = createTheme({
   components: {
     MuiButton: { defaultProps: { variant: 'contained' } },
     MuiMenu: { defaultProps: { keepMounted: true } },
+    MuiMenu2: {
+      defaultProps: { modal: false },
+    },
+    MuiMenu2Popup: {
+      defaultProps: { align: 'start' },
+      styleOverrides: {
+        root: ({ ownerState, theme: componentTheme }) => {
+          ownerState.elevation satisfies number | undefined;
+          // @ts-expect-error Owner state must retain the declared prop types.
+          ownerState.elevation satisfies string;
+          return { minWidth: componentTheme.spacing(20) };
+        },
+        positioner: { transition: 'none' },
+      },
+      variants: [{ props: { align: 'start' }, style: { color: 'navy' } }],
+    },
+  },
+});
+
+createTheme({
+  components: {
+    MuiMenu2: {
+      defaultProps: {
+        // @ts-expect-error Theme defaults must retain the declared prop types.
+        modal: 'false',
+      },
+    },
   },
 });
 
