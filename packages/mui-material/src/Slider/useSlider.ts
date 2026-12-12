@@ -345,9 +345,19 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
   const marks = React.useMemo<readonly Mark[]>(() => {
     if (marksProp === true && step != null) {
-      const generatedMarks = new Array<Mark>(Math.floor((max - min) / step) + 1);
+      // Round to the step grid to avoid floating-point errors, for example 0.1 * 3 = 0.30000000000000004.
+      const precision = Math.max(getDecimalPrecision(step), getDecimalPrecision(min));
+      const getMarkValue = (index: number) => Number((min + step * index).toFixed(precision));
+
+      let markCount = Math.floor((max - min) / step) + 1;
+      // The division can fall just short of an integer, for example 0.7 / 0.1 = 6.999999999999999.
+      if (getMarkValue(markCount) <= max) {
+        markCount += 1;
+      }
+
+      const generatedMarks = new Array<Mark>(markCount);
       for (let i = 0; i < generatedMarks.length; i += 1) {
-        generatedMarks[i] = { value: min + step * i };
+        generatedMarks[i] = { value: getMarkValue(i) };
       }
       return generatedMarks;
     }
