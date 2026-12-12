@@ -1121,6 +1121,52 @@ describe('<ButtonBase />', () => {
 
         expect(button.querySelector('.touch-ripple')).to.equal(null);
       });
+
+      it('does not re-render on pointer and blur events', async () => {
+        const onRender = spy();
+        const onBlur = spy();
+        render(
+          <React.Profiler id="button" onRender={onRender}>
+            <ButtonBase disableRipple onBlur={onBlur}>
+              Hello
+            </ButtonBase>
+          </React.Profiler>,
+        );
+        const button = screen.getByText('Hello');
+        const commits = onRender.callCount;
+
+        await ripple.startTouch(button);
+        await ripple.stopTouch(button);
+        await ripple.asyncFireEvent(button, 'touchStart');
+        await ripple.asyncFireEvent(button, 'touchEnd');
+        await ripple.asyncFireEvent(button, 'mouseLeave');
+        await ripple.asyncFireEvent(button, 'contextMenu');
+        await ripple.asyncFireEvent(button, 'focusOut');
+
+        expect(onBlur.callCount).to.equal(1);
+        expect(onRender.callCount).to.equal(commits);
+      });
+
+      it('does not re-render when Space is pressed with focusRipple', async () => {
+        const onRender = spy();
+        render(
+          <React.Profiler id="button" onRender={onRender}>
+            <ButtonBase disableRipple focusRipple>
+              Hello
+            </ButtonBase>
+          </React.Profiler>,
+        );
+        const button = screen.getByText('Hello');
+
+        await ripple.startFocus(button);
+        expect(button).to.have.class(classes.focusVisible);
+        const commits = onRender.callCount;
+
+        await ripple.asyncFireEvent(button, 'keyDown', { key: ' ' });
+        await ripple.asyncFireEvent(button, 'keyUp', { key: ' ' });
+
+        expect(onRender.callCount).to.equal(commits);
+      });
     });
 
     describe('2.1.1 Keyboard: keyboard accessibility for non interactive elements', () => {

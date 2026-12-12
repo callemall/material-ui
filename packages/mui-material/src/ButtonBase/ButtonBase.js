@@ -155,7 +155,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
 
   const handleBeforeKeyDown = useEventCallback((event) => {
     // Check if key is already down to avoid repeats being counted as multiple activations
-    if (focusRipple && !event.repeat && focusVisible && event.key === ' ') {
+    if (focusRipple && !disableRipple && !event.repeat && focusVisible && event.key === ' ') {
       ripple.stop(event, () => {
         ripple.start(event);
       });
@@ -165,7 +165,13 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
   const handleBeforeKeyUp = useEventCallback((event) => {
     // calling preventDefault in keyUp on a <button> will not dispatch a click event if Space is pressed
     // https://codesandbox.io/p/sandbox/button-keyup-preventdefault-dn7f0
-    if (focusRipple && event.key === ' ' && focusVisible && !event.defaultPrevented) {
+    if (
+      focusRipple &&
+      !disableRipple &&
+      event.key === ' ' &&
+      focusVisible &&
+      !event.defaultPrevented
+    ) {
       ripple.stop(event, () => {
         ripple.pulsate(event);
       });
@@ -210,10 +216,12 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     }
   }, [disableRipple, focusRipple, focusVisible, ripple]);
 
-  const handleMouseDown = useRippleHandler(ripple, 'start', onMouseDown, disableTouchRipple);
-  const handleContextMenu = useRippleHandler(ripple, 'stop', onContextMenu, disableTouchRipple);
-  const handleDragLeave = useRippleHandler(ripple, 'stop', onDragLeave, disableTouchRipple);
-  const handleMouseUp = useRippleHandler(ripple, 'stop', onMouseUp, disableTouchRipple);
+  // Calling the ripple mounts it lazily, which costs a render even when it can't show.
+  const skipTouchRipple = disableRipple || disableTouchRipple;
+  const handleMouseDown = useRippleHandler(ripple, 'start', onMouseDown, skipTouchRipple);
+  const handleContextMenu = useRippleHandler(ripple, 'stop', onContextMenu, skipTouchRipple);
+  const handleDragLeave = useRippleHandler(ripple, 'stop', onDragLeave, skipTouchRipple);
+  const handleMouseUp = useRippleHandler(ripple, 'stop', onMouseUp, skipTouchRipple);
   const handleMouseLeave = useRippleHandler(
     ripple,
     'stop',
@@ -225,11 +233,11 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
         onMouseLeave(event);
       }
     },
-    disableTouchRipple,
+    skipTouchRipple,
   );
-  const handleTouchStart = useRippleHandler(ripple, 'start', onTouchStart, disableTouchRipple);
-  const handleTouchEnd = useRippleHandler(ripple, 'stop', onTouchEnd, disableTouchRipple);
-  const handleTouchMove = useRippleHandler(ripple, 'stop', onTouchMove, disableTouchRipple);
+  const handleTouchStart = useRippleHandler(ripple, 'start', onTouchStart, skipTouchRipple);
+  const handleTouchEnd = useRippleHandler(ripple, 'stop', onTouchEnd, skipTouchRipple);
+  const handleTouchMove = useRippleHandler(ripple, 'stop', onTouchMove, skipTouchRipple);
 
   const handleBlur = useRippleHandler(
     ripple,
@@ -242,7 +250,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
         onBlur(event);
       }
     },
-    false,
+    disableRipple,
   );
 
   const handleFocus = useEventCallback((event) => {
