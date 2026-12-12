@@ -1540,6 +1540,75 @@ describe('<Autocomplete />', () => {
       expect(chipOne).toHaveFocus();
     });
 
+    it('should keep focus on the input with ArrowRight and navigate back from chips', () => {
+      const options = ['one', 'two', 'food'];
+      render(
+        <Autocomplete
+          multiple
+          options={options}
+          defaultValue={options.slice(0, 2)}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      const textbox = screen.getByRole('combobox');
+      const [chipOne, chipTwo] = screen.getAllByRole('button');
+
+      fireEvent.change(textbox, { target: { value: 'foo' } });
+      expect(textbox).to.have.attribute('aria-expanded', 'true');
+
+      // ArrowRight from the input should not move focus to the first chip.
+      textbox.setSelectionRange(1, 1);
+      fireEvent.keyDown(textbox, { key: 'ArrowRight' });
+      expect(textbox).toHaveFocus();
+      expect(textbox).to.have.property('value', 'foo');
+      expect(textbox).to.have.attribute('aria-expanded', 'true');
+
+      textbox.setSelectionRange(1, 2);
+      expect(fireEvent.keyDown(textbox, { key: 'ArrowRight' })).to.equal(true);
+      expect(textbox).toHaveFocus();
+
+      // The same applies when the caret is at the end of the input.
+      textbox.setSelectionRange(3, 3);
+      fireEvent.keyDown(textbox, { key: 'ArrowRight' });
+      expect(textbox).toHaveFocus();
+
+      // ArrowRight navigation from chips should still work.
+      textbox.setSelectionRange(0, 0);
+      fireEvent.keyDown(textbox, { key: 'ArrowLeft' });
+      expect(chipTwo).toHaveFocus();
+
+      fireEvent.keyDown(chipTwo, { key: 'ArrowLeft' });
+      expect(chipOne).toHaveFocus();
+
+      fireEvent.keyDown(chipOne, { key: 'ArrowRight' });
+      expect(chipTwo).toHaveFocus();
+
+      fireEvent.keyDown(chipTwo, { key: 'ArrowRight' });
+      expect(textbox).toHaveFocus();
+    });
+
+    it('should keep focus on the input when pressing ArrowRight with empty input', () => {
+      const options = ['one', 'two'];
+      render(
+        <Autocomplete
+          multiple
+          options={options}
+          defaultValue={options}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      const textbox = screen.getByRole('combobox');
+      fireEvent.mouseDown(textbox);
+      expect(textbox).to.have.attribute('aria-expanded', 'true');
+
+      fireEvent.keyDown(textbox, { key: 'ArrowRight' });
+
+      expect(textbox).toHaveFocus();
+      expect(textbox).to.have.attribute('aria-expanded', 'false');
+    });
+
     it('should clear freeSolo input when moving focus from input to chip with ArrowLeft and not restore it on ArrowRight', () => {
       const options = ['one', 'two'];
       render(
