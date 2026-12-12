@@ -34,6 +34,7 @@
         "component": "Fab",
         "note": "`info`, `warning`; label on the focus ripple: use `disableFocusRipple` with the ring"
       },
+      { "component": "FormHelperText", "note": "`error` on a dark Paper with elevation 2 or more" },
       {
         "component": "FormLabel",
         "note": "focused `info`, `warning`; `error` on a dark Paper with elevation 2 or more"
@@ -113,6 +114,7 @@
     "affected": [
       { "component": "Button", "note": "`loading`" },
       "CircularProgress",
+      { "component": "FormHelperText", "note": "error" },
       { "component": "IconButton", "note": "`loading`" },
       "LinearProgress",
       { "component": "TextField", "note": "error" }
