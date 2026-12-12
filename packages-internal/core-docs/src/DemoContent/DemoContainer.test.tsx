@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as React from 'react';
-import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { ThemeProvider } from '@mui/material/styles';
 import { brandingLightTheme } from '../branding';
 import { UserLanguageProvider } from '../i18n';
@@ -159,10 +159,14 @@ describe('DemoContainer', () => {
       const offscreenTop = 10_000;
       const source = 'const value = "A source line that extends past the available code window.";';
 
+      // Inside `act`: the offscreen preview reveals on its own while the test waits.
       const nextPaint = () =>
-        new Promise<void>((resolve) => {
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-        });
+        act(
+          () =>
+            new Promise<void>((resolve) => {
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+            }),
+        );
 
       function view(phase: 'loading' | 'live', text = source) {
         return (

@@ -6,6 +6,7 @@ import type { CSSObject, Theme } from '@mui/material/styles';
 import { useTranslate } from '../i18n';
 import { DemoComponentTheme } from '../DemoThemeProviders';
 import { DemoErrorBoundary } from './DemoErrorBoundary';
+import { DeferredPreview } from './DeferredPreview';
 
 // ---------------------------------------------------------------------------
 // Structural shell shared by `DemoContent` and `DemoContentLoading`.
@@ -660,10 +661,13 @@ export function DemoContainer(props: DemoContainerProps) {
         hideToolbar={hideToolbar}
       >
         <DemoInitialFocus ref={focusRef} tabIndex={-1} aria-label={t('initialFocusLabel')} />
+        {/* Outside the `themedPreview` memo so the reveal state survives `previewEpoch` resets. */}
         {previewStyle && !iframe ? (
-          <DemoPreviewSandbox style={previewStyle}>{themedPreview}</DemoPreviewSandbox>
+          <DemoPreviewSandbox style={previewStyle}>
+            <DeferredPreview>{themedPreview}</DeferredPreview>
+          </DemoPreviewSandbox>
         ) : (
-          themedPreview
+          <DeferredPreview>{themedPreview}</DeferredPreview>
         )}
       </DemoPreviewArea>
 
