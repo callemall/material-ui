@@ -81,7 +81,7 @@ export function decomposeColor(color: string): ColorObject {
   }
 
   const marker = color.indexOf('(');
-  const type = color.substring(0, marker);
+  let type = color.substring(0, marker);
 
   if (!['rgb', 'rgba', 'hsl', 'hsla', 'color'].includes(type)) {
     throw /* minify-error */ new Error(
@@ -103,10 +103,19 @@ export function decomposeColor(color: string): ColorObject {
           'The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rgb, rec-2020.',
       );
     }
-  } else {
+  } else if (values.includes(',')) {
     values = values.split(',');
+  } else {
+    // Space-separated syntax, with the alpha after a slash: `r g b` or `r g b / a`.
+    values = values.trim().split(/\s*\/\s*|\s+/);
+    if (values.length === 4 && (type === 'rgb' || type === 'hsl')) {
+      type += 'a';
+    }
   }
-  values = values.map((value: string) => parseFloat(value));
+  values = values.map((value: string, index: number) =>
+    // The alpha can be a percentage, e.g. `rgb(0 0 0 / 50%)`
+    index === 3 && value.trim().endsWith('%') ? parseFloat(value) / 100 : parseFloat(value),
+  );
 
   return { type, values, colorSpace } as unknown as ColorObject;
 }
