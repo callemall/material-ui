@@ -89,6 +89,9 @@ export const generateGridColumnsStyles = ({ theme, ownerState }: Props) => {
   }
   const styles = {
     [selfColumnsVar]: 12,
+    // A top-level container doesn't inherit the columns, so its items need the default below the
+    // smallest breakpoint of a responsive value, for example `columns={{ md: 16 }}`.
+    ...(!ownerState.unstable_level && { '> *': { [parentColumnsVar]: 12 } }),
   };
   traverseBreakpoints<number>(theme.breakpoints, ownerState.columns, (appendStyle, value) => {
     const columns = value ?? 12;
@@ -102,22 +105,28 @@ export const generateGridColumnsStyles = ({ theme, ownerState }: Props) => {
   return styles;
 };
 
+function getSpacingStyles(axis: 'row' | 'column', theme: Props['theme'], value: number | string) {
+  const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
+  return {
+    [getSelfSpacingVar(axis)]: spacing,
+    '> *': {
+      [getParentSpacingVar(axis)]: spacing,
+    },
+  };
+}
+
 export const generateGridRowSpacingStyles = ({ theme, ownerState }: Props) => {
   if (!ownerState.container) {
     return {};
   }
-  const styles = {};
+  // A top-level container doesn't inherit the spacing, so it needs the default below the
+  // smallest breakpoint of a responsive value, for example `rowSpacing={{ md: 2 }}`.
+  const styles = ownerState.unstable_level ? {} : getSpacingStyles('row', theme, 0);
   traverseBreakpoints<number | string>(
     theme.breakpoints,
     ownerState.rowSpacing,
     (appendStyle, value) => {
-      const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
-      appendStyle(styles, {
-        [getSelfSpacingVar('row')]: spacing,
-        '> *': {
-          [getParentSpacingVar('row')]: spacing,
-        },
-      });
+      appendStyle(styles, getSpacingStyles('row', theme, value));
     },
   );
   return styles;
@@ -127,18 +136,14 @@ export const generateGridColumnSpacingStyles = ({ theme, ownerState }: Props) =>
   if (!ownerState.container) {
     return {};
   }
-  const styles = {};
+  // A top-level container doesn't inherit the spacing, so it needs the default below the
+  // smallest breakpoint of a responsive value, for example `columnSpacing={{ md: 2 }}`.
+  const styles = ownerState.unstable_level ? {} : getSpacingStyles('column', theme, 0);
   traverseBreakpoints<number | string>(
     theme.breakpoints,
     ownerState.columnSpacing,
     (appendStyle, value) => {
-      const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
-      appendStyle(styles, {
-        [getSelfSpacingVar('column')]: spacing,
-        '> *': {
-          [getParentSpacingVar('column')]: spacing,
-        },
-      });
+      appendStyle(styles, getSpacingStyles('column', theme, value));
     },
   );
   return styles;
