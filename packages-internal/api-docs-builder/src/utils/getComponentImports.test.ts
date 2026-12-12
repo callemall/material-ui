@@ -67,6 +67,22 @@ describe('getComponentImports', () => {
     ]);
   });
 
+  it('does not backtrack quadratically on paths with many package segments', () => {
+    const project = createProject({ rootExports: [] });
+    const filename = path.join(
+      project.rootPath,
+      ...Array.from({ length: 20000 }, () => 'packages/mui-material'),
+      'Button/Button.tsx',
+    );
+
+    const start = performance.now();
+    const imports = getComponentImports('Button', filename, project);
+    const elapsed = performance.now() - start;
+
+    expect(imports).to.have.length(1);
+    expect(elapsed).to.be.lessThan(1000);
+  });
+
   it('preserves named subpath imports for Base UI', () => {
     const project = createProject({ packageName: 'base' });
 

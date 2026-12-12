@@ -13,11 +13,11 @@ export default function getComponentImports(
 ) {
   const githubPath = toGitHubPath(filename);
   const rootImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/.*/,
+    /\/packages\/mui(?:-([^/]+))?\/src\/.*/,
     (match, pkg) => `@mui/${pkg}`,
   );
   const subdirectoryImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/([^\\/]+)\/.*/,
+    /\/packages\/mui(?:-([^/]+))?\/src\/([^\\/]+)\/.*/,
     (match, pkg, directory) => `@mui/${pkg}/${directory}`,
   );
 
