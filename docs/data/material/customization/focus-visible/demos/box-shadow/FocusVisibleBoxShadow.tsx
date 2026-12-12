@@ -35,7 +35,7 @@ export default function FocusVisibleBoxShadow() {
   return (
     <ThemeProvider theme={theme}>
       <Stack spacing={2} sx={{ width: '100%' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Press <kbd>Tab</kbd> — the light outline or the dark box-shadow keeps
           contrast on either background.
         </Typography>

@@ -21,7 +21,7 @@ export default function FocusVisibleInner() {
     // @focus-start @padding 2
     <ThemeProvider theme={theme}>
       <Stack spacing={2} sx={{ alignItems: 'center' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Press <kbd>Tab</kbd>, then use the arrow keys — the ring insets so the Tabs
           scroller cannot clip it.
         </Typography>

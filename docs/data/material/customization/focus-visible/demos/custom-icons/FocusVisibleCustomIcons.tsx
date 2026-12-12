@@ -88,7 +88,7 @@ export default function FocusVisibleCustomIcons() {
     // @focus-start @padding 2
     <ThemeProvider theme={theme}>
       <Stack spacing={2}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Press <kbd>Tab</kbd> — the ring hugs the 16px svg icons.
         </Typography>
         <Stack direction="row" spacing={6}>

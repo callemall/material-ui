@@ -47,7 +47,7 @@ export default function FocusVisibleInsetOverrides() {
   return (
     <ThemeProvider theme={theme}>
       <Stack spacing={2} sx={{ width: '100%', alignItems: 'center' }}>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Click <strong>Reset focus</strong> in the toolbar below the demo, then
           press <kbd>Tab</kbd> to move focus.
         </Typography>

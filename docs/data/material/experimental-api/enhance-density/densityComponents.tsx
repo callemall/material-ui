@@ -229,7 +229,7 @@ export const DENSITY_COMPONENTS: Record<string, ComponentSpec> = {
         <Link underline="hover" color="inherit" href="/">
           Library
         </Link>
-        <Typography color="text.primary">Data</Typography>
+        <Typography sx={{ color: 'text.primary' }}>Data</Typography>
       </Breadcrumbs>
     ),
   },

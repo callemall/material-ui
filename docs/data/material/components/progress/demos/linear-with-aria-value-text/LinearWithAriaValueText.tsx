@@ -23,8 +23,7 @@ function LinearProgressWithLabelAndValue({
       <Typography
         id={progressId}
         variant="body2"
-        color="text.secondary"
-        sx={{ mr: 1 }}
+        sx={{ color: 'text.secondary', mr: 1 }}
       >
         Elevator status
       </Typography>
