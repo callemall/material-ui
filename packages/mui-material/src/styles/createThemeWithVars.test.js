@@ -104,6 +104,22 @@ describe('createThemeWithVars', () => {
     expect(theme.colorSchemes.light.palette.secondary.main).to.equal(green.A400);
   });
 
+  it('uses the component-specific warning shades with native colors', () => {
+    const theme = createThemeWithVars({
+      nativeColor: true,
+      colorSchemes: { light: true, dark: true },
+    });
+    const light = theme.colorSchemes.light.palette;
+    const dark = theme.colorSchemes.dark.palette;
+
+    expect(light.LinearProgress.warningBg).to.include('var(--mui-palette-warning-light)');
+    expect(light.Slider.warningTrack).to.include('var(--mui-palette-warning-main)');
+    expect(light.Switch.warningDisabledColor).to.include('var(--mui-palette-warning-main)');
+    expect(dark.LinearProgress.warningBg).to.include('var(--mui-palette-warning-main)');
+    expect(dark.Slider.warningTrack).to.include('var(--mui-palette-warning-light)');
+    expect(dark.Switch.warningDisabledColor).to.include('var(--mui-palette-warning-light)');
+  });
+
   it('should generate color channels', () => {
     const theme = createThemeWithVars();
 

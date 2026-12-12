@@ -27,6 +27,9 @@ import { stringifyTheme } from './stringifyTheme';
 import { light, dark } from './createPalette';
 import { attachFocusVisible, mergeFocusVisibleInput } from './focusVisible';
 
+const alertSeverities = ['error', 'info', 'success', 'warning'];
+const componentColors = ['primary', 'secondary', ...alertSeverities];
+
 function assignNode(obj, keys) {
   keys.forEach((k) => {
     if (!obj[k]) {
@@ -292,107 +295,38 @@ export default function createThemeWithVars(options = {}, ...args) {
       'TableCell',
       'Tooltip',
     ]);
+    function setAlertTokens(isLight) {
+      const filledShade = isLight ? 'main' : 'dark';
+      const lightShade = (color) =>
+        nativeColor ? getCssVar(`palette-${color}-light`) : palette[color].light;
+      const setTokens = (suffix, getValue) => {
+        for (const color of alertSeverities) {
+          setColor(palette.Alert, `${color}${suffix}`, getValue(color));
+        }
+      };
+      setTokens('Color', (color) =>
+        colorMix(isLight ? safeDarken : safeLighten, lightShade(color), 0.6),
+      );
+      setTokens('FilledBg', (color) => setCssVarColor(`palette-${color}-${filledShade}`));
+      setTokens('FilledColor', (color) =>
+        silent(() => palette.getContrastText(palette[color][filledShade])),
+      );
+      setTokens('StandardBg', (color) =>
+        colorMix(isLight ? safeLighten : safeDarken, lightShade(color), 0.9),
+      );
+      setTokens('IconColor', (color) => setCssVarColor(`palette-${color}-main`));
+    }
+
+    function setMixedTokens(component, suffix, method, coefficient, warningShade = 'main') {
+      for (const color of componentColors) {
+        const shade = color === 'warning' ? warningShade : 'main';
+        const base = nativeColor ? getCssVar(`palette-${color}-${shade}`) : palette[color].main;
+        setColor(component, `${color}${suffix}`, colorMix(method, base, coefficient));
+      }
+    }
+
     if (palette.mode === 'light') {
-      setColor(
-        palette.Alert,
-        'errorColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-error-light') : palette.error.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'infoColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-info-light') : palette.info.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'successColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-success-light') : palette.success.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'warningColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.light,
-          0.6,
-        ),
-      );
-      setColor(palette.Alert, 'errorFilledBg', setCssVarColor('palette-error-main'));
-      setColor(palette.Alert, 'infoFilledBg', setCssVarColor('palette-info-main'));
-      setColor(palette.Alert, 'successFilledBg', setCssVarColor('palette-success-main'));
-      setColor(palette.Alert, 'warningFilledBg', setCssVarColor('palette-warning-main'));
-      setColor(
-        palette.Alert,
-        'errorFilledColor',
-        silent(() => palette.getContrastText(palette.error.main)),
-      );
-      setColor(
-        palette.Alert,
-        'infoFilledColor',
-        silent(() => palette.getContrastText(palette.info.main)),
-      );
-      setColor(
-        palette.Alert,
-        'successFilledColor',
-        silent(() => palette.getContrastText(palette.success.main)),
-      );
-      setColor(
-        palette.Alert,
-        'warningFilledColor',
-        silent(() => palette.getContrastText(palette.warning.main)),
-      );
-      setColor(
-        palette.Alert,
-        'errorStandardBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-error-light') : palette.error.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'infoStandardBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-info-light') : palette.info.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'successStandardBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-success-light') : palette.success.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'warningStandardBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.light,
-          0.9,
-        ),
-      );
-      setColor(palette.Alert, 'errorIconColor', setCssVarColor('palette-error-main'));
-      setColor(palette.Alert, 'infoIconColor', setCssVarColor('palette-info-main'));
-      setColor(palette.Alert, 'successIconColor', setCssVarColor('palette-success-main'));
-      setColor(palette.Alert, 'warningIconColor', setCssVarColor('palette-warning-main'));
+      setAlertTokens(true);
       setColor(palette.AppBar, 'defaultBg', setCssVarColor('palette-grey-100'));
       setColor(palette.Avatar, 'defaultBg', setCssVarColor('palette-grey-400'));
       setColor(palette.Button, 'inheritContainedBg', setCssVarColor('palette-grey-300'));
@@ -404,60 +338,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.FilledInput, 'hoverBg', 'rgba(0, 0, 0, 0.09)');
       setColor(palette.FilledInput, 'disabledBg', 'rgba(0, 0, 0, 0.12)');
       setColor(palette.Input, 'autofillWebkitBoxShadow', 'none');
-      setColor(
-        palette.LinearProgress,
-        'primaryBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'secondaryBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'errorBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'infoBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-info-main') : palette.info.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'successBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'warningBg',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.main,
-          0.62,
-        ),
-      );
+      setMixedTokens(palette.LinearProgress, 'Bg', safeLighten, 0.62, 'light');
       setColor(
         palette.Skeleton,
         'bg',
@@ -469,60 +350,7 @@ export default function createThemeWithVars(options = {}, ...args) {
             )
           : `rgba(${setCssVarColor('palette-text-primaryChannel')} / 0.11)`,
       );
-      setColor(
-        palette.Slider,
-        'primaryTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'secondaryTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'errorTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'infoTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-info-main') : palette.info.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'successTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'warningTrack',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-warning-main') : palette.warning.main,
-          0.62,
-        ),
-      );
+      setMixedTokens(palette.Slider, 'Track', safeLighten, 0.62);
       const snackbarContentBackground = colorSpace
         ? colorMix(
             safeDarken,
@@ -547,60 +375,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.StepContent, 'border', setCssVarColor('palette-grey-400'));
       setColor(palette.Switch, 'defaultColor', setCssVarColor('palette-common-white'));
       setColor(palette.Switch, 'defaultDisabledColor', setCssVarColor('palette-grey-100'));
-      setColor(
-        palette.Switch,
-        'primaryDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'secondaryDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'errorDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'infoDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-info-main') : palette.info.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'successDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.62,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'warningDisabledColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-warning-main') : palette.warning.main,
-          0.62,
-        ),
-      );
+      setMixedTokens(palette.Switch, 'DisabledColor', safeLighten, 0.62);
       setColor(
         palette.TableCell,
         'border',
@@ -619,106 +394,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       );
     }
     if (palette.mode === 'dark') {
-      setColor(
-        palette.Alert,
-        'errorColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-error-light') : palette.error.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'infoColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-info-light') : palette.info.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'successColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-success-light') : palette.success.light,
-          0.6,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'warningColor',
-        colorMix(
-          safeLighten,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.light,
-          0.6,
-        ),
-      );
-      setColor(palette.Alert, 'errorFilledBg', setCssVarColor('palette-error-dark'));
-      setColor(palette.Alert, 'infoFilledBg', setCssVarColor('palette-info-dark'));
-      setColor(palette.Alert, 'successFilledBg', setCssVarColor('palette-success-dark'));
-      setColor(palette.Alert, 'warningFilledBg', setCssVarColor('palette-warning-dark'));
-      setColor(
-        palette.Alert,
-        'errorFilledColor',
-        silent(() => palette.getContrastText(palette.error.dark)),
-      );
-      setColor(
-        palette.Alert,
-        'infoFilledColor',
-        silent(() => palette.getContrastText(palette.info.dark)),
-      );
-      setColor(
-        palette.Alert,
-        'successFilledColor',
-        silent(() => palette.getContrastText(palette.success.dark)),
-      );
-      setColor(
-        palette.Alert,
-        'warningFilledColor',
-        silent(() => palette.getContrastText(palette.warning.dark)),
-      );
-      setColor(
-        palette.Alert,
-        'errorStandardBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-error-light') : palette.error.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'infoStandardBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-info-light') : palette.info.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'successStandardBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-success-light') : palette.success.light,
-          0.9,
-        ),
-      );
-      setColor(
-        palette.Alert,
-        'warningStandardBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.light,
-          0.9,
-        ),
-      );
-      setColor(palette.Alert, 'errorIconColor', setCssVarColor('palette-error-main'));
-      setColor(palette.Alert, 'infoIconColor', setCssVarColor('palette-info-main'));
-      setColor(palette.Alert, 'successIconColor', setCssVarColor('palette-success-main'));
-      setColor(palette.Alert, 'warningIconColor', setCssVarColor('palette-warning-main'));
+      setAlertTokens(false);
       setColor(palette.AppBar, 'defaultBg', setCssVarColor('palette-grey-900'));
       setColor(palette.AppBar, 'darkBg', setCssVarColor('palette-background-paper')); // specific for dark mode
       setColor(palette.AppBar, 'darkColor', setCssVarColor('palette-text-primary')); // specific for dark mode
@@ -732,56 +408,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.FilledInput, 'hoverBg', 'rgba(255, 255, 255, 0.13)');
       setColor(palette.FilledInput, 'disabledBg', 'rgba(255, 255, 255, 0.12)');
       setColor(palette.Input, 'autofillWebkitBoxShadow', '0 0 0 100px #266798 inset');
-      setColor(
-        palette.LinearProgress,
-        'primaryBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'secondaryBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'errorBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'infoBg',
-        colorMix(safeDarken, nativeColor ? getCssVar('palette-info-main') : palette.info.main, 0.5),
-      );
-      setColor(
-        palette.LinearProgress,
-        'successBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.LinearProgress,
-        'warningBg',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-warning-main') : palette.warning.main,
-          0.5,
-        ),
-      );
+      setMixedTokens(palette.LinearProgress, 'Bg', safeDarken, 0.5);
       setColor(
         palette.Skeleton,
         'bg',
@@ -793,56 +420,7 @@ export default function createThemeWithVars(options = {}, ...args) {
             )
           : `rgba(${setCssVarColor('palette-text-primaryChannel')} / 0.13)`,
       );
-      setColor(
-        palette.Slider,
-        'primaryTrack',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'secondaryTrack',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'errorTrack',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'infoTrack',
-        colorMix(safeDarken, nativeColor ? getCssVar('palette-info-main') : palette.info.main, 0.5),
-      );
-      setColor(
-        palette.Slider,
-        'successTrack',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.5,
-        ),
-      );
-      setColor(
-        palette.Slider,
-        'warningTrack',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.main,
-          0.5,
-        ),
-      );
+      setMixedTokens(palette.Slider, 'Track', safeDarken, 0.5, 'light');
       const snackbarContentBackground = colorSpace
         ? colorMix(
             safeLighten,
@@ -867,60 +445,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.StepContent, 'border', setCssVarColor('palette-grey-600'));
       setColor(palette.Switch, 'defaultColor', setCssVarColor('palette-grey-300'));
       setColor(palette.Switch, 'defaultDisabledColor', setCssVarColor('palette-grey-600'));
-      setColor(
-        palette.Switch,
-        'primaryDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-primary-main') : palette.primary.main,
-          0.55,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'secondaryDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-secondary-main') : palette.secondary.main,
-          0.55,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'errorDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-error-main') : palette.error.main,
-          0.55,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'infoDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-info-main') : palette.info.main,
-          0.55,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'successDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-success-main') : palette.success.main,
-          0.55,
-        ),
-      );
-      setColor(
-        palette.Switch,
-        'warningDisabledColor',
-        colorMix(
-          safeDarken,
-          nativeColor ? getCssVar('palette-warning-light') : palette.warning.main,
-          0.55,
-        ),
-      );
+      setMixedTokens(palette.Switch, 'DisabledColor', safeDarken, 0.55, 'light');
       setColor(
         palette.TableCell,
         'border',
