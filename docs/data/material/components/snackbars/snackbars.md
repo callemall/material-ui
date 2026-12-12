@@ -57,6 +57,10 @@ Use the `autoHideDuration` prop to automatically trigger the Snackbar's `onClose
 
 Make sure to [provide sufficient time](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html) for the user to process the information displayed on it.
 
+The timer stops while the pointer is on the Snackbar, and while the focus is in it.
+Users cannot extend the time limit before they reach the Snackbar.
+Do not set `autoHideDuration` on a Snackbar that has an action, or information that users cannot find elsewhere.
+
 {{"component": "file://./demos/autohide/index.ts"}}
 
 ### Transitions
@@ -145,6 +149,16 @@ export default function MyComponent() {
   );
 }
 ```
+
+The Snackbar surface inverts the page colors, so the default `primary` and `secondary` colors do not have sufficient contrast on it.
+Use `color="inherit"` for an action, as the demos on this page do.
+
+The Snackbar does not move the focus.
+When an action closes the Snackbar, the focus moves to the page body.
+Move the focus to a related element in the action handler.
+
+An open Snackbar can cover a control behind it that has keyboard focus.
+Use the `anchorOrigin` prop to put the Snackbar where it covers no control.
 
 ## Anatomy
 

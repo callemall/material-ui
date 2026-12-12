@@ -623,6 +623,78 @@ async function main() {
       });
     });
 
+    describe.runIf(routes.includes('/a11y-snackbars/SnackbarA11yOpen'))('Snackbar', () => {
+      // The layout suite measures the page, and a Snackbar has a fixed position.
+      // So this test measures the Snackbars themselves.
+      test('1.4.10 Reflow: at 320 CSS px, each Snackbar fits in the viewport', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await page.setViewportSize({ width: 320, height: 512 });
+        try {
+          await renderFixture(page, '/a11y-snackbars/SnackbarA11yOpen');
+          const problems = await page.evaluate(() =>
+            Array.from(document.querySelectorAll('.MuiSnackbarContent-root'))
+              .map((content) => {
+                const box = content.getBoundingClientRect();
+                const fits =
+                  box.left >= 0 &&
+                  box.right <= window.innerWidth &&
+                  box.top >= 0 &&
+                  box.bottom <= window.innerHeight &&
+                  content.scrollWidth <= content.clientWidth + 1;
+                return fits
+                  ? null
+                  : `"${content.textContent}" spans ${box.left}px to ${box.right}px`;
+              })
+              .filter(Boolean),
+          );
+          if (problems.length > 0) {
+            throw new Error(`SnackbarA11yOpen at 320 CSS px: ${problems.join('; ')}`);
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+
+      // The same checks as the unit tests in Snackbar.test.js, with real key presses.
+      // The last step is a tripwire for the 2.4.3 gap. When it fails, the Snackbar moves
+      // the focus when it closes: update Snackbar/accessibility.md and knownGaps.json.
+      test('2.1.1 Keyboard, 2.4.3 Focus Order: Tab reaches the action in DOM order, and the action leaves the focus on the page body', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-snackbars/SnackbarA11yInteraction');
+        const focusedElement = () =>
+          page.evaluate(() => {
+            const element = document.activeElement;
+            return element === document.body ? 'body' : element.textContent;
+          });
+        const expectFocus = async (expected, step) => {
+          const actual = await focusedElement();
+          if (actual !== expected) {
+            throw new Error(`After ${step}, the focus is on "${actual}", not on "${expected}"`);
+          }
+        };
+
+        await page.getByRole('button', { name: 'Archive note' }).focus();
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[role="alert"]');
+        await expectFocus('Archive note', 'Enter on the trigger');
+
+        for (const expected of ['First link', 'Second link', 'Help', 'Undo']) {
+          // eslint-disable-next-line no-await-in-loop
+          await page.keyboard.press('Tab');
+          // eslint-disable-next-line no-await-in-loop
+          await expectFocus(expected, 'Tab');
+        }
+
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[role="alert"]', { state: 'detached' });
+        await expectFocus('body', 'Enter on the action');
+      });
+    });
+
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,

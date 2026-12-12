@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                        |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                 |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                    |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                         |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                          |
+| If your change touches…              | Re-check                                                                                                                                                                             |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                                                     |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                      |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.4.11 Focus Not Obscured (Minimum); 2.5.8 Target Size (Minimum) |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                         |
+| Motion or timing                     | 2.2.1 Timing Adjustable; 2.2.2 Pause, Stop, Hide                                                                                                                                     |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                               |
 
 ## Accordion
 
@@ -252,6 +252,19 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every group label describes the question it asks.
 - [ ] 🔁 **3.3.2 Labels or Instructions** — every group has a visible label or instruction. A group with no visible label fails.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the group exposes its `radiogroup` role, an author-supplied name, and the current selected value with change notification.
+
+## Snackbar
+
+8 checks · full procedures in [`Snackbar/accessibility.md`](./Snackbar/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader gives the message and the action as parts of the same alert.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the message and the action text are each at least `4.5:1`. Result with the default theme: the message is `12.82:1` in light mode and `15.52:1` in dark mode. An action with `color="inherit"` has the same ratios.
+- [ ] 🔁 **2.1.1 Keyboard** — the keyboard reaches and activates the action, and <kbd>Escape</kbd> closes the Snackbar. Results in Chromium: 1 press of <kbd>Tab</kbd> in the SimpleSnackbar demo, and 4 presses in the fixture that renders the Snackbar last. <kbd>Escape</kbd> closed the Snackbar, and the focus stayed on the trigger.
+- [ ] 🔁 **2.2.1 Timing Adjustable** — the timer stops in steps 2, 3, and 4, and the user can turn off or extend each time limit. Results in Chromium: the timer stopped on hover and on focus. Unit tests confirm the pause for a window without focus. A user who does not reach the Snackbar in time cannot extend the limit.
+- [ ] 🔁 **2.4.3 Focus Order** — the focus stays on the trigger when the Snackbar opens, and after the action the focus is on a related control. Result in Chromium: the focus stayed on the trigger. After the action, the focus moved to the page body.
+- [ ] 🔍 **2.4.11 Focus Not Obscured (Minimum)** — the Snackbar does not fully hide a focused control. Result in Chromium: the Snackbar fully hid a focused button at its position. <kbd>Escape</kbd> closed the Snackbar, and the focus stayed on the button.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each action announces its name and its role.
+- [ ] 🔁 **4.1.3 Status Messages** — the screen reader announces the message, and the focus does not move. A screen-reader result is pending. In Chromium, the alert with its message is in the accessibility tree, and the focus stayed on the button.
 
 ## Switch
 

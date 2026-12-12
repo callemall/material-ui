@@ -45,6 +45,7 @@ export default function FabIntegrationSnackbar() {
         </AppBar>
         <Fab
           color="secondary"
+          aria-label="add"
           sx={(theme) => ({
             position: 'absolute',
             bottom: theme.spacing(2),

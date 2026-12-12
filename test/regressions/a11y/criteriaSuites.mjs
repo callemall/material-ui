@@ -59,6 +59,12 @@ export const CSS_LAYOUT_SUITES = [
   },
   { component: 'Link', route: '/docs-components-links/Links' },
   { component: 'Radio', route: '/docs-components-radio-buttons/RadioButtonsGroup' },
+  {
+    // Most docs demos render a closed Snackbar, so the layout suite runs on the
+    // a11y fixture with open Snackbars.
+    component: 'Snackbar',
+    route: '/a11y-snackbars/SnackbarA11yOpen',
+  },
   { component: 'Switch', route: '/docs-components-switches/BasicSwitches' },
   { component: 'TextField', route: '/docs-components-text-fields/BasicTextFields' },
   { component: 'ToggleButton', route: '/docs-components-toggle-button/ToggleButtons' },

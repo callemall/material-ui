@@ -138,5 +138,23 @@
       { "component": "IconButton", "note": "`loading`" }
     ],
     "workaround": "Move focus to a nearby element before you set `loading`, and back when it ends"
+  },
+  {
+    "gap": "A Snackbar with `autoHideDuration` hides after a time limit, and the user cannot turn off or extend the limit before they reach the Snackbar",
+    "criteria": ["2.2.1"],
+    "affected": [{ "component": "Snackbar", "note": "`autoHideDuration`" }],
+    "workaround": "Do not set `autoHideDuration` on a Snackbar that has an action, or information that the user cannot find elsewhere"
+  },
+  {
+    "gap": "An action that closes the Snackbar moves focus to the page body",
+    "criteria": ["2.4.3"],
+    "affected": [{ "component": "Snackbar", "note": "`action`" }],
+    "workaround": "Move focus to a related element in the action handler before you close the Snackbar"
+  },
+  {
+    "gap": "An open Snackbar can fully cover a focused control behind it",
+    "criteria": ["2.4.11"],
+    "affected": ["Snackbar"],
+    "workaround": "Use `anchorOrigin` or `sx` to put the Snackbar where it covers no control, and handle `onClose` so that Escape closes it"
   }
 ]

@@ -704,6 +704,22 @@ export const A11Y_RULES: A11yRule[] = [
     assertions: 'all',
     skipAssertions: ['color-contrast'],
   },
+  // The two Snackbar docs demos that render content without interaction. The other
+  // demos render a closed Snackbar, so axe would see only the trigger button.
+  {
+    test: 'docs/data/material/components/snackbars/{LongTextSnackbar,FabIntegrationSnackbar}',
+    enabled: true,
+    assertions: 'all',
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/snackbars/`; the suite
+  // name maps their results into the same `snackbars.a11y.json`. They render open
+  // Snackbars. `SnackbarA11yInteraction` is not enrolled: it starts closed, and it
+  // exists for the Playwright keyboard tests.
+  {
+    test: 'test/regressions/a11y/fixtures/snackbars/{SnackbarA11yOpen,SnackbarA11ySemanticStates}',
+    enabled: true,
+    assertions: 'all',
+  },
 ];
 
 export interface ParsedRoute {
