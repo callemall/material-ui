@@ -25,7 +25,7 @@ const ScopedCssBaselineRoot = styled('div', {
 })(
   memoTheme(({ theme }) => {
     const colorSchemeStyles = {};
-    if (theme.colorSchemes) {
+    if (theme.colorSchemes && typeof theme.getColorSchemeSelector === 'function') {
       Object.entries(theme.colorSchemes).forEach(([key, scheme]) => {
         const selector = theme.getColorSchemeSelector(key);
         if (selector.startsWith('@')) {
