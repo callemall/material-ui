@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Alert from '@mui/material/Alert';
+import Pagination from '@mui/material/Pagination';
 import TablePagination from '@mui/material/TablePagination';
 import * as locales from '@mui/material/locale';
 
@@ -49,6 +50,18 @@ describe('locale', () => {
 
       expect(screen.getByText(label)).not.to.equal(null);
     });
+  });
+
+  it('shows the hiIN Pagination labels without extra spaces', () => {
+    render(
+      <ThemeProvider theme={createTheme({}, locales.hiIN)}>
+        <Pagination count={3} page={1} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('navigation')).to.have.attribute('aria-label', 'पृष्ठ नेविगेशन');
+    expect(screen.getByText('1').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 1');
+    expect(screen.getByText('2').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 2 पर जाएँ');
   });
 
   it('has no empty translations', () => {
