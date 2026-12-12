@@ -43,13 +43,13 @@ export default function PositionedTooltips() {
         </Stack>
       </Box>
       <Stack direction="row" sx={{ justifyContent: 'center' }}>
-        <Tooltip title="Add" placement="bottom-start">
+        <Tooltip describeChild title="Add" placement="bottom-start">
           <Button>bottom-start</Button>
         </Tooltip>
-        <Tooltip title="Add" placement="bottom">
+        <Tooltip describeChild title="Add" placement="bottom">
           <Button>bottom</Button>
         </Tooltip>
-        <Tooltip title="Add" placement="bottom-end">
+        <Tooltip describeChild title="Add" placement="bottom-end">
           <Button>bottom-end</Button>
         </Tooltip>
       </Stack>

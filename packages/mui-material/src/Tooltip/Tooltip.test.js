@@ -14,6 +14,7 @@ import {
   waitFor,
 } from '@mui/internal-test-utils';
 import { camelCase } from 'es-toolkit/string';
+import Dialog from '@mui/material/Dialog';
 import Tooltip, { tooltipClasses as classes } from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import {
@@ -23,6 +24,7 @@ import {
 } from '@mui/material/styles';
 import { testReset } from './Tooltip';
 import describeConformance from '../../test/describeConformance';
+import { blend, contrastRatio, WCAG_MINIMUM_RATIO } from '../../test/contrast';
 
 async function focusVisible(element) {
   await act(async () => {
@@ -2159,5 +2161,487 @@ describe('<Tooltip />', () => {
     setProps({ open: true });
 
     expect(document.querySelector(`.${classes.popper}`)).not.to.have.class(classes.popperClose);
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    const noTransition = { transition: { timeout: 0 } };
+
+    it('1.1.1 Non-text Content: a string title names an icon-only trigger while the tooltip is closed', () => {
+      render(
+        <Tooltip title="Delete">
+          <button type="button">
+            <svg aria-hidden="true" />
+          </button>
+        </Tooltip>,
+      );
+
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+      expect(screen.getByRole('button', { name: 'Delete' })).toBeVisible();
+    });
+
+    describe('1.3.1 Info and Relationships', () => {
+      it('gives the open tooltip the tooltip role', () => {
+        render(
+          <Tooltip open title="Delete">
+            <button type="button" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('tooltip')).to.have.text('Delete');
+      });
+
+      it('connects an open describeChild tooltip to its trigger as the description', () => {
+        render(
+          <Tooltip open describeChild title="Does not add if it already exists.">
+            <button type="button">Add</button>
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Add' })).to.have.attribute(
+          'aria-describedby',
+          screen.getByRole('tooltip').id,
+        );
+      });
+
+      it('lets a description that the trigger sets replace an open describeChild tooltip (documented gap)', () => {
+        render(
+          <React.Fragment>
+            <Tooltip open describeChild title="Details">
+              <button type="button" aria-describedby="helper">
+                Add
+              </button>
+            </Tooltip>
+            <span id="helper">Existing help</span>
+          </React.Fragment>,
+        );
+
+        // When this fails, the open tooltip is part of the description: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('tooltip')).to.have.text('Details');
+        expect(screen.getByRole('button', { name: 'Add' })).toHaveAccessibleDescription(
+          'Existing help',
+        );
+      });
+
+      it('describes the trigger with the two texts when its own description also refers to the tooltip id', () => {
+        render(
+          <React.Fragment>
+            <Tooltip open describeChild id="details" title="Details">
+              <button type="button" aria-describedby="helper details">
+                Add
+              </button>
+            </Tooltip>
+            <span id="helper">Existing help</span>
+          </React.Fragment>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Add' })).toHaveAccessibleDescription(
+          'Existing help Details',
+        );
+      });
+    });
+
+    it('1.4.3 Contrast (Minimum): the text is at least 4.5:1 on a light and on a dark page', () => {
+      render(
+        <Tooltip open title="Delete">
+          <button type="button" />
+        </Tooltip>,
+      );
+
+      const tooltip = screen.getByRole('tooltip').querySelector(`.${classes.tooltip}`);
+      const { color, backgroundColor } = window.getComputedStyle(tooltip);
+      const pages = [
+        createTheme().palette.background.default,
+        createTheme({ palette: { mode: 'dark' } }).palette.background.default,
+      ];
+      pages.forEach((page) => {
+        // The surface is translucent, so composite it over the page.
+        const surface = blend(backgroundColor, 1, page);
+        expect(contrastRatio(color, surface)).to.be.at.least(WCAG_MINIMUM_RATIO.normalText);
+      });
+    });
+
+    describe('1.4.13 Content on Hover or Focus', () => {
+      function setupTrigger(props) {
+        render(
+          <Tooltip title="Delete" enterDelay={0} slotProps={noTransition} {...props}>
+            <button type="button" />
+          </Tooltip>,
+        );
+        return screen.getByRole('button');
+      }
+
+      it('dismissible: Escape hides the tooltip while the pointer stays on the trigger', () => {
+        const trigger = setupTrigger();
+
+        fireEvent.mouseOver(trigger);
+        expect(screen.getByRole('tooltip')).toBeVisible();
+
+        fireEvent.keyDown(document.body, { key: 'Escape' });
+        clock.tick(0);
+        expect(screen.queryByRole('tooltip')).to.equal(null);
+      });
+
+      it('hoverable: the tooltip stays open while the pointer is on it', () => {
+        const trigger = setupTrigger();
+
+        fireEvent.mouseOver(trigger);
+        fireEvent.mouseLeave(trigger);
+        fireEvent.mouseOver(screen.getByRole('tooltip'));
+        clock.tick(60000);
+
+        expect(screen.getByRole('tooltip')).toBeVisible();
+      });
+
+      it('persistent: the tooltip does not time out while the pointer stays on the trigger', () => {
+        const trigger = setupTrigger();
+
+        fireEvent.mouseOver(trigger);
+        clock.tick(60000);
+
+        expect(screen.getByRole('tooltip')).toBeVisible();
+      });
+
+      ['disableInteractive', 'followCursor'].forEach((prop) => {
+        it(`is not hoverable with ${prop} (documented gap)`, () => {
+          const trigger = setupTrigger({ [prop]: true });
+
+          fireEvent.mouseOver(trigger);
+          fireEvent.mouseLeave(trigger);
+          fireEvent.mouseOver(screen.getByRole('tooltip'));
+          // The first tick runs the leave timer, and the second one ends the transition.
+          clock.tick(0);
+          clock.tick(0);
+
+          // When this fails, the tooltip is hoverable: update Tooltip/accessibility.md and knownGaps.json.
+          expect(screen.queryByRole('tooltip')).to.equal(null);
+        });
+      });
+
+      // The keyboard focus needs `:focus-visible`, so this test runs only in a browser.
+      // When this fails, the tooltip stays while its trigger has keyboard focus:
+      // update Tooltip/accessibility.md and knownGaps.json.
+      it.skipIf(isJsdom())(
+        'is not persistent for keyboard focus when the pointer crosses the trigger (documented gap)',
+        async () => {
+          clock.restore();
+          const { user } = render(
+            <AwayFromRealPointer>
+              <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+                <button type="button" />
+              </Tooltip>
+            </AwayFromRealPointer>,
+          );
+
+          await user.tab();
+          await waitFor(() => {
+            expect(screen.getByRole('tooltip')).toBeVisible();
+          });
+          const trigger = screen.getByRole('button', { name: 'Delete' });
+
+          fireEvent.mouseOver(trigger);
+          fireEvent.mouseLeave(trigger);
+
+          await waitFor(() => {
+            expect(screen.queryByRole('tooltip')).to.equal(null);
+          });
+          expect(trigger).toHaveFocus();
+        },
+      );
+
+      it('Escape closes a Dialog that contains the trigger, and does not reach the tooltip (documented gap)', () => {
+        const handleDialogClose = spy();
+        render(
+          <Dialog open onClose={handleDialogClose}>
+            <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+              <button type="button" />
+            </Tooltip>
+          </Dialog>,
+        );
+        const trigger = screen.getByRole('button');
+        act(() => {
+          trigger.focus();
+        });
+
+        fireEvent.mouseOver(trigger);
+        expect(screen.getByRole('tooltip')).toBeVisible();
+
+        fireEvent.keyDown(trigger, { key: 'Escape' });
+        clock.tick(0);
+
+        // The Modal handles Escape and stops the event, so the tooltip cannot hide on its own.
+        // When this fails, update Tooltip/accessibility.md and knownGaps.json.
+        expect(handleDialogClose.callCount).to.equal(1);
+        expect(handleDialogClose.firstCall.args[1]).to.equal('escapeKeyDown');
+        expect(screen.getByRole('tooltip')).toBeVisible();
+      });
+    });
+
+    describe.skipIf(isJsdom())('2.1.1 Keyboard', () => {
+      it('shows the tooltip on keyboard focus, and hides it when the focus leaves', async () => {
+        clock.restore();
+        const { user } = render(
+          <AwayFromRealPointer>
+            <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+              <button type="button" />
+            </Tooltip>
+            <button type="button">After</button>
+          </AwayFromRealPointer>,
+        );
+
+        await user.tab();
+        await waitFor(() => {
+          expect(screen.getByRole('tooltip')).toBeVisible();
+        });
+
+        await user.tab();
+        await waitFor(() => {
+          expect(screen.queryByRole('tooltip')).to.equal(null);
+        });
+      });
+
+      it('hides the tooltip on Escape and keeps the focus on the trigger', async () => {
+        clock.restore();
+        const { user } = render(
+          <AwayFromRealPointer>
+            <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+              <button type="button" />
+            </Tooltip>
+          </AwayFromRealPointer>,
+        );
+
+        await user.tab();
+        await waitFor(() => {
+          expect(screen.getByRole('tooltip')).toBeVisible();
+        });
+
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+          expect(screen.queryByRole('tooltip')).to.equal(null);
+        });
+        expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+      });
+
+      it('does not show the tooltip of a disabled button in a wrapper on keyboard focus (documented gap)', async () => {
+        clock.restore();
+        const { user } = render(
+          <AwayFromRealPointer>
+            <Tooltip describeChild title="You don't have permission to do this" enterDelay={0}>
+              <span>
+                <button type="button" disabled>
+                  Publish
+                </button>
+              </span>
+            </Tooltip>
+            <button type="button">After</button>
+          </AwayFromRealPointer>,
+        );
+
+        await user.tab();
+
+        // When this fails, keyboard users can reach the tooltip: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+        expect(screen.queryByRole('tooltip')).to.equal(null);
+      });
+    });
+
+    it.skipIf(isJsdom())(
+      '2.1.2 No Keyboard Trap, 2.4.3 Focus Order: an open tooltip adds no tab stop and does not hold the focus',
+      async () => {
+        clock.restore();
+        const { user } = render(
+          <AwayFromRealPointer>
+            <button type="button">Before</button>
+            <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+              <button type="button" />
+            </Tooltip>
+            <button type="button">After</button>
+          </AwayFromRealPointer>,
+        );
+
+        await user.tab();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+        await waitFor(() => {
+          expect(screen.getByRole('tooltip')).toBeVisible();
+        });
+
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+
+        await user.tab({ shift: true });
+        expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+        await waitFor(() => {
+          expect(screen.getByRole('tooltip')).toBeVisible();
+        });
+
+        await user.tab({ shift: true });
+        expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+      },
+    );
+
+    it('2.5.2 Pointer Cancellation: a short touch shows no tooltip, and the release hides an open tooltip', () => {
+      const enterTouchDelay = 700;
+      const enterDelay = 100;
+      const leaveTouchDelay = 1500;
+      render(
+        <Tooltip title="Delete" slotProps={noTransition}>
+          <button type="button" />
+        </Tooltip>,
+      );
+      const trigger = screen.getByRole('button');
+
+      fireEvent.touchStart(trigger);
+      fireEvent.touchEnd(trigger);
+      clock.tick(enterTouchDelay + enterDelay);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+      clock.tick(leaveTouchDelay);
+
+      fireEvent.touchStart(trigger);
+      clock.tick(enterTouchDelay + enterDelay);
+      expect(screen.getByRole('tooltip')).toBeVisible();
+
+      fireEvent.touchEnd(trigger);
+      clock.tick(leaveTouchDelay);
+      clock.tick(0);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+    });
+
+    describe('2.5.3 Label in Name', () => {
+      it('keeps the visible text as the name with describeChild', () => {
+        render(
+          <Tooltip describeChild title="Does not add if it already exists.">
+            <button type="button">Add</button>
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Add' })).toBeVisible();
+      });
+
+      it('replaces the visible text with a string title without describeChild', () => {
+        render(
+          <Tooltip title="Add a row">
+            <button type="button">Add</button>
+          </Tooltip>,
+        );
+
+        // The author must keep the visible text in the title.
+        expect(screen.getByRole('button', { name: 'Add a row' })).toBeVisible();
+      });
+    });
+
+    it.skipIf(isJsdom())(
+      '3.2.1 On Focus: keyboard focus shows the tooltip, but does not move the focus or activate the trigger',
+      async () => {
+        clock.restore();
+        const handleClick = spy();
+        const { user } = render(
+          <AwayFromRealPointer>
+            <Tooltip title="Delete" enterDelay={0} slotProps={noTransition}>
+              <button type="button" onClick={handleClick} />
+            </Tooltip>
+          </AwayFromRealPointer>,
+        );
+
+        await user.tab();
+        await waitFor(() => {
+          expect(screen.getByRole('tooltip')).toBeVisible();
+        });
+
+        expect(screen.getByRole('button', { name: 'Delete' })).toHaveFocus();
+        expect(handleClick.callCount).to.equal(0);
+      },
+    );
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('keeps the role of the trigger and names it with a string title', () => {
+        render(
+          <Tooltip title="Delete">
+            <button type="button" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Delete' })).toBeVisible();
+      });
+
+      it('lets a name that the trigger sets replace the title', () => {
+        render(
+          <Tooltip title="Delete">
+            <button type="button" aria-label="Delete row" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Delete row' })).toBeVisible();
+      });
+
+      it('names the trigger with a title that is not a string only while the tooltip is open (documented gap)', () => {
+        const { setProps } = render(
+          <Tooltip open={false} title={<em>Archive</em>}>
+            <button type="button" />
+          </Tooltip>,
+        );
+
+        // When this fails, the closed trigger has a name: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('button')).not.to.have.attribute('aria-label');
+        expect(screen.getByRole('button')).not.to.have.attribute('aria-labelledby');
+
+        setProps({ open: true });
+        expect(screen.getByRole('button', { name: 'Archive' })).toBeVisible();
+      });
+
+      it('changes the name that the trigger sets while a title that is not a string is open (documented gap)', () => {
+        const { setProps } = render(
+          <Tooltip open={false} title={<em>Archive</em>}>
+            <button type="button" aria-label="Archive row" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+
+        setProps({ open: true });
+        // When this fails, the name is stable: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive');
+      });
+
+      it('keeps the name that the trigger sets while a describeChild title that is not a string is open', () => {
+        const { setProps } = render(
+          <Tooltip open={false} describeChild title={<em>Archive</em>}>
+            <button type="button" aria-label="Archive row" />
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+
+        setProps({ open: true });
+        expect(screen.getByRole('button')).toHaveAccessibleName('Archive row');
+        expect(screen.getByRole('button')).toHaveAccessibleDescription('Archive');
+      });
+
+      it('describes a closed describeChild trigger with the native title', () => {
+        render(
+          <Tooltip describeChild title="Does not add if it already exists.">
+            <button type="button">Add</button>
+          </Tooltip>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Add' })).to.have.attribute(
+          'title',
+          'Does not add if it already exists.',
+        );
+      });
+
+      it('gives a closed describeChild trigger no description when the title is not a string (documented gap)', () => {
+        render(
+          <Tooltip describeChild title={<em>Does not add if it already exists.</em>}>
+            <button type="button">Add</button>
+          </Tooltip>,
+        );
+
+        // When this fails, the closed trigger has a description: update Tooltip/accessibility.md and knownGaps.json.
+        expect(screen.getByRole('button', { name: 'Add' })).not.to.have.attribute('title');
+        expect(screen.getByRole('button', { name: 'Add' })).not.to.have.attribute(
+          'aria-describedby',
+        );
+      });
+    });
   });
 });

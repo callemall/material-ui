@@ -108,6 +108,52 @@
     "workaround": "Keep the default `underline=\"always\"` for links in body text"
   },
   {
+    "gap": "A Tooltip with `disableInteractive` or `followCursor` closes or moves away when the pointer moves toward it",
+    "criteria": ["1.4.13"],
+    "affected": [{ "component": "Tooltip", "note": "`disableInteractive`, `followCursor`" }],
+    "workaround": "Keep the default interactive behavior, and do not use `followCursor` for text that users must read"
+  },
+  {
+    "gap": "In a Dialog, or in another component that uses Modal, Escape closes that component, and a Tooltip in it cannot hide on its own",
+    "criteria": ["1.4.13"],
+    "affected": [
+      { "component": "Tooltip", "note": "trigger in a Dialog, Drawer, Menu, or Popover" }
+    ],
+    "workaround": "Control the Tooltip with `open`. In the `onClose` handler of the Dialog, close an open Tooltip first when the reason is `escapeKeyDown`"
+  },
+  {
+    "gap": "A Tooltip that keyboard focus opened closes when the pointer moves across its trigger and leaves it, while the focus stays on the trigger",
+    "criteria": ["1.4.13"],
+    "affected": [{ "component": "Tooltip", "note": "focused trigger, then `mouseleave`" }],
+    "workaround": "Control the Tooltip with `open`, and ignore an `onClose` call from the pointer while the trigger has focus"
+  },
+  {
+    "gap": "The documented `span` wrapper for a Tooltip on a disabled button is not focusable, so keyboard users cannot open the Tooltip",
+    "criteria": ["2.1.1"],
+    "affected": [{ "component": "Tooltip", "note": "disabled trigger in a `span`" }],
+    "workaround": "Show the reason for the disabled state as visible text, or keep the button focusable: set `aria-disabled` in place of `disabled`, and ignore its clicks"
+  },
+  {
+    "gap": "A Tooltip `title` that is not a string names or describes its trigger only while the Tooltip is open",
+    "criteria": ["1.1.1", "4.1.2"],
+    "affected": [{ "component": "Tooltip", "note": "JSX `title`" }],
+    "workaround": "Use a string `title`. For a JSX `title`, set `aria-label` on the trigger and add `describeChild`, so that the name does not change when the Tooltip opens"
+  },
+  {
+    "gap": "A `describeChild` Tooltip does not describe a trigger that has its own `aria-describedby`, because the attribute of the trigger replaces the reference to the Tooltip",
+    "criteria": ["1.3.1"],
+    "affected": [
+      { "component": "Tooltip", "note": "`describeChild`, trigger with `aria-describedby`" }
+    ],
+    "workaround": "Set the `id` prop of the Tooltip, and add that `id` to the `aria-describedby` of the trigger"
+  },
+  {
+    "gap": "A Tooltip with a `left` or `right` placement can extend out of a narrow viewport, because Popper does not move it above or below the trigger",
+    "criteria": ["1.4.4", "1.4.10"],
+    "affected": [{ "component": "Tooltip", "note": "`left` or `right` placement" }],
+    "workaround": "On narrow screens, use a `top` or `bottom` placement, or add `bottom` and `top` to the `fallbackPlacements` of the Popper `flip` modifier"
+  },
+  {
     "gap": "Dynamic state changes are not announced",
     "criteria": ["4.1.3"],
     "affected": [

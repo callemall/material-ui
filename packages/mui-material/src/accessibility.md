@@ -204,6 +204,7 @@ Edit the JSON files, not this table.
 | [TextField](./TextField/accessibility.md)                 | 25          | 3                     | 0                   | 27                | —           | 4/28       |
 | [ToggleButton](./ToggleButton/accessibility.md)           | 21          | 3                     | 0                   | 31                | —           | 2/24       |
 | [ToggleButtonGroup](./ToggleButtonGroup/accessibility.md) | 3           | 1                     | 0                   | 31                | 20          | 1/4        |
+| [Tooltip](./Tooltip/accessibility.md)                     | 14          | 7                     | 0                   | 34                | —           | 3/21       |
 
 <!-- scorecard:end -->
 

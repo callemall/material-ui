@@ -264,6 +264,28 @@ describe('getConfig', () => {
     );
   });
 
+  it('asserts every rule on the Tooltip demos and records only the documented naming gap', () => {
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/tooltips/BasicTooltip'),
+    ).to.deep.include({
+      enabled: true,
+      assertions: 'all',
+    });
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/tooltips/BasicTooltip'),
+    ).not.to.have.property('skipAssertions');
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/tooltips/TooltipA11yOpen'),
+    ).not.to.have.property('skipAssertions');
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/tooltips/TooltipA11yKnownGaps'),
+    ).to.deep.include({ skipAssertions: ['button-name'] });
+    // A closed tooltip shows only its trigger, so the demos take no screenshots.
+    expect(
+      getConfig(SCREENSHOT_RULES, 'docs/data/material/components/tooltips/BasicTooltip'),
+    ).to.deep.include({ enabled: false });
+  });
+
   it('asserts every rule on the FormGroup fixture', () => {
     expect(
       getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/checkboxes/FormGroupA11yStates'),

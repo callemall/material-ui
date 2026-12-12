@@ -623,6 +623,128 @@ async function main() {
       });
     });
 
+    describe('Tooltip', () => {
+      // 1.4.13 Content on Hover or Focus needs a real pointer. The tooltip is
+      // hoverable only if the pointer can cross the gap between the trigger and
+      // the tooltip. The unit tests cannot measure that gap.
+      const TOOLTIP = '.MuiTooltip-tooltip';
+
+      async function hoverTriggerThenTooltip(page, route, triggerSelector) {
+        const testcase = await renderFixture(page, route);
+        const trigger = await testcase.$(triggerSelector);
+        if (!trigger) {
+          throw new Error(`No element matched ${triggerSelector} on ${route}`);
+        }
+        await trigger.hover();
+        const tooltip = await page.waitForSelector(TOOLTIP);
+        const box = await tooltip.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+      }
+
+      test('1.4.13 Content on Hover or Focus: the pointer can move onto the tooltip, and Escape hides it', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        try {
+          await hoverTriggerThenTooltip(
+            page,
+            '/docs-components-tooltips/BasicTooltip',
+            '.MuiIconButton-root',
+          );
+          // Wait longer than the leave delay and the exit transition.
+          await page.waitForTimeout(500);
+          if (!(await page.$(TOOLTIP))) {
+            throw new Error('The tooltip closed when the pointer moved onto it');
+          }
+          // The pointer stays on the tooltip.
+          await page.keyboard.press('Escape');
+          await page.waitForSelector(TOOLTIP, { state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+        }
+      });
+
+      // A tripwire for the 1.4.13 gap. When this fails, a `disableInteractive` tooltip
+      // is hoverable: update Tooltip/accessibility.md and knownGaps.json.
+      test('known gap: a disableInteractive tooltip closes when the pointer moves onto it', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        try {
+          await hoverTriggerThenTooltip(
+            page,
+            '/docs-components-tooltips/NonInteractiveTooltips',
+            '.MuiButton-root',
+          );
+          await page.waitForSelector(TOOLTIP, { state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+        }
+      });
+
+      // 1.4.4 Resize Text and 1.4.10 Reflow for the `left` and `right` placements.
+      // The layout suite runs on a fixture that has only `bottom` tooltips.
+      const SIDE_PLACEMENTS_ROUTE = '/a11y-tooltips/TooltipA11ySidePlacements';
+
+      /**
+       * Hovers a trigger at a viewport of 320 CSS px, and measures the Popper box.
+       * The Popper box does not scale during the transition of the tooltip.
+       */
+      async function measureTooltipAt320(page, triggerName) {
+        await page.setViewportSize({ width: 320, height: 700 });
+        try {
+          await renderFixture(page, SIDE_PLACEMENTS_ROUTE);
+          await page.getByRole('button', { name: triggerName, exact: true }).hover();
+          const popper = await page.waitForSelector('.MuiTooltip-popper[data-popper-placement]');
+          const box = await popper.boundingBox();
+          return {
+            left: box.x,
+            right: box.x + box.width,
+            pageWidth: await page.evaluate(() => document.documentElement.scrollWidth),
+          };
+        } finally {
+          await page.mouse.move(0, 0);
+          await page.waitForSelector(TOOLTIP, { state: 'detached' });
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      }
+
+      // A tripwire for the 1.4.4 and 1.4.10 gap. When this fails, Popper keeps a `left` or
+      // `right` tooltip in the viewport: update Tooltip/accessibility.md and knownGaps.json.
+      test.runIf(routes.includes(SIDE_PLACEMENTS_ROUTE))(
+        'known gap: at 320 CSS px, a left tooltip starts outside the viewport, and a right tooltip makes the page scroll',
+        async ({ pooled }) => {
+          const left = await measureTooltipAt320(pooled.page, 'Left');
+          if (left.left >= 0) {
+            throw new Error('The left tooltip stays in the viewport; the gap may be fixed');
+          }
+          const right = await measureTooltipAt320(pooled.page, 'Right');
+          if (right.pageWidth <= 320) {
+            throw new Error(
+              'The right tooltip does not make the page scroll; the gap may be fixed',
+            );
+          }
+        },
+      );
+
+      test.runIf(routes.includes(SIDE_PLACEMENTS_ROUTE))(
+        '1.4.10 Reflow: at 320 CSS px, a bottom tooltip and a tooltip that can flip to the bottom stay in the viewport',
+        async ({ pooled }) => {
+          const results = {
+            Fallback: await measureTooltipAt320(pooled.page, 'Fallback'),
+            Bottom: await measureTooltipAt320(pooled.page, 'Bottom'),
+          };
+          Object.entries(results).forEach(([name, { left, right, pageWidth }]) => {
+            if (left < 0 || right > 320 || pageWidth > 320) {
+              throw new Error(
+                `The "${name}" tooltip spans ${left}px to ${right}px, and the page is ${pageWidth}px wide`,
+              );
+            }
+          });
+        },
+      );
+    });
+
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,
