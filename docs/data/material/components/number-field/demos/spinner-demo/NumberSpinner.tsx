@@ -118,11 +118,37 @@ export default function NumberSpinner({
                       state.inputValue.length || 1,
                     ) + 1,
                   sx: {
-                    textAlign: 'center',
+                    textAlign: "center",
+                    // Let the input fill the flex row height instead of
+                    // hard-coding per-size pixel metrics, so its outer height
+                    // always matches the MUI +/- buttons. Vertical padding is
+                    // handled by the row; normal line-height keeps the text centered.
+                    height: "100%",
+                    boxSizing: "border-box",
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    lineHeight: "normal",
                   },
                 },
               }}
-              sx={{ pr: 0, borderRadius: 0, flex: 1 }}
+              sx={{
+                pr: 0,
+                borderRadius: 0,
+                flex: 1,
+                // MUI reserves -5px here for a floating label. This component
+                // renders a static label above the field, so align the outline
+                // with the row top and keep its height equal to the buttons.
+                "& .MuiOutlinedInput-notchedOutline": {
+                  top: 0,
+                  // OutlinedInput still renders a <legend> even without a
+                  // floating label. It pushes the painted top border down by
+                  // ~9px, making the input look shorter than the buttons.
+                  // Hide the unused legend so the full-height border is drawn.
+                  "& legend": {
+                    display: "none",
+                  },
+                },
+              }}
             />
           )}
         />
