@@ -55,10 +55,7 @@ export default function CustomizedBadges() {
           const statusLabel = statusLabels[contact.status];
 
           return (
-            <ListItemButton
-              key={contact.name}
-              aria-label={`${contact.name}, ${contact.status}`}
-            >
+            <ListItemButton key={contact.name}>
               <ListItemAvatar>
                 <ContactStatusBadge
                   status={contact.status}
@@ -67,7 +64,7 @@ export default function CustomizedBadges() {
                   overlap="circular"
                   anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
                 >
-                  <Avatar>{contact.initials}</Avatar>
+                  <Avatar aria-hidden>{contact.initials}</Avatar>
                 </ContactStatusBadge>
               </ListItemAvatar>
               <ListItemText primary={contact.name} secondary={statusLabel} />

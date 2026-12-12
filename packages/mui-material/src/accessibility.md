@@ -186,6 +186,7 @@ Edit the JSON files, not this table.
 | [Accordion](./Accordion/accessibility.md)                 | 19          | 0                     | 0                   | 31                | 5           | 3/19       |
 | [AccordionSummary](./AccordionSummary/accessibility.md)   | 23          | 1                     | 0                   | 31                | —           | 3/24       |
 | [Avatar](./Avatar/accessibility.md)                       | 9           | 2                     | 0                   | 44                | —           | 4/11       |
+| [Badge](./Badge/accessibility.md)                         | 9           | 2                     | 0                   | 44                | —           | 4/11       |
 | [Button](./Button/accessibility.md)                       | 23          | 5                     | 0                   | 27                | —           | 9/28       |
 | [ButtonGroup](./ButtonGroup/accessibility.md)             | 7           | 2                     | 0                   | 27                | 19          | 3/9        |
 | [Checkbox](./Checkbox/accessibility.md)                   | 24          | 1                     | 0                   | 30                | —           | 3/25       |

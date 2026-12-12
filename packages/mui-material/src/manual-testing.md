@@ -62,6 +62,16 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔍 **1.4.5 Images of Text** — avatar initials and fallback are real text; the component renders no image of text.
 - [ ] 🔍 **1.4.11 Non-text Contrast** — any icon that conveys meaning meets `3:1` against its background; the decorative container shape and `Person` placeholder are exempt, and the boundary stays visible in forced-colors mode.
 
+## Badge
+
+5 checks · full procedures in [`Badge/accessibility.md`](./Badge/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships** — the count or state is announced as part of the name of the element it badges, and an invisible badge is never announced.
+- [ ] 🔁 **1.4.1 Use of Color** — a badge and its meaning survive without color, and no two meanings differ only by hue.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the text is at least `4.5:1` against the badge color, for every color in use and in both modes. The default `warning` and `info` (light) and `error` (dark) are the known failures.
+- [ ] 🔁 **1.4.11 Non-text Contrast** — the badge fill is at least `3:1` against the page and against the element it overlaps. Every default palette color clears the page.
+- [ ] 🔍 **4.1.3 Status Messages** — a count change that matters is announced without the user moving focus to the badge. It is not by default; add a polite live region in the application to convey it.
+
 ## Button
 
 13 checks · full procedures in [`Button/accessibility.md`](./Button/accessibility.md)

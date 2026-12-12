@@ -17,6 +17,7 @@ export const CSS_LAYOUT_SUITES = [
     // under text-only resize. The report states the text-only result.
     textOnlyResize: false,
   },
+  { component: 'Badge', route: '/docs-components-badges/BadgeMax' },
   { component: 'Button', route: '/docs-components-buttons/BasicButtons' },
   { component: 'ButtonGroup', route: '/docs-components-button-group/VariantButtonGroup' },
   { component: 'Checkbox', route: '/docs-components-checkboxes/Checkboxes' },
