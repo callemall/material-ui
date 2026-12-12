@@ -610,6 +610,86 @@ export const DENSITY_ANNOTATIONS: Record<
         : []),
     ];
   },
+  Menu2: (values) => [
+    {
+      on: '.MuiMenu2Popup-list',
+      aspect: 'padding',
+      axis: 'block',
+      token: '8px',
+      label: 'Popup list',
+      route: { gutter: 'right', out: 2 },
+    },
+    {
+      on: '[data-annotate="item"]',
+      aspect: 'touch-target',
+      token: 'max(28px, touchTarget)',
+      wrap: true,
+      label: 'Item',
+    },
+    {
+      on: '[data-annotate="item"]',
+      aspect: 'padding',
+      axis: 'block',
+      token: 'xxSmall',
+      label: 'Item',
+      route: { gutter: 'right' },
+    },
+    {
+      on: '[data-annotate="item"]',
+      aspect: 'padding',
+      axis: 'inline',
+      token: 'xSmall',
+      label: 'Item',
+      route: { gutter: 'top' },
+    },
+    {
+      on: '[data-annotate="item"]',
+      aspect: 'gap',
+      token: 'xSmall',
+      label: 'Item',
+      route: { gutter: 'top', at: 0.2 },
+    },
+    {
+      on: '.MuiMenu2RadioItem-root:first-of-type .MuiMenu2RadioItem-indicator svg:first-of-type',
+      aspect: 'icon',
+      token: 'iconSize',
+      label: 'Radio indicator',
+    },
+    {
+      on: '.MuiMenu2CheckboxItem-indicator svg',
+      aspect: 'icon',
+      token: 'iconSize',
+      label: 'Checkbox indicator',
+    },
+    {
+      on: '.MuiMenu2SubmenuTrigger-indicator svg',
+      aspect: 'icon',
+      token: 'iconSize',
+      label: 'Submenu arrow',
+      route: { gutter: 'right', out: 3 },
+    },
+    ...(values.inset === true
+      ? ([
+          {
+            on: '[data-annotate="inset-label"]',
+            aspect: 'padding',
+            side: 'left',
+            token: 'iconSize + 2 × xSmall',
+            label: 'Inset label',
+            route: { gutter: 'left' },
+          },
+          {
+            on: '.MuiMenu2Separator-root',
+            aspect: 'margin',
+            side: 'left',
+            token: 'iconSize + 2 × xSmall',
+            wrap: true,
+            label: 'Inset separator',
+            route: { gutter: 'left', shift: -12 },
+          },
+        ] as Claim[])
+      : []),
+  ],
   Pagination: (values) => {
     const box = HEIGHT_BY_SIZE[values.size as string];
     return [

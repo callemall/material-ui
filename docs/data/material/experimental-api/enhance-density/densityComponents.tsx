@@ -39,6 +39,18 @@ import ListItemText from '@mui/material/ListItemText';
 import Divider from '@mui/material/Divider';
 import MenuItem from '@mui/material/MenuItem';
 import MenuList from '@mui/material/MenuList';
+import Menu2 from '@mui/material/Unstable_Menu2';
+import Menu2CheckboxItem from '@mui/material/Unstable_Menu2CheckboxItem';
+import Menu2Group from '@mui/material/Unstable_Menu2Group';
+import Menu2GroupLabel from '@mui/material/Unstable_Menu2GroupLabel';
+import Menu2Item from '@mui/material/Unstable_Menu2Item';
+import Menu2Popup from '@mui/material/Unstable_Menu2Popup';
+import Menu2RadioGroup from '@mui/material/Unstable_Menu2RadioGroup';
+import Menu2RadioItem from '@mui/material/Unstable_Menu2RadioItem';
+import Menu2Separator from '@mui/material/Unstable_Menu2Separator';
+import Menu2Submenu from '@mui/material/Unstable_Menu2Submenu';
+import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
+import Menu2SubmenuTrigger from '@mui/material/Unstable_Menu2SubmenuTrigger';
 import Pagination from '@mui/material/Pagination';
 import Paper from '@mui/material/Paper';
 import Radio from '@mui/material/Radio';
@@ -142,6 +154,87 @@ function DialogPreview({ dividers }: { dividers: boolean }) {
           <Button variant="contained">Agree</Button>
         </DialogActions>
       </Dialog>
+    </Box>
+  );
+}
+
+function Menu2Preview({ inset }: { inset: boolean }) {
+  const [stage, setStage] = React.useState<HTMLDivElement | null>(null);
+  const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
+  const [popup, setPopup] = React.useState<HTMLDivElement | null>(null);
+  const [popupHeight, setPopupHeight] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!popup) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() => setPopupHeight(popup.offsetHeight));
+    observer.observe(popup);
+    return () => observer.disconnect();
+  }, [popup]);
+
+  return (
+    <Box
+      ref={setStage}
+      inert
+      sx={{
+        position: 'relative',
+        isolation: 'isolate',
+        width: 240,
+        height: popupHeight,
+      }}
+    >
+      <Box ref={setAnchor} />
+      {stage && anchor && (
+        <Menu2 open modal={false}>
+          <Menu2Popup
+            ref={setPopup}
+            anchor={anchor}
+            container={stage}
+            side="bottom"
+            align="start"
+            positionMethod="absolute"
+            collisionAvoidance={{ side: 'none', align: 'none' }}
+            transitionDuration={0}
+            slotProps={{ root: { sx: { width: 240, maxHeight: 'none' } } }}
+          >
+            <Menu2Group>
+              <Menu2GroupLabel>Edit</Menu2GroupLabel>
+              <Menu2Item startAdornment={<ContentCopyIcon />} endAdornment="⌘C">
+                Copy
+              </Menu2Item>
+              <Menu2Item
+                data-annotate="item"
+                startAdornment={<ContentPasteIcon />}
+                endAdornment="⌘V"
+              >
+                Paste
+              </Menu2Item>
+              <Menu2Item startAdornment={<ContentCutIcon />} endAdornment="⌘X">
+                Cut
+              </Menu2Item>
+            </Menu2Group>
+            <Menu2Separator variant={inset ? 'inset' : 'fullWidth'} />
+            <Menu2Group>
+              <Menu2GroupLabel data-annotate="inset-label" inset={inset}>
+                Paste as
+              </Menu2GroupLabel>
+              <Menu2RadioGroup defaultValue="plain">
+                <Menu2RadioItem value="plain">Plain text</Menu2RadioItem>
+                <Menu2RadioItem value="formatted">With formatting</Menu2RadioItem>
+              </Menu2RadioGroup>
+            </Menu2Group>
+            <Menu2Separator />
+            <Menu2CheckboxItem defaultChecked>Show ruler</Menu2CheckboxItem>
+            <Menu2Submenu>
+              <Menu2SubmenuTrigger inset={inset}>More tools</Menu2SubmenuTrigger>
+              <Menu2SubmenuPopup>
+                <Menu2Item>Word count</Menu2Item>
+              </Menu2SubmenuPopup>
+            </Menu2Submenu>
+          </Menu2Popup>
+        </Menu2>
+      )}
     </Box>
   );
 }
@@ -423,6 +516,10 @@ export const DENSITY_COMPONENTS: Record<string, ComponentSpec> = {
         </Paper>
       );
     },
+  },
+  Menu2: {
+    controls: [{ prop: 'inset', type: 'switch', initial: true }],
+    render: (values) => <Menu2Preview inset={values.inset === true} />,
   },
   Pagination: {
     controls: [

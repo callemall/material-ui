@@ -1,3 +1,4 @@
+import * as React from 'react';
 import resolveProps from '@mui/utils/resolveProps';
 import type { Breakpoint } from '@mui/system';
 import type { Theme } from './createTheme';
@@ -30,6 +31,11 @@ import dialogTitleClasses from '../DialogTitle/dialogTitleClasses';
 import cardContentClasses from '../CardContent/cardContentClasses';
 import dividerClasses from '../Divider/dividerClasses';
 import listItemTextClasses from '../ListItemText/listItemTextClasses';
+import CheckBoxIcon from '../internal/svg-icons/CheckBox';
+import CheckBoxOutlineBlankIcon from '../internal/svg-icons/CheckBoxOutlineBlank';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
+import RadioButtonIcon from '../Radio/RadioButtonIcon';
 
 type ThemeComponents = NonNullable<Theme['components']>;
 
@@ -414,6 +420,66 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       paddingLeft: `calc(${iconSize} + ${spacing('xSmall')})`,
     },
     [`& .${listItemIconClasses.root}`]: { minWidth: iconSize },
+  });
+
+  const menu2TextIndent = `calc(${iconSize} + ${spacing('xSmall')})`;
+  const menu2TextStart = `calc(${spacing('xSmall')} + ${menu2TextIndent})`;
+  // A root variant, not the gutters slot, so a user root padding override still wins.
+  addStyleOverride(enhanced.components, 'MuiMenu2Item', 'root', {
+    minHeight: menuItemHeight,
+    paddingBlock: spacing('xxSmall'),
+    gap: spacing('xSmall'),
+    [smUp]: { minHeight: menuItemHeight },
+    variants: [{ props: { disableGutters: false }, style: { paddingInline: spacing('xSmall') } }],
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2Item', 'startAdornment', {
+    minWidth: iconSize,
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2Item', 'endAdornment', {
+    paddingLeft: 0,
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2CheckboxItem', 'indicator', {
+    minWidth: iconSize,
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2RadioItem', 'indicator', {
+    minWidth: iconSize,
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2SubmenuTrigger', 'indicator', {
+    paddingLeft: 0,
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2CheckboxItem', {
+    icon: React.createElement(CheckBoxOutlineBlankIcon, { fontSize: 'medium' }),
+    checkedIcon: React.createElement(CheckBoxIcon, { fontSize: 'medium' }),
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2RadioItem', {
+    icon: React.createElement(RadioButtonIcon, { fontSize: 'medium' }),
+    checkedIcon: React.createElement(RadioButtonIcon, { checked: true, fontSize: 'medium' }),
+  });
+  addDefaultProps(enhanced.components, 'MuiMenu2SubmenuTrigger', {
+    slotProps: {
+      indicator: {
+        children: React.createElement(
+          enhanced.direction === 'rtl' ? KeyboardArrowLeft : KeyboardArrowRight,
+          { fontSize: 'medium' },
+        ),
+      },
+    },
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2GroupLabel', 'root', {
+    fontSize: enhanced.typography?.body2?.fontSize,
+    lineHeight: touchTarget,
+    variants: [
+      // The inset variants come last, so they replace the start gutter.
+      {
+        props: { disableGutters: false },
+        style: { paddingInline: spacing('xSmall') },
+      },
+      { props: { inset: true }, style: { paddingLeft: menu2TextStart } },
+      { props: { inset: true, disableGutters: true }, style: { paddingLeft: menu2TextIndent } },
+    ],
+  });
+  addStyleOverride(enhanced.components, 'MuiMenu2Separator', 'root', {
+    variants: [{ props: { variant: 'inset' }, style: { marginLeft: menu2TextStart } }],
   });
 
   addStyleOverride(enhanced.components, 'MuiTooltip', 'tooltip', {

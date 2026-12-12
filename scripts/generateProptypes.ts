@@ -67,6 +67,7 @@ const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
   FilledInput: useExternalPropsFromInputBase,
   IconButton: ['disableRipple'],
   Input: useExternalPropsFromInputBase,
+  Menu2Trigger: ['closeDelay', 'delay', 'disabled', 'openOnHover'],
   MenuItem: ['dense'],
   OutlinedInput: useExternalPropsFromInputBase,
   Radio: ['disableRipple', 'id', 'inputProps', 'inputRef', 'required'],

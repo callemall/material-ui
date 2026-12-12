@@ -213,6 +213,7 @@ catalogs:
       version: 4.2.0
 
 overrides:
+  '@base-ui/react@1.9.0>@base-ui/utils': 0.5.0
   docs>react-is: 19.3.1
   caniuse-lite: ^1.0.30001830
   '@types/node': 22.20.7
@@ -1244,6 +1245,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.29.7 || ^8.0.5
         version: 8.1.5
+      '@base-ui/react':
+        specifier: https://pkg.pr.new/mui/base-ui/@base-ui/react@03fb4c0c2bacd0c847a39a1c3b563333801ee6fe
+        version: https://pkg.pr.new/mui/base-ui/@base-ui/react@03fb4c0c2bacd0c847a39a1c3b563333801ee6fe(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@emotion/react':
         specifier: ^11.5.0
         version: 11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
@@ -1661,6 +1665,9 @@ importers:
       '@types/sinon':
         specifier: 22.0.2
         version: 22.0.2
+      '@types/stylis':
+        specifier: 4.2.7
+        version: 4.2.7
       docs:
         specifier: workspace:^
         version: link:../docs
@@ -2719,6 +2726,29 @@ packages:
       '@types/react':
         optional: true
       date-fns:
+        optional: true
+
+  '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@03fb4c0c2bacd0c847a39a1c3b563333801ee6fe':
+    resolution: {integrity: sha512-3eerGwX2Hh8bAJQlL1OLLbAqt2ySQioQalBFPwVG5jj2c+zyzxJTIqHueKLtNL6BZDEmlijyKxWhw421KRWnFw==, tarball: https://pkg.pr.new/mui/base-ui/@base-ui/react@03fb4c0c2bacd0c847a39a1c3b563333801ee6fe}
+    version: 1.9.0
+    peerDependencies:
+      '@date-fns/tz': ^1.2.0
+      '@types/luxon': ^3.0.0
+      '@types/react': ^17 || ^18 || ^19
+      date-fns: ^4.0.0
+      luxon: ^3.0.0
+      react: ^17 || ^18 || ^19
+      react-dom: ^17 || ^18 || ^19
+    peerDependenciesMeta:
+      '@date-fns/tz':
+        optional: true
+      '@types/luxon':
+        optional: true
+      '@types/react':
+        optional: true
+      date-fns:
+        optional: true
+      luxon:
         optional: true
 
   '@base-ui/utils@0.5.0':
@@ -13063,6 +13093,18 @@ snapshots:
       '@babel/helper-validator-identifier': 8.1.5
 
   '@base-ui/react@1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@babel/runtime': 8.1.5
+      '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@floating-ui/react-dom': 2.1.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@floating-ui/utils': 0.2.12
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
+
+  '@base-ui/react@https://pkg.pr.new/mui/base-ui/@base-ui/react@03fb4c0c2bacd0c847a39a1c3b563333801ee6fe(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@babel/runtime': 8.1.5
       '@base-ui/utils': 0.5.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
