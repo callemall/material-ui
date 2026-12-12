@@ -87,7 +87,8 @@ export interface RatingOwnProps extends RatingSlotsAndSlotProps {
    */
   emptyIcon?: React.ReactNode;
   /**
-   * The label read when the rating input is empty.
+   * The label read when the rating is empty.
+   * When `readOnly` is `true` and the value is `null`, it is used as the accessible name.
    * @default 'Empty'
    */
   emptyLabelText?: React.ReactNode;

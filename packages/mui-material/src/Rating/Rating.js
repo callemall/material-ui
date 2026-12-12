@@ -387,6 +387,7 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
   } = props;
 
   const name = useId(nameProp);
+  const readOnlyLabelId = useId();
 
   const [valueDerived, setValueState] = useControlled({
     controlled: valueProp,
@@ -554,6 +555,11 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
     slotProps,
   };
 
+  let readOnlyLabel;
+  if (readOnly) {
+    readOnlyLabel = value == null ? emptyLabelText : getLabelText(value);
+  }
+
   const [RootSlot, rootSlotProps] = useSlot('root', {
     ref: handleRef,
     className: clsx(classes.root, className),
@@ -577,7 +583,7 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
     ownerState,
     additionalProps: {
       role: readOnly ? 'img' : null,
-      'aria-label': readOnly ? getLabelText(value) : null,
+      'aria-label': typeof readOnlyLabel === 'string' ? readOnlyLabel : undefined,
     },
   });
 
@@ -595,8 +601,21 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
     ownerState,
   });
 
+  const renderLabelNode =
+    readOnlyLabel != null &&
+    rootSlotProps['aria-label'] == null &&
+    rootSlotProps['aria-labelledby'] == null;
+
   return (
-    <RootSlot {...rootSlotProps}>
+    <RootSlot
+      {...rootSlotProps}
+      aria-labelledby={renderLabelNode ? readOnlyLabelId : rootSlotProps['aria-labelledby']}
+    >
+      {renderLabelNode && (
+        <span id={readOnlyLabelId} className={classes.visuallyHidden}>
+          {readOnlyLabel}
+        </span>
+      )}
       {Array.from(new Array(max)).map((_, index) => {
         const itemValue = index + 1;
 
@@ -729,7 +748,8 @@ Rating.propTypes /* remove-proptypes */ = {
    */
   emptyIcon: PropTypes.node,
   /**
-   * The label read when the rating input is empty.
+   * The label read when the rating is empty.
+   * When `readOnly` is `true` and the value is `null`, it is used as the accessible name.
    * @default 'Empty'
    */
   emptyLabelText: PropTypes.node,

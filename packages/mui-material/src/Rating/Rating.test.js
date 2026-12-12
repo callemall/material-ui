@@ -287,16 +287,49 @@ describe('<Rating />', () => {
       expect(screen.getByRole('img')).toHaveAccessibleName('2 Stars');
     });
 
-    it('can be labelled with getLabelText', () => {
-      render(<Rating getLabelText={(value) => `Stars: ${value}`} readOnly value={2} />);
+    it('uses getLabelText for an explicit zero', () => {
+      render(<Rating getLabelText={(value) => `Stars: ${value}`} readOnly value={0} />);
 
-      expect(screen.getByRole('img')).toHaveAccessibleName('Stars: 2');
+      expect(screen.getByRole('img')).toHaveAccessibleName('Stars: 0');
     });
 
-    it('should have a correct label when no value is set', () => {
+    it('uses the default empty label when no value is set', () => {
       render(<Rating readOnly />);
 
-      expect(screen.getByRole('img')).toHaveAccessibleName('0 Stars');
+      expect(screen.getByRole('img')).toHaveAccessibleName('Empty');
+    });
+
+    it('uses emptyLabelText for a null value and supports a React node', () => {
+      const getLabelText = spy();
+      render(
+        <Rating
+          readOnly
+          value={null}
+          emptyLabelText={<span>No rating yet</span>}
+          getLabelText={getLabelText}
+        />,
+      );
+
+      expect(screen.getByRole('img')).toHaveAccessibleName('No rating yet');
+      expect(getLabelText.callCount).to.equal(0);
+    });
+
+    it('respects explicit accessible names when the rating is empty', () => {
+      render(
+        <div>
+          <span id="review-label">Customer reviews</span>
+          <Rating readOnly emptyLabelText={<span>Empty</span>} aria-label="Product reviews" />
+          <Rating
+            readOnly
+            emptyLabelText={<span>Empty</span>}
+            slotProps={{ root: { 'aria-labelledby': 'review-label' } }}
+          />
+        </div>,
+      );
+
+      const [productRating, customerRating] = screen.getAllByRole('img');
+      expect(productRating).toHaveAccessibleName('Product reviews');
+      expect(customerRating).toHaveAccessibleName('Customer reviews');
     });
 
     it('should have readOnly class applied', () => {

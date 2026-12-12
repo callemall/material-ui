@@ -135,6 +135,22 @@ Remove `children` and use the `label` and `icon` props instead, or the `componen
 +<BottomNavigationAction value="recents" label="Recents" />
 ```
 
+### Rating accessible name when empty
+
+A read-only Rating without a value now takes its accessible name from the `emptyLabelText` prop.
+The default name is "Empty", or the translation from your locale.
+Before, Rating called `getLabelText` with `null`, so the default name was "0 Stars" and translated locales showed "null".
+`getLabelText` now receives only numbers, including `0`.
+
+Update tests that query an empty read-only rating by its name:
+
+```diff
+-screen.getByRole('img', { name: '0 Stars' });
++screen.getByRole('img', { name: 'Empty' });
+```
+
+To keep the previous name, set `emptyLabelText="0 Stars"` on the read-only rating.
+
 ### CssVarsProvider removed
 
 The deprecated `CssVarsProvider` and `Experimental_CssVarsProvider` components have been removed.

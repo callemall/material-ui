@@ -10,7 +10,9 @@
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
     "emptyIcon": { "description": "The icon to display when empty." },
-    "emptyLabelText": { "description": "The label read when the rating input is empty." },
+    "emptyLabelText": {
+      "description": "The label read when the rating is empty. When <code>readOnly</code> is <code>true</code> and the value is <code>null</code>, it is used as the accessible name."
+    },
     "getLabelText": {
       "description": "Accepts a function which returns a string value that provides a user-friendly name for the current value of the rating. This is important for screen reader users.<br>For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
       "typeDescriptions": {
