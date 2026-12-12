@@ -117,7 +117,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **1.4.11 Non-text Contrast** — the delete icon and the focus indicator are at least `3:1`. The `outlined` border does not need `3:1`, because the label identifies the chip. It is `1.88:1` (default) and `2.23:1` to `3.57:1` (palette). The default delete icon and focus indicator fail.
 - [ ] 🔁 **1.4.12 Text Spacing** — the full label stays visible. A long label fails with the default styles.
 - [ ] 🔁 **2.1.1 Keyboard** — the delete keys remove a deletable chip, and every pointer action has a keyboard equivalent. A chip with `clickable={false}` and only an `onClick` handler fails on its default root.
-- [ ] 🔁 **2.4.3 Focus Order** — focus moves to a nearby chip or control after deletion, and Tab continues from there. In ChipsArray focus moves to the body.
+- [ ] 🔁 **2.4.3 Focus Order** — focus moves to a nearby chip or control after deletion, and Tab continues from there.
 - [ ] 🔁 **2.4.4 Link Purpose (In Context)** — the destination of each link chip is clear.
 - [ ] 🔁 **2.4.6 Headings and Labels** — each label describes the item or the filter.
 - [ ] 🔁 **2.4.7 Focus Visible** — each focused chip shows a visible change.

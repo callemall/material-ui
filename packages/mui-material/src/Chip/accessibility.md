@@ -21,7 +21,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 - ❌ **1.4.11 Non-text Contrast.** <!-- 1.4.11:gap:start -->The default delete icon is `1.86:1` on a `filled` chip and `1.88:1` on an `outlined` chip. The focused background is `1.61:1` against the page.<!-- 1.4.11:gap:end -->
 - ⚠️ **1.4.12 Text Spacing.** <!-- 1.4.12:gap:start -->The label does not wrap. With the WCAG text-spacing values, a label that fits at default spacing can end with an ellipsis.<!-- 1.4.12:gap:end -->
 - ⚠️ **2.1.1 Keyboard.** <!-- 2.1.1:gap:start -->With `clickable={false}` and only an `onClick` handler, the default root responds to a pointer click but has no keyboard equivalent.<!-- 2.1.1:gap:end -->
-- ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->The component does not move focus after a deletion. In the ChipsArray demo, a keyboard deletion moves focus to the page body.<!-- 2.4.3:gap:end -->
+- ⚠️ **2.4.3 Focus Order.** <!-- 2.4.3:gap:start -->After a deletion, focus moves to the page body unless the author moves it in `onDelete`, as the ChipsArray demo does.<!-- 2.4.3:gap:end -->
 - ⚠️ **2.5.8 Target Size (Minimum).** <!-- 2.5.8:gap:start -->The delete icon is 22 px on a `medium` chip. It is 16 px on a `small` chip. On a clickable and deletable chip, the chip itself is a target, so the spacing exception does not apply.<!-- 2.5.8:gap:end -->
 - ⚠️ **4.1.2 Name, Role, Value.** <!-- 4.1.2:gap:start -->The component does not set `aria-disabled` on a disabled delete-only chip, and the chip stays focusable. A delete-only chip has the button role, but <kbd>Enter</kbd> and <kbd>Space</kbd> do nothing. With `clickable={false}` and only an `onClick` handler, the default root has no button role.<!-- 4.1.2:gap:end -->
 
@@ -310,7 +310,8 @@ Tested by: unit `Chip.test.js`
 <!-- 2.4.3:start -->
 
 - A static chip is not a tab stop. A clickable or deletable chip is one tab stop in DOM order, and a disabled clickable chip leaves the tab order. Unit tests confirm this.
-- In the ChipsArray demo, deleting jQuery moves focus to the page body. The next <kbd>Tab</kbd> reaches Polymer in Chromium and Firefox. In WebKit it returns to Angular, the first chip. Move focus to a nearby chip or control when removing the focused chip.
+- The component does not move focus after a deletion. Move focus to a nearby chip or control in `onDelete`, before you remove the focused chip. In the ChipsArray demo, deleting jQuery with the keyboard moves focus to Polymer, and the next <kbd>Tab</kbd> reaches Vue.js.
+- If `onDelete` only removes the chip, focus moves to the page body. After jQuery is deleted this way, the next <kbd>Tab</kbd> reaches Polymer in Chromium and Firefox. In WebKit it returns to Angular, the first chip.
 
 **Manual testing steps**
 
@@ -321,7 +322,7 @@ Tested by: unit `Chip.test.js`
 
 <!-- 2.4.3:end -->
 
-**Pass:** <!-- 2.4.3:pass:start -->focus moves to a nearby chip or control after deletion, and Tab continues from there. In ChipsArray focus moves to the body.<!-- 2.4.3:pass:end -->
+**Pass:** <!-- 2.4.3:pass:start -->focus moves to a nearby chip or control after deletion, and Tab continues from there.<!-- 2.4.3:pass:end -->
 
 #### 2.4.4 Link Purpose (In Context) · A
 
