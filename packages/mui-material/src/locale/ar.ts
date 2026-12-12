@@ -1,9 +1,10 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('ar-SD');
+// Request Latin digits: CLDR 45 and older format 'ar' with Arabic-Indic digits.
+const formatNumber = buildFormatNumber('ar-u-nu-latn');
 
-export const arSD: Localization = {
+export const ar: Localization = {
   components: {
     MuiBreadcrumbs: {
       defaultProps: {
@@ -26,13 +27,26 @@ export const arSD: Localization = {
           return 'انتقل إلى الصفحة السابقة';
         },
         labelRowsPerPage: 'عدد الصفوف في الصفحة:',
+        // Isolate the label as right-to-left text, so that it keeps its order in LTR layouts.
         labelDisplayedRows: ({ from, to, count }) =>
-          `${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : ` أكثر من${formatNumber(to)}`}`,
+          `⁧${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : `أكثر من ${formatNumber(to)}`}⁩`,
       },
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => `${value} ${value !== 1 ? 'نجوم' : 'نجمة'}`,
+        getLabelText: (value) => {
+          // Arabic count forms, from the CLDR patterns for "hour".
+          if (value === 1) {
+            return 'نجمة';
+          }
+          if (value === 2) {
+            return 'نجمتان';
+          }
+          if (Number.isInteger(value) && value % 100 >= 3 && value % 100 <= 10) {
+            return `${value} نجوم`;
+          }
+          return `${value} نجمة`;
+        },
         emptyLabelText: 'فارغ',
       },
     },
@@ -61,7 +75,7 @@ export const arSD: Localization = {
             return 'انتقل إلى الصفحة الأولى';
           }
           if (type === 'last') {
-            return 'انتقل الي الصفحة الأخيرة';
+            return 'انتقل إلى الصفحة الأخيرة';
           }
           if (type === 'next') {
             return 'انتقل إلى الصفحة التالية';
