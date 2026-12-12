@@ -26,8 +26,7 @@ export default function FocusVisibleColoredSurface() {
       <Stack spacing={3} sx={{ alignItems: 'center' }}>
         <Typography
           variant="body2"
-          color="text.secondary"
-          sx={{ alignSelf: 'center' }}
+          sx={{ color: 'text.secondary', alignSelf: 'center' }}
         >
           Press <kbd>Tab</kbd> — a background-colored box-shadow renders behind the
           outline so the ring stays visible on the colored surface.

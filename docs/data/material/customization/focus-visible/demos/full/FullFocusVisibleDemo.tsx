@@ -96,8 +96,7 @@ function Row({
         {secondary ? (
           <Typography
             variant="caption"
-            color="text.secondary"
-            sx={{ display: 'block' }}
+            sx={{ color: 'text.secondary', display: 'block' }}
           >
             {secondary}
           </Typography>
@@ -130,8 +129,7 @@ function Bucket({
       </Typography>
       <Typography
         variant="caption"
-        color="text.secondary"
-        sx={{ display: 'block', mb: 1.5 }}
+        sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}
       >
         {hint}
       </Typography>
@@ -329,7 +327,7 @@ export default function FullFocusVisibleDemo() {
             <Breadcrumbs>
               <Link href="#">Home</Link>
               <Link href="#">Catalog</Link>
-              <Typography color="text.primary">Item</Typography>
+              <Typography sx={{ color: 'text.primary' }}>Item</Typography>
             </Breadcrumbs>
           </Row>
           <Row label="Rating">
