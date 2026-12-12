@@ -14,14 +14,13 @@ import {
   waitFor,
 } from '@mui/internal-test-utils';
 import { camelCase } from 'es-toolkit/string';
-import Tooltip, { tooltipClasses as classes } from '@mui/material/Tooltip';
+import Tooltip, { tooltipClasses as classes, unstable_testReset } from '@mui/material/Tooltip';
 import IconButton from '@mui/material/IconButton';
 import {
   ThemeProvider,
   createTheme,
   unstable_enhanceDensity as enhanceDensity,
 } from '@mui/material/styles';
-import { testReset } from './Tooltip';
 import describeConformance from '../../test/describeConformance';
 
 async function focusVisible(element) {
@@ -99,7 +98,7 @@ describe('<Tooltip />', () => {
   const { clock, render } = createRenderer({ clock: 'fake' });
 
   beforeEach(() => {
-    testReset();
+    unstable_testReset();
   });
 
   function TestPopper(props) {
@@ -438,6 +437,31 @@ describe('<Tooltip />', () => {
   });
 
   describe('hover enter delay', () => {
+    it('uses enterDelay again after resetting hysteresis through the public export', () => {
+      const { unmount } = render(
+        <Tooltip title="First tooltip" enterDelay={0}>
+          <button type="button">First trigger</button>
+        </Tooltip>,
+      );
+      fireEvent.mouseOver(screen.getByRole('button'));
+      expect(screen.getByRole('tooltip')).toBeVisible();
+      unmount();
+
+      unstable_testReset();
+
+      render(
+        <Tooltip title="Second tooltip" enterDelay={100}>
+          <button type="button">Second trigger</button>
+        </Tooltip>,
+      );
+      fireEvent.mouseOver(screen.getByRole('button'));
+
+      clock.tick(99);
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+      clock.tick(1);
+      expect(screen.getByRole('tooltip')).toBeVisible();
+    });
+
     it('opens at the original deadline when moving between trigger descendants', () => {
       render(
         <Tooltip describeChild title="Hello World" enterDelay={300}>

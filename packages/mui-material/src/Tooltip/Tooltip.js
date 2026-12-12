@@ -206,10 +206,12 @@ let hystersisOpen = false;
 const hystersisTimer = new Timeout();
 let cursorPosition = { x: 0, y: 0 };
 
-export function testReset() {
+function testReset() {
   hystersisOpen = false;
   hystersisTimer.clear();
 }
+
+export { testReset as unstable_testReset };
 
 function composeEventHandler(handler, eventHandler) {
   return (event, ...params) => {

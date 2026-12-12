@@ -186,6 +186,12 @@ export interface TooltipProps
 export interface TooltipOwnerState extends TooltipProps {}
 
 /**
+ * Resets the shared Tooltip hysteresis state between tests.
+ */
+declare function testReset(): void;
+export { testReset as unstable_testReset };
+
+/**
  *
  * Demos:
  *
