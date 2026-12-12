@@ -307,6 +307,24 @@ describe('<Dialog />', () => {
       clickBackdrop();
       expect(screen.getByRole('dialog')).not.to.equal(null);
     });
+
+    it('does not call onClose when the press starts on the backdrop and ends on the dialog', () => {
+      const onClose = spy();
+      render(
+        <Dialog onClose={onClose} open>
+          <h2>my dialog</h2>
+        </Dialog>,
+      );
+
+      const backdrop = findBackdrop();
+      fireEvent.mouseDown(backdrop);
+      fireEvent.mouseUp(screen.getByRole('heading'));
+      fireEvent.click(backdrop);
+      expect(onClose.callCount).to.equal(0);
+
+      clickBackdrop();
+      expect(onClose.callCount).to.equal(1);
+    });
   });
 
   describe('prop: classes', () => {
