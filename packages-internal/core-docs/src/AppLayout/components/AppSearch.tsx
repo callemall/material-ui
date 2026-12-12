@@ -25,6 +25,12 @@ import useLazyCSS from '../../useLazyCSS';
 import PageContext from '../../PageContext';
 import { useDocsConfig } from '../../DocsProvider';
 import { SearchButton } from './SearchButton';
+import {
+  getSearchProductFilters,
+  readSearchProducts,
+  SearchProductFilter,
+  writeSearchProducts,
+} from './SearchProductFilter';
 import { convertProductIdToName } from '../../utils/convertProductIdToName';
 
 interface StartScreenItem {
@@ -210,8 +216,6 @@ function DocSearchHit(props: DocSearchHitComponentProps) {
 // Stable no-op so callbacks passed to DocSearch keep the same identity across renders.
 const noop = () => {};
 
-const standaloneProducts = ['base-ui'];
-
 export interface AppSearchProps {
   sx?: SxProps;
 }
@@ -229,15 +233,22 @@ export function AppSearch(props: AppSearchProps) {
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = React.useState(false);
   const [initialQuery, setInitialQuery] = React.useState<string | undefined>(undefined);
+  const [initialScrollY, setInitialScrollY] = React.useState(0);
+  const [searchProducts, setSearchProducts] = React.useState<string[] | null>(null);
   const [startScreenHost, setStartScreenHost] = React.useState<HTMLElement | null>(null);
   const facetFilterLanguage = LANGUAGES_SSR.includes(userLanguage)
     ? `language:${userLanguage}`
     : `language:en`;
   const onOpen = React.useCallback(() => {
+    if (searchProducts === null) {
+      setSearchProducts(readSearchProducts());
+    }
+    setInitialScrollY(window.scrollY);
     setIsOpen(true);
-  }, [setIsOpen]);
+  }, [searchProducts]);
   const router = useRouter();
   const pageContext = React.useContext(PageContext);
+  const searchProductKey = searchProducts?.join(',') ?? '';
 
   const keyboardNavigator = {
     navigate({ item }: { item: CustomDocSearchHit }) {
@@ -266,10 +277,10 @@ export function AppSearch(props: AppSearchProps) {
         // input once it mounts, which would duplicate the first character.
         event.preventDefault();
         setInitialQuery(event.key);
-        setIsOpen(true);
+        onOpen();
       }
     },
-    [setInitialQuery, setIsOpen],
+    [onOpen],
   );
 
   useDocSearchKeyboardEvents({
@@ -331,7 +342,7 @@ export function AppSearch(props: AppSearchProps) {
       host.remove();
       setStartScreenHost(null);
     };
-  }, [isOpen]);
+  }, [isOpen, searchProductKey]);
 
   const optionalFilters: string[] = [];
   if (pageContext.productId !== 'null') {
@@ -340,16 +351,16 @@ export function AppSearch(props: AppSearchProps) {
     optionalFilters.push(`productCategoryId:${pageContext.productCategoryId}`);
   }
 
-  // Filter out stand-alone products unless we're on their subsections
-  let filters: string | undefined;
-  if (standaloneProducts.length > 0) {
-    const filtersPredicates: string[] = [];
-    for (let i = 0; i < standaloneProducts.length; i += 1) {
-      if (pageContext.productId !== standaloneProducts[i]) {
-        filtersPredicates.push(`NOT productId:${standaloneProducts[i]}`);
-      }
+  function applySearchProducts(products: string[]) {
+    if (products.join(',') === searchProductKey) {
+      return;
     }
-    filters = filtersPredicates.join(' AND ');
+
+    // DocSearch captures its search parameters at mount. Seed the new instance with
+    // the current query so it can immediately refresh the results with the new filters.
+    setInitialQuery(document.querySelector<HTMLInputElement>('.DocSearch-Input')?.value);
+    setSearchProducts(products);
+    writeSearchProducts(products);
   }
 
   return (
@@ -361,8 +372,10 @@ export function AppSearch(props: AppSearchProps) {
         {...props}
       />
       {isOpen &&
+        searchProducts &&
         ReactDOM.createPortal(
           <DocSearchModal
+            key={searchProductKey}
             initialQuery={initialQuery}
             appId="TZGZ85B9TB"
             apiKey="8177dfb3e2be72b241ffb8c5abafa899"
@@ -371,7 +384,7 @@ export function AppSearch(props: AppSearchProps) {
                 name: process.env.SEARCH_INDEX!,
                 searchParameters: {
                   facetFilters: ['version:master', facetFilterLanguage],
-                  filters,
+                  filters: getSearchProductFilters(searchProducts, pageContext.productId),
                   optionalFilters,
                   attributesToRetrieve: [
                     // Copied from https://github.com/algolia/docsearch/blob/c82dad7f39b381bcd8bf279bda1e9360c80151a6/packages/docsearch-react/src/utils/createDocSearchSources.ts
@@ -415,9 +428,15 @@ export function AppSearch(props: AppSearchProps) {
               });
             }}
             hitComponent={DocSearchHit}
-            initialScrollY={typeof window !== 'undefined' ? window.scrollY : 0}
+            initialScrollY={initialScrollY}
             onClose={onClose}
             navigator={keyboardNavigator}
+            footerAction={
+              <SearchProductFilter
+                selectedProducts={searchProducts}
+                onApply={applySearchProducts}
+              />
+            }
           />,
           document.body,
         )}
@@ -751,7 +770,8 @@ export function AppSearch(props: AppSearchProps) {
               },
               // v5 removed the footer's `row-reverse`, which kept the logo on the right.
               '& .DocSearch-Footer-Actions': {
-                marginInlineStart: 'auto',
+                width: '100%',
+                justifyContent: 'space-between',
               },
             },
           },

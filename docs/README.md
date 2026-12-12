@@ -12,6 +12,13 @@ If you do not have pnpm installed, select your OS and follow the instructions on
 
 Package managers other than pnpm (like npm or Yarn) are not supported and will not work.
 
+## Search the documentation by product
+
+Open the product filter in the search dialog to narrow your results.
+For example, to find Date Picker documentation, select **MUI X** and choose **Apply**.
+You can select multiple products, and your selection is saved for future visits in the same browser.
+Choose **Clear filters** to restore the default search scope.
+
 ## How can I add a new demo to the documentation?
 
 [You can follow this guide](../CONTRIBUTING.md)
