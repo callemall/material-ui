@@ -1,13 +1,9 @@
 import * as React from 'react';
 import Button from '@mui/material/Button';
+import List from '@mui/material/List';
 import ListSubheader from '@mui/material/ListSubheader';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
-import { styled } from '@mui/material/styles';
-
-const StyledListHeader = styled(ListSubheader)({
-  backgroundImage: 'var(--Paper-overlay)',
-});
 
 export default function GroupedMenu() {
   // @focus-start @padding 1
@@ -48,12 +44,32 @@ export default function GroupedMenu() {
           },
         }}
       >
-        <StyledListHeader>Category 1</StyledListHeader>
-        <MenuItem onClick={handleClose}>Option 1</MenuItem>
-        <MenuItem onClick={handleClose}>Option 2</MenuItem>
-        <StyledListHeader>Category 2</StyledListHeader>
-        <MenuItem onClick={handleClose}>Option 3</MenuItem>
-        <MenuItem onClick={handleClose}>Option 4</MenuItem>
+        <li role="none">
+          <ListSubheader
+            id={`${id}-category-1`}
+            component="div"
+            sx={{ backgroundImage: 'var(--Paper-overlay)' }}
+          >
+            Category 1
+          </ListSubheader>
+          <List role="group" aria-labelledby={`${id}-category-1`} disablePadding>
+            <MenuItem onClick={handleClose}>Option 1</MenuItem>
+            <MenuItem onClick={handleClose}>Option 2</MenuItem>
+          </List>
+        </li>
+        <li role="none">
+          <ListSubheader
+            id={`${id}-category-2`}
+            component="div"
+            sx={{ backgroundImage: 'var(--Paper-overlay)' }}
+          >
+            Category 2
+          </ListSubheader>
+          <List role="group" aria-labelledby={`${id}-category-2`} disablePadding>
+            <MenuItem onClick={handleClose}>Option 3</MenuItem>
+            <MenuItem onClick={handleClose}>Option 4</MenuItem>
+          </List>
+        </li>
       </Menu>
     </div>
   );
