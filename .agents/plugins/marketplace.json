@@ -8,7 +8,7 @@
       "name": "material-ui",
       "source": {
         "source": "local",
-        "path": "./skills"
+        "path": "./packages/mui-material/skills"
       },
       "policy": {
         "installation": "AVAILABLE",

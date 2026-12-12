@@ -3,7 +3,7 @@
 <p class="description">Material UI comes with two palette modes: light (the default) and dark.</p>
 
 :::success
-Use the [Material UI theming agent skill](https://github.com/mui/material-ui/tree/master/skills/material-ui-theming) to give your AI coding assistant full context on dark mode, color schemes, and SSR behavior.
+Use the `material-ui-theming` [agent skill](/material-ui/getting-started/coding-agents/) to give your AI coding assistant full context on dark mode, color schemes, and SSR behavior.
 :::
 
 ## Dark mode only

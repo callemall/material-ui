@@ -2,7 +2,23 @@
 
 <p class="description">Install Material UI, the world's most popular React UI framework.</p>
 
-## Default installation
+## With a coding agent
+
+Paste this prompt into your coding agent to set up Material UI in your project:
+
+<!-- #npm-tag-reference -->
+
+```txt
+Set up Material UI in this project.
+
+1. Install @mui/material@next, @emotion/react and @emotion/styled with the project's package manager. If a release-age policy blocks the install, stop and ask me instead of changing it.
+2. Add a note to AGENTS.md, creating it if needed: before writing Material UI code, read node_modules/@mui/material/docs/index.md and follow its links. These docs match the installed version.
+3. Set up the Material UI agent skills: install `skills` as a dev dependency, add "prepare": "skills sync -y" to the scripts in package.json, and run `skills sync -y` through the package manager.
+```
+
+## Manual installation
+
+### Default installation
 
 Run one of the following commands to add Material UI to your project:
 
@@ -24,7 +40,7 @@ yarn add @mui/material@next @emotion/react @emotion/styled
 
 </codeblock>
 
-### Peer dependencies
+#### Peer dependencies
 
 <!-- #react-peer-version -->
 
@@ -37,7 +53,7 @@ Please note that [react](https://www.npmjs.com/package/react) and [react-dom](ht
 },
 ```
 
-### React 18 and below
+#### React 18 and below
 
 If you are using React 18 or below, you need to set up a resolution of `react-is` package to the same version as the `react` you are using.
 
@@ -94,14 +110,14 @@ yarn add react-is@18.3.1
 
 </codeblock>
 
-#### Why is this needed?
+##### Why is this needed?
 
 Material UI uses `react-is@19`, which changed how React elements are identified.
 
 If you're on React 18 or below, mismatched versions of `react-is` can cause runtime errors in prop type checks.
 Forcing `react-is` to match your React version prevents these errors.
 
-## With styled-components
+### With styled-components
 
 Material UI uses [Emotion](https://emotion.sh/docs/introduction) as its default styling engine.
 If you want to use [styled-components](https://styled-components.com/) instead, run one of the following commands:
@@ -132,7 +148,7 @@ See [this GitHub issue](https://github.com/mui/material-ui/issues/29742) for mor
 We **strongly recommend** using Emotion for SSR projects.
 :::
 
-## Roboto font
+### Roboto font
 
 Material UI uses the [Roboto](https://fonts.google.com/specimen/Roboto) font by default.
 Add it to your project via Fontsource, or with the Google Fonts CDN.
@@ -166,7 +182,7 @@ import '@fontsource/roboto/700.css';
 Fontsource can be configured to load specific subsets, weights and styles. Material UI's default typography configuration relies only on the 300, 400, 500, and 700 font weights.
 :::
 
-### Google Web Fonts
+#### Google Web Fonts
 
 To install Roboto through the Google Web Fonts CDN, add the following code inside your project's `<head />` tag:
 
@@ -179,7 +195,7 @@ To install Roboto through the Google Web Fonts CDN, add the following code insid
 />
 ```
 
-## Icons
+### Icons
 
 To use the [font Icon component](/material-ui/icons/#icon-font-icons) or the prebuilt SVG Material Icons (such as those found in the [icon demos](/material-ui/icons/)), you must first install the [Material Icons](https://fonts.google.com/icons?icon.set=Material+Icons) font.
 You can do so with npm, or with the Google Web Fonts CDN.
@@ -200,7 +216,7 @@ yarn add @mui/icons-material
 
 </codeblock>
 
-### Google Web Fonts
+#### Google Web Fonts
 
 To install the Material Icons font in your project using the Google Web Fonts CDN, add the following code snippet inside your project's `<head />` tag:
 
@@ -216,7 +232,30 @@ For instance, via Google Web Fonts:
 />
 ```
 
-## CDN
+### Agent skills
+
+`@mui/material` ships agent skills for coding agents.
+Link them into your project's agent folders with:
+
+<codeblock storageKey="package-manager">
+
+```bash npm
+npx skills sync
+```
+
+```bash pnpm
+pnpm dlx skills sync
+```
+
+```bash yarn
+yarn dlx skills sync
+```
+
+</codeblock>
+
+See [Coding agents](/material-ui/getting-started/coding-agents/) for keeping them up to date.
+
+### CDN
 
 You can start using Material UI right away with minimal front-end infrastructure by installing it via CDN, which is a great option for rapid prototyping.
 
