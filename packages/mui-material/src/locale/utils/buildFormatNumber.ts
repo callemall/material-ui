@@ -1,8 +1,8 @@
-const buildFormatNumber = (locale: string) => {
+const buildFormatNumber = (locales: string | string[]) => {
   let formatter: Intl.NumberFormat | undefined;
   if (typeof Intl !== 'undefined' && Intl.NumberFormat) {
     try {
-      formatter = new Intl.NumberFormat(locale);
+      formatter = new Intl.NumberFormat(locales);
     } catch {
       // fallback to String()
     }
