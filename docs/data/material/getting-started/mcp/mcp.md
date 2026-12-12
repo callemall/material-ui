@@ -150,5 +150,14 @@ The MCP is available as a separate package that runs locally and communicates vi
 Use the following command to test the MCP in the [MCP inspector](https://modelcontextprotocol.io/docs/tools/inspector):
 
 ```bash
-npx -y @mui/mcp@latest
+npx -y @modelcontextprotocol/inspector npx -y @mui/mcp@latest
 ```
+
+To list the available tools from the terminal instead, run:
+
+```bash
+npx -y @modelcontextprotocol/inspector --cli npx -y @mui/mcp@latest --method tools/list
+```
+
+You should see `useMuiDocs`, `fetchDocs`, and `generateReactCode`.
+If `useMuiDocs` says the list of packages is still loading, list the tools again after a few seconds.

@@ -17,7 +17,9 @@ export default function RangeSlider() {
     <Box sx={{ width: 300 }}>
       {/* @focus-start */}
       <Slider
-        getAriaLabel={() => 'Temperature range'}
+        getAriaLabel={(index) =>
+          index === 0 ? 'Minimum temperature' : 'Maximum temperature'
+        }
         value={value}
         onChange={handleChange}
         valueLabelDisplay="auto"

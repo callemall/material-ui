@@ -39,7 +39,9 @@ export default function MinimumDistanceSlider() {
     <Box sx={{ width: 300 }}>
       {/* @focus-start */}
       <Slider
-        getAriaLabel={() => 'Minimum distance'}
+        getAriaLabel={(index) =>
+          index === 0 ? 'Minimum distance start' : 'Minimum distance end'
+        }
         value={value1}
         onChange={handleChange1}
         valueLabelDisplay="auto"
@@ -47,7 +49,9 @@ export default function MinimumDistanceSlider() {
         disableSwap
       />
       <Slider
-        getAriaLabel={() => 'Minimum distance shift'}
+        getAriaLabel={(index) =>
+          index === 0 ? 'Minimum distance shift start' : 'Minimum distance shift end'
+        }
         value={value2}
         onChange={handleChange2}
         valueLabelDisplay="auto"
