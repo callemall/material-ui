@@ -1,6 +1,7 @@
 import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 import { createRenderer, renderHook, screen } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme, useColorScheme, useTheme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import Button from '@mui/material/Button';
 
 describe('ThemeProvider', () => {
@@ -152,6 +153,51 @@ describe('ThemeProvider', () => {
       expect(button.textContent).to.equal(
         createTheme({ palette: { mode: 'dark' } }).palette.primary.main,
       );
+    });
+
+    it('a nested theme spread from the outer theme gets the ring color of its palette', () => {
+      const green = '#2e7d32';
+      let nestedTheme: any;
+      function Probe() {
+        nestedTheme = useTheme();
+        return null;
+      }
+      render(
+        <ThemeProvider
+          theme={createTheme({ focusVisible: true, colorSchemes: { light: true, dark: true } })}
+          defaultMode="dark"
+        >
+          <ThemeProvider
+            theme={(outerTheme: Theme) =>
+              createTheme({
+                ...outerTheme,
+                palette: { ...outerTheme.palette, primary: { main: green } },
+              })
+            }
+          >
+            <Probe />
+          </ThemeProvider>
+        </ThemeProvider>,
+      );
+
+      expect(nestedTheme.palette.mode).to.equal('dark');
+      expect(nestedTheme.focusVisible.outlineColor).to.equal(green);
+    });
+
+    it('`false` on a created theme with color schemes turns the ring off', () => {
+      let theme: any;
+      function Probe() {
+        theme = useTheme();
+        return null;
+      }
+      const base = createTheme({ focusVisible: true, colorSchemes: { light: true, dark: true } });
+      render(
+        <ThemeProvider theme={createTheme({ ...base, focusVisible: false })}>
+          <Probe />
+        </ThemeProvider>,
+      );
+
+      expect(theme.focusVisible).to.equal(false);
     });
   });
 
