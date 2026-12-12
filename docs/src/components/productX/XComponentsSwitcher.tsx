@@ -6,8 +6,9 @@ import Typography from '@mui/material/Typography';
 import KeyboardArrowRightRounded from '@mui/icons-material/KeyboardArrowRightRounded';
 import PivotTableChartRoundedIcon from '@mui/icons-material/PivotTableChartRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
-import AccountTreeRounded from '@mui/icons-material/AccountTreeRounded';
 import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded';
+import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded';
+import AccountTreeRounded from '@mui/icons-material/AccountTreeRounded';
 import { visuallyHidden } from '@mui/utils';
 import { Highlighter } from '@mui/internal-core-docs/AppLayout';
 import { Link } from '@mui/internal-core-docs/Link';
@@ -99,18 +100,25 @@ export default function XComponentsSwitcher(props: {
       href={ROUTES.dataGridOverview}
     />,
     <ComponentItem
-      name="Date and Time Pickers"
-      description="A suite of components for selecting dates, times, and ranges."
-      label="A suite of components for selecting dates, times, and ranges."
-      icon={<CalendarMonthRoundedIcon />}
-      href={ROUTES.datePickersOverview}
-    />,
-    <ComponentItem
       name="Charts"
       description="Data visualization graphs, including bar, line, pie, scatter, and more."
       label="Data visualization graphs, including bar, line, pie, scatter, and more."
       icon={<BarChartRoundedIcon />}
       href={ROUTES.chartsOverview}
+    />,
+    <ComponentItem
+      name="Scheduler"
+      description="Event calendar and timeline for planning events and resources."
+      label="Event calendar and timeline for planning events and resources."
+      icon={<EventNoteRoundedIcon />}
+      href={ROUTES.schedulerOverview}
+    />,
+    <ComponentItem
+      name="Date and Time Pickers"
+      description="A suite of components for selecting dates, times, and ranges."
+      label="A suite of components for selecting dates, times, and ranges."
+      icon={<CalendarMonthRoundedIcon />}
+      href={ROUTES.datePickersOverview}
     />,
     <ComponentItem
       name="Tree View"
