@@ -115,6 +115,7 @@
       "CircularProgress",
       { "component": "IconButton", "note": "`loading`" },
       "LinearProgress",
+      { "component": "Skeleton", "note": "the loading state and its completion" },
       { "component": "TextField", "note": "error" }
     ],
     "workaround": "Render your own `aria-live` region alongside"
@@ -126,9 +127,10 @@
       { "component": "Button", "note": "`loading`" },
       { "component": "CircularProgress", "note": "`indeterminate`" },
       { "component": "IconButton", "note": "`loading`" },
-      { "component": "LinearProgress", "note": "`indeterminate`, `query`, `buffer`" }
+      { "component": "LinearProgress", "note": "`indeterminate`, `query`, `buffer`" },
+      { "component": "Skeleton", "note": "`pulse`, `wave`" }
     ],
-    "workaround": "Show it only while an operation is in flight"
+    "workaround": "Show it only while an operation is in flight, or set `animation={false}` on Skeleton"
   },
   {
     "gap": "A focused button that turns `loading` loses keyboard focus to the page",
