@@ -39,9 +39,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Locale                  | BCP 47 language tag | Import name |
 | :---------------------- | :------------------ | :---------- |
 | Amharic                 | am-ET               | `amET`      |
-| Arabic (Egypt)          | ar-EG               | `arEG`      |
-| Arabic (Saudi Arabia)   | ar-SA               | `arSA`      |
-| Arabic (Sudan)          | ar-SD               | `arSD`      |
+| Arabic                  | ar                  | `ar`        |
 | Armenian                | hy-AM               | `hyAM`      |
 | Azerbaijani             | az-AZ               | `azAZ`      |
 | Bangla                  | bn-BD               | `bnBD`      |
@@ -96,6 +94,8 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Urdu (Pakistan)         | ur-PK               | `urPK`      |
 | Uzbek                   | uz-UZ               | `uzUZ`      |
 | Vietnamese              | vi-VN               | `viVN`      |
+
+The `arEG`, `arSA` and `arSD` locales are deprecated. Use `ar` instead. With `ar`, `TablePagination` shows Latin digits instead of Arabic-Indic digits.
 
 <!-- #target-branch-reference -->
 

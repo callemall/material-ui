@@ -60,4 +60,25 @@ describe('locale', () => {
       });
     });
   });
+
+  it('uses the Arabic count forms in the ar Rating label', () => {
+    const getLabelText = locales.ar.components?.MuiRating?.defaultProps.getLabelText;
+
+    expect([1, 2, 3, 1.5, 11].map((value) => getLabelText?.(value))).to.deep.equal([
+      'نجمة',
+      'نجمتان',
+      '3 نجوم',
+      '1.5 نجمة',
+      '11 نجمة',
+    ]);
+  });
+
+  it('isolates the ar TablePagination label as right-to-left text', () => {
+    const labelDisplayedRows =
+      locales.ar.components?.MuiTablePagination?.defaultProps.labelDisplayedRows;
+
+    expect(labelDisplayedRows?.({ from: 11, to: 20, count: 2000, page: 1 })).to.equal(
+      '⁧11–20 من 2,000⁩',
+    );
+  });
 });
