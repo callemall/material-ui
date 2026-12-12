@@ -83,124 +83,31 @@ function getDark() {
 
 export const dark = getDark();
 
-function addLightOrDark(intent, direction, shade, tonalOffset) {
+function addLightOrDark(intent, direction, shade, tonalOffset, colorSpace) {
   const tonalOffsetLight = tonalOffset.light || tonalOffset;
   const tonalOffsetDark = tonalOffset.dark || tonalOffset * 1.5;
 
-  if (!intent[direction]) {
-    if (intent.hasOwnProperty(shade)) {
-      intent[direction] = intent[shade];
-    } else if (direction === 'light') {
-      intent.light = lighten(intent.main, tonalOffsetLight);
-    } else if (direction === 'dark') {
-      intent.dark = darken(intent.main, tonalOffsetDark);
-    }
+  if (intent[direction]) {
+    return;
+  }
+  if (intent.hasOwnProperty(shade)) {
+    intent[direction] = intent[shade];
+    return;
+  }
+
+  const isLight = direction === 'light';
+  const offset = isLight ? tonalOffsetLight : tonalOffsetDark;
+  if (colorSpace) {
+    const target = isLight ? '#fff' : '#000';
+    intent[direction] =
+      `color-mix(in ${colorSpace}, ${intent.main}, ${target} ${(offset * 100).toFixed(0)}%)`;
+  } else {
+    intent[direction] = isLight ? lighten(intent.main, offset) : darken(intent.main, offset);
   }
 }
 
-function mixLightOrDark(colorSpace, intent, direction, shade, tonalOffset) {
-  const tonalOffsetLight = tonalOffset.light || tonalOffset;
-  const tonalOffsetDark = tonalOffset.dark || tonalOffset * 1.5;
-
-  if (!intent[direction]) {
-    if (intent.hasOwnProperty(shade)) {
-      intent[direction] = intent[shade];
-    } else if (direction === 'light') {
-      intent.light = `color-mix(in ${colorSpace}, ${intent.main}, #fff ${(tonalOffsetLight * 100).toFixed(0)}%)`;
-    } else if (direction === 'dark') {
-      intent.dark = `color-mix(in ${colorSpace}, ${intent.main}, #000 ${(tonalOffsetDark * 100).toFixed(0)}%)`;
-    }
-  }
-}
-
-function getDefaultPrimary(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: blue[200],
-      light: blue[50],
-      dark: blue[400],
-    };
-  }
-  return {
-    main: blue[700],
-    light: blue[400],
-    dark: blue[800],
-  };
-}
-
-function getDefaultSecondary(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: purple[200],
-      light: purple[50],
-      dark: purple[400],
-    };
-  }
-  return {
-    main: purple[500],
-    light: purple[300],
-    dark: purple[700],
-  };
-}
-
-function getDefaultError(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: red[500],
-      light: red[300],
-      dark: red[700],
-    };
-  }
-  return {
-    main: red[700],
-    light: red[400],
-    dark: red[800],
-  };
-}
-
-function getDefaultInfo(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: lightBlue[400],
-      light: lightBlue[300],
-      dark: lightBlue[700],
-    };
-  }
-  return {
-    main: lightBlue[700],
-    light: lightBlue[500],
-    dark: lightBlue[900],
-  };
-}
-
-function getDefaultSuccess(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: green[400],
-      light: green[300],
-      dark: green[700],
-    };
-  }
-  return {
-    main: green[800],
-    light: green[500],
-    dark: green[900],
-  };
-}
-
-function getDefaultWarning(mode = 'light') {
-  if (mode === 'dark') {
-    return {
-      main: orange[400],
-      light: orange[300],
-      dark: orange[700],
-    };
-  }
-  return {
-    main: '#ed6c02', // closest to orange[800] that pass 3:1.
-    light: orange[500],
-    dark: orange[900],
-  };
+function paletteColor(main, lightShade, darkShade) {
+  return { main, light: lightShade, dark: darkShade };
 }
 
 // Use the same name as the experimental CSS `contrast-color` function.
@@ -217,12 +124,38 @@ export default function createPalette(palette) {
     ...other
   } = palette;
 
-  const primary = palette.primary || getDefaultPrimary(mode);
-  const secondary = palette.secondary || getDefaultSecondary(mode);
-  const error = palette.error || getDefaultError(mode);
-  const info = palette.info || getDefaultInfo(mode);
-  const success = palette.success || getDefaultSuccess(mode);
-  const warning = palette.warning || getDefaultWarning(mode);
+  const isDark = mode === 'dark';
+  const primary =
+    palette.primary ||
+    (isDark
+      ? paletteColor(blue[200], blue[50], blue[400])
+      : paletteColor(blue[700], blue[400], blue[800]));
+  const secondary =
+    palette.secondary ||
+    (isDark
+      ? paletteColor(purple[200], purple[50], purple[400])
+      : paletteColor(purple[500], purple[300], purple[700]));
+  const error =
+    palette.error ||
+    (isDark
+      ? paletteColor(red[500], red[300], red[700])
+      : paletteColor(red[700], red[400], red[800]));
+  const info =
+    palette.info ||
+    (isDark
+      ? paletteColor(lightBlue[400], lightBlue[300], lightBlue[700])
+      : paletteColor(lightBlue[700], lightBlue[500], lightBlue[900]));
+  const success =
+    palette.success ||
+    (isDark
+      ? paletteColor(green[400], green[300], green[700])
+      : paletteColor(green[800], green[500], green[900]));
+  // #ed6c02 is the closest shade to orange[800] that passes 3:1 contrast.
+  const warning =
+    palette.warning ||
+    (isDark
+      ? paletteColor(orange[400], orange[300], orange[700])
+      : paletteColor('#ed6c02', orange[500], orange[900]));
 
   // Use the same logic as
   // Bootstrap: https://github.com/twbs/bootstrap/blob/1d6e3710dd447de1a200f29e8fa521f8a0908f70/scss/_functions.scss#L59
@@ -284,13 +217,8 @@ export default function createPalette(palette) {
       );
     }
 
-    if (colorSpace) {
-      mixLightOrDark(colorSpace, color, 'light', lightShade, tonalOffset);
-      mixLightOrDark(colorSpace, color, 'dark', darkShade, tonalOffset);
-    } else {
-      addLightOrDark(color, 'light', lightShade, tonalOffset);
-      addLightOrDark(color, 'dark', darkShade, tonalOffset);
-    }
+    addLightOrDark(color, 'light', lightShade, tonalOffset, colorSpace);
+    addLightOrDark(color, 'dark', darkShade, tonalOffset, colorSpace);
     if (!color.contrastText) {
       color.contrastText = getContrastText(color.main);
     }
@@ -301,7 +229,7 @@ export default function createPalette(palette) {
   let modeHydrated;
   if (mode === 'light') {
     modeHydrated = getLight();
-  } else if (mode === 'dark') {
+  } else if (isDark) {
     modeHydrated = getDark();
   }
 
