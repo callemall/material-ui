@@ -97,6 +97,7 @@ export const SCREENSHOT_RULES: ScreenshotRule[] = [
     test: 'docs/data/material/components/floating-action-button/FloatingActionButtonZoom',
     enabled: false,
   }, // Needs interaction
+  { test: 'docs/data/material/components/image-list/*', enabled: false }, // Images don't load
   { test: 'docs/data/material/components/masonry/ImageMasonry', enabled: false }, // Images don't load
   { test: 'docs/data/material/components/masonry/Sequential', enabled: false }, // Flaky
   { test: 'docs/data/material/components/modal/BasicModal', enabled: false }, // Needs interaction
@@ -348,6 +349,20 @@ const ICON_BUTTON_A11Y_DEMOS = [
   'IconButtonWithBadge',
   'LoadingIconButton',
 ];
+// ImageList docs demos enrolled for axe assertions. The test harness blocks network
+// images, so the `<img>` elements do not load: axe still checks their `alt` and the
+// list structure.
+const IMAGE_LIST_A11Y_DEMOS = [
+  'StandardImageList',
+  'QuiltedImageList',
+  'WovenImageList',
+  'MasonryImageList',
+  'TitlebarBelowImageList',
+  'TitlebarBelowMasonryImageList',
+];
+
+// ImageList docs demos with the title bar over the image.
+const IMAGE_LIST_OVERLAY_A11Y_DEMOS = ['TitlebarImageList', 'CustomImageList'];
 
 // Link docs demos enrolled for axe assertions.
 const LINK_A11Y_DEMOS = ['Links', 'UnderlineLink', 'ButtonLink'];
@@ -625,6 +640,45 @@ export const A11Y_RULES: A11yRule[] = [
   // because the chip has no `aria-disabled` (4.1.2).
   {
     test: 'test/regressions/a11y/fixtures/chips/{ChipA11yColorMatrix,ChipA11yKnownGaps}',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+    {
+    test: `docs/data/material/components/image-list/{${IMAGE_LIST_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // `scrollable-region-focusable` is recorded but not asserted. These demos set a fixed
+  // height, so the list scrolls but has no focusable content: a documented gap (2.1.1)
+  // in `packages/mui-material/src/ImageList/accessibility.md`.
+  {
+    test: 'docs/data/material/components/image-list/{StandardImageList,QuiltedImageList}',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['scrollable-region-focusable'],
+  },
+  // `color-contrast` is recorded but not asserted. The title bar sits over an image,
+  // so axe returns `incomplete` for its text. The white text on the default bar is a
+  // documented gap (1.4.3) in `packages/mui-material/src/ImageList/accessibility.md`.
+  {
+    test: `docs/data/material/components/image-list/{${IMAGE_LIST_OVERLAY_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/image-list/`; the suite
+  // name maps their results into the same `image-list.a11y.json`.
+  {
+    test: 'test/regressions/a11y/fixtures/image-list/ImageListA11ySemanticStates',
+    enabled: true,
+    assertions: 'all',
+  },
+  // `color-contrast` is recorded but not asserted, for the same reason as the overlay
+  // demos. ImageListA11yOverlayBars also renders a bar over a plain white item, where
+  // axe records the 1.4.3 failure.
+  {
+    test: 'test/regressions/a11y/fixtures/image-list/{ImageListA11yOverlayBars,ImageListA11yLongTitle,ImageListA11yReadingOrder}',
     enabled: true,
     assertions: 'all',
     skipAssertions: ['color-contrast'],

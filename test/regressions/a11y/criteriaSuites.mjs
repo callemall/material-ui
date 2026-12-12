@@ -30,6 +30,14 @@ export const CSS_LAYOUT_SUITES = [
   // The badge count is the only documented text inside an IconButton.
   { component: 'IconButton', route: '/docs-components-buttons/IconButtonWithBadge' },
   {
+    // The docs demos set a fixed 500px width, so the layout suite runs on a fluid fixture.
+    component: 'ImageList',
+    route: '/a11y-image-list/ImageListA11yOverlayBars',
+    // The bar title and subtitle clip their text: a Playwright tripwire and the report
+    // record the 1.4.4 gap, so the suite skips it.
+    skipCriteria: ['1.4.4'],
+  },
+  {
     component: 'Fab',
     route: '/docs-components-floating-action-button/FloatingActionButtonExtendedSize',
   },

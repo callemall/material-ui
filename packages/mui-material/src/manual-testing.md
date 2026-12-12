@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                        |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                 |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                    |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                         |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                          |
+| If your change touches…              | Re-check                                                                                                                                            |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                     |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum)     |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                        |
+| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                             |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                              |
 
 ## Accordion
 
@@ -202,6 +202,21 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.5.8 Target Size (Minimum)** — the width and height are at least 24 CSS px, or a 24 px circle on the target does not touch another target.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the name, role, and state are correct for each kind, and the disabled one announces "disabled" and the `href` one "link".
 - [ ] 🔍 **4.1.3 Status Messages** — the screen reader announces the change without a focus move.
+
+## ImageList
+
+10 checks · full procedures in [`ImageList/accessibility.md`](./ImageList/accessibility.md)
+
+- [ ] 🔁 **1.1.1 Non-text Content** — each image announces a meaningful `alt` text, and the decorative image in the fixture is silent.
+- [ ] 🔁 **1.3.1 Info and Relationships** — the screen reader announces a list, and the count matches the number of items.
+- [ ] 🔁 **1.3.2 Meaningful Sequence** — the reading order matches the visual order, or the order does not change the meaning.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — the title and subtitle are at least `4.5:1` over light and dark images. The default bar fails over a white image.
+- [ ] 🔁 **1.4.4 Resize Text** — no part of the title or subtitle is clipped. The default title fails at a 200% text size.
+- [ ] 🔁 **1.4.10 Reflow** — the images reflow, the page does not scroll horizontally, and the full title stays visible. A long title fails with the default styles.
+- [ ] 🔁 **1.4.12 Text Spacing** — the full title stays visible. A long title fails with the default styles.
+- [ ] 🔁 **2.1.1 Keyboard** — the keyboard can scroll every image into view.
+- [ ] 🔁 **2.4.3 Focus Order** — the focus order matches the visual order.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each action icon announces a name that identifies its image, for example "info about Breakfast".
 
 ## LinearProgress
 

@@ -196,6 +196,7 @@ Edit the JSON files, not this table.
 | [FormGroup](./FormGroup/accessibility.md)                 | 7           | 0                     | 0                   | 48                | —           | 3/7        |
 | [FormLabel](./FormLabel/accessibility.md)                 | 11          | 2                     | 0                   | 42                | —           | 3/13       |
 | [IconButton](./IconButton/accessibility.md)               | 22          | 5                     | 0                   | 28                | —           | 9/27       |
+| [ImageList](./ImageList/accessibility.md)                 | 8           | 5                     | 0                   | 42                | —           | 3/13       |
 | [LinearProgress](./LinearProgress/accessibility.md)       | 8           | 3                     | 0                   | 44                | —           | 5/11       |
 | [Link](./Link/accessibility.md)                           | 22          | 2                     | 0                   | 31                | —           | 6/24       |
 | [Radio](./Radio/accessibility.md)                         | 24          | 1                     | 0                   | 30                | —           | 2/25       |

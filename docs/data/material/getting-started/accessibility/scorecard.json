@@ -1,6 +1,6 @@
 {
   "standard": "WCAG 2.2 Level A and AA",
-  "componentCount": 21,
+  "componentCount": 22,
   "totals": {
     "rated": 32,
     "supports": 18,
@@ -70,6 +70,7 @@
         "Fab",
         "FormLabel",
         "IconButton",
+        "ImageList",
         "Link",
         "TextField",
         "ToggleButton"
@@ -81,7 +82,7 @@
       "level": "AA",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["Chip", "Fab"]
+      "affected": ["Chip", "Fab", "ImageList"]
     },
     {
       "number": "1.4.5",
@@ -97,7 +98,7 @@
       "level": "AA",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["ButtonGroup", "Chip", "Fab", "ToggleButtonGroup"]
+      "affected": ["ButtonGroup", "Chip", "Fab", "ImageList", "ToggleButtonGroup"]
     },
     {
       "number": "1.4.11",
@@ -128,7 +129,7 @@
       "level": "AA",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["Chip", "Fab"]
+      "affected": ["Chip", "Fab", "ImageList"]
     },
     {
       "number": "2.1.1",
@@ -136,7 +137,7 @@
       "level": "A",
       "conformance": "Partially Supports",
       "flagged": false,
-      "affected": ["Chip"]
+      "affected": ["Chip", "ImageList"]
     },
     {
       "number": "2.1.2",
@@ -2967,6 +2968,173 @@
         "doesNotSupport": 0,
         "verified": 18,
         "automated": 9
+      }
+    },
+    {
+      "component": "ImageList",
+      "counts": {
+        "supports": 8,
+        "partiallySupports": 5,
+        "doesNotSupport": 0,
+        "notApplicable": 42,
+        "flagged": 3,
+        "rated": 13
+      },
+      "gaps": [
+        {
+          "number": "1.4.3",
+          "name": "Contrast (Minimum)",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.4.4",
+          "name": "Resize Text",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.4.10",
+          "name": "Reflow",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "1.4.12",
+          "name": "Text Spacing",
+          "conformance": "Partially Supports"
+        },
+        {
+          "number": "2.1.1",
+          "name": "Keyboard",
+          "conformance": "Partially Supports"
+        }
+      ],
+      "criteria": [
+        {
+          "number": "1.1.1",
+          "name": "Non-text Content",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.3.1",
+          "name": "Info and Relationships",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.3.2",
+          "name": "Meaningful Sequence",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": true
+        },
+        {
+          "number": "1.3.3",
+          "name": "Sensory Characteristics",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": false
+        },
+        {
+          "number": "1.4.3",
+          "name": "Contrast (Minimum)",
+          "level": "AA",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.4.4",
+          "name": "Resize Text",
+          "level": "AA",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.4.5",
+          "name": "Images of Text",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": false
+        },
+        {
+          "number": "1.4.10",
+          "name": "Reflow",
+          "level": "AA",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "1.4.11",
+          "name": "Non-text Contrast",
+          "level": "AA",
+          "conformance": "Supports",
+          "responsibility": "Author",
+          "group": "Manual",
+          "flagged": true
+        },
+        {
+          "number": "1.4.12",
+          "name": "Text Spacing",
+          "level": "AA",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "2.1.1",
+          "name": "Keyboard",
+          "level": "A",
+          "conformance": "Partially Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        },
+        {
+          "number": "2.4.3",
+          "name": "Focus Order",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": true
+        },
+        {
+          "number": "4.1.2",
+          "name": "Name, Role, Value",
+          "level": "A",
+          "conformance": "Supports",
+          "responsibility": "Shared",
+          "group": "Hybrid",
+          "flagged": false
+        }
+      ],
+      "summary": {
+        "rated": 13,
+        "levelA": 7,
+        "levelAA": 6,
+        "supports": 8,
+        "partiallySupports": 5,
+        "doesNotSupport": 0,
+        "verified": 10,
+        "automated": 0
       }
     },
     {

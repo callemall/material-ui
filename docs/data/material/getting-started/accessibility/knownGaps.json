@@ -90,6 +90,30 @@
     "workaround": "Enlarge the icon, and give it a darker color, with `sx` on `.MuiChip-deleteIcon`"
   },
   {
+    "gap": "The default ImageListItemBar background is translucent, so its white title and subtitle fall below 4.5:1 over a light image",
+    "criteria": ["1.4.3"],
+    "affected": [{ "component": "ImageList", "note": "`ImageListItemBar` `position` `top`, `bottom`" }],
+    "workaround": "Darken the bar with `sx={{ background: 'rgba(0, 0, 0, 0.6)' }}` (5.74:1 over white), or use `position=\"below\"`"
+  },
+  {
+    "gap": "An ImageListItemBar title and subtitle do not wrap, so a long title ends with an ellipsis and hides text",
+    "criteria": ["1.4.10", "1.4.12"],
+    "affected": [{ "component": "ImageList", "note": "`ImageListItemBar` `title`, `subtitle`" }],
+    "workaround": "Let the text wrap with `whiteSpace: 'normal'` on `.MuiImageListItemBar-title` and `.MuiImageListItemBar-subtitle`"
+  },
+  {
+    "gap": "An ImageList with a fixed height scrolls, but it has no focusable content, so a keyboard user may not be able to scroll it",
+    "criteria": ["2.1.1"],
+    "affected": [{ "component": "ImageList", "note": "a fixed `height`, no focusable items" }],
+    "workaround": "Add `tabIndex={0}` and an `aria-label` to the ImageList, or put a focusable element in each item"
+  },
+  {
+    "gap": "The ImageListItemBar title has a fixed 24px line height and hides its overflow, so its text is clipped at a 200% text size",
+    "criteria": ["1.4.4"],
+    "affected": [{ "component": "ImageList", "note": "`ImageListItemBar` `title`, `subtitle`" }],
+    "workaround": "Set a relative line height with `lineHeight: 1.5` on `.MuiImageListItemBar-title` and `lineHeight: 1.25` on `.MuiImageListItemBar-subtitle`"
+  },
+  {
     "gap": "The extended Fab has a fixed height, so a label that wraps can spill out of it",
     "criteria": ["1.4.4", "1.4.10", "1.4.12"],
     "affected": [{ "component": "Fab", "note": "`extended`" }],
