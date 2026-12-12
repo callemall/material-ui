@@ -102,6 +102,8 @@ export const getStyle = ({ ownerState, theme }: any) => {
     boxSizing: 'border-box',
     '& > *': {
       boxSizing: 'border-box',
+      // Keeps children that are not placed yet after the placed ones, so they don't shift them.
+      order: 9999,
     },
   };
 
