@@ -12,7 +12,7 @@ import {
   simulatePointerDevice,
 } from '@mui/internal-test-utils';
 import TableFooter from '@mui/material/TableFooter';
-import TableCell from '@mui/material/TableCell';
+import TableCell, { tableCellClasses } from '@mui/material/TableCell';
 import TableRow from '@mui/material/TableRow';
 import TablePagination, { tablePaginationClasses as classes } from '@mui/material/TablePagination';
 import { inputClasses } from '@mui/material/Input';
@@ -82,6 +82,59 @@ describe('<TablePagination />', () => {
       skip: ['themeVariants'],
     }),
   );
+
+  describe('prop: variant', () => {
+    function renderInFooter(element) {
+      return render(
+        <table>
+          <TableFooter>
+            <TableRow>{element}</TableRow>
+          </TableFooter>
+        </table>,
+      );
+    }
+
+    it('keeps the footer cell type with a custom variant', () => {
+      const { container } = renderInFooter(
+        <TablePagination
+          count={1}
+          onPageChange={noop}
+          page={0}
+          rowsPerPage={10}
+          variant="compact"
+        />,
+      );
+
+      expect(container.querySelector(`.${classes.root}`)).to.have.class(tableCellClasses.footer);
+    });
+
+    it.skipIf(isJsdom())('applies the theme variants of a custom variant', () => {
+      const theme = createTheme({
+        components: {
+          MuiTablePagination: {
+            variants: [
+              { props: { variant: 'compact' }, style: { backgroundColor: 'rgb(255, 0, 0)' } },
+            ],
+          },
+        },
+      });
+      const { container } = renderInFooter(
+        <ThemeProvider theme={theme}>
+          <TablePagination
+            count={1}
+            onPageChange={noop}
+            page={0}
+            rowsPerPage={10}
+            variant="compact"
+          />
+        </ThemeProvider>,
+      );
+
+      expect(container.querySelector(`.${classes.root}`)).toHaveComputedStyle({
+        backgroundColor: 'rgb(255, 0, 0)',
+      });
+    });
+  });
 
   describe('prop: labelDisplayedRows', () => {
     it('should use the labelDisplayedRows callback', () => {

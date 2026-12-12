@@ -1,11 +1,14 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
+import { OverridableStringUnion } from '@mui/types';
 import { Theme } from '../styles';
 import { InternalStandardProps as StandardProps } from '../internal';
-import { PaperProps } from '../Paper';
+import { PaperOwnProps, PaperProps } from '../Paper';
 import { SnackbarContentClasses } from './snackbarContentClasses';
 
-export interface SnackbarContentProps extends StandardProps<PaperProps, 'children'> {
+export interface SnackbarContentPropsVariantOverrides {}
+
+export interface SnackbarContentProps extends StandardProps<PaperProps, 'children' | 'variant'> {
   /**
    * The action to display. It renders after the message, at the end of the snackbar.
    */
@@ -27,6 +30,16 @@ export interface SnackbarContentProps extends StandardProps<PaperProps, 'childre
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx?: SxProps<Theme> | undefined;
+  /**
+   * The variant to use.
+   * @default 'elevation'
+   */
+  variant?:
+    | OverridableStringUnion<
+        NonNullable<PaperOwnProps['variant']>,
+        SnackbarContentPropsVariantOverrides
+      >
+    | undefined;
 }
 
 /**
