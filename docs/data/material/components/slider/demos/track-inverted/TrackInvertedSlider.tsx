@@ -53,6 +53,7 @@ export default function TrackInvertedSlider() {
       <Slider
         track="inverted"
         aria-labelledby="track-inverted-range-slider"
+        getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
         getAriaValueText={valuetext}
         defaultValue={[20, 37]}
         marks={marks}
