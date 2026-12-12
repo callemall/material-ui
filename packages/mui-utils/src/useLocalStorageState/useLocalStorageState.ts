@@ -36,8 +36,8 @@ function emitCurrentTabStorageChange(key: string) {
   }
 }
 
-function subscribe(area: Storage, key: string | null, callback: () => void): () => void {
-  if (!key) {
+function subscribe(area: Storage | null, key: string | null, callback: () => void): () => void {
+  if (!key || !area) {
     return () => {};
   }
   const storageHandler = (event: StorageEvent) => {
@@ -53,8 +53,8 @@ function subscribe(area: Storage, key: string | null, callback: () => void): () 
   };
 }
 
-function getSnapshot(area: Storage, key: string | null): string | null {
-  if (!key) {
+function getSnapshot(area: Storage | null, key: string | null): string | null {
+  if (!key || !area) {
     return null;
   }
   try {
@@ -66,8 +66,8 @@ function getSnapshot(area: Storage, key: string | null): string | null {
   }
 }
 
-function setValue(area: Storage, key: string | null, value: string | null) {
-  if (!key) {
+function setValue(area: Storage | null, key: string | null, value: string | null) {
+  if (!key || !area) {
     return;
   }
   try {
@@ -82,6 +82,15 @@ function setValue(area: Storage, key: string | null, value: string | null) {
     return;
   }
   emitCurrentTabStorageChange(key);
+}
+
+function getLocalStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    // Reading the property throws a SecurityError when site data is blocked.
+    return null;
+  }
 }
 
 type Initializer = () => string | null;
@@ -159,7 +168,7 @@ function useLocalStorageStateBrowser(
   initializer: string | null | Initializer = null,
 ): UseStorageStateHookResult {
   const [initialValue] = React.useState(initializer);
-  const area = window.localStorage;
+  const area = getLocalStorage();
   const subscribeKey = React.useCallback(
     (callback: () => void) => subscribe(area, key, callback),
     [area, key],
@@ -185,7 +194,7 @@ function useLocalStorageStateBrowser(
 
   const [nonStoredValue, setNonStoredValue] = React.useState(initialValue);
 
-  if (!key) {
+  if (!key || !area) {
     return [nonStoredValue, setNonStoredValue];
   }
 
