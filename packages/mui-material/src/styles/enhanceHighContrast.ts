@@ -14,6 +14,7 @@ import radioClasses from '../Radio/radioClasses';
 import sliderClasses from '../Slider/sliderClasses';
 import toggleButtonClasses from '../ToggleButton/toggleButtonClasses';
 import type { Theme } from './createTheme';
+import type { ComponentNameToClassKey, ComponentsOverrides } from './overrides';
 
 export interface HighContrastTokens {
   /**
@@ -63,19 +64,6 @@ export interface HighContrastTokens {
   canvas?: string | undefined;
 }
 
-// System color keywords used in forced-colors / high contrast mode.
-const defaultHcTokens: Required<HighContrastTokens> = {
-  disabled: 'GrayText',
-  error: 'ActiveText',
-  selectedBackground: 'SelectedItem',
-  selectedText: 'SelectedItemText',
-  activeBackground: 'Highlight',
-  activeText: 'HighlightText',
-  buttonBorder: 'ButtonBorder',
-  buttonText: 'ButtonText',
-  canvas: 'Canvas',
-};
-
 const HCM = '@media (forced-colors: active)';
 
 /**
@@ -100,518 +88,382 @@ const HCM = '@media (forced-colors: active)';
 export default function enhanceHighContrast<
   T extends { components?: Theme['components'] | undefined },
 >(themeInput: T, tokens?: HighContrastTokens): T {
-  const hcTokens: Required<HighContrastTokens> = {
-    disabled: tokens?.disabled ?? defaultHcTokens.disabled,
-    error: tokens?.error ?? defaultHcTokens.error,
-    selectedBackground: tokens?.selectedBackground ?? defaultHcTokens.selectedBackground,
-    selectedText: tokens?.selectedText ?? defaultHcTokens.selectedText,
-    activeBackground: tokens?.activeBackground ?? defaultHcTokens.activeBackground,
-    activeText: tokens?.activeText ?? defaultHcTokens.activeText,
-    buttonBorder: tokens?.buttonBorder ?? defaultHcTokens.buttonBorder,
-    buttonText: tokens?.buttonText ?? defaultHcTokens.buttonText,
-    canvas: tokens?.canvas ?? defaultHcTokens.canvas,
-  };
+  // System color keywords used in forced-colors mode.
+  const disabled = tokens?.disabled ?? 'GrayText';
+  const error = tokens?.error ?? 'ActiveText';
+  const selectedBackground = tokens?.selectedBackground ?? 'SelectedItem';
+  const selectedText = tokens?.selectedText ?? 'SelectedItemText';
+  const activeBackground = tokens?.activeBackground ?? 'Highlight';
+  const activeText = tokens?.activeText ?? 'HighlightText';
+  const buttonBorder = tokens?.buttonBorder ?? 'ButtonBorder';
+  const buttonText = tokens?.buttonText ?? 'ButtonText';
+  const canvas = tokens?.canvas ?? 'Canvas';
+
   const theme = { ...themeInput };
-  const c = theme.components;
-  theme.components = {
-    ...c,
-    MuiAccordionSummary: {
-      ...c?.MuiAccordionSummary,
-      styleOverrides: {
-        ...c?.MuiAccordionSummary?.styleOverrides,
-        root: [
-          c?.MuiAccordionSummary?.styleOverrides?.root,
-          {
-            [`&.${accordionSummaryClasses.disabled}`]: {
-              [HCM]: {
-                opacity: 1,
-              },
-            },
-          },
-        ],
+  const components = { ...theme.components };
+
+  function addStyles<Name extends keyof ComponentNameToClassKey>(
+    name: Name,
+    overrides: NonNullable<ComponentsOverrides<Theme>[Name]>,
+  ) {
+    const component = theme.components?.[name];
+    const previous: Record<string, unknown> | undefined = component?.styleOverrides;
+    const styleOverrides = { ...previous };
+    for (const [slot, rule] of Object.entries(overrides)) {
+      styleOverrides[slot] = [previous?.[slot], rule];
+    }
+    components[name] = { ...component, styleOverrides };
+  }
+
+  addStyles('MuiAccordionSummary', {
+    root: {
+      [`&.${accordionSummaryClasses.disabled}`]: {
+        [HCM]: {
+          opacity: 1,
+        },
       },
     },
-    MuiAutocomplete: {
-      ...c?.MuiAutocomplete,
-      styleOverrides: {
-        ...c?.MuiAutocomplete?.styleOverrides,
-        listbox: [
-          c?.MuiAutocomplete?.styleOverrides?.listbox,
-          {
-            [`& .${autocompleteClasses.option}`]: {
-              '&[aria-disabled="true"]': {
-                [HCM]: {
-                  color: hcTokens.disabled,
-                  opacity: 1,
-                },
-              },
-              [`&.${autocompleteClasses.focused}, &.${autocompleteClasses.focusVisible}`]: {
-                [HCM]: {
-                  forcedColorAdjust: 'none',
-                  color: hcTokens.activeText,
-                  backgroundColor: hcTokens.activeBackground,
-                },
-              },
-              '&[aria-selected="true"]': {
-                [HCM]: {
-                  forcedColorAdjust: 'none',
-                  color: hcTokens.selectedText,
-                  backgroundColor: hcTokens.selectedBackground,
-                },
-                [`&.${autocompleteClasses.focused}`]: {
-                  [HCM]: {
-                    color: hcTokens.activeText,
-                    backgroundColor: hcTokens.activeBackground,
-                  },
-                },
-              },
-            },
+  });
+
+  addStyles('MuiAutocomplete', {
+    listbox: {
+      [`& .${autocompleteClasses.option}`]: {
+        '&[aria-disabled="true"]': {
+          [HCM]: {
+            color: disabled,
+            opacity: 1,
           },
-        ],
-      },
-    },
-    MuiCheckbox: {
-      ...c?.MuiCheckbox,
-      styleOverrides: {
-        ...c?.MuiCheckbox?.styleOverrides,
-        root: [
-          c?.MuiCheckbox?.styleOverrides?.root,
-          {
-            [`&.${checkboxClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
+        },
+        [`&.${autocompleteClasses.focused}, &.${autocompleteClasses.focusVisible}`]: {
+          [HCM]: {
+            forcedColorAdjust: 'none',
+            color: activeText,
+            backgroundColor: activeBackground,
           },
-        ],
-      },
-    },
-    MuiFilledInput: {
-      ...c?.MuiFilledInput,
-      styleOverrides: {
-        ...c?.MuiFilledInput?.styleOverrides,
-        root: [
-          c?.MuiFilledInput?.styleOverrides?.root,
-          {
-            [`&.${filledInputClasses.error}`]: {
-              '&::before, &::after': {
-                [HCM]: {
-                  borderBottomColor: hcTokens.error,
-                },
-              },
-            },
-            [`&.${filledInputClasses.disabled}:before`]: {
-              [HCM]: {
-                borderBottomStyle: 'solid',
-                borderBottomColor: hcTokens.disabled,
-              },
-            },
-            [`&.${filledInputClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
+        },
+        '&[aria-selected="true"]': {
+          [HCM]: {
+            forcedColorAdjust: 'none',
+            color: selectedText,
+            backgroundColor: selectedBackground,
           },
-        ],
-      },
-    },
-    MuiFormControlLabel: {
-      ...c?.MuiFormControlLabel,
-      styleOverrides: {
-        ...c?.MuiFormControlLabel?.styleOverrides,
-        root: [
-          c?.MuiFormControlLabel?.styleOverrides?.root,
-          {
-            [`& .${formControlLabelClasses.label}.${formControlLabelClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiFormHelperText: {
-      ...c?.MuiFormHelperText,
-      styleOverrides: {
-        ...c?.MuiFormHelperText?.styleOverrides,
-        root: [
-          c?.MuiFormHelperText?.styleOverrides?.root,
-          {
-            [`&.${formHelperTextClasses.error}`]: {
-              [HCM]: {
-                color: hcTokens.error,
-              },
-            },
-            [`&.${formHelperTextClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiFormLabel: {
-      ...c?.MuiFormLabel,
-      styleOverrides: {
-        ...c?.MuiFormLabel?.styleOverrides,
-        root: [
-          c?.MuiFormLabel?.styleOverrides?.root,
-          {
-            [`&.${formLabelClasses.error}`]: {
-              [HCM]: {
-                color: hcTokens.error,
-              },
-            },
-            [`&.${formLabelClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiInput: {
-      ...c?.MuiInput,
-      styleOverrides: {
-        ...c?.MuiInput?.styleOverrides,
-        root: [
-          c?.MuiInput?.styleOverrides?.root,
-          {
-            [`&.${inputClasses.error}`]: {
-              '&::before, &::after': {
-                [HCM]: {
-                  borderBottomColor: hcTokens.error,
-                },
-              },
-            },
-            [`&.${inputClasses.disabled}:before`]: {
-              [HCM]: {
-                borderBottomStyle: 'solid',
-                borderBottomColor: hcTokens.disabled,
-              },
-            },
-            [`&.${inputClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiLinearProgress: {
-      ...c?.MuiLinearProgress,
-      styleOverrides: {
-        ...c?.MuiLinearProgress?.styleOverrides,
-        root: [
-          c?.MuiLinearProgress?.styleOverrides?.root,
-          {
+          [`&.${autocompleteClasses.focused}`]: {
             [HCM]: {
-              forcedColorAdjust: 'none',
-              outline: `1px solid ${hcTokens.buttonBorder}`,
-              backgroundColor: hcTokens.canvas,
+              color: activeText,
+              backgroundColor: activeBackground,
             },
           },
-        ],
-        bar: [
-          c?.MuiLinearProgress?.styleOverrides?.bar,
-          {
+        },
+      },
+    },
+  });
+
+  addStyles('MuiCheckbox', {
+    root: {
+      [`&.${checkboxClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiFilledInput', {
+    root: {
+      [`&.${filledInputClasses.error}`]: {
+        '&::before, &::after': {
+          [HCM]: {
+            borderBottomColor: error,
+          },
+        },
+      },
+      [`&.${filledInputClasses.disabled}:before`]: {
+        [HCM]: {
+          borderBottomStyle: 'solid',
+          borderBottomColor: disabled,
+        },
+      },
+      [`&.${filledInputClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiFormControlLabel', {
+    root: {
+      [`& .${formControlLabelClasses.label}.${formControlLabelClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiFormHelperText', {
+    root: {
+      [`&.${formHelperTextClasses.error}`]: {
+        [HCM]: {
+          color: error,
+        },
+      },
+      [`&.${formHelperTextClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiFormLabel', {
+    root: {
+      [`&.${formLabelClasses.error}`]: {
+        [HCM]: {
+          color: error,
+        },
+      },
+      [`&.${formLabelClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiInput', {
+    root: {
+      [`&.${inputClasses.error}`]: {
+        '&::before, &::after': {
+          [HCM]: {
+            borderBottomColor: error,
+          },
+        },
+      },
+      [`&.${inputClasses.disabled}:before`]: {
+        [HCM]: {
+          borderBottomStyle: 'solid',
+          borderBottomColor: disabled,
+        },
+      },
+      [`&.${inputClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiLinearProgress', {
+    root: {
+      [HCM]: {
+        forcedColorAdjust: 'none',
+        outline: `1px solid ${buttonBorder}`,
+        backgroundColor: canvas,
+      },
+    },
+    bar: {
+      [HCM]: {
+        backgroundColor: buttonText,
+      },
+    },
+    bar2: {
+      variants: [
+        {
+          props: { variant: 'buffer' },
+          style: {
             [HCM]: {
-              backgroundColor: hcTokens.buttonText,
+              backgroundColor: disabled,
             },
           },
-        ],
-        bar2: [
-          c?.MuiLinearProgress?.styleOverrides?.bar2,
-          {
-            variants: [
-              {
-                props: { variant: 'buffer' },
-                style: {
-                  [HCM]: {
-                    backgroundColor: hcTokens.disabled,
-                  },
-                },
-              },
-            ],
+        },
+      ],
+    },
+  });
+
+  addStyles('MuiInputBase', {
+    input: {
+      [HCM]: {
+        '&::placeholder': {
+          opacity: 1,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiMenuItem', {
+    root: {
+      [`&.${menuItemClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+          opacity: 1,
+        },
+      },
+      [`&.${menuItemClasses.focusVisible}, &:hover`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: activeText,
+          backgroundColor: activeBackground,
+          outline: 'none',
+        },
+      },
+      [`&.${menuItemClasses.selected}`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: selectedText,
+          backgroundColor: selectedBackground,
+        },
+      },
+      [`&.${menuItemClasses.selected}.${menuItemClasses.focusVisible}, &.${menuItemClasses.selected}:hover`]:
+        {
+          [HCM]: {
+            color: activeText,
+            backgroundColor: activeBackground,
           },
-        ],
+        },
+    },
+  });
+
+  addStyles('MuiListItemIcon', {
+    root: {
+      [HCM]: {
+        color: 'inherit',
       },
     },
-    MuiInputBase: {
-      ...c?.MuiInputBase,
-      styleOverrides: {
-        ...c?.MuiInputBase?.styleOverrides,
-        input: [
-          c?.MuiInputBase?.styleOverrides?.input,
-          {
-            [HCM]: {
-              '&::placeholder': {
-                opacity: 1,
-              },
-            },
+  });
+
+  addStyles('MuiListItemButton', {
+    root: {
+      [`&.${listItemButtonClasses.focusVisible}, &:hover`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: activeText,
+          backgroundColor: activeBackground,
+        },
+      },
+      [`&.${listItemButtonClasses.selected}`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: selectedText,
+          backgroundColor: selectedBackground,
+        },
+      },
+      [`&.${listItemButtonClasses.selected}.${listItemButtonClasses.focusVisible}, &.${listItemButtonClasses.selected}:hover`]:
+        {
+          [HCM]: {
+            color: activeText,
+            backgroundColor: activeBackground,
           },
-        ],
+        },
+    },
+  });
+
+  addStyles('MuiNativeSelect', {
+    icon: {
+      [`&.${nativeSelectClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
       },
     },
-    MuiMenuItem: {
-      ...c?.MuiMenuItem,
-      styleOverrides: {
-        ...c?.MuiMenuItem?.styleOverrides,
-        root: [
-          c?.MuiMenuItem?.styleOverrides?.root,
-          {
-            [`&.${menuItemClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-                opacity: 1,
-              },
-            },
-            [`&.${menuItemClasses.focusVisible}, &:hover`]: {
-              [HCM]: {
-                forcedColorAdjust: 'none',
-                color: hcTokens.activeText,
-                backgroundColor: hcTokens.activeBackground,
-                outline: 'none',
-              },
-            },
-            [`&.${menuItemClasses.selected}`]: {
-              [HCM]: {
-                forcedColorAdjust: 'none',
-                color: hcTokens.selectedText,
-                backgroundColor: hcTokens.selectedBackground,
-              },
-            },
-            [`&.${menuItemClasses.selected}.${menuItemClasses.focusVisible}, &.${menuItemClasses.selected}:hover`]:
-              {
-                [HCM]: {
-                  color: hcTokens.activeText,
-                  backgroundColor: hcTokens.activeBackground,
-                },
-              },
+  });
+
+  addStyles('MuiOutlinedInput', {
+    root: {
+      [`&.${outlinedInputClasses.error} .${outlinedInputClasses.notchedOutline}`]: {
+        [HCM]: {
+          borderColor: error,
+        },
+      },
+      [`&.${outlinedInputClasses.disabled} .${outlinedInputClasses.notchedOutline}`]: {
+        [HCM]: {
+          borderColor: disabled,
+        },
+      },
+      [`&.${outlinedInputClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiRadio', {
+    root: {
+      [`&.${radioClasses.disabled}`]: {
+        [HCM]: {
+          color: disabled,
+        },
+      },
+    },
+  });
+
+  const disabledBorder = ({ ownerState }: { ownerState: { disabled?: boolean | undefined } }) => ({
+    ...(ownerState.disabled && {
+      [HCM]: {
+        borderColor: disabled,
+      },
+    }),
+  });
+
+  addStyles('MuiSlider', {
+    // track doesn't receive the disabled class — use ownerState
+    track: disabledBorder,
+    // thumb receives the disabled class directly
+    thumb: {
+      [`&.${sliderClasses.disabled}`]: {
+        [HCM]: {
+          borderColor: disabled,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiSwitch', {
+    // track and thumb don't receive the disabled class — use ownerState
+    track: disabledBorder,
+    thumb: disabledBorder,
+  });
+
+  addStyles('MuiButtonBase', {
+    root: {
+      // Restore the focus outline in HCM since the ripple is not visible.
+      // Also handle components where the focusable element is a hidden inner input (Checkbox, Radio, Switch).
+      [HCM]: {
+        '&:focus-visible, &:focus-within:has(input:focus-visible)': {
+          outline: `5px auto ${activeBackground}`,
+        },
+      },
+    },
+  });
+
+  addStyles('MuiTooltip', {
+    tooltip: {
+      [HCM]: {
+        border: `1px solid ${buttonText}`,
+      },
+    },
+  });
+
+  addStyles('MuiToggleButton', {
+    root: {
+      [`&.${toggleButtonClasses.selected}`]: {
+        [HCM]: {
+          forcedColorAdjust: 'none',
+          color: activeText,
+          backgroundColor: activeBackground,
+          borderColor: activeBackground,
+        },
+        '&:hover': {
+          [HCM]: {
+            backgroundColor: activeBackground,
+            borderColor: buttonBorder,
           },
-        ],
+        },
       },
     },
-    MuiListItemIcon: {
-      ...c?.MuiListItemIcon,
-      styleOverrides: {
-        ...c?.MuiListItemIcon?.styleOverrides,
-        root: [
-          c?.MuiListItemIcon?.styleOverrides?.root,
-          {
-            [HCM]: {
-              color: 'inherit',
-            },
-          },
-        ],
-      },
-    },
-    MuiListItemButton: {
-      ...c?.MuiListItemButton,
-      styleOverrides: {
-        ...c?.MuiListItemButton?.styleOverrides,
-        root: [
-          c?.MuiListItemButton?.styleOverrides?.root,
-          {
-            [`&.${listItemButtonClasses.focusVisible}, &:hover`]: {
-              [HCM]: {
-                forcedColorAdjust: 'none',
-                color: hcTokens.activeText,
-                backgroundColor: hcTokens.activeBackground,
-              },
-            },
-            [`&.${listItemButtonClasses.selected}`]: {
-              [HCM]: {
-                forcedColorAdjust: 'none',
-                color: hcTokens.selectedText,
-                backgroundColor: hcTokens.selectedBackground,
-              },
-            },
-            [`&.${listItemButtonClasses.selected}.${listItemButtonClasses.focusVisible}, &.${listItemButtonClasses.selected}:hover`]:
-              {
-                [HCM]: {
-                  color: hcTokens.activeText,
-                  backgroundColor: hcTokens.activeBackground,
-                },
-              },
-          },
-        ],
-      },
-    },
-    MuiNativeSelect: {
-      ...c?.MuiNativeSelect,
-      styleOverrides: {
-        ...c?.MuiNativeSelect?.styleOverrides,
-        icon: [
-          c?.MuiNativeSelect?.styleOverrides?.icon,
-          {
-            [`&.${nativeSelectClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiOutlinedInput: {
-      ...c?.MuiOutlinedInput,
-      styleOverrides: {
-        ...c?.MuiOutlinedInput?.styleOverrides,
-        root: [
-          c?.MuiOutlinedInput?.styleOverrides?.root,
-          {
-            [`&.${outlinedInputClasses.error} .${outlinedInputClasses.notchedOutline}`]: {
-              [HCM]: {
-                borderColor: hcTokens.error,
-              },
-            },
-            [`&.${outlinedInputClasses.disabled} .${outlinedInputClasses.notchedOutline}`]: {
-              [HCM]: {
-                borderColor: hcTokens.disabled,
-              },
-            },
-            [`&.${outlinedInputClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiRadio: {
-      ...c?.MuiRadio,
-      styleOverrides: {
-        ...c?.MuiRadio?.styleOverrides,
-        root: [
-          c?.MuiRadio?.styleOverrides?.root,
-          {
-            [`&.${radioClasses.disabled}`]: {
-              [HCM]: {
-                color: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiSlider: {
-      ...c?.MuiSlider,
-      styleOverrides: {
-        ...c?.MuiSlider?.styleOverrides,
-        // track doesn't receive the disabled class — use ownerState
-        track: [
-          c?.MuiSlider?.styleOverrides?.track,
-          ({ ownerState }: { ownerState: { disabled?: boolean | undefined } }) => ({
-            ...(ownerState.disabled && {
-              [HCM]: {
-                borderColor: hcTokens.disabled,
-              },
-            }),
-          }),
-        ],
-        // thumb receives the disabled class directly
-        thumb: [
-          c?.MuiSlider?.styleOverrides?.thumb,
-          {
-            [`&.${sliderClasses.disabled}`]: {
-              [HCM]: {
-                borderColor: hcTokens.disabled,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiSwitch: {
-      ...c?.MuiSwitch,
-      styleOverrides: {
-        ...c?.MuiSwitch?.styleOverrides,
-        // track and thumb don't receive the disabled class — use ownerState
-        track: [
-          c?.MuiSwitch?.styleOverrides?.track,
-          ({ ownerState }: { ownerState: { disabled?: boolean | undefined } }) => ({
-            ...(ownerState.disabled && {
-              [HCM]: {
-                borderColor: hcTokens.disabled,
-              },
-            }),
-          }),
-        ],
-        thumb: [
-          c?.MuiSwitch?.styleOverrides?.thumb,
-          ({ ownerState }: { ownerState: { disabled?: boolean | undefined } }) => ({
-            ...(ownerState.disabled && {
-              [HCM]: {
-                borderColor: hcTokens.disabled,
-              },
-            }),
-          }),
-        ],
-      },
-    },
-    MuiButtonBase: {
-      ...c?.MuiButtonBase,
-      styleOverrides: {
-        ...c?.MuiButtonBase?.styleOverrides,
-        root: [
-          c?.MuiButtonBase?.styleOverrides?.root,
-          {
-            // Restore the focus outline in HCM since the ripple is not visible.
-            // Also handle components where the focusable element is a hidden inner input (Checkbox, Radio, Switch).
-            [HCM]: {
-              '&:focus-visible, &:focus-within:has(input:focus-visible)': {
-                outline: `5px auto ${hcTokens.activeBackground}`,
-              },
-            },
-          },
-        ],
-      },
-    },
-    MuiTooltip: {
-      ...c?.MuiTooltip,
-      styleOverrides: {
-        ...c?.MuiTooltip?.styleOverrides,
-        tooltip: [
-          c?.MuiTooltip?.styleOverrides?.tooltip,
-          {
-            [HCM]: {
-              border: `1px solid ${hcTokens.buttonText}`,
-            },
-          },
-        ],
-      },
-    },
-    MuiToggleButton: {
-      ...c?.MuiToggleButton,
-      styleOverrides: {
-        ...c?.MuiToggleButton?.styleOverrides,
-        root: [
-          c?.MuiToggleButton?.styleOverrides?.root,
-          {
-            [`&.${toggleButtonClasses.selected}`]: {
-              [HCM]: {
-                forcedColorAdjust: 'none',
-                color: hcTokens.activeText,
-                backgroundColor: hcTokens.activeBackground,
-                borderColor: hcTokens.activeBackground,
-              },
-              '&:hover': {
-                [HCM]: {
-                  backgroundColor: hcTokens.activeBackground,
-                  borderColor: hcTokens.buttonBorder,
-                },
-              },
-            },
-          },
-        ],
-      },
-    },
-  };
+  });
+
+  theme.components = components;
   return theme;
 }

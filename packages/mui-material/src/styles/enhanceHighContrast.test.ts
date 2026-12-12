@@ -865,6 +865,27 @@ describe('enhanceHighContrast', () => {
   });
 
   describe('preserves existing styleOverrides', () => {
+    test('appends each rule without flattening arrays or changing unrelated slots', () => {
+      const styleOverrides = Object.freeze({
+        root: [{ opacity: 0.8 }],
+        bar: () => ({ color: 'red' }),
+        dashed: { opacity: 0.5 },
+      });
+      const linearProgress = Object.freeze({
+        defaultProps: { variant: 'buffer' as const },
+        styleOverrides,
+      });
+      const components = Object.freeze({ MuiLinearProgress: linearProgress });
+      const enhanced = enhanceHighContrast({ components }).components.MuiLinearProgress;
+
+      expect(enhanced.defaultProps).to.equal(linearProgress.defaultProps);
+      expect(enhanced.styleOverrides.root).to.have.length(2);
+      expect(enhanced.styleOverrides.root).to.have.property('0', styleOverrides.root);
+      expect(enhanced.styleOverrides.bar).to.have.length(2);
+      expect(enhanced.styleOverrides.bar).to.have.property('0', styleOverrides.bar);
+      expect(enhanced.styleOverrides.dashed).to.equal(styleOverrides.dashed);
+    });
+
     const cases: Array<[component: string, slot: string]> = [
       ['MuiAccordionSummary', 'root'],
       ['MuiAutocomplete', 'listbox'],
@@ -879,6 +900,7 @@ describe('enhanceHighContrast', () => {
       ['MuiLinearProgress', 'bar'],
       ['MuiLinearProgress', 'bar2'],
       ['MuiListItemButton', 'root'],
+      ['MuiListItemIcon', 'root'],
       ['MuiMenuItem', 'root'],
       ['MuiNativeSelect', 'icon'],
       ['MuiOutlinedInput', 'root'],
