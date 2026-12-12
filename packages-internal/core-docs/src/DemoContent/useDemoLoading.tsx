@@ -5,7 +5,8 @@ import { useUrlHashState } from '@mui/internal-docs-infra/useUrlHashState';
 import { CodeSource } from './CodeSource';
 import { DemoFileTabBarSkeleton } from './DemoContainer';
 import type { DemoContainerProps } from './DemoContainer';
-import { DemoToolbar } from './DemoToolbar';
+import { DemoToolbar, useToolbarKeyboard } from './DemoToolbar';
+import { useReplayToolbarClick } from './toolbarHandoff';
 import { useTranslate } from '../i18n';
 import type { DemoOptions } from './DemoContent';
 import { demoAnchorId, fileSourceAnchorIds } from './sourceAnchors';
@@ -20,7 +21,13 @@ export function useDemoLoading(
   props: DemoContentLoadingProps,
   fallback: UseCodeFallbackResult,
 ): DemoContainerProps {
-  const { code: fallbackCode, focusedLines = 0, collapsible = false } = fallback;
+  const {
+    code: fallbackCode,
+    focusedLines = 0,
+    collapsible = false,
+    expanded: fallbackExpanded,
+    setExpanded: setFallbackExpanded,
+  } = fallback;
   const {
     hideToolbar,
     initialExpanded,
@@ -53,8 +60,32 @@ export function useDemoLoading(
   );
 
   const [hash] = useUrlHashState();
-  const expanded =
-    initialExpanded === true || (hash != null && sourceAnchorIds?.includes(hash) === true);
+  const hashExpanded = hash != null && sourceAnchorIds?.includes(hash) === true;
+  const expanded = initialExpanded === true || fallbackExpanded === true || hashExpanded;
+
+  // A deferred load starts only through `setExpanded`; without this a deep
+  // link shows "Hide code" with no source.
+  React.useEffect(() => {
+    if (!hashExpanded || fallbackExpanded === true) {
+      return;
+    }
+
+    setFallbackExpanded?.(true);
+  }, [hashExpanded, fallbackExpanded, setFallbackExpanded]);
+
+  const toolbarBusy = setFallbackExpanded ? 'interactive' : 'inert';
+
+  const {
+    toolbarRef,
+    handleKeyDown: handleToolbarKeyDown,
+    handleFocus: handleToolbarFocus,
+  } = useToolbarKeyboard();
+
+  useReplayToolbarClick(toolbarRef, toolbarBusy === 'interactive' ? 'replay' : 'ignore');
+
+  const handleToggleExpand = React.useCallback(() => {
+    setFallbackExpanded?.(!expanded);
+  }, [setFallbackExpanded, expanded]);
   const { sourceVisible, hasSourceFocus } = resolveDemoSourceView({
     expanded,
     focusedLines,
@@ -89,7 +120,7 @@ export function useDemoLoading(
         gaLabel={slug ?? name ?? ''}
         demoSourceId={demoSourceId}
         expanded={expanded}
-        onToggleExpand={noop}
+        onToggleExpand={handleToggleExpand}
         toggleRef={null}
         showCodeLabel={showCodeLabel}
         hasJsTransform={false}
@@ -128,7 +159,14 @@ export function useDemoLoading(
       previewStyle,
       toolbar,
       toolbarLabel: t('demoToolbarLabel'),
-      toolbarBusy: true,
+      toolbarBusy,
+      ...(toolbarBusy === 'interactive'
+        ? {
+            toolbarRef,
+            onToolbarKeyDown: handleToolbarKeyDown,
+            onToolbarFocus: handleToolbarFocus,
+          }
+        : undefined),
       expanded,
       sourceVisible,
       tabs,
@@ -138,6 +176,11 @@ export function useDemoLoading(
     };
   }, [
     hideToolbar,
+    toolbarBusy,
+    toolbarRef,
+    handleToolbarKeyDown,
+    handleToolbarFocus,
+    handleToggleExpand,
     anchorId,
     component,
     isolated,
