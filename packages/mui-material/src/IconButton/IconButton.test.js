@@ -89,6 +89,32 @@ describe('<IconButton />', () => {
       expect(container.firstChild).not.to.have.class(classes.edgeStart);
       expect(container.firstChild).not.to.have.class(classes.edgeEnd);
     });
+
+    ['small', 'medium', 'large'].forEach((size) => {
+      it(`edge="start" offsets the padding of size="${size}"`, () => {
+        render(
+          <IconButton edge="start" size={size}>
+            book
+          </IconButton>,
+        );
+        const button = screen.getByRole('button');
+        const { paddingLeft } = window.getComputedStyle(button);
+
+        expect(button).toHaveComputedStyle({ marginLeft: `-${paddingLeft}` });
+      });
+
+      it(`edge="end" offsets the padding of size="${size}"`, () => {
+        render(
+          <IconButton edge="end" size={size}>
+            book
+          </IconButton>,
+        );
+        const button = screen.getByRole('button');
+        const { paddingRight } = window.getComputedStyle(button);
+
+        expect(button).toHaveComputedStyle({ marginRight: `-${paddingRight}` });
+      });
+    });
   });
 
   describe('prop: disabled', () => {
