@@ -170,3 +170,18 @@ The package [`material-ui-confirm`](https://github.com/jonatanklosko/material-ui
 ## Accessibility
 
 Follow the [Modal accessibility section](/material-ui/react-modal/#accessibility).
+
+- The Dialog Title names the Dialog.
+  The Dialog sets `aria-labelledby` to the `id` of its Dialog Title.
+  If you set an `id` on the Dialog Title, set `aria-labelledby` on the Dialog to the same value.
+- A Dialog without a Dialog Title has no accessible name.
+  Set `aria-labelledby` to the `id` of a visible text, or set `aria-label` on the paper slot.
+  An `aria-label` on the Dialog itself goes to the root element, and assistive technology does not use it.
+
+  ```jsx
+  <Dialog open={open} slotProps={{ paper: { 'aria-label': 'Discard the draft' } }}>
+  ```
+
+- With `scroll="paper"`, the Dialog Content is the scroll container.
+  If it contains only text, keyboard users cannot scroll it.
+  Set `tabIndex={0}` on the Dialog Content, or use `scroll="body"`.

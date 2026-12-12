@@ -1,12 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
+import { act, createRenderer, fireEvent, screen, isJsdom, within } from '@mui/internal-test-utils';
 import Modal from '@mui/material/Modal';
 import Dialog, { dialogClasses as classes } from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
+import DialogTitle from '@mui/material/DialogTitle';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Fade from '@mui/material/Fade';
 import describeConformance from '../../test/describeConformance';
+import { blend, contrastRatio, WCAG_MINIMUM_RATIO } from '../../test/contrast';
 
 /**
  * more comprehensive simulation of a user click (mousedown + click)
@@ -555,6 +560,217 @@ describe('<Dialog />', () => {
       clock.tick(0);
       expect(handleEntered.callCount).to.equal(1);
       expect(screen.getByRole('dialog')).not.to.equal(null);
+    });
+  });
+
+  // Evidence for `Dialog/accessibility.md`. The tests for the focus trap, for the focus
+  // restore, and for the hidden page behind the Dialog are in `Modal.test.js`.
+  describe('WCAG 2.2 conformance', () => {
+    function TestDialog(props) {
+      return (
+        <Dialog open transitionDuration={0} aria-describedby="test-dialog-description" {...props}>
+          <DialogTitle>Delete the project?</DialogTitle>
+          <DialogContent>
+            <DialogContentText id="test-dialog-description">
+              You cannot restore a deleted project.
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <button type="button">Cancel</button>
+            <button type="button">Delete</button>
+          </DialogActions>
+        </Dialog>
+      );
+    }
+
+    describe('1.3.1 Info and Relationships', () => {
+      it('renders the DialogTitle as a level 2 heading in the dialog', () => {
+        render(<TestDialog />);
+
+        expect(
+          within(screen.getByRole('dialog')).getByRole('heading', {
+            level: 2,
+            name: 'Delete the project?',
+          }),
+        ).not.to.equal(null);
+      });
+
+      it('takes its description from the element that aria-describedby refers to', () => {
+        render(<TestDialog />);
+
+        expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
+          'You cannot restore a deleted project.',
+        );
+      });
+    });
+
+    // jsdom does not resolve the inherited text color and the `--Paper-overlay` variable.
+    describe.skipIf(isJsdom())('1.4.3 Contrast (Minimum)', () => {
+      // The color that the paper paints: its `background-color` under the dark-mode overlay.
+      function paperSurface(paper) {
+        const { backgroundColor, backgroundImage } = window.getComputedStyle(paper);
+        const overlay = backgroundImage.match(/rgba?\([^)]+\)/);
+        return overlay === null ? backgroundColor : blend(overlay[0], 1, backgroundColor);
+      }
+
+      ['light', 'dark'].forEach((mode) => {
+        it(`the title and the content text are at least 4.5:1 on the paper in ${mode} mode`, () => {
+          render(
+            <ThemeProvider theme={createTheme({ palette: { mode } })}>
+              <TestDialog />
+            </ThemeProvider>,
+          );
+          const dialog = screen.getByRole('dialog');
+          const surface = paperSurface(dialog);
+          const title = within(dialog).getByRole('heading');
+          const text = within(dialog).getByText('You cannot restore a deleted project.');
+
+          expect(contrastRatio(window.getComputedStyle(title).color, surface)).to.be.at.least(
+            WCAG_MINIMUM_RATIO.normalText,
+          );
+          expect(contrastRatio(window.getComputedStyle(text).color, surface)).to.be.at.least(
+            WCAG_MINIMUM_RATIO.normalText,
+          );
+        });
+      });
+    });
+
+    it('2.4.3 Focus Order: moves the focus to the dialog on open, and back to the trigger after Escape', () => {
+      function DialogWithTrigger() {
+        const [open, setOpen] = React.useState(false);
+        return (
+          <React.Fragment>
+            <button type="button" onClick={() => setOpen(true)}>
+              Open
+            </button>
+            <TestDialog open={open} onClose={() => setOpen(false)} />
+          </React.Fragment>
+        );
+      }
+      render(<DialogWithTrigger />);
+      const trigger = screen.getByRole('button', { name: 'Open' });
+      act(() => {
+        trigger.focus();
+      });
+      fireEvent.click(trigger);
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).toHaveFocus();
+
+      fireEvent.keyDown(dialog, { key: 'Escape' });
+
+      expect(trigger).toHaveFocus();
+    });
+
+    it('2.5.2 Pointer Cancellation: the backdrop closes the dialog on the click, and a press that starts in the dialog does not close it', () => {
+      const handleClose = spy();
+      render(<TestDialog onClose={handleClose} />);
+      const backdrop = findBackdrop();
+
+      fireEvent.mouseDown(backdrop);
+      expect(handleClose.callCount).to.equal(0);
+      fireEvent.mouseUp(backdrop);
+      act(() => {
+        backdrop.click();
+      });
+      expect(handleClose.callCount).to.equal(1);
+      expect(handleClose.args[0][1]).to.equal('backdropClick');
+
+      // The press starts on the title, and the pointer goes up on the backdrop.
+      fireEvent.mouseDown(screen.getByRole('heading'));
+      fireEvent.mouseUp(backdrop);
+      act(() => {
+        backdrop.click();
+      });
+      expect(handleClose.callCount).to.equal(1);
+    });
+
+    // When this fails, a release on the dialog cancels a press on the backdrop:
+    // update Dialog/accessibility.md and knownGaps.json.
+    it('2.5.2 Pointer Cancellation: a press on the backdrop that ends on the dialog closes the dialog (documented gap)', () => {
+      const handleClose = spy();
+      render(<TestDialog onClose={handleClose} />);
+      const backdrop = findBackdrop();
+
+      fireEvent.mouseDown(backdrop);
+      fireEvent.mouseUp(screen.getByRole('heading'));
+      // The browser sends the click to the common ancestor of the press and the release.
+      act(() => {
+        backdrop.click();
+      });
+
+      expect(handleClose.callCount).to.equal(1);
+      expect(handleClose.args[0][1]).to.equal('backdropClick');
+    });
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('has the dialog role, aria-modal, and the DialogTitle text as its name', () => {
+        render(<TestDialog />);
+
+        const dialog = screen.getByRole('dialog', { name: 'Delete the project?' });
+        expect(dialog).to.have.attribute('aria-modal', 'true');
+      });
+
+      it('takes the alertdialog role from the role prop', () => {
+        render(<TestDialog role="alertdialog" />);
+
+        expect(screen.getByRole('alertdialog', { name: 'Delete the project?' })).not.to.equal(null);
+      });
+
+      it('takes its name from the element that aria-labelledby refers to', () => {
+        render(
+          <Dialog open transitionDuration={0} aria-labelledby="custom-label">
+            <p id="custom-label">Discard the draft?</p>
+          </Dialog>,
+        );
+
+        expect(screen.getByRole('dialog')).toHaveAccessibleName('Discard the draft?');
+      });
+
+      it('takes its name from aria-label on the paper slot', () => {
+        render(
+          <Dialog
+            open
+            transitionDuration={0}
+            slotProps={{ paper: { 'aria-label': 'Discard the draft' } }}
+          >
+            <p>Discard the draft?</p>
+          </Dialog>,
+        );
+
+        expect(screen.getByRole('dialog')).toHaveAccessibleName('Discard the draft');
+      });
+
+      // When this fails, the gap changed: update Dialog/accessibility.md and knownGaps.json.
+      it('has no name without a DialogTitle, and aria-label on Dialog goes to the root element (documented gap)', () => {
+        render(
+          <Dialog open transitionDuration={0} aria-label="Discard the draft">
+            <p>Discard the draft?</p>
+          </Dialog>,
+        );
+
+        const dialog = screen.getByRole('dialog');
+        expect(dialog).toHaveAccessibleName('');
+        expect(dialog).not.to.have.attribute('aria-label');
+        expect(document.getElementById(dialog.getAttribute('aria-labelledby'))).to.equal(null);
+        expect(dialog.closest(`.${classes.root}`)).to.have.attribute(
+          'aria-label',
+          'Discard the draft',
+        );
+      });
+
+      // When this fails, the gap changed: update Dialog/accessibility.md and knownGaps.json.
+      it('has no name when DialogTitle has its own id and Dialog has no aria-labelledby (documented gap)', () => {
+        render(
+          <Dialog open transitionDuration={0}>
+            <DialogTitle id="custom-title">Discard the draft?</DialogTitle>
+          </Dialog>,
+        );
+
+        const dialog = screen.getByRole('dialog');
+        expect(dialog.getAttribute('aria-labelledby')).not.to.equal('custom-title');
+        expect(dialog).toHaveAccessibleName('');
+      });
     });
   });
 });

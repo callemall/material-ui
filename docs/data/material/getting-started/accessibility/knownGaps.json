@@ -102,6 +102,26 @@
     "workaround": "Set `aria-required` on a RadioGroup. Set `required` on a single Checkbox or Switch, or on its FormControlLabel, which forwards it to the control. For a checkbox group, state the requirement in the legend text"
   },
   {
+    "gap": "With `scroll=\"paper\"`, the content of a Dialog is a scroll container that is not focusable, so keyboard users cannot scroll text-only content",
+    "criteria": ["2.1.1"],
+    "affected": [{ "component": "Dialog", "note": "`scroll=\"paper\"`, no focusable content" }],
+    "workaround": "Set `tabIndex={0}` on DialogContent, or use `scroll=\"body\"`"
+  },
+  {
+    "gap": "A Dialog without a DialogTitle has no accessible name, and an `aria-label` on Dialog goes to the root element",
+    "criteria": ["4.1.2"],
+    "affected": [
+      { "component": "Dialog", "note": "no DialogTitle, or a DialogTitle with its own `id`" }
+    ],
+    "workaround": "Set `aria-labelledby` on Dialog to the `id` of a visible text, or set `aria-label` with `slotProps.paper`"
+  },
+  {
+    "gap": "A press on the backdrop of a Dialog closes the Dialog also when the pointer is released on the Dialog, so users cannot cancel the press",
+    "criteria": ["2.5.2"],
+    "affected": [{ "component": "Dialog", "note": "backdrop click" }],
+    "workaround": "In `onClose`, ignore the `backdropClick` reason, and give the Dialog a close button"
+  },
+  {
     "gap": "Links without an underline rely on color, and several link colors are below 3:1 against body text",
     "criteria": ["1.4.1"],
     "affected": [{ "component": "Link", "note": "`underline=\"none\"`, `underline=\"hover\"`" }],

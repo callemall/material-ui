@@ -552,6 +552,205 @@ async function main() {
         });
       });
     });
+    describe.runIf(routes.includes('/a11y-dialogs/DialogA11yOpen'))('Dialog', () => {
+      const focusedElement = (page) =>
+        page.evaluate(() => {
+          const element = document.activeElement;
+          return element.getAttribute('role') ?? element.textContent;
+        });
+      const focusDialog = (page) => page.locator('[role="dialog"]').focus();
+
+      // The same checks as the unit tests in Modal.test.js and Dialog.test.js, with real key presses.
+      test('2.1.2 No Keyboard Trap, 2.4.3 Focus Order: focus moves into the dialog, stays in it, and goes back to the trigger', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yInteraction');
+        const expectFocus = async (expected, step) => {
+          const actual = await focusedElement(page);
+          if (actual !== expected) {
+            throw new Error(`After ${step}, the focus is on "${actual}", not on "${expected}"`);
+          }
+        };
+
+        await page.getByRole('button', { name: 'Delete project' }).focus();
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[role="dialog"]');
+        await expectFocus('dialog', 'Enter on the trigger');
+
+        const steps = [
+          ['Tab', 'Cancel'],
+          ['Tab', 'Delete'],
+          ['Tab', 'Cancel'],
+          ['Shift+Tab', 'Delete'],
+          ['Shift+Tab', 'Cancel'],
+          ['Shift+Tab', 'Delete'],
+        ];
+        for (const [key, expected] of steps) {
+          // eslint-disable-next-line no-await-in-loop
+          await page.keyboard.press(key);
+          // eslint-disable-next-line no-await-in-loop
+          await expectFocus(expected, key);
+        }
+
+        await page.keyboard.press('Escape');
+        await page.waitForSelector('[role="dialog"]', { state: 'detached' });
+        await expectFocus('Delete project', 'Escape');
+      });
+
+      test('2.4.11 Focus Not Obscured (Minimum): the title and the actions do not cover a focused link in scrolling content', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yScroll');
+        await focusDialog(page);
+        let scrolled = false;
+        for (let section = 1; section <= 12; section += 1) {
+          // eslint-disable-next-line no-await-in-loop
+          await page.keyboard.press('Tab');
+          // eslint-disable-next-line no-await-in-loop
+          const result = await page.evaluate(() => {
+            const content = document.querySelector('.MuiDialogContent-root');
+            const contentBox = content.getBoundingClientRect();
+            const focusBox = document.activeElement.getBoundingClientRect();
+            return {
+              text: document.activeElement.textContent,
+              scrollTop: content.scrollTop,
+              visible: focusBox.top >= contentBox.top && focusBox.bottom <= contentBox.bottom,
+            };
+          });
+          if (result.text !== `Read section ${section}`) {
+            throw new Error(`Tab ${section} moved the focus to "${result.text}"`);
+          }
+          if (!result.visible) {
+            throw new Error(`The link "${result.text}" has focus, but it is not fully visible`);
+          }
+          scrolled = scrolled || result.scrollTop > 0;
+        }
+        if (!scrolled) {
+          throw new Error('DialogA11yScroll no longer scrolls; add content to the fixture');
+        }
+      });
+
+      // The layout suite measures the page, and a Dialog has a fixed position.
+      // So this test measures the Dialog itself.
+      test('1.4.10 Reflow: at 320 CSS px, the dialog fits in the viewport and scrolls vertically only', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await page.setViewportSize({ width: 320, height: 512 });
+        try {
+          for (const name of ['DialogA11yOpen', 'DialogA11yFullScreen', 'DialogA11yScroll']) {
+            // eslint-disable-next-line no-await-in-loop
+            await renderFixture(page, `/a11y-dialogs/${name}`);
+            // eslint-disable-next-line no-await-in-loop
+            const problems = await page.evaluate(() => {
+              const found = [];
+              const paper = document.querySelector('.MuiDialog-paper').getBoundingClientRect();
+              if (paper.left < 0 || paper.right > window.innerWidth) {
+                found.push(`the paper spans ${paper.left}px to ${paper.right}px`);
+              }
+              ['.MuiDialog-container', '.MuiDialog-paper', '.MuiDialogContent-root'].forEach(
+                (selector) => {
+                  const node = document.querySelector(selector);
+                  if (node.scrollWidth > node.clientWidth + 1) {
+                    found.push(`${selector} scrolls horizontally`);
+                  }
+                },
+              );
+              return found;
+            });
+            if (problems.length > 0) {
+              throw new Error(`${name} at 320 CSS px: ${problems.join('; ')}`);
+            }
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+
+      // The browser decides which element gets the click when the press and the release are
+      // on different elements, so this check needs a real pointer. The last step is a
+      // tripwire for the 2.5.2 gap. When it fails, a release on the dialog cancels a press
+      // on the backdrop: update Dialog/accessibility.md and knownGaps.json.
+      test('2.5.2 Pointer Cancellation: a press in the dialog that ends on the backdrop keeps the dialog open, and the opposite drag closes it (known gap)', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yInteraction');
+        await page.getByRole('button', { name: 'Delete project' }).click();
+        const dialog = page.locator('[role="dialog"]');
+        await dialog.waitFor();
+        const box = await dialog.boundingBox();
+        const inDialog = { x: box.x + box.width / 2, y: box.y + 20 };
+        const onBackdrop = { x: 10, y: 10 };
+        const drag = async (from, to) => {
+          // A drag selects text. On Linux, the next press then starts a native drag of that
+          // selection, and the browser sends no click. Clear the selection first.
+          await page.evaluate(() => window.getSelection().removeAllRanges());
+          await page.mouse.move(from.x, from.y);
+          await page.mouse.down();
+          await page.mouse.move(to.x, to.y, { steps: 5 });
+          await page.mouse.up();
+        };
+
+        try {
+          await drag(inDialog, onBackdrop);
+          // Wait longer than the exit transition.
+          await page.waitForTimeout(400);
+          if ((await dialog.count()) === 0) {
+            throw new Error('A press in the dialog that ended on the backdrop closed the dialog');
+          }
+
+          await drag(onBackdrop, inDialog);
+          await dialog.waitFor({ state: 'detached' });
+        } finally {
+          await page.mouse.move(0, 0);
+          await page.evaluate(() => window.getSelection().removeAllRanges());
+        }
+      });
+
+      // A tripwire for the 2.1.1 Keyboard gap. With `scroll="paper"`, DialogContent is the
+      // scroll container, and it is not focusable. When this fails, the keyboard can scroll
+      // the content: update Dialog/accessibility.md and knownGaps.json.
+      test('known gap: the keyboard does not scroll text-only content with scroll="paper"', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yScrollText');
+        const content = () =>
+          page.evaluate(() => {
+            const node = document.querySelector('.MuiDialogContent-root');
+            return { scrollTop: node.scrollTop, overflows: node.scrollHeight > node.clientHeight };
+          });
+        if (!(await content()).overflows) {
+          throw new Error('DialogA11yScrollText no longer scrolls; add content to the fixture');
+        }
+        await focusDialog(page);
+        // Try the keys from the dialog, then from the first tab stop.
+        for (const key of ['ArrowDown', 'PageDown', 'Tab', 'ArrowDown', 'PageDown']) {
+          // eslint-disable-next-line no-await-in-loop
+          await page.keyboard.press(key);
+        }
+        await page.waitForTimeout(200);
+        if ((await content()).scrollTop !== 0) {
+          throw new Error('The keyboard scrolled the DialogContent; the gap may be fixed');
+        }
+      });
+
+      test('2.1.1 Keyboard: the keyboard scrolls text-only content with scroll="body"', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, '/a11y-dialogs/DialogA11yScrollBody');
+        await focusDialog(page);
+        await page.keyboard.press('PageDown');
+        await page.waitForFunction(
+          () => document.querySelector('.MuiDialog-container').scrollTop > 0,
+        );
+      });
+    });
+
     describe('Chip', () => {
       // A tripwire for the 1.4.4 Resize Text, 1.4.10 Reflow, and
       // 1.4.12 gaps: the label does not wrap, so text that fits ends with an ellipsis. When

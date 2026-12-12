@@ -240,6 +240,29 @@ describe('getConfig', () => {
     ).to.deep.include({ enabled: true, assertions: 'all' });
   });
 
+  it('asserts every rule on the open Dialog fixtures and records only the documented gaps', () => {
+    const fixture = (name: string) =>
+      getConfig(A11Y_RULES, `test/regressions/a11y/fixtures/dialogs/${name}`);
+
+    ['DialogA11yOpen', 'DialogA11yFullScreen', 'DialogA11yScrollBody'].forEach((name) => {
+      expect(fixture(name)).to.deep.include({ enabled: true, assertions: 'all' });
+      expect(fixture(name)).not.to.have.property('skipAssertions');
+    });
+    expect(fixture('DialogA11yScroll')).to.deep.include({ skipAssertions: ['color-contrast'] });
+    expect(fixture('DialogA11yScrollText')).to.deep.include({
+      skipAssertions: ['color-contrast', 'scrollable-region-focusable'],
+    });
+    expect(fixture('DialogA11yKnownGaps')).to.deep.include({
+      skipAssertions: ['aria-prohibited-attr', 'aria-valid-attr-value'],
+    });
+    // It starts closed, and only the Playwright keyboard tests use it.
+    expect(fixture('DialogA11yInteraction')).to.equal(undefined);
+    // The docs demos render a closed Dialog.
+    expect(getConfig(A11Y_RULES, 'docs/data/material/components/dialogs/AlertDialog')).to.equal(
+      undefined,
+    );
+  });
+
   it('asserts every rule on the Chip demos and records only the documented contrast gaps', () => {
     expect(getConfig(A11Y_RULES, 'docs/data/material/components/chips/BasicChips')).to.deep.include(
       {

@@ -1,0 +1,15 @@
+{
+  "axe": "docs/data/material/components/dialogs/dialogs.a11y.json",
+  "tests": ["Modal"],
+  "criteria": {
+    "1.3.2": { "responsibility": "Shared", "flagged": true },
+    "1.4.3": { "responsibility": "Component" },
+    "2.1.1": { "conformance": "Partially Supports", "group": "Hybrid" },
+    "2.4.7": { "flagged": true },
+    "2.4.11": { "responsibility": "Shared", "group": "Hybrid" },
+    "2.5.2": { "conformance": "Partially Supports", "group": "Hybrid" },
+    "2.5.8": { "group": "Hybrid" },
+    "4.1.2": { "conformance": "Partially Supports" }
+  },
+  "notApplicable": ["1.1.1", "1.4.1", "1.4.11", "2.5.3", "3.2.2", "3.2.4", "3.3.2"]
+}

@@ -1007,4 +1007,163 @@ describe('<Modal />', () => {
     expect(handleKeyDown).to.have.property('callCount', 1);
     expect(handleClose).to.have.property('callCount', 1);
   });
+
+  // Evidence for the accessibility conformance reports of the components that use Modal.
+  // See `Dialog/accessibility.md`.
+  describe('WCAG 2.2 conformance', () => {
+    // A trigger, a link behind the modal, and a modal that has two buttons.
+    function ModalWithTrigger(props) {
+      const { onClose, ...other } = props;
+      const [open, setOpen] = React.useState(false);
+
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open
+          </button>
+          <a href="#behind">Behind</a>
+          <Modal
+            open={open}
+            onClose={(event, reason) => {
+              onClose?.(event, reason);
+              setOpen(false);
+            }}
+            {...other}
+          >
+            <div data-testid="content">
+              <button type="button">First</button>
+              <button type="button">Last</button>
+            </div>
+          </Modal>
+        </div>
+      );
+    }
+
+    ModalWithTrigger.propTypes = {
+      onClose: PropTypes.func,
+    };
+
+    // Returns the elements that the tests cannot query by role while the modal hides them.
+    function renderAndOpen(props) {
+      render(<ModalWithTrigger {...props} />);
+      const trigger = screen.getByRole('button', { name: 'Open' });
+      const link = screen.getByRole('link', { name: 'Behind' });
+      act(() => {
+        trigger.focus();
+      });
+      fireEvent.click(trigger);
+      return { trigger, link };
+    }
+
+    it('1.3.1 Info and Relationships: hides the page behind an open modal from assistive technology', () => {
+      const { link } = renderAndOpen();
+
+      expect(link).toBeInaccessible();
+      expect(screen.getByRole('button', { name: 'First' })).not.toBeInaccessible();
+
+      fireEvent.keyDown(screen.getByTestId('content'), { key: 'Escape' });
+
+      expect(link).not.toBeInaccessible();
+    });
+
+    it('2.1.1 Keyboard: Escape requests the close of the modal', () => {
+      const handleClose = spy();
+      renderAndOpen({ onClose: handleClose });
+
+      fireEvent.keyDown(screen.getByTestId('content'), { key: 'Escape' });
+
+      expect(handleClose.callCount).to.equal(1);
+      expect(handleClose.args[0][1]).to.equal('escapeKeyDown');
+      expect(screen.queryByTestId('content')).to.equal(null);
+    });
+
+    describe('2.1.2 No Keyboard Trap', () => {
+      it('Tab and Shift+Tab move from the modal content to its first and last control', () => {
+        renderAndOpen();
+        const content = screen.getByTestId('content');
+
+        fireEvent.keyDown(content, { key: 'Tab' });
+        expect(screen.getByRole('button', { name: 'First' })).toHaveFocus();
+
+        act(() => {
+          content.focus();
+        });
+        fireEvent.keyDown(content, { key: 'Tab', shiftKey: true });
+        expect(screen.getByRole('button', { name: 'Last' })).toHaveFocus();
+      });
+
+      it('focus that leaves the last control goes to the first control, and the reverse', () => {
+        renderAndOpen();
+        const first = screen.getByRole('button', { name: 'First' });
+        const last = screen.getByRole('button', { name: 'Last' });
+
+        // The browser moves the focus from the last control to the end sentinel.
+        act(() => {
+          last.focus();
+        });
+        fireEvent.keyDown(last, { key: 'Tab' });
+        act(() => {
+          screen.getByTestId('sentinelEnd').focus();
+        });
+        expect(first).toHaveFocus();
+
+        // The browser moves the focus from the first control to the start sentinel.
+        fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+        act(() => {
+          screen.getByTestId('sentinelStart').focus();
+        });
+        expect(last).toHaveFocus();
+      });
+
+      it('Escape closes the modal, and the focus leaves it', () => {
+        const { trigger } = renderAndOpen();
+        const last = screen.getByRole('button', { name: 'Last' });
+        act(() => {
+          last.focus();
+        });
+
+        fireEvent.keyDown(last, { key: 'Escape' });
+
+        expect(screen.queryByTestId('content')).to.equal(null);
+        expect(trigger).toHaveFocus();
+      });
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      it('moves the focus into the modal on open, and back to the trigger on close', () => {
+        const { trigger } = renderAndOpen();
+
+        expect(screen.getByTestId('content')).toHaveFocus();
+
+        fireEvent.keyDown(screen.getByTestId('content'), { key: 'Escape' });
+
+        expect(trigger).toHaveFocus();
+      });
+
+      it('moves the focus back into the modal when a script moves it to the page behind', () => {
+        const { link } = renderAndOpen();
+
+        act(() => {
+          link.focus();
+        });
+
+        expect(screen.getByTestId('content')).toHaveFocus();
+      });
+    });
+
+    it('3.2.1 On Focus: focus on a control in the modal does not close the modal', () => {
+      const handleClose = spy();
+      renderAndOpen({ onClose: handleClose });
+
+      act(() => {
+        screen.getByRole('button', { name: 'First' }).focus();
+      });
+      act(() => {
+        screen.getByRole('button', { name: 'Last' }).focus();
+      });
+
+      expect(handleClose.callCount).to.equal(0);
+      expect(screen.getByRole('button', { name: 'Last' })).toHaveFocus();
+    });
+  });
 });
